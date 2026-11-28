@@ -1,0 +1,32 @@
+name: Cleanup merged BIBLER branches
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cleanup-merged-bibler.yml']
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    if: github.repository == 'Tripollas/Tripol'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete only verified merged development branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          while read -r branch expected; do
+            actual=$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)
+            if [ -z "$actual" ]; then echo "Already absent: $branch"; continue; fi
+            test "$actual" = "$expected"
+            git fetch origin "refs/heads/$branch"
+            git merge-base --is-ancestor "$actual" origin/main
+            git push --force-with-lease="refs/heads/$branch:$expected" origin ":refs/heads/$branch"
+          done <<'BRANCHES'
+          bibler-datetime-r2 a600b80d967e267917b4031fbd710fa3eb8e8add
+          bibler-text-r2 ed9f0a7a274dbf6ed919b9430683bd42fcc8b241
+          bibler-math-r2 71f53f77444f25b536b733c2c13a30cc21f3a8b4
+          BRANCHES
