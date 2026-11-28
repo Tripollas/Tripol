@@ -46,7 +46,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | collections | 6 | Append, concatenate, insert, remove, slice, equality; return copies, fixed length |
 | colors | 8 | Packed RGB24, channels 0..255, no alpha |
 | compression | 3 | Integer-array run-length encoding; not general file compression |
-| datetime | 7 | Gregorian calendar 1..9999, ordinal and weekday Monday=1; no clock/time zone |
+| datetime | 13 + 19 methods | Gregorian calendar, date/time objects, ISO parsing and formatting, fixed UTC offsets; [DATETIME R2](datetime.md) |
 | geometry | 6 | Float64 shapes, distance and interpolation |
 | matrix | 6 | Flat row-major integer matrices; explicit shapes, checked math |
 | sequences | 4 | Integer sequences, Fibonacci, factorial and triangular numbers |

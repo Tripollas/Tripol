@@ -1,4 +1,4 @@
-// Proleptic Gregorian calendar, years 1..9999; no time zones or clock.
+// DATETIME R2 — Gregorian calendar, years 1..9999, fixed UTC offsets.
 func leap(y:int)->bool {return y>=1 and y<=9999 and y%4==0 and (y%100!=0 or y%400==0)}
 func days_in_month(y:int,m:int)->int {
  assert y>=1 and y<=9999 and m>=1 and m<=12,"Invalid date"
@@ -23,3 +23,187 @@ func ordinal(y:int,m:int,d:int)->int {
 }
 func weekday(y:int,m:int,d:int)->int {return (ordinal(y,m,d)-1)%7+1}
 func days_between(y1:int,m1:int,d1:int,y2:int,m2:int,d2:int)->int {return ordinal(y2,m2,d2)-ordinal(y1,m1,d1)}
+
+struct DateTime {
+ year:int
+ month:int
+ day:int
+ hour:int
+ minute:int
+ second:int
+ offset_minutes:int
+}
+func valid_time(hour:int,minute:int,second:int)->bool {
+ return hour>=0 and hour<24 and minute>=0 and minute<60 and second>=0 and second<60
+}
+func valid_offset(offset_minutes:int)->bool {
+ return offset_minutes>=-840 and offset_minutes<=840
+}
+func create(year:int,month:int,day:int,hour=0,minute=0,second=0,offset_minutes=0)->DateTime {
+ assert valid(year,month,day) and valid_time(hour,minute,second) and valid_offset(offset_minutes),"Invalid date, time or UTC offset"
+ return DateTime(year,month,day,hour,minute,second,offset_minutes)
+}
+func from_ordinal(value:int)->DateTime {
+ assert value>=1 and value<=3652059,"Date outside supported range"
+ lo=1
+ hi=9999
+ while lo<hi {
+  mid=(lo+hi+1)/2
+  if ordinal(mid,1,1)<=value {lo=mid} else {hi=mid-1}
+ }
+ y=lo
+ d=value-ordinal(y,1,1)+1
+ m=1
+ while d>days_in_month(y,m) {
+  d-=days_in_month(y,m)
+  m+=1
+ }
+ return create(y,m,d)
+}
+func from_unix(value:int,offset_minutes=0)->DateTime {
+ assert valid_offset(offset_minutes),"Invalid UTC offset"
+ assert value>=-62135647200 and value<=253402351199,"Timestamp outside supported range"
+ local=value+offset_minutes*60
+ assert local>=-62135596800 and local<=253402300799,"Date outside supported range"
+ days=local/86400
+ sec=local%86400
+ if sec<0 {days-=1;sec+=86400}
+ date=from_ordinal(days+719163)
+ return create(date.year,date.month,date.day,sec/3600,sec/60%60,sec%60,offset_minutes)
+}
+func __digits(s:string,start:int,count:int)->int {
+ n=0
+ for i in range(start,start+count) {
+  b=byte_at(s,i)
+  assert b>=48 and b<=57,"Invalid date digits"
+  n=n*10+b-48
+ }
+ return n
+}
+func parse(value:string)->DateTime {
+ n=len(value)
+ assert n==10 or n==19 or n==20 or n==25,"Expected YYYY-MM-DD or ISO date-time"
+ assert slice(value,4,5)=="-" and slice(value,7,8)=="-","Invalid date separator"
+ y=__digits(value,0,4)
+ m=__digits(value,5,2)
+ d=__digits(value,8,2)
+ if n==10 {return create(y,m,d)}
+ assert slice(value,10,11)=="T" or slice(value,10,11)==" ","Invalid date-time separator"
+ assert slice(value,13,14)==":" and slice(value,16,17)==":","Invalid time separator"
+ h=__digits(value,11,2)
+ mi=__digits(value,14,2)
+ s=__digits(value,17,2)
+ offset=0
+ if n==20 {assert slice(value,19,20)=="Z","Invalid UTC suffix"}
+ if n==25 {
+  sign=slice(value,19,20)
+  assert sign=="+" or sign=="-","Invalid offset sign"
+  assert slice(value,22,23)==":","Invalid offset separator"
+  oh=__digits(value,20,2)
+  om=__digits(value,23,2)
+  assert om<60,"Invalid offset minutes"
+  offset=oh*60+om
+  if sign=="-" {offset=-offset}
+ }
+ return create(y,m,d,h,mi,s,offset)
+}
+func __pad(n:int,width:int)->string {
+ out=text(n)
+ while len(out)<width {out="0"+out}
+ return out
+}
+func __zone(offset:int)->string {
+ if offset==0 {return "Z"}
+ sign="+"
+ n=offset
+ if n<0 {sign="-";n=-n}
+ return sign+__pad(n/60,2)+":"+__pad(n%60,2)
+}
+func DateTime.to_unix(self:DateTime)->int {
+ assert valid_time(self.hour,self.minute,self.second) and valid_offset(self.offset_minutes),"Invalid time or offset"
+ return (ordinal(self.year,self.month,self.day)-719163)*86400+self.hour*3600+self.minute*60+self.second-self.offset_minutes*60
+}
+func DateTime.format(self:DateTime,pattern="YYYY-MM-DD HH:mm:ss")->string {
+ assert valid(self.year,self.month,self.day) and valid_time(self.hour,self.minute,self.second) and valid_offset(self.offset_minutes),"Invalid date"
+ out=""
+ i=0
+ n=len(pattern)
+ while i<n {
+  token=""
+  if i+4<=n {token=slice(pattern,i,i+4)}
+  if token=="YYYY" {
+   out=out+__pad(self.year,4)
+   i+=4
+  } else {
+   token=""
+   if i+2<=n {token=slice(pattern,i,i+2)}
+   if token=="MM" {out=out+__pad(self.month,2);i+=2}
+   else if token=="DD" {out=out+__pad(self.day,2);i+=2}
+   else if token=="HH" {out=out+__pad(self.hour,2);i+=2}
+   else if token=="mm" {out=out+__pad(self.minute,2);i+=2}
+   else if token=="ss" {out=out+__pad(self.second,2);i+=2}
+   else {
+    ch=slice(pattern,i,i+1)
+    if ch=="Z" {out=out+__zone(self.offset_minutes)} else {out=out+ch}
+    i+=1
+   }
+  }
+ }
+ return out
+}
+func DateTime.iso(self:DateTime)->string {return self.format("YYYY-MM-DDTHH:mm:ssZ")}
+func DateTime.weekday(self:DateTime)->int {return weekday(self.year,self.month,self.day)}
+func DateTime.day_of_year(self:DateTime)->int {return day_of_year(self.year,self.month,self.day)}
+func DateTime.is_weekend(self:DateTime)->bool {return self.weekday()>=6}
+func DateTime.is_leap_year(self:DateTime)->bool {return leap(self.year)}
+func DateTime.add_days(self:DateTime,days:int)->DateTime {
+ assert days>=-3652058 and days<=3652058,"Day delta outside supported range"
+ date=from_ordinal(ordinal(self.year,self.month,self.day)+days)
+ return create(date.year,date.month,date.day,self.hour,self.minute,self.second,self.offset_minutes)
+}
+func DateTime.add_months(self:DateTime,months:int)->DateTime {
+ assert valid(self.year,self.month,self.day),"Invalid date"
+ assert months>=-119987 and months<=119987,"Month delta outside supported range"
+ total=(self.year-1)*12+self.month-1+months
+ assert total>=0 and total<119988,"Date outside supported range"
+ y=total/12+1
+ m=total%12+1
+ d=min(self.day,days_in_month(y,m))
+ return create(y,m,d,self.hour,self.minute,self.second,self.offset_minutes)
+}
+func DateTime.add_years(self:DateTime,years:int)->DateTime {
+ assert years>=-9998 and years<=9998,"Year delta outside supported range"
+ return self.add_months(years*12)
+}
+func DateTime.add_seconds(self:DateTime,seconds:int)->DateTime {
+ assert seconds>=-315537897599 and seconds<=315537897599,"Second delta outside supported range"
+ return from_unix(self.to_unix()+seconds,self.offset_minutes)
+}
+func DateTime.add_minutes(self:DateTime,minutes:int)->DateTime {
+ assert minutes>=-5258964959 and minutes<=5258964959,"Minute delta outside supported range"
+ return self.add_seconds(minutes*60)
+}
+func DateTime.add_hours(self:DateTime,hours:int)->DateTime {
+ assert hours>=-87649415 and hours<=87649415,"Hour delta outside supported range"
+ return self.add_seconds(hours*3600)
+}
+func DateTime.diff_days(self:DateTime,other:DateTime)->int {
+ return days_between(self.year,self.month,self.day,other.year,other.month,other.day)
+}
+func DateTime.diff_seconds(self:DateTime,other:DateTime)->int {return other.to_unix()-self.to_unix()}
+func DateTime.compare(self:DateTime,other:DateTime)->int {
+ a=self.to_unix()
+ b=other.to_unix()
+ if a<b {return -1}
+ if a>b {return 1}
+ return 0
+}
+func DateTime.start_of_month(self:DateTime)->DateTime {
+ return create(self.year,self.month,1,offset_minutes:self.offset_minutes)
+}
+func DateTime.end_of_month(self:DateTime)->DateTime {
+ return create(self.year,self.month,days_in_month(self.year,self.month),23,59,59,self.offset_minutes)
+}
+func DateTime.with_offset(self:DateTime,offset_minutes:int)->DateTime {
+ return from_unix(self.to_unix(),offset_minutes)
+}
