@@ -1,3 +1,5 @@
+// MATH R2 — portable checked mathematics, binary64 and signed int64.
+// Transcendental functions are numerical approximations, not correctly-rounded libm.
 func square(n:int) -> int { return n*n }
 func cube(n:int) -> int { return n*n*n }
 func clamp(n:int, low:int, high:int) -> int {
@@ -26,3 +28,335 @@ func sqrt_value(x:float) -> float { return root(x) }
 func absolute(n:int) -> int { if n<0 { return -n }; return n }
 func minimum(a:int,b:int) -> int { if a<b { return a }; return b }
 func maximum(a:int,b:int) -> int { if a>b { return a }; return b }
+
+func e()->float {return 2.718281828459045}
+func tau()->float {return 6.283185307179586}
+func phi()->float {return 1.618033988749895}
+func epsilon()->float {return 0.0000000000000002220446049250313}
+func infinity()->float {return float_from_bits(9218868437227405312)}
+func nan()->float {return float_from_bits(9221120237041090560)}
+func __magnitude_bits(x:float)->int {
+ b=float_bits(x)
+ if b<0 {return b+9223372036854775807+1}
+ return b
+}
+func is_nan(x:float)->bool {return __magnitude_bits(x)>9218868437227405312}
+func is_finite(x:float)->bool {return __magnitude_bits(x)<9218868437227405312}
+func absolute(n:float)->float {return float_from_bits(__magnitude_bits(n))}
+func minimum(a:float,b:float)->float {if a<b {return a};return b}
+func maximum(a:float,b:float)->float {if a>b {return a};return b}
+func clamp(n:float,low:float,high:float)->float {
+ assert low<=high,"Invalid clamp limits"
+ return minimum(maximum(n,low),high)
+}
+func approximately(a:float,b:float,tolerance=0.000000001)->bool {
+ assert is_finite(tolerance) and tolerance>=0.0,"Invalid tolerance"
+ if not is_finite(a) or not is_finite(b) {return false}
+ if a==b {return true}
+ // Avoid overflow when opposite-sign operands are very large.
+ if (a<0.0 and b>0.0) or (a>0.0 and b<0.0) {
+  aa=absolute(a);bb=absolute(b)
+  if aa>tolerance {return false}
+  return bb<=tolerance-aa
+ }
+ return absolute(a-b)<=tolerance
+}
+func trunc(x:float)->float {
+ assert is_finite(x),"Finite value required"
+ b=__magnitude_bits(x)
+ exponent=b/4503599627370496-1023
+ if exponent<0 {
+  if float_bits(x)<0 {return -0.0}
+  return 0.0
+ }
+ if exponent>=52 {return x}
+ factor=1
+ for i in range(52-exponent) {factor*=2}
+ result=float_from_bits(b-b%factor)
+ if float_bits(x)<0 {return -result}
+ return result
+}
+func floor(x:float)->float {t=trunc(x);if x<t {return t-1.0};return t}
+func ceil(x:float)->float {t=trunc(x);if x>t {return t+1.0};return t}
+func round(x:float)->float {
+ t=trunc(x)
+ if x-t>=0.5 {return t+1.0}
+ if x-t<=-0.5 {return t-1.0}
+ return t
+}
+func sign(x:float)->int {
+ assert not is_nan(x),"NaN has no sign"
+ if x<0.0 {return -1}
+ if x>0.0 {return 1}
+ return 0
+}
+func sign(x:int)->int {if x<0 {return -1};if x>0 {return 1};return 0}
+func mod(n:int,divisor:int)->int {
+ assert divisor>0,"Positive modulus required"
+ r=n%divisor
+ if r<0 {return r+divisor}
+ return r
+}
+func fraction(x:float)->float {return x-trunc(x)}
+func reciprocal(x:float)->float {assert x!=0.0,"Division by zero";return 1.0/x}
+func radians(x:float)->float {return x*(3.141592653589793/180.0)}
+func degrees(x:float)->float {return x*(180.0/3.141592653589793)}
+func __reduce(x:float)->float {
+ assert is_finite(x) and absolute(x)<=1000000.0,"Angle range -1000000..1000000 radians"
+ k=round(x/tau())
+ // Split 2*pi to reduce cancellation in the supported range.
+ return (x-k*6.283185307179586)-k*0.00000000000000024492935982947064
+}
+func __sin_kernel(x:float)->float {
+ xx=x*x
+ term=x
+ total=x
+ for i in range(1,12) {
+  term=-term*xx/float((2*i)*(2*i+1))
+  total+=term
+ }
+ return total
+}
+func sin(x:float)->float {
+ a=__reduce(x)
+ if a>pi()/2.0 {a=pi()-a}
+ else if a< -pi()/2.0 {a=-pi()-a}
+ return __sin_kernel(a)
+}
+func cos(x:float)->float {
+ a=absolute(__reduce(x))
+ sign_value=1.0
+ if a>pi()/2.0 {a=pi()-a;sign_value=-1.0}
+ xx=a*a
+ term=1.0
+ total=1.0
+ for i in range(1,12) {
+  term=-term*xx/float((2*i-1)*(2*i))
+  total+=term
+ }
+ return sign_value*total
+}
+func tan(x:float)->float {
+ c=cos(x)
+ assert absolute(c)>0.000000000001,"Tangent near singularity"
+ return sin(x)/c
+}
+func __atan_unit(x:float)->float {
+ // |x| <= tan(pi/8), alternating Taylor series.
+ xx=x*x;term=x;total=x
+ for i in range(1,24) {term=-term*xx;total+=term/float(2*i+1)}
+ return total
+}
+func atan(x:float)->float {
+ assert is_finite(x),"Finite value required"
+ a=absolute(x);v=0.0
+ if a>1.0 {v=pi()/2.0-atan(1.0/a)}
+ else if a>0.414213562373095 {v=pi()/4.0+__atan_unit((a-1.0)/(a+1.0))}
+ else {v=__atan_unit(a)}
+ if x<0.0 {return -v}
+ return v
+}
+func atan2(y:float,x:float)->float {
+ assert is_finite(y) and is_finite(x),"Finite coordinates required"
+ if x==0.0 {
+  if y>0.0 {return pi()/2.0}
+  if y<0.0 {return -pi()/2.0}
+  return 0.0
+ }
+ a=absolute(y);b=absolute(x)
+ v=0.0
+ if a>b {v=pi()/2.0-atan(b/a)}
+ else {v=atan(a/b)}
+ if x<0.0 {v=pi()-v}
+ if y<0.0 {return -v}
+ return v
+}
+func asin(x:float)->float {
+ assert x>=-1.0 and x<=1.0,"asin domain -1..1"
+ return atan2(x,sqrt((1.0-x)*(1.0+x)))
+}
+func acos(x:float)->float {
+ assert x>=-1.0 and x<=1.0,"acos domain -1..1"
+ return atan2(sqrt((1.0-x)*(1.0+x)),x)
+}
+func ln(x:float)->float {
+ assert is_finite(x) and x>0.0,"Logarithm requires positive finite value"
+ v=x;k=0
+ while v>=2.0 {v/=2.0;k+=1}
+ while v<1.0 {v*=2.0;k-=1}
+ z=(v-1.0)/(v+1.0)
+ zz=z*z;term=z;total=z
+ for i in range(1,24) {term*=zz;total+=term/float(2*i+1)}
+ return 2.0*total+float(k)*0.6931471805599453
+}
+func log2(x:float)->float {return ln(x)/0.6931471805599453}
+func log10(x:float)->float {return ln(x)/2.302585092994046}
+func log(x:float,base:float)->float {
+ assert base>0.0 and base!=1.0,"Invalid logarithm base"
+ return ln(x)/ln(base)
+}
+func exp(x:float)->float {
+ assert is_finite(x) and x>=-708.0 and x<=709.0,"exp range -708..709"
+ // Reduce to |r| <= ln(2)/2 without float-to-int conversion.
+ r=x;k=0
+ while r>0.34657359027997265 {r-=0.6931471805599453;k+=1}
+ while r< -0.34657359027997265 {r+=0.6931471805599453;k-=1}
+ // Recompute the residual using the original argument and split ln(2).
+ r=(x-float(k)*0.6931471805599453)-float(k)*0.000000000000000023190468138462996
+ term=1.0;total=1.0
+ for i in range(1,21) {term=term*r/float(i);total+=term}
+ while k>0 {total*=2.0;k-=1}
+ while k<0 {total/=2.0;k+=1}
+ return total
+}
+func pow(base:float,exponent:float)->float {
+ assert is_finite(base) and is_finite(exponent),"Finite power operands required"
+ if exponent==0.0 {return 1.0}
+ if base==0.0 {assert exponent>0.0,"Zero to negative power";return 0.0}
+ if base<0.0 {
+  assert exponent==trunc(exponent),"Negative base needs integer exponent"
+  v=exp(exponent*ln(-base))
+  if absolute(exponent)<9007199254740992.0 and absolute(exponent/2.0-trunc(exponent/2.0))==0.5 {return -v}
+  return v
+ }
+ return exp(exponent*ln(base))
+}
+func pow(base:int,exponent:int)->int {return power(base,exponent)}
+func pow(base:float,exponent:int)->float {return pow(base,float(exponent))}
+func pow(base:int,exponent:float)->float {return pow(float(base),exponent)}
+func nth_root(x:float,n:int)->float {
+ assert n>0,"Root degree must be positive"
+ if x==0.0 {return 0.0}
+ if n==1 {return x}
+ if n==2 {assert x>0.0,"Square root of negative value";return sqrt(x)}
+ if x<0.0 {assert n%2==1,"Even root of negative value";return -exp(ln(-x)/float(n))}
+ return exp(ln(x)/float(n))
+}
+func cbrt(x:float)->float {return nth_root(x,3)}
+func sinh(x:float)->float {
+ assert absolute(x)<=709.0,"sinh range -709..709"
+ if absolute(x)<0.00001 {return x+x*x*x/6.0}
+ a=exp(absolute(x));v=a/2.0-0.5/a
+ if x<0.0 {return -v}
+ return v
+}
+func cosh(x:float)->float {
+ assert absolute(x)<=709.0,"cosh range -709..709"
+ a=exp(absolute(x));return a/2.0+0.5/a
+}
+func tanh(x:float)->float {
+ assert is_finite(x),"Finite value required"
+ if x>=20.0 {return 1.0}
+ if x<=-20.0 {return -1.0}
+ if absolute(x)<0.00001 {return x-x*x*x/3.0}
+ a=exp(2.0*absolute(x));v=(a-1.0)/(a+1.0)
+ if x<0.0 {return -v}
+ return v
+}
+func hypot(x:float,y:float)->float {
+ a=absolute(x);b=absolute(y)
+ if a<b {t=a;a=b;b=t}
+ if a==0.0 {return 0.0}
+ r=b/a;return a*sqrt(1.0+r*r)
+}
+func factorial(n:int)->int {
+ assert n>=0 and n<=20,"Factorial range 0..20"
+ v=1;for i in range(2,n+1) {v*=i};return v
+}
+func fibonacci(n:int)->int {
+ assert n>=0 and n<=92,"Fibonacci range 0..92"
+ if n==0 {return 0}
+ a=0;b=1
+ for i in range(1,n) {v=a+b;a=b;b=v}
+ return b
+}
+func lcm(a:int,b:int)->int {
+ if a==0 or b==0 {return 0}
+ return abs((a/gcd(a,b))*b)
+}
+func is_even(n:int)->bool {return n%2==0}
+func is_odd(n:int)->bool {return n%2!=0}
+func is_prime(n:int)->bool {
+ if n<2 {return false}
+ if n%2==0 {return n==2}
+ if n%3==0 {return n==3}
+ i=5
+ while i<=n/i {
+  if n%i==0 or n%(i+2)==0 {return false}
+  i+=6
+ }
+ return true
+}
+func next_prime(n:int)->int {
+ assert n<9223372036854775807,"No representable next candidate"
+ if n<2 {return 2}
+ v=n+1
+ if v%2==0 {v+=1}
+ while not is_prime(v) {
+  assert v<=9223372036854775805,"No representable next prime"
+  v+=2
+ }
+ return v
+}
+func divisors(n:int)->list {
+ assert n>0 and n<=1000000000000,"Divisors range 1..10^12"
+ small=list();large=list()
+ i=1
+ while i<=n/i {
+  if n%i==0 {
+   small.add(i)
+   if i!=n/i {large.add(n/i)}
+  }
+  i+=1
+ }
+ j=len(large)-1
+ while j>=0 {small.add(large[j]);j-=1}
+ return small
+}
+func combinations(n:int,k:int)->int {
+ assert n>=0 and k>=0 and k<=n and n<=1000000,"Invalid combination arguments"
+ if k>n-k {k=n-k}
+ v=1
+ for i in range(1,k+1) {
+  a=n-k+i;b=i
+  g=gcd(a,b);a/=g;b/=g
+  g=gcd(v,b);v/=g;b/=g
+  assert b==1,"Internal combinatorial error"
+  v*=a
+ }
+ return v
+}
+func permutations(n:int,k:int)->int {
+ assert n>=0 and k>=0 and k<=n and n<=1000000,"Invalid permutation arguments"
+ v=1;for i in range(k) {v*=n-i};return v
+}
+func lerp(a:float,b:float,t:float)->float {
+ if t==0.0 {return a}
+ if t==1.0 {return b}
+ if t>=0.0 and t<=1.0 and ((a<0.0 and b>0.0) or (a>0.0 and b<0.0)) {return a*(1.0-t)+b*t}
+ return a+(b-a)*t
+}
+func inverse_lerp(a:float,b:float,value:float)->float {
+ assert a!=b,"Degenerate interval"
+ return (value-a)/(b-a)
+}
+func smoothstep(t:float)->float {u=clamp(t,0.0,1.0);return u*u*(3.0-2.0*u)}
+func smootherstep(t:float)->float {u=clamp(t,0.0,1.0);return u*u*u*(u*(u*6.0-15.0)+10.0)}
+func remap(value:float,old_min:float,old_max:float,new_min:float,new_max:float)->float {return lerp(new_min,new_max,inverse_lerp(old_min,old_max,value))}
+func distance(x:float,y:float,u:float,v:float)->float {return hypot(x-u,y-v)}
+func distance3d(x:float,y:float,z:float,u:float,v:float,w:float)->float {return hypot(hypot(x-u,y-v),z-w)}
+func wrap(value:float,low:float,high:float)->float {
+ assert high>low,"Invalid wrap interval"
+ width=high-low;delta=value-low
+ assert absolute(delta/width)<4503599627370496.0,"Wrap quotient too large"
+ v=delta-floor(delta/width)*width+low
+ if v>=high {return low}
+ if v<low {return low}
+ return v
+}
+func move_toward(value:float,target:float,step:float)->float {
+ assert step>=0.0,"Negative step"
+ if value<target {return minimum(value+step,target)}
+ return maximum(value-step,target)
+}
+func angle(x:float,y:float,u:float,v:float)->float {return atan2(v-y,u-x)}

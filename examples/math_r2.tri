@@ -1,0 +1,4 @@
+import tripol.math
+show math.factorial(5),math.fibonacci(20),math.is_prime(97),math.pow(2,10)
+show math.lerp(0.0,100.0,0.5)
+show math.approximately(math.sin(math.pi()/6.0),0.5)
