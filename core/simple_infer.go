@@ -732,6 +732,24 @@ func (r *simpleResolver) method(e *expr, receiver, member string, offset int, sc
 	if f := r.functions[key]; f != nil {
 		return r.arguments(e, f, offset, 1, scope)
 	}
+	// String methods are sugar for public tripol.text functions with a
+	// string as their first parameter. Resolve to an ordinary call before
+	// reachability, native lowering and WebAssembly lowering.
+	if receiver == "string" && !strings.HasPrefix(member, "__") {
+		if f := r.functions["text."+member]; f != nil && f.source == "tripol.text" && len(f.args)>0 && f.args[0].typ=="string" {
+			call := *e
+			call.op, call.s = "call", f.name
+			if offset == 0 {
+				root, _, _ := strings.Cut(e.s, ".")
+				value := &expr{op:"var",s:root,line:e.line,col:e.col}
+				call.args = append([]*expr{value}, e.args...)
+			}
+			result := r.arguments(&call, f, 0, 0, scope)
+			if r.final { *e = call }
+			return result
+		}
+	}
+
 	group := r.overloads[key]
 	if len(group) == 0 {
 		for _, arg := range e.args[offset:] {

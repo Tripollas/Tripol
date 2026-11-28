@@ -36,3 +36,21 @@ parts=text.split("a,b",",")
 show text.join(parts,"-"),text.slug("Mi canción")
 `);err!=nil {t.Fatal(err)}
 }
+
+func TestTextR2StringMethods(t *testing.T) {
+ source := `import tripol.text
+message="  hola mundo  "
+show message.trim().upper()
+show "España".lower()
+show "aé😀".length()
+show "x".pad_start(width:3,pad:"0")
+parts="a,b".split(",")
+show text.join(parts,"-")
+show "Mi canción".slug()
+`
+ const want = "HOLA MUNDO\nespaña\n3\n00x\na-b\nmi-cancion\n"
+ for _,profile:=range []string{"nano","balanced","turbo","debug"} {
+  t.Run(profile,func(t *testing.T){got,bad:=hyperRun(t,source,profile);if bad||got!=want {t.Fatalf("%q %v",got,bad)}})
+ }
+ if _,err:=CompileWeb(source);err!=nil {t.Fatal(err)}
+}

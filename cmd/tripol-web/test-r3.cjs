@@ -4,6 +4,7 @@ require('./wasm_exec.js');const host=require('./host-r3.js');
 (async()=>{
  const go=new Go();const {instance}=await WebAssembly.instantiate(fs.readFileSync(path.join(__dirname,'tripol-compiler.wasm')),go.importObject);go.run(instance);
  const cases=[
+ ['import tripol.text\nmessage="  hola mundo  "\nshow message.trim().upper()\nshow "aé😀".length()\nparts="a,b".split(",")\nshow text.join(parts,"-")','HOLA MUNDO\n3\na-b\n'],
  [`struct Context {username:string}
 struct Handler {reply:func(Context)->string}
 func greet(ctx:Context)->string {return "Hola, "+ctx.username}
