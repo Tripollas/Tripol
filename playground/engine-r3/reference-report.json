@@ -1,10 +1,10 @@
 {
   "modules": 64,
-  "functions": 489,
+  "functions": 530,
   "methods": 284,
   "summary": {
-    "native compiled": 773,
-    "web executed": 591,
+    "native compiled": 814,
+    "web executed": 632,
     "web native-only": 182
   },
   "rows": [
@@ -613,6 +613,252 @@
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
+    },
+    {
+      "name": "text.length",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "text.valid_utf8",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "text.last_index_of",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "text.count",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "text.replace",
+      "native": "compiled",
+      "web": "executed",
+      "output": "x-b-x\n"
+    },
+    {
+      "name": "text.replace_first",
+      "native": "compiled",
+      "web": "executed",
+      "output": "xba\n"
+    },
+    {
+      "name": "text.replace_last",
+      "native": "compiled",
+      "web": "executed",
+      "output": "abx\n"
+    },
+    {
+      "name": "text.remove",
+      "native": "compiled",
+      "web": "executed",
+      "output": "ab\n"
+    },
+    {
+      "name": "text.insert",
+      "native": "compiled",
+      "web": "executed",
+      "output": "aXb\n"
+    },
+    {
+      "name": "text.before",
+      "native": "compiled",
+      "web": "executed",
+      "output": "a\n"
+    },
+    {
+      "name": "text.after",
+      "native": "compiled",
+      "web": "executed",
+      "output": "b\n"
+    },
+    {
+      "name": "text.between",
+      "native": "compiled",
+      "web": "executed",
+      "output": "ok\n"
+    },
+    {
+      "name": "text.trim_start",
+      "native": "compiled",
+      "web": "executed",
+      "output": "hola\n"
+    },
+    {
+      "name": "text.trim_end",
+      "native": "compiled",
+      "web": "executed",
+      "output": "hola\n"
+    },
+    {
+      "name": "text.trim",
+      "native": "compiled",
+      "web": "executed",
+      "output": "hola\n"
+    },
+    {
+      "name": "text.is_blank",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "text.reverse",
+      "native": "compiled",
+      "web": "executed",
+      "output": "😀éa\n"
+    },
+    {
+      "name": "text.repeat_text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "ababab\n"
+    },
+    {
+      "name": "text.split",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2 a b\n"
+    },
+    {
+      "name": "text.join",
+      "native": "compiled",
+      "web": "executed",
+      "output": "a-b\n"
+    },
+    {
+      "name": "text.words",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2 uno dos\n"
+    },
+    {
+      "name": "text.lines",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2 a b\n"
+    },
+    {
+      "name": "text.word_count",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "text.line_count",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "text.normalize_spaces",
+      "native": "compiled",
+      "web": "executed",
+      "output": "a b\n"
+    },
+    {
+      "name": "text.truncate",
+      "native": "compiled",
+      "web": "executed",
+      "output": "aé\n"
+    },
+    {
+      "name": "text.pad_start",
+      "native": "compiled",
+      "web": "executed",
+      "output": "00x\n"
+    },
+    {
+      "name": "text.pad_end",
+      "native": "compiled",
+      "web": "executed",
+      "output": "x..\n"
+    },
+    {
+      "name": "text.center",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-x-\n"
+    },
+    {
+      "name": "text.upper",
+      "native": "compiled",
+      "web": "executed",
+      "output": "ESPAÑA\n"
+    },
+    {
+      "name": "text.lower",
+      "native": "compiled",
+      "web": "executed",
+      "output": "áéñ\n"
+    },
+    {
+      "name": "text.capitalize",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Hola\n"
+    },
+    {
+      "name": "text.title",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Hola Mundo\n"
+    },
+    {
+      "name": "text.is_numeric",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "text.is_alpha",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "text.is_alphanumeric",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "text.is_upper",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "text.is_lower",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "text.equals_ignore_case",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "text.remove_accents",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Arbol\n"
+    },
+    {
+      "name": "text.slug",
+      "native": "compiled",
+      "web": "executed",
+      "output": "mi-cancion\n"
     },
     {
       "name": "validate.digit",
@@ -1499,7 +1745,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "5060\n"
+      "output": "29798\n"
     },
     {
       "name": "time.elapsed",
@@ -1522,7 +1768,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "5095591786\n"
+      "output": "30057177164\n"
     },
     {
       "name": "time.elapsed_ns",
@@ -2771,7 +3017,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n37149\n"
+      "output": "4950\n38081\n"
     },
     {
       "name": "simd.equal",
