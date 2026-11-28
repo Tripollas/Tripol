@@ -17,7 +17,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | http | 3 | Basic HTTP/1.0 GET, raw status and body |
 | https | 1 | Windows WinHTTP GET, public endpoint only |
 | json | 15 | Serialization, syntax validation and raw top-level value extraction |
-| math | 12 | Checked integer math and Float64 helpers |
+| math | 70 | Checked integer math, Float64, trigonometry, logarithms, geometry; [MATH R2](math.md) |
 | network | 3 | Blocking TCP IPv4 text exchange |
 | random | 3 | Seeded pseudo-random, not crypto |
 | search | 4 | Linear and binary search |
