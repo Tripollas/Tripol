@@ -1,5 +1,5 @@
 package core
-import "testing"
+import ("testing";"fmt";"math";"strings")
 
 func TestMathR2(t *testing.T) {
  source := `import tripol.math
@@ -26,4 +26,27 @@ try {show math.factorial(21)} catch code {show code}
 try {show math.mod(3,0)} catch code {show code}
 try {show math.nth_root(-4.0,2)} catch code {show code}
 `,"12\n12\n12\n12\n12\n",false)
+}
+
+func TestMathR2PrecisionGrid(t *testing.T) {
+ var code strings.Builder
+ code.WriteString("import tripol.math\n")
+ check:=func(fn string,x,w,tol float64){
+  // Fixed decimal literals are accepted by the language, including tiny values.
+  arg:=fmt.Sprintf("%.17f",x)
+  expected:=fmt.Sprintf("%.17f",w)
+  tolerance:=fmt.Sprintf("%.17f",tol)
+  fmt.Fprintf(&code,"show math.approximately(math.%s(%s),%s,%s)\n",fn,arg,expected,tolerance)
+ }
+ count:=0
+ for _,x:=range []float64{-1000000,-1000,-31,-math.Pi,-2,-1,-0.5,0,0.5,1,2,math.Pi,31,1000,1000000}{
+  check("sin",x,math.Sin(x),0.000000001);check("cos",x,math.Cos(x),0.000000001);check("atan",x,math.Atan(x),0.000000001);count+=3
+ }
+ for _,x:=range []float64{0.000001,0.1,0.5,1,2,10,1000,1000000}{
+  check("ln",x,math.Log(x),0.000000001);count++
+ }
+ for _,x:=range []float64{-20,-5,-1,0,1,5,20}{
+  check("exp",x,math.Exp(x),math.Max(0.000000001,math.Exp(x)*0.00000000001));count++
+ }
+ runCase(t,code.String(),strings.Repeat("true\n",count),false)
 }

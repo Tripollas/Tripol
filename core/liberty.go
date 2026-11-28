@@ -132,7 +132,7 @@ func (c *compiler) builtin(e *expr) (string, bool) {
 		a.call("parseint")
 		return "int", true
 	case "float_bits", "float_from_bits":
-		if c.source!="tripol.json" || len(e.args)!=1 { c.err("decimal bit conversion is an internal JSON operation") }
+		if (c.source!="tripol.json" && c.source!="tripol.math") || len(e.args)!=1 { c.err("decimal bit conversion is an internal JSON operation") }
 		if e.s=="float_bits" {
 			c.require(c.expression(e.args[0]),"float")
 			return "int",true

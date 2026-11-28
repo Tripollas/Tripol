@@ -199,15 +199,19 @@ func exp(x:float)->float {
  assert is_finite(x) and x>=-708.0 and x<=709.0,"exp range -708..709"
  // Reduce to |r| <= ln(2)/2 without float-to-int conversion.
  r=x;k=0
- while r>0.34657359027997265 {r-=0.6931471805599453;k+=1}
- while r< -0.34657359027997265 {r+=0.6931471805599453;k-=1}
+ // Binary search the small integer exponent range in O(log range).
+ low=-1022;high=1024
+ while low<high {
+  middle=low+(high-low)/2
+  if float(middle)*0.6931471805599453<x-0.34657359027997265 {low=middle+1}
+  else {high=middle}
+ }
+ k=low
  // Recompute the residual using the original argument and split ln(2).
  r=(x-float(k)*0.6931471805599453)-float(k)*0.000000000000000023190468138462996
  term=1.0;total=1.0
  for i in range(1,21) {term=term*r/float(i);total+=term}
- while k>0 {total*=2.0;k-=1}
- while k<0 {total/=2.0;k+=1}
- return total
+ return total*float_from_bits((k+1023)*4503599627370496)
 }
 func pow(base:float,exponent:float)->float {
  assert is_finite(base) and is_finite(exponent),"Finite power operands required"
