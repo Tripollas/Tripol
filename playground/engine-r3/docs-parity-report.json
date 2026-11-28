@@ -1,11 +1,11 @@
 {
-  "commit": "ab69048c809745e5fa39458252a9723e6a5705a1",
+  "commit": "b28b8e15061ba5b91420c4057b34b1adc06276f5",
   "pagesRef": "origin/gh-pages",
   "pages": 93,
-  "total": 154,
+  "total": 156,
   "counts": {
     "executed": 135,
-    "native-only": 19
+    "native-only": 21
   },
   "rows": [
     {
@@ -121,6 +121,12 @@
       "status": "native-only"
     },
     {
+      "file": "docs/discord.html",
+      "index": 18,
+      "source": "import tripol.discord\nimport tripol.http\n\nfunc dashboard(status:int)->discord.Components {\n    panel=discord.components()\n    panel.text(\"# Panel de TRIPOL\")\n    panel.text(\"Estado HTTP: \"+text(status))\n    panel.button(\"Actualizar\",\"dash-refresh\",\"primary\")\n    panel.button(\"Abrir formulario\",\"dash-form\",\"secondary\")\n    menu=discord.select(\"dash-provider\")\n    menu.placeholder(\"Selecciona una consulta\")\n    menu.option(\"Página de ejemplo\",\"example\")\n    menu.option(\"httpbin\",\"httpbin\")\n    panel.select(menu)\n    return panel\n}\n\nbot=discord.bot()\n\nbot.slash(\"panel\",\"Abre el panel interactivo\",func(ctx) {\n    ctx.reply(dashboard(200),true)\n})\n\nbot.slash(\"estado\",\"Comprueba una página\",func(ctx) {\n    ctx.respond(ctx.defer(true))\n    response=await http.get(\"https://example.com\")\n    ctx.edit_reply(\"Estado: \"+text(response.status))\n})\n\nbot.on_button(\"dash-refresh\",func(ctx) {\n    ctx.respond(ctx.ack())\n    response=await http.get(\"https://example.com\")\n    ctx.edit_reply(dashboard(response.status))\n})\n\nbot.on_select(\"dash-provider\",func(ctx) {\n    choices=ctx.values()\n    url=\"https://example.com\"\n    if choices.size()>0 and choices[0]==\"httpbin\" {url=\"https://httpbin.org/status/200\"}\n    request=http.request(\"GET\",url)\n    request.timeout(5000)\n    ctx.respond(ctx.defer(true))\n    response=await request.send()\n    ctx.edit_reply(\"Consulta completada con estado \"+text(response.status))\n})\n\nbot.on_button(\"dash-form\",func(ctx) {\n    form=discord.modal(\"dash-notes\",\"Prueba de formulario\")\n    form.text(\"notes\",\"Notas\",2,true,1,250)\n    ctx.open_modal(form)\n})\n\nbot.on_modal(\"dash-notes\",func(ctx) {\n    ctx.respond(ctx.defer(true))\n    response=await http.get(\"https://example.com\")\n    ctx.edit_reply(\"Formulario recibido. Estado del servicio: \"+text(response.status))\n})\n\nbot.start()\n",
+      "status": "native-only"
+    },
+    {
       "file": "docs/graphics.html",
       "index": 1,
       "source": "import tripol.game\nimport tripol.canvas\np=canvas.create(320,180)\ngame.window(\"QUANTUM\",960,540)\nwhile game.running() {\n    if game.key(27) {break}\n    canvas.clear(p,1052688)\n    canvas.rectangle(p,320,180,140,70,40,40,16777215)\n    game.present(p,320,180)\n    game.wait(16)\n}\ngame.close()\n",
@@ -152,6 +158,12 @@
       "source": "import tripol.buffer\nb = buffer.create()\nb = buffer.push(b, 10)\nb = buffer.push(b, 20)\nshow buffer.values(b)\n",
       "status": "executed",
       "output": "[10, 20]\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 3,
+      "source": "struct Counter {\n    value:int\n}\n\nasync func process(counter:Counter, step:int) {\n    counter.value=counter.value+step\n    counter.value\n}\n\ncounter=Counter(10)\nfirst=process(counter,2)\nsecond=async {\n    value=await first\n    value*2\n}\n\nshow \"Procesando...\"\njobs=list([first,second])\nresults=await jobs\nshow results[0],results[1],counter.value\n",
+      "status": "native-only"
     },
     {
       "file": "docs/learn-arrays.html",
@@ -1038,7 +1050,7 @@
       "index": 1,
       "source": "import tripol.time\n\nstart = time.now_ns()\nshow time.elapsed_ns(start)",
       "status": "executed",
-      "output": "4967\n"
+      "output": "5040\n"
     },
     {
       "file": "docs/libraries/ui.html",
