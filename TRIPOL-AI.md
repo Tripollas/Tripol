@@ -137,7 +137,7 @@ A free, experimental programming language that turns readable code directly into
 
 ## AI-ready reference / Referencia para IA
 
-[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 530 functions and 284 methods (814 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
+[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 588 functions and 284 methods (872 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
 
 ## Why TRIPOL?
 
@@ -1774,7 +1774,7 @@ Crea un hilo con `channel.thread(name)` o `channel.thread_from(message_id, name)
 
 # Complete standard library reference / Biblioteca estándar completa
 
-Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 530 functions and 284 object methods (814 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
+Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 588 functions and 284 object methods (872 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
 
 Module index: `arrays` (8), `cli` (5), `collections` (6), `console` (3), `convert` (8), `csv` (3), `datetime` (7), `errors` (7), `files` (5), `math` (12), `path` (6), `random` (3), `search` (4), `sort` (4), `text` (9), `validate` (6), `animation` (6), `buffer` (8), `camera` (4), `canvas` (10), `colors` (8), `dictionary` (8), `geometry` (6), `heap` (6), `image` (6), `io` (2), `json` (17), `matrix` (6), `particles` (6), `physics` (5), `queue` (7), `regex` (2), `sequences` (4), `sprite` (6), `stack` (7), `stats` (6), `stream` (6), `testing` (4), `time` (6), `utf8` (5), `vector` (7), `atomic` (4), `audio` (6), `binary` (8), `bits` (6), `bitset` (6), `checksum` (3), `compression` (3), `crypto` (3), `discord` (98 functions + 196 methods), `encoding` (4), `env` (1), `events` (14), `game` (7), `http` (3), `https` (1), `memory` (4), `network` (3), `process` (3), `profiler` (2), `simd` (1), `system` (5), `thread` (3), `ui` (7).
 
@@ -3816,9 +3816,11 @@ Documented expected output:
 
 ---
 
-## tripol.math — 12 functions
+## tripol.math — 70 functions
 
 Import: `import tripol.math`
+
+Angles in radians, bounded domains and approximate transcendental routines. Non-finite values for classification only.
 
 ### math.square
 
@@ -3866,17 +3868,16 @@ Documented expected output:
 
 ### math.clamp
 
-`func math.clamp(n:int, low:int, high:int) -> int`
+```text
+func math.clamp(n:int, low:int, high:int) -> int
+func math.clamp(n:float,low:float,high:float)->float
+```
 
-EN: Keep a number within two limits.
+EN: Keep a number within two limits. Integer and float overloads.
 
-ES: Mantiene un número entre dos límites.
+ES: Mantiene un número entre dos límites. Sobrecargas de enteros y decimales.
 
 Native example flag: false.
-
-Note: Use a lower limit no greater than the upper limit.
-
-Nota: El límite inferior no debe superar el superior.
 
 ```tripol
 import tripol.math
@@ -4024,11 +4025,14 @@ Documented expected output:
 
 ### math.absolute
 
-`func math.absolute(n:int) -> int`
+```text
+func math.absolute(n:int) -> int
+func math.absolute(n:float)->float
+```
 
-EN: Return the distance of an integer from zero.
+EN: Return the distance of an integer from zero. Integer and float overloads.
 
-ES: Devuelve la distancia de un entero respecto a cero.
+ES: Devuelve la distancia de un entero respecto a cero. Sobrecargas de enteros y decimales.
 
 Native example flag: false.
 
@@ -4046,11 +4050,14 @@ Documented expected output:
 
 ### math.minimum
 
-`func math.minimum(a:int,b:int) -> int`
+```text
+func math.minimum(a:int,b:int) -> int
+func math.minimum(a:float,b:float)->float
+```
 
-EN: Return the smaller integer.
+EN: Return the smaller integer. Integer and float overloads.
 
-ES: Devuelve el menor de dos enteros.
+ES: Devuelve el menor de dos enteros. Sobrecargas de enteros y decimales.
 
 Native example flag: false.
 
@@ -4068,11 +4075,14 @@ Documented expected output:
 
 ### math.maximum
 
-`func math.maximum(a:int,b:int) -> int`
+```text
+func math.maximum(a:int,b:int) -> int
+func math.maximum(a:float,b:float)->float
+```
 
-EN: Return the larger integer.
+EN: Return the larger integer. Integer and float overloads.
 
-ES: Devuelve el mayor de dos enteros.
+ES: Devuelve el mayor de dos enteros. Sobrecargas de enteros y decimales.
 
 Native example flag: false.
 
@@ -4087,6 +4097,1292 @@ Documented expected output:
 ```text
 8
 ```
+
+### math.e
+
+`func math.e()->float`
+
+EN: Euler's number
+
+ES: Número de Euler
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.e(),2.718281828459045)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.tau
+
+`func math.tau()->float`
+
+EN: Two times pi
+
+ES: Dos veces pi
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.tau(),2.0*math.pi())
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.phi
+
+`func math.phi()->float`
+
+EN: Golden ratio
+
+ES: Proporción áurea
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.phi(),1.618033988749895)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.epsilon
+
+`func math.epsilon()->float`
+
+EN: Binary64 machine epsilon
+
+ES: Épsilon de precisión binary64
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.epsilon()==0.0000000000000002220446049250313
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.infinity
+
+`func math.infinity()->float`
+
+EN: Positive infinity for classification
+
+ES: Infinito positivo para clasificación
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show not math.is_finite(math.infinity())
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.nan
+
+`func math.nan()->float`
+
+EN: Quiet NaN for classification
+
+ES: NaN silencioso para clasificación
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.is_nan(math.nan())
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.is_nan
+
+`func math.is_nan(x:float)->bool`
+
+EN: Detect NaN from binary64 bits
+
+ES: Detecta NaN mediante sus bits
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.is_nan(math.nan())
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.is_finite
+
+`func math.is_finite(x:float)->bool`
+
+EN: Detect finite values
+
+ES: Detecta valores finitos
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.is_finite(1.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.approximately
+
+`func math.approximately(a:float,b:float,tolerance=0.000000001)->bool`
+
+EN: Compare with absolute tolerance
+
+ES: Compara con tolerancia absoluta
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(0.1+0.2,0.3)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.trunc
+
+`func math.trunc(x:float)->float`
+
+EN: Truncate toward zero
+
+ES: Trunca hacia cero
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.trunc(-2.9)==-2.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.floor
+
+`func math.floor(x:float)->float`
+
+EN: Round down
+
+ES: Redondea hacia abajo
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.floor(-2.1)==-3.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.ceil
+
+`func math.ceil(x:float)->float`
+
+EN: Round up
+
+ES: Redondea hacia arriba
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.ceil(-2.1)==-2.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.round
+
+`func math.round(x:float)->float`
+
+EN: Round nearest, ties away from zero
+
+ES: Redondea al más cercano, mitades lejos de cero
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.round(-2.5)==-3.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.sign
+
+```text
+func math.sign(x:float)->int
+func math.sign(x:int)->int
+```
+
+EN: Return -1, 0 or 1
+
+ES: Devuelve -1, 0 o 1
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.sign(-2.5)==-1
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.mod
+
+`func math.mod(n:int,divisor:int)->int`
+
+EN: Nonnegative integer remainder
+
+ES: Resto entero no negativo
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.mod(-7,3)==2
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.fraction
+
+`func math.fraction(x:float)->float`
+
+EN: Signed fractional part
+
+ES: Parte fraccionaria con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.fraction(-2.5)==-0.5
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.reciprocal
+
+`func math.reciprocal(x:float)->float`
+
+EN: Multiplicative inverse
+
+ES: Inverso multiplicativo
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.reciprocal(4.0)==0.25
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.radians
+
+`func math.radians(x:float)->float`
+
+EN: Degrees to radians
+
+ES: Convierte grados a radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.radians(180.0),math.pi())
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.degrees
+
+`func math.degrees(x:float)->float`
+
+EN: Radians to degrees
+
+ES: Convierte radianes a grados
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.degrees(math.pi()),180.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.sin
+
+`func math.sin(x:float)->float`
+
+EN: Sine in radians
+
+ES: Seno en radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.sin(math.pi()/6.0),0.5)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.cos
+
+`func math.cos(x:float)->float`
+
+EN: Cosine in radians
+
+ES: Coseno en radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.cos(math.pi()/3.0),0.5)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.tan
+
+`func math.tan(x:float)->float`
+
+EN: Tangent in radians
+
+ES: Tangente en radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.tan(math.pi()/4.0),1.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.atan
+
+`func math.atan(x:float)->float`
+
+EN: Arctangent in radians
+
+ES: Arcotangente en radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.atan(1.0),math.pi()/4.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.atan2
+
+`func math.atan2(y:float,x:float)->float`
+
+EN: Quadrant-aware angle from y,x
+
+ES: Ángulo según cuadrante desde y,x
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.atan2(1.0,-1.0),3.0*math.pi()/4.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.asin
+
+`func math.asin(x:float)->float`
+
+EN: Arcsine in radians
+
+ES: Arcoseno en radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.asin(0.5),math.pi()/6.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.acos
+
+`func math.acos(x:float)->float`
+
+EN: Arccosine in radians
+
+ES: Arcocoseno en radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.acos(0.5),math.pi()/3.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.ln
+
+`func math.ln(x:float)->float`
+
+EN: Natural logarithm
+
+ES: Logaritmo natural
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.ln(math.e()),1.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.log2
+
+`func math.log2(x:float)->float`
+
+EN: Base-two logarithm
+
+ES: Logaritmo en base dos
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.log2(1024.0),10.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.log10
+
+`func math.log10(x:float)->float`
+
+EN: Base-ten logarithm
+
+ES: Logaritmo en base diez
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.log10(1000.0),3.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.log
+
+`func math.log(x:float,base:float)->float`
+
+EN: Logarithm in a given base
+
+ES: Logaritmo en una base indicada
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.log(81.0,3.0),4.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.exp
+
+`func math.exp(x:float)->float`
+
+EN: Natural exponential
+
+ES: Exponencial natural
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.exp(1.0),math.e())
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.pow
+
+```text
+func math.pow(base:float,exponent:float)->float
+func math.pow(base:int,exponent:int)->int
+func math.pow(base:float,exponent:int)->float
+func math.pow(base:int,exponent:float)->float
+```
+
+EN: Integer or floating-point power
+
+ES: Potencia entera o decimal
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.pow(2,10)==1024 and math.approximately(math.pow(2.0,0.5),sqrt(2.0))
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.nth_root
+
+`func math.nth_root(x:float,n:int)->float`
+
+EN: Positive-degree real root
+
+ES: Raíz real de grado positivo
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.nth_root(81.0,4),3.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.cbrt
+
+`func math.cbrt(x:float)->float`
+
+EN: Real cube root
+
+ES: Raíz cúbica real
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.cbrt(-27.0),-3.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.sinh
+
+`func math.sinh(x:float)->float`
+
+EN: Hyperbolic sine
+
+ES: Seno hiperbólico
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.sinh(1.0),1.1752011936438014)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.cosh
+
+`func math.cosh(x:float)->float`
+
+EN: Hyperbolic cosine
+
+ES: Coseno hiperbólico
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.cosh(1.0),1.5430806348152437)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.tanh
+
+`func math.tanh(x:float)->float`
+
+EN: Hyperbolic tangent
+
+ES: Tangente hiperbólica
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.tanh(1.0),0.7615941559557649)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.hypot
+
+`func math.hypot(x:float,y:float)->float`
+
+EN: Scaled Euclidean norm
+
+ES: Norma euclidiana escalada
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.hypot(3.0,4.0)==5.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.factorial
+
+`func math.factorial(n:int)->int`
+
+EN: Checked factorial, 0..20
+
+ES: Factorial verificado, 0..20
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.factorial(5)==120
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.fibonacci
+
+`func math.fibonacci(n:int)->int`
+
+EN: Fibonacci number, 0..92
+
+ES: Número de Fibonacci, 0..92
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.fibonacci(20)==6765
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.lcm
+
+`func math.lcm(a:int,b:int)->int`
+
+EN: Least common multiple
+
+ES: Mínimo común múltiplo
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.lcm(12,18)==36
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.is_even
+
+`func math.is_even(n:int)->bool`
+
+EN: Test even integer
+
+ES: Comprueba entero par
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.is_even(42)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.is_odd
+
+`func math.is_odd(n:int)->bool`
+
+EN: Test odd integer
+
+ES: Comprueba entero impar
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.is_odd(-7)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.is_prime
+
+`func math.is_prime(n:int)->bool`
+
+EN: Test primality by trial division
+
+ES: Comprueba primalidad por división de prueba
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.is_prime(97)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.next_prime
+
+`func math.next_prime(n:int)->int`
+
+EN: Strictly next prime
+
+ES: Siguiente primo estrictamente mayor
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.next_prime(97)==101
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.divisors
+
+`func math.divisors(n:int)->list`
+
+EN: Sorted positive divisors
+
+ES: Divisores positivos ordenados
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+d=math.divisors(12)
+show len(d),d[0],d[5]
+```
+
+Documented expected output:
+
+```text
+6 1 12
+```
+
+### math.combinations
+
+`func math.combinations(n:int,k:int)->int`
+
+EN: Checked binomial coefficient
+
+ES: Coeficiente binomial verificado
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.combinations(5,2)==10
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.permutations
+
+`func math.permutations(n:int,k:int)->int`
+
+EN: Checked ordered selections
+
+ES: Selecciones ordenadas verificadas
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.permutations(5,3)==60
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.lerp
+
+`func math.lerp(a:float,b:float,t:float)->float`
+
+EN: Linear interpolation
+
+ES: Interpolación lineal
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.lerp(0.0,100.0,0.5)==50.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.inverse_lerp
+
+`func math.inverse_lerp(a:float,b:float,value:float)->float`
+
+EN: Position within an interval
+
+ES: Posición relativa en un intervalo
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.inverse_lerp(0.0,100.0,25.0)==0.25
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.smoothstep
+
+`func math.smoothstep(t:float)->float`
+
+EN: Clamped cubic easing
+
+ES: Suavizado cúbico acotado
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.smoothstep(0.5)==0.5
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.smootherstep
+
+`func math.smootherstep(t:float)->float`
+
+EN: Clamped quintic easing
+
+ES: Suavizado quíntico acotado
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.smootherstep(0.5)==0.5
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.remap
+
+`func math.remap(value:float,old_min:float,old_max:float,new_min:float,new_max:float)->float`
+
+EN: Map a value between ranges
+
+ES: Transforma un valor entre rangos
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.remap(5.0,0.0,10.0,0.0,100.0)==50.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.distance
+
+`func math.distance(x:float,y:float,u:float,v:float)->float`
+
+EN: Euclidean distance in 2D
+
+ES: Distancia euclidiana 2D
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.distance(0.0,0.0,3.0,4.0)==5.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.distance3d
+
+`func math.distance3d(x:float,y:float,z:float,u:float,v:float,w:float)->float`
+
+EN: Euclidean distance in 3D
+
+ES: Distancia euclidiana 3D
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.distance3d(0.0,0.0,0.0,0.0,3.0,4.0)==5.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.wrap
+
+`func math.wrap(value:float,low:float,high:float)->float`
+
+EN: Wrap into a half-open interval
+
+ES: Envuelve en un intervalo semiabierto
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.wrap(-1.0,0.0,10.0)==9.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.move_toward
+
+`func math.move_toward(value:float,target:float,step:float)->float`
+
+EN: Move toward target without overshoot
+
+ES: Avanza al objetivo sin sobrepasarlo
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.move_toward(0.0,10.0,3.0)==3.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### math.angle
+
+`func math.angle(x:float,y:float,u:float,v:float)->float`
+
+EN: Direction between points in radians
+
+ES: Dirección entre puntos en radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.math
+
+show math.approximately(math.angle(0.0,0.0,1.0,1.0),math.pi()/4.0)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
 
 ---
 
