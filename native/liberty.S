@@ -766,6 +766,38 @@
  leave
  ret
 
+# Wall clock Unix seconds; separate from monotonic time.
+.section .text.clock_unix_linux,"ax"
+ sub rsp,16
+ mov eax,228
+ xor edi,edi
+ mov rsi,rsp
+ syscall
+ test rax,rax
+ js text_error
+ mov rax,[rsp]
+ add rsp,16
+ ret
+.section .text.clock_unix_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,48
+ lea rcx,[rsp+32]
+ call qword ptr [rip+iat91]
+ mov rax,[rsp+32]
+ mov rcx,116444736000000000
+ sub rax,rcx
+ cqo
+ mov ecx,10000000
+ idiv rcx
+ test rdx,rdx
+ jns .clock_unix_done
+ dec rax
+.clock_unix_done:
+ leave
+ ret
+
 # Monotonic time; x86-64 Linux clock_gettime(CLOCK_MONOTONIC).
 .section .text.clock_ms_linux,"ax"
  sub rsp,16

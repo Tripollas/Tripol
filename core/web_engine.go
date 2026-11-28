@@ -208,6 +208,7 @@ func (e *webEmitter) expression(x *expr)string{
   if name=="u32_xor"||name=="u32_and"||name=="u32_rotr"||name=="u32_shr"{
    if len(x.args)!=2{webReject("wrong argument count")};a,t:=e.save(x.args[0]);b,u:=e.save(x.args[1]);if t!="int"||u!="int"{webReject("u32 requires integer operands")};e.val(map[string]int64{"u32_xor":60,"u32_and":61,"u32_rotr":62,"u32_shr":63}[name],a,b,e.constant(0));return "int"
   }
+  if name=="unix_seconds"{if len(x.args)!=0{webReject("clock takes no arguments")};z:=e.constant(0);e.val(120,z,z,z);return "int"}
   if name=="monotonic_ms"||name=="monotonic_ns"{if len(x.args)!=0{webReject("clock takes no arguments")};z:=e.constant(0);op:=int64(58);if name=="monotonic_ns"{op=59};e.val(op,z,z,z);return "int"}
   if name=="array_equal"||name=="array_fill"||name=="array_fill_range"{
    a,t:=e.save(x.args[0]);if webElem(t)!="int"{webReject("integer array required")};b,bt:=e.save(x.args[1]);z:=e.constant(0)

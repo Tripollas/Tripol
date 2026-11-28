@@ -1,8 +1,8 @@
 # DATETIME R2 — BIBLER v0.30 development
 
-13 module functions (the original seven plus six) and 19 DateTime methods. Gregorian years 1–9999; seconds precision; fixed UTC offsets in minutes, from -840 to +840. Default offset is UTC (0), not the system timezone. No wall clock or named IANA time zones yet. No leap seconds. Methods return new objects, not changes to the original; fields are readable and should not be mutated directly.
+18 module functions and 20 DateTime methods. Gregorian years 1–9999; seconds precision; fixed UTC offsets in minutes, from -840 to +840. Default offset is UTC (0), not the system timezone. Wall clock and a limited named-zone transition snapshot are supported. No leap seconds. Methods return new objects, not changes to the original; fields are readable and should not be mutated directly.
 
-13 funciones de módulo (las siete originales y seis nuevas) y 19 métodos. Calendario gregoriano, años 1–9999 y precisión de segundos. El desplazamiento UTC se indica en minutos (por defecto 0). Sin reloj civil ni zonas IANA por ahora. Las operaciones devuelven nuevos objetos; no modifiques los campos directamente.
+18 funciones de módulo y 20 métodos. Calendario gregoriano, años 1–9999 y precisión de segundos. El desplazamiento UTC se indica en minutos (por defecto 0). Reloj civil y selección limitada de zonas IANA. Las operaciones devuelven nuevos objetos; no modifiques los campos directamente.
 
 ```tripol
 import tripol.datetime
@@ -24,3 +24,13 @@ show fecha.diff_days(otra)
 - Time: add_hours(n), add_minutes(n), add_seconds(n), to_unix(), with_offset(minutes) (same instant). Negative Unix timestamps are supported.
 - Comparisons: diff_days(other) is signed local calendar day difference (other minus self); diff_seconds(other) is signed elapsed seconds; compare(other) is -1, 0 or 1 by instant.
 - Invalid inputs and range overflow raise a recoverable assertion. Existing scalar functions remain unchanged: leap, days_in_month, valid, day_of_year, ordinal, weekday, days_between.
+
+## Wall clock and named zones / Reloj civil y zonas
+```tripol
+import tripol.datetime
+show datetime.now("America/Bogota").format("DD/MM/YYYY HH:mm:ss")
+show datetime.today().iso()
+show datetime.utc().iso()
+show datetime.unix()
+```
+UTC is the default, and integer offsets in minutes are supported. Named zones use a bundled transition snapshot derived from the host Intl timezone database for 2000–2050 (inclusive): America/Bogota, America/New_York, America/Los_Angeles, Europe/Madrid, Europe/London, Asia/Tokyo, Asia/Kolkata, America/Mexico_City, America/Sao_Paulo, Australia/Sydney. UTC/Etc/UTC are unrestricted. Unsupported names and out-of-range named-zone instants raise an assertion. This is not the complete IANA database; future legislative changes require updating the snapshot. A DateTime stores an offset, not a zone identifier; reapply in_zone after arithmetic to refresh daylight-saving offset. today(zone) returns midnight using the offset of the current instant, not a separately resolved midnight DST offset.

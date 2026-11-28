@@ -76,10 +76,11 @@ func (c *compiler) showValue(e *expr, newline bool) {
 func (c *compiler) ecosystemBuiltin(e *expr) string {
 	a := c.a
 	switch e.s {
-	case "platform_name", "compiler_version", "monotonic_ms", "monotonic_ns":
+	case "platform_name", "compiler_version", "monotonic_ms", "monotonic_ns", "unix_seconds":
 		if len(e.args) != 0 {
 			c.err(e.s + " expects no arguments")
 		}
+		if e.s == "unix_seconds" { a.call("clock_unix"); return "int" }
 		if e.s == "monotonic_ns" {
 			a.call("clock_ns")
 			return "int"

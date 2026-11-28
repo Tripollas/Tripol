@@ -157,8 +157,13 @@
     "valid_offset": "func datetime.valid_offset(offset_minutes:int)->bool",
     "create": "func datetime.create(year:int,month:int,day:int,hour=0,minute=0,second=0,offset_minutes=0)->DateTime",
     "from_ordinal": "func datetime.from_ordinal(value:int)->DateTime",
-    "from_unix": "func datetime.from_unix(value:int,offset_minutes=0)->DateTime",
-    "parse": "func datetime.parse(value:string)->DateTime"
+    "from_unix": "func datetime.from_unix(value:int,offset_minutes=0)->DateTime\nfunc datetime.from_unix(value:int,zone:string)->DateTime",
+    "parse": "func datetime.parse(value:string)->DateTime",
+    "timezone_offset": "func datetime.timezone_offset(value:int,zone:string)->int",
+    "now": "func datetime.now(zone=\"UTC\")->DateTime\nfunc datetime.now(offset_minutes:int)->DateTime",
+    "today": "func datetime.today(zone=\"UTC\")->DateTime\nfunc datetime.today(offset_minutes:int)->DateTime",
+    "utc": "func datetime.utc()->DateTime",
+    "unix": "func datetime.unix()->int"
   },
   "datetime.DateTime": {
     "to_unix": "DateTime.to_unix()->int",
@@ -179,7 +184,8 @@
     "compare": "DateTime.compare(other:DateTime)->int",
     "start_of_month": "DateTime.start_of_month()->DateTime",
     "end_of_month": "DateTime.end_of_month()->DateTime",
-    "with_offset": "DateTime.with_offset(offset_minutes:int)->DateTime"
+    "with_offset": "DateTime.with_offset(offset_minutes:int)->DateTime",
+    "in_zone": "DateTime.in_zone(zone:string)->DateTime"
   },
   "dictionary": {
     "create": "func dictionary.create(capacity=32)->ints",

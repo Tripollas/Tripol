@@ -1,11 +1,22 @@
 package core
 
 // Velocity R3: conservative frame elision and direct memory operand loads.
+// Calls can allocate temporary argument slots during native lowering, even
+// when the source has no explicit locals. Keep frame elision for scalar leaves.
+func expressionNeedsFrame(e *expr) bool {
+ if e == nil { return false }
+ switch e.op {
+ case "call", "method", "closure", "task-group", "local-task", "format":
+  return true
+ }
+ for _, arg := range e.args { if expressionNeedsFrame(arg) { return true } }
+ return false
+}
 func needsFrame(ss []stmt) bool {
 	for _, s := range ss {
 		// Assignments can introduce locals, and loop bodies can add an
 		// automatic scratch region with stack-resident cleanup state.
-		if s.op == "decl" || s.op == "assign" || s.op == "for" || s.op == "while" || s.op == "try" || s.op == "scratch" || needsFrame(s.yes) || needsFrame(s.no) || needsFrame(s.final) {
+		if s.op == "decl" || s.op == "assign" || s.op == "for" || s.op == "while" || s.op == "try" || s.op == "scratch" || expressionNeedsFrame(s.e) || expressionNeedsFrame(s.bound) || needsFrame(s.yes) || needsFrame(s.no) || needsFrame(s.final) {
 			return true
 		}
 	}

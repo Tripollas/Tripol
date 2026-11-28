@@ -39,3 +39,22 @@ try {a=datetime.create(1,1,1).add_days(-1)} catch code {show code}
 func TestDatetimeR2WebCompile(t *testing.T) {
  if _,err:=CompileWeb(datetimeR2Source);err!=nil {t.Fatal(err)}
 }
+
+func TestDatetimeR2Clock(t *testing.T) {
+ runCase(t, `import tripol.datetime
+a=datetime.now()
+show a.year>=2020,a.offset_minutes
+show datetime.today().hour,datetime.today().minute
+show datetime.now(-300).offset_minutes
+show datetime.unix()>=1577836800
+show datetime.parse("2024-01-15T12:00:00Z").in_zone("America/New_York").iso()
+show datetime.parse("2024-07-15T12:00:00Z").in_zone("America/New_York").iso()
+show datetime.parse("2024-07-15T12:00:00Z").in_zone("America/Bogota").iso()
+show datetime.parse("2024-07-15T12:00:00Z").in_zone("Europe/Madrid").iso()
+try {a=datetime.now("Invalid/Zone")} catch code {show code}
+`, "true 0\n0 0\n-300\ntrue\n2024-01-15T07:00:00-05:00\n2024-07-15T08:00:00-04:00\n2024-07-15T07:00:00-05:00\n2024-07-15T14:00:00+02:00\n12\n", false)
+ if _,err:=CompileWeb(`import tripol.datetime
+show datetime.now().year
+show datetime.parse("2024-07-15T12:00:00Z").in_zone("America/New_York").iso()
+`);err!=nil {t.Fatal(err)}
+}
