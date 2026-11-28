@@ -1,0 +1,6 @@
+import tripol.datetime
+fecha=datetime.create(2024,1,31,hour:18,offset_minutes:-300)
+show fecha.add_months(1).format("DD/MM/YYYY")
+show fecha.iso()
+show fecha.with_offset(0).iso()
+show datetime.from_unix(0).iso()

@@ -696,7 +696,7 @@ func (r *simpleResolver) call(e *expr, want string, scope simpleScope) string {
 	switch name {
 	case "input", "text", "slice", "utf8_char", "json_quote", "platform_name", "compiler_version", "env_get":
 		return "string"
-	case "len", "abs", "min", "max", "input_int", "parse_int", "sum", "@array_len", "byte_at", "monotonic_ms", "monotonic_ns":
+	case "len", "abs", "min", "max", "input_int", "parse_int", "sum", "@array_len", "byte_at", "monotonic_ms", "monotonic_ns", "unix_seconds":
 		return "int"
 	case "has_prefix", "has_suffix", "task_step", "task_limit":
 		return "bool"

@@ -1,4 +1,4 @@
-// Proleptic Gregorian calendar, years 1..9999; no time zones or clock.
+// DATETIME R2 — Gregorian calendar, years 1..9999, fixed UTC offsets.
 func leap(y:int)->bool {return y>=1 and y<=9999 and y%4==0 and (y%100!=0 or y%400==0)}
 func days_in_month(y:int,m:int)->int {
  assert y>=1 and y<=9999 and m>=1 and m<=12,"Invalid date"
@@ -23,3 +23,235 @@ func ordinal(y:int,m:int,d:int)->int {
 }
 func weekday(y:int,m:int,d:int)->int {return (ordinal(y,m,d)-1)%7+1}
 func days_between(y1:int,m1:int,d1:int,y2:int,m2:int,d2:int)->int {return ordinal(y2,m2,d2)-ordinal(y1,m1,d1)}
+
+struct DateTime {
+ year:int
+ month:int
+ day:int
+ hour:int
+ minute:int
+ second:int
+ offset_minutes:int
+}
+func valid_time(hour:int,minute:int,second:int)->bool {
+ return hour>=0 and hour<24 and minute>=0 and minute<60 and second>=0 and second<60
+}
+func valid_offset(offset_minutes:int)->bool {
+ return offset_minutes>=-840 and offset_minutes<=840
+}
+func create(year:int,month:int,day:int,hour=0,minute=0,second=0,offset_minutes=0)->DateTime {
+ assert valid(year,month,day) and valid_time(hour,minute,second) and valid_offset(offset_minutes),"Invalid date, time or UTC offset"
+ return DateTime(year,month,day,hour,minute,second,offset_minutes)
+}
+func from_ordinal(value:int)->DateTime {
+ assert value>=1 and value<=3652059,"Date outside supported range"
+ lo=1
+ hi=9999
+ while lo<hi {
+  mid=(lo+hi+1)/2
+  if ordinal(mid,1,1)<=value {lo=mid} else {hi=mid-1}
+ }
+ y=lo
+ d=value-ordinal(y,1,1)+1
+ m=1
+ while d>days_in_month(y,m) {
+  d-=days_in_month(y,m)
+  m+=1
+ }
+ return create(y,m,d)
+}
+func from_unix(value:int,offset_minutes=0)->DateTime {
+ assert valid_offset(offset_minutes),"Invalid UTC offset"
+ assert value>=-62135647200 and value<=253402351199,"Timestamp outside supported range"
+ local=value+offset_minutes*60
+ assert local>=-62135596800 and local<=253402300799,"Date outside supported range"
+ days=local/86400
+ sec=local%86400
+ if sec<0 {days-=1;sec+=86400}
+ date=from_ordinal(days+719163)
+ return create(date.year,date.month,date.day,sec/3600,sec/60%60,sec%60,offset_minutes)
+}
+func __digits(s:string,start:int,count:int)->int {
+ n=0
+ for i in range(start,start+count) {
+  b=byte_at(s,i)
+  assert b>=48 and b<=57,"Invalid date digits"
+  n=n*10+b-48
+ }
+ return n
+}
+func parse(value:string)->DateTime {
+ n=len(value)
+ assert n==10 or n==19 or n==20 or n==25,"Expected YYYY-MM-DD or ISO date-time"
+ assert slice(value,4,5)=="-" and slice(value,7,8)=="-","Invalid date separator"
+ y=__digits(value,0,4)
+ m=__digits(value,5,2)
+ d=__digits(value,8,2)
+ if n==10 {return create(y,m,d)}
+ assert slice(value,10,11)=="T" or slice(value,10,11)==" ","Invalid date-time separator"
+ assert slice(value,13,14)==":" and slice(value,16,17)==":","Invalid time separator"
+ h=__digits(value,11,2)
+ mi=__digits(value,14,2)
+ s=__digits(value,17,2)
+ offset=0
+ if n==20 {assert slice(value,19,20)=="Z","Invalid UTC suffix"}
+ if n==25 {
+  sign=slice(value,19,20)
+  assert sign=="+" or sign=="-","Invalid offset sign"
+  assert slice(value,22,23)==":","Invalid offset separator"
+  oh=__digits(value,20,2)
+  om=__digits(value,23,2)
+  assert om<60,"Invalid offset minutes"
+  offset=oh*60+om
+  if sign=="-" {offset=-offset}
+ }
+ return create(y,m,d,h,mi,s,offset)
+}
+func __pad(n:int,width:int)->string {
+ out=text(n)
+ while len(out)<width {out="0"+out}
+ return out
+}
+func __zone(offset:int)->string {
+ if offset==0 {return "Z"}
+ sign="+"
+ n=offset
+ if n<0 {sign="-";n=-n}
+ return sign+__pad(n/60,2)+":"+__pad(n%60,2)
+}
+func DateTime.to_unix(self:DateTime)->int {
+ assert valid_time(self.hour,self.minute,self.second) and valid_offset(self.offset_minutes),"Invalid time or offset"
+ return (ordinal(self.year,self.month,self.day)-719163)*86400+self.hour*3600+self.minute*60+self.second-self.offset_minutes*60
+}
+func DateTime.format(self:DateTime,pattern="YYYY-MM-DD HH:mm:ss")->string {
+ assert valid(self.year,self.month,self.day) and valid_time(self.hour,self.minute,self.second) and valid_offset(self.offset_minutes),"Invalid date"
+ out=""
+ i=0
+ n=len(pattern)
+ while i<n {
+  token=""
+  if i+4<=n {token=slice(pattern,i,i+4)}
+  if token=="YYYY" {
+   out=out+__pad(self.year,4)
+   i+=4
+  } else {
+   token=""
+   if i+2<=n {token=slice(pattern,i,i+2)}
+   if token=="MM" {out=out+__pad(self.month,2);i+=2}
+   else if token=="DD" {out=out+__pad(self.day,2);i+=2}
+   else if token=="HH" {out=out+__pad(self.hour,2);i+=2}
+   else if token=="mm" {out=out+__pad(self.minute,2);i+=2}
+   else if token=="ss" {out=out+__pad(self.second,2);i+=2}
+   else {
+    ch=slice(pattern,i,i+1)
+    if ch=="Z" {out=out+__zone(self.offset_minutes)} else {out=out+ch}
+    i+=1
+   }
+  }
+ }
+ return out
+}
+func DateTime.iso(self:DateTime)->string {return self.format("YYYY-MM-DDTHH:mm:ssZ")}
+func DateTime.weekday(self:DateTime)->int {return weekday(self.year,self.month,self.day)}
+func DateTime.day_of_year(self:DateTime)->int {return day_of_year(self.year,self.month,self.day)}
+func DateTime.is_weekend(self:DateTime)->bool {return self.weekday()>=6}
+func DateTime.is_leap_year(self:DateTime)->bool {return leap(self.year)}
+func DateTime.add_days(self:DateTime,days:int)->DateTime {
+ assert days>=-3652058 and days<=3652058,"Day delta outside supported range"
+ date=from_ordinal(ordinal(self.year,self.month,self.day)+days)
+ return create(date.year,date.month,date.day,self.hour,self.minute,self.second,self.offset_minutes)
+}
+func DateTime.add_months(self:DateTime,months:int)->DateTime {
+ assert valid(self.year,self.month,self.day),"Invalid date"
+ assert months>=-119987 and months<=119987,"Month delta outside supported range"
+ total=(self.year-1)*12+self.month-1+months
+ assert total>=0 and total<119988,"Date outside supported range"
+ y=total/12+1
+ m=total%12+1
+ d=min(self.day,days_in_month(y,m))
+ return create(y,m,d,self.hour,self.minute,self.second,self.offset_minutes)
+}
+func DateTime.add_years(self:DateTime,years:int)->DateTime {
+ assert years>=-9998 and years<=9998,"Year delta outside supported range"
+ return self.add_months(years*12)
+}
+func DateTime.add_seconds(self:DateTime,seconds:int)->DateTime {
+ assert seconds>=-315537897599 and seconds<=315537897599,"Second delta outside supported range"
+ return from_unix(self.to_unix()+seconds,self.offset_minutes)
+}
+func DateTime.add_minutes(self:DateTime,minutes:int)->DateTime {
+ assert minutes>=-5258964959 and minutes<=5258964959,"Minute delta outside supported range"
+ return self.add_seconds(minutes*60)
+}
+func DateTime.add_hours(self:DateTime,hours:int)->DateTime {
+ assert hours>=-87649415 and hours<=87649415,"Hour delta outside supported range"
+ return self.add_seconds(hours*3600)
+}
+func DateTime.diff_days(self:DateTime,other:DateTime)->int {
+ return days_between(self.year,self.month,self.day,other.year,other.month,other.day)
+}
+func DateTime.diff_seconds(self:DateTime,other:DateTime)->int {return other.to_unix()-self.to_unix()}
+func DateTime.compare(self:DateTime,other:DateTime)->int {
+ a=self.to_unix()
+ b=other.to_unix()
+ if a<b {return -1}
+ if a>b {return 1}
+ return 0
+}
+func DateTime.start_of_month(self:DateTime)->DateTime {
+ return create(self.year,self.month,1,offset_minutes:self.offset_minutes)
+}
+func DateTime.end_of_month(self:DateTime)->DateTime {
+ return create(self.year,self.month,days_in_month(self.year,self.month),23,59,59,self.offset_minutes)
+}
+func DateTime.with_offset(self:DateTime,offset_minutes:int)->DateTime {
+ return from_unix(self.to_unix(),offset_minutes)
+}
+
+// Named-zone transition snapshot generated from the build host's IANA-backed Intl data.
+// UTC is unrestricted; these ten zones are supported for 2000–2050 only.
+// Named conversion returns a fixed-offset snapshot; reapply in_zone after arithmetic.
+func __tz_0(value:int)->int {return -300}
+func __tz_1(value:int)->int {if value<1741503600 {if value<1331449200 {if value<1130652000 {if value<1035698400 {if value<986108400 {if value<954658800 {return -300} else {if value<972799200 {return -240} else {return -300}}} else {if value<1004248800 {return -240} else {if value<1018162800 {return -300} else {return -240}}}} else {if value<1081062000 {if value<1049612400 {return -300} else {if value<1067148000 {return -240} else {return -300}}} else {if value<1099202400 {return -240} else {if value<1112511600 {return -300} else {return -240}}}}} else {if value<1225605600 {if value<1173596400 {if value<1143961200 {return -300} else {if value<1162101600 {return -240} else {return -300}}} else {if value<1194156000 {return -240} else {if value<1205046000 {return -300} else {return -240}}}} else {if value<1268550000 {if value<1236495600 {return -300} else {if value<1257055200 {return -240} else {return -300}}} else {if value<1299999600 {if value<1289109600 {return -240} else {return -300}} else {if value<1320559200 {return -240} else {return -300}}}}}} else {if value<1541311200 {if value<1425798000 {if value<1383458400 {if value<1352008800 {return -240} else {if value<1362898800 {return -300} else {return -240}}} else {if value<1394348400 {return -300} else {if value<1414908000 {return -240} else {return -300}}}} else {if value<1478412000 {if value<1446357600 {return -240} else {if value<1457852400 {return -300} else {return -240}}} else {if value<1509861600 {if value<1489302000 {return -300} else {return -240}} else {if value<1520751600 {return -300} else {return -240}}}}} else {if value<1636264800 {if value<1583650800 {if value<1552201200 {return -300} else {if value<1572760800 {return -240} else {return -300}}} else {if value<1604210400 {return -240} else {if value<1615705200 {return -300} else {return -240}}}} else {if value<1678604400 {if value<1647154800 {return -300} else {if value<1667714400 {return -240} else {return -300}}} else {if value<1710054000 {if value<1699164000 {return -240} else {return -300}} else {if value<1730613600 {return -240} else {return -300}}}}}}} else {if value<2152162800 {if value<1951365600 {if value<1836457200 {if value<1793512800 {if value<1762063200 {return -240} else {if value<1772953200 {return -300} else {return -240}}} else {if value<1805007600 {return -300} else {if value<1825567200 {return -240} else {return -300}}}} else {if value<1888466400 {if value<1857016800 {return -240} else {if value<1867906800 {return -300} else {return -240}}} else {if value<1919916000 {if value<1899356400 {return -300} else {return -240}} else {if value<1930806000 {return -300} else {return -240}}}}} else {if value<2046319200 {if value<1994310000 {if value<1962860400 {return -300} else {if value<1983420000 {return -240} else {return -300}}} else {if value<2014869600 {return -240} else {if value<2025759600 {return -300} else {return -240}}}} else {if value<2088658800 {if value<2057209200 {return -300} else {if value<2077768800 {return -240} else {return -300}}} else {if value<2120108400 {if value<2109218400 {return -240} else {return -300}} else {if value<2140668000 {return -240} else {return -300}}}}}} else {if value<2362024800 {if value<2246511600 {if value<2204172000 {if value<2172722400 {return -240} else {if value<2183612400 {return -300} else {return -240}}} else {if value<2215062000 {return -300} else {if value<2235621600 {return -240} else {return -300}}}} else {if value<2298520800 {if value<2267071200 {return -240} else {if value<2277961200 {return -300} else {return -240}}} else {if value<2329970400 {if value<2309410800 {return -300} else {return -240}} else {if value<2341465200 {return -300} else {return -240}}}}} else {if value<2456373600 {if value<2404364400 {if value<2372914800 {return -300} else {if value<2393474400 {return -240} else {return -300}}} else {if value<2424924000 {return -240} else {if value<2435814000 {return -300} else {return -240}}}} else {if value<2499318000 {if value<2467263600 {return -300} else {if value<2487823200 {return -240} else {return -300}}} else {if value<2530767600 {if value<2519877600 {return -240} else {return -300}} else {if value<2551327200 {return -240} else {return -300}}}}}}}}
+func __tz_2(value:int)->int {if value<1741514400 {if value<1331460000 {if value<1130662800 {if value<1035709200 {if value<986119200 {if value<954669600 {return -480} else {if value<972810000 {return -420} else {return -480}}} else {if value<1004259600 {return -420} else {if value<1018173600 {return -480} else {return -420}}}} else {if value<1081072800 {if value<1049623200 {return -480} else {if value<1067158800 {return -420} else {return -480}}} else {if value<1099213200 {return -420} else {if value<1112522400 {return -480} else {return -420}}}}} else {if value<1225616400 {if value<1173607200 {if value<1143972000 {return -480} else {if value<1162112400 {return -420} else {return -480}}} else {if value<1194166800 {return -420} else {if value<1205056800 {return -480} else {return -420}}}} else {if value<1268560800 {if value<1236506400 {return -480} else {if value<1257066000 {return -420} else {return -480}}} else {if value<1300010400 {if value<1289120400 {return -420} else {return -480}} else {if value<1320570000 {return -420} else {return -480}}}}}} else {if value<1541322000 {if value<1425808800 {if value<1383469200 {if value<1352019600 {return -420} else {if value<1362909600 {return -480} else {return -420}}} else {if value<1394359200 {return -480} else {if value<1414918800 {return -420} else {return -480}}}} else {if value<1478422800 {if value<1446368400 {return -420} else {if value<1457863200 {return -480} else {return -420}}} else {if value<1509872400 {if value<1489312800 {return -480} else {return -420}} else {if value<1520762400 {return -480} else {return -420}}}}} else {if value<1636275600 {if value<1583661600 {if value<1552212000 {return -480} else {if value<1572771600 {return -420} else {return -480}}} else {if value<1604221200 {return -420} else {if value<1615716000 {return -480} else {return -420}}}} else {if value<1678615200 {if value<1647165600 {return -480} else {if value<1667725200 {return -420} else {return -480}}} else {if value<1710064800 {if value<1699174800 {return -420} else {return -480}} else {if value<1730624400 {return -420} else {return -480}}}}}}} else {if value<2152173600 {if value<1951376400 {if value<1836468000 {if value<1793523600 {if value<1762074000 {return -420} else {if value<1772964000 {return -480} else {return -420}}} else {if value<1805018400 {return -480} else {if value<1825578000 {return -420} else {return -480}}}} else {if value<1888477200 {if value<1857027600 {return -420} else {if value<1867917600 {return -480} else {return -420}}} else {if value<1919926800 {if value<1899367200 {return -480} else {return -420}} else {if value<1930816800 {return -480} else {return -420}}}}} else {if value<2046330000 {if value<1994320800 {if value<1962871200 {return -480} else {if value<1983430800 {return -420} else {return -480}}} else {if value<2014880400 {return -420} else {if value<2025770400 {return -480} else {return -420}}}} else {if value<2088669600 {if value<2057220000 {return -480} else {if value<2077779600 {return -420} else {return -480}}} else {if value<2120119200 {if value<2109229200 {return -420} else {return -480}} else {if value<2140678800 {return -420} else {return -480}}}}}} else {if value<2362035600 {if value<2246522400 {if value<2204182800 {if value<2172733200 {return -420} else {if value<2183623200 {return -480} else {return -420}}} else {if value<2215072800 {return -480} else {if value<2235632400 {return -420} else {return -480}}}} else {if value<2298531600 {if value<2267082000 {return -420} else {if value<2277972000 {return -480} else {return -420}}} else {if value<2329981200 {if value<2309421600 {return -480} else {return -420}} else {if value<2341476000 {return -480} else {return -420}}}}} else {if value<2456384400 {if value<2404375200 {if value<2372925600 {return -480} else {if value<2393485200 {return -420} else {return -480}}} else {if value<2424934800 {return -420} else {if value<2435824800 {return -480} else {return -420}}}} else {if value<2499328800 {if value<2467274400 {return -480} else {if value<2487834000 {return -420} else {return -480}}} else {if value<2530778400 {if value<2519888400 {return -420} else {return -480}} else {if value<2551338000 {return -420} else {return -480}}}}}}}}
+func __tz_3(value:int)->int {if value<1743296400 {if value<1332637200 {if value<1130634000 {if value<1035680400 {if value<985482000 {if value<954032400 {return 60} else {if value<972781200 {return 120} else {return 60}}} else {if value<1004230800 {return 120} else {if value<1017536400 {return 60} else {return 120}}}} else {if value<1080435600 {if value<1048986000 {return 60} else {if value<1067130000 {return 120} else {return 60}}} else {if value<1099184400 {return 120} else {if value<1111885200 {return 60} else {return 120}}}}} else {if value<1224982800 {if value<1174784400 {if value<1143334800 {return 60} else {if value<1162083600 {return 120} else {return 60}}} else {if value<1193533200 {return 120} else {if value<1206838800 {return 60} else {return 120}}}} else {if value<1269738000 {if value<1238288400 {return 60} else {if value<1256432400 {return 120} else {return 60}}} else {if value<1301187600 {if value<1288486800 {return 120} else {return 60}} else {if value<1319936400 {return 120} else {return 60}}}}}} else {if value<1540688400 {if value<1427590800 {if value<1382835600 {if value<1351386000 {return 120} else {if value<1364691600 {return 60} else {return 120}}} else {if value<1396141200 {return 60} else {if value<1414285200 {return 120} else {return 60}}}} else {if value<1477789200 {if value<1445734800 {return 120} else {if value<1459040400 {return 60} else {return 120}}} else {if value<1509238800 {if value<1490490000 {return 60} else {return 120}} else {if value<1521939600 {return 60} else {return 120}}}}} else {if value<1635642000 {if value<1585443600 {if value<1553994000 {return 60} else {if value<1572138000 {return 120} else {return 60}}} else {if value<1603587600 {return 120} else {if value<1616893200 {return 60} else {return 120}}}} else {if value<1679792400 {if value<1648342800 {return 60} else {if value<1667091600 {return 120} else {return 60}}} else {if value<1711846800 {if value<1698541200 {return 120} else {return 60}} else {if value<1729990800 {return 120} else {return 60}}}}}}} else {if value<2153350800 {if value<1950742800 {if value<1837645200 {if value<1792890000 {if value<1761440400 {return 120} else {if value<1774746000 {return 60} else {return 120}}} else {if value<1806195600 {return 60} else {if value<1824944400 {return 120} else {return 60}}}} else {if value<1887843600 {if value<1856394000 {return 120} else {if value<1869094800 {return 60} else {return 120}}} else {if value<1919293200 {if value<1901149200 {return 60} else {return 120}} else {if value<1932598800 {return 60} else {return 120}}}}} else {if value<2045696400 {if value<1995498000 {if value<1964048400 {return 60} else {if value<1982797200 {return 120} else {return 60}}} else {if value<2014246800 {return 120} else {if value<2026947600 {return 60} else {return 120}}}} else {if value<2090451600 {if value<2058397200 {return 60} else {if value<2077146000 {return 120} else {return 60}}} else {if value<2121901200 {if value<2108595600 {return 120} else {return 60}} else {if value<2140045200 {return 120} else {return 60}}}}}} else {if value<2361402000 {if value<2248304400 {if value<2203549200 {if value<2172099600 {return 120} else {if value<2184800400 {return 60} else {return 120}}} else {if value<2216250000 {return 60} else {if value<2234998800 {return 120} else {return 60}}}} else {if value<2297898000 {if value<2266448400 {return 120} else {if value<2279754000 {return 60} else {return 120}}} else {if value<2329347600 {if value<2311203600 {return 60} else {return 120}} else {if value<2342653200 {return 60} else {return 120}}}}} else {if value<2455750800 {if value<2405552400 {if value<2374102800 {return 60} else {if value<2392851600 {return 120} else {return 60}}} else {if value<2424301200 {return 120} else {if value<2437606800 {return 60} else {return 120}}}} else {if value<2500506000 {if value<2469056400 {return 60} else {if value<2487200400 {return 120} else {return 60}}} else {if value<2531955600 {if value<2519254800 {return 120} else {return 60}} else {if value<2550704400 {return 120} else {return 60}}}}}}}}
+func __tz_4(value:int)->int {if value<1743296400 {if value<1332637200 {if value<1130634000 {if value<1035680400 {if value<985482000 {if value<954032400 {return 0} else {if value<972781200 {return 60} else {return 0}}} else {if value<1004230800 {return 60} else {if value<1017536400 {return 0} else {return 60}}}} else {if value<1080435600 {if value<1048986000 {return 0} else {if value<1067130000 {return 60} else {return 0}}} else {if value<1099184400 {return 60} else {if value<1111885200 {return 0} else {return 60}}}}} else {if value<1224982800 {if value<1174784400 {if value<1143334800 {return 0} else {if value<1162083600 {return 60} else {return 0}}} else {if value<1193533200 {return 60} else {if value<1206838800 {return 0} else {return 60}}}} else {if value<1269738000 {if value<1238288400 {return 0} else {if value<1256432400 {return 60} else {return 0}}} else {if value<1301187600 {if value<1288486800 {return 60} else {return 0}} else {if value<1319936400 {return 60} else {return 0}}}}}} else {if value<1540688400 {if value<1427590800 {if value<1382835600 {if value<1351386000 {return 60} else {if value<1364691600 {return 0} else {return 60}}} else {if value<1396141200 {return 0} else {if value<1414285200 {return 60} else {return 0}}}} else {if value<1477789200 {if value<1445734800 {return 60} else {if value<1459040400 {return 0} else {return 60}}} else {if value<1509238800 {if value<1490490000 {return 0} else {return 60}} else {if value<1521939600 {return 0} else {return 60}}}}} else {if value<1635642000 {if value<1585443600 {if value<1553994000 {return 0} else {if value<1572138000 {return 60} else {return 0}}} else {if value<1603587600 {return 60} else {if value<1616893200 {return 0} else {return 60}}}} else {if value<1679792400 {if value<1648342800 {return 0} else {if value<1667091600 {return 60} else {return 0}}} else {if value<1711846800 {if value<1698541200 {return 60} else {return 0}} else {if value<1729990800 {return 60} else {return 0}}}}}}} else {if value<2153350800 {if value<1950742800 {if value<1837645200 {if value<1792890000 {if value<1761440400 {return 60} else {if value<1774746000 {return 0} else {return 60}}} else {if value<1806195600 {return 0} else {if value<1824944400 {return 60} else {return 0}}}} else {if value<1887843600 {if value<1856394000 {return 60} else {if value<1869094800 {return 0} else {return 60}}} else {if value<1919293200 {if value<1901149200 {return 0} else {return 60}} else {if value<1932598800 {return 0} else {return 60}}}}} else {if value<2045696400 {if value<1995498000 {if value<1964048400 {return 0} else {if value<1982797200 {return 60} else {return 0}}} else {if value<2014246800 {return 60} else {if value<2026947600 {return 0} else {return 60}}}} else {if value<2090451600 {if value<2058397200 {return 0} else {if value<2077146000 {return 60} else {return 0}}} else {if value<2121901200 {if value<2108595600 {return 60} else {return 0}} else {if value<2140045200 {return 60} else {return 0}}}}}} else {if value<2361402000 {if value<2248304400 {if value<2203549200 {if value<2172099600 {return 60} else {if value<2184800400 {return 0} else {return 60}}} else {if value<2216250000 {return 0} else {if value<2234998800 {return 60} else {return 0}}}} else {if value<2297898000 {if value<2266448400 {return 60} else {if value<2279754000 {return 0} else {return 60}}} else {if value<2329347600 {if value<2311203600 {return 0} else {return 60}} else {if value<2342653200 {return 0} else {return 60}}}}} else {if value<2455750800 {if value<2405552400 {if value<2374102800 {return 0} else {if value<2392851600 {return 60} else {return 0}}} else {if value<2424301200 {return 60} else {if value<2437606800 {return 0} else {return 60}}}} else {if value<2500506000 {if value<2469056400 {return 0} else {if value<2487200400 {return 60} else {return 0}}} else {if value<2531955600 {if value<2519254800 {return 60} else {return 0}} else {if value<2550704400 {return 60} else {return 0}}}}}}}}
+func __tz_5(value:int)->int {return 540}
+func __tz_6(value:int)->int {return 330}
+func __tz_7(value:int)->int {if value<1301817600 {if value<1112515200 {if value<1018166400 {if value<972802800 {if value<954662400 {return -360} else {return -300}} else {if value<989136000 {return -360} else {if value<1001833200 {return -300} else {return -360}}}} else {if value<1067151600 {if value<1035702000 {return -300} else {if value<1049616000 {return -360} else {return -300}}} else {if value<1081065600 {return -360} else {if value<1099206000 {return -300} else {return -360}}}}} else {if value<1207468800 {if value<1162105200 {if value<1130655600 {return -300} else {if value<1143964800 {return -360} else {return -300}}} else {if value<1175414400 {return -360} else {if value<1193554800 {return -300} else {return -360}}}} else {if value<1256454000 {if value<1225004400 {return -300} else {if value<1238918400 {return -360} else {return -300}}} else {if value<1270368000 {return -360} else {if value<1288508400 {return -300} else {return -360}}}}}} else {if value<1491120000 {if value<1396771200 {if value<1351407600 {if value<1319958000 {return -300} else {if value<1333267200 {return -360} else {return -300}}} else {if value<1365321600 {return -360} else {if value<1382857200 {return -300} else {return -360}}}} else {if value<1445756400 {if value<1414306800 {return -300} else {if value<1428220800 {return -360} else {return -300}}} else {if value<1459670400 {return -360} else {if value<1477810800 {return -300} else {return -360}}}}} else {if value<1586073600 {if value<1540710000 {if value<1509260400 {return -300} else {if value<1522569600 {return -360} else {return -300}}} else {if value<1554624000 {return -360} else {if value<1572159600 {return -300} else {return -360}}}} else {if value<1635663600 {if value<1603609200 {return -300} else {if value<1617523200 {return -360} else {return -300}}} else {if value<1648972800 {return -360} else {if value<1667113200 {return -300} else {return -360}}}}}}}
+func __tz_8(value:int)->int {if value<1255834800 {if value<1099364400 {if value<1013911200 {if value<970974000 {if value<951616800 {return -120} else {return -180}} else {if value<982461600 {return -120} else {if value<1003028400 {return -180} else {return -120}}}} else {if value<1045360800 {if value<1036292400 {return -180} else {return -120}} else {if value<1066532400 {return -180} else {if value<1076810400 {return -120} else {return -180}}}}} else {if value<1172368800 {if value<1129431600 {if value<1108864800 {return -120} else {return -180}} else {if value<1140314400 {return -120} else {if value<1162695600 {return -180} else {return -120}}}} else {if value<1203213600 {if value<1192330800 {return -180} else {return -120}} else {if value<1224385200 {return -180} else {if value<1234663200 {return -120} else {return -180}}}}}} else {if value<1413687600 {if value<1330221600 {if value<1287284400 {if value<1266717600 {return -120} else {return -180}} else {if value<1298167200 {return -120} else {if value<1318734000 {return -180} else {return -120}}}} else {if value<1361066400 {if value<1350788400 {return -180} else {return -120}} else {if value<1382238000 {return -180} else {if value<1392516000 {return -120} else {return -180}}}}} else {if value<1487469600 {if value<1445137200 {if value<1424570400 {return -120} else {return -180}} else {if value<1456020000 {return -120} else {if value<1476586800 {return -180} else {return -120}}}} else {if value<1518919200 {if value<1508036400 {return -180} else {return -120}} else {if value<1541300400 {return -180} else {if value<1550368800 {return -120} else {return -180}}}}}}}
+func __tz_9(value:int)->int {if value<1743868800 {if value<1333209600 {if value<1130601600 {if value<1035648000 {if value<985449600 {if value<954000000 {return 660} else {if value<967305600 {return 600} else {return 660}}} else {if value<1004198400 {return 600} else {if value<1017504000 {return 660} else {return 600}}}} else {if value<1080403200 {if value<1048953600 {return 660} else {if value<1067097600 {return 600} else {return 660}}} else {if value<1099152000 {return 600} else {if value<1111852800 {return 660} else {return 600}}}}} else {if value<1223136000 {if value<1174752000 {if value<1143907200 {return 660} else {if value<1162051200 {return 600} else {return 660}}} else {if value<1193500800 {return 600} else {if value<1207411200 {return 660} else {return 600}}}} else {if value<1270310400 {if value<1238860800 {return 660} else {if value<1254585600 {return 600} else {return 660}}} else {if value<1301760000 {if value<1286035200 {return 600} else {return 660}} else {if value<1317484800 {return 600} else {return 660}}}}}} else {if value<1538841600 {if value<1428163200 {if value<1380988800 {if value<1349539200 {return 600} else {if value<1365264000 {return 660} else {return 600}}} else {if value<1396713600 {return 660} else {if value<1412438400 {return 600} else {return 660}}}} else {if value<1475337600 {if value<1443888000 {return 600} else {if value<1459612800 {return 660} else {return 600}}} else {if value<1506787200 {if value<1491062400 {return 660} else {return 600}} else {if value<1522512000 {return 660} else {return 600}}}}} else {if value<1633190400 {if value<1586016000 {if value<1554566400 {return 660} else {if value<1570291200 {return 600} else {return 660}}} else {if value<1601740800 {return 600} else {if value<1617465600 {return 660} else {return 600}}}} else {if value<1680364800 {if value<1648915200 {return 660} else {if value<1664640000 {return 600} else {return 660}}} else {if value<1712419200 {if value<1696089600 {return 600} else {return 660}} else {if value<1728144000 {return 600} else {return 660}}}}}}} else {if value<2153923200 {if value<1948896000 {if value<1838217600 {if value<1791043200 {if value<1759593600 {return 600} else {if value<1775318400 {return 660} else {return 600}}} else {if value<1806768000 {return 660} else {if value<1822492800 {return 600} else {return 660}}}} else {if value<1885996800 {if value<1853942400 {return 600} else {if value<1869667200 {return 660} else {return 600}}} else {if value<1917446400 {if value<1901721600 {return 660} else {return 600}} else {if value<1933171200 {return 660} else {return 600}}}}} else {if value<2043244800 {if value<1996070400 {if value<1964620800 {return 660} else {if value<1980345600 {return 600} else {return 660}}} else {if value<2011795200 {return 600} else {if value<2027520000 {return 660} else {return 600}}}} else {if value<2091024000 {if value<2058969600 {return 660} else {if value<2075299200 {return 600} else {return 660}}} else {if value<2122473600 {if value<2106748800 {return 600} else {return 660}} else {if value<2138198400 {return 600} else {return 660}}}}}} else {if value<2358950400 {if value<2248876800 {if value<2201097600 {if value<2169648000 {return 600} else {if value<2185372800 {return 660} else {return 600}}} else {if value<2216822400 {return 660} else {if value<2233152000 {return 600} else {return 660}}}} else {if value<2296051200 {if value<2264601600 {return 600} else {if value<2280326400 {return 660} else {return 600}}} else {if value<2327500800 {if value<2311776000 {return 660} else {return 600}} else {if value<2343225600 {return 660} else {return 600}}}}} else {if value<2453904000 {if value<2406124800 {if value<2374675200 {return 660} else {if value<2390400000 {return 600} else {return 660}}} else {if value<2422454400 {return 600} else {if value<2438179200 {return 660} else {return 600}}}} else {if value<2501078400 {if value<2469628800 {return 660} else {if value<2485353600 {return 600} else {return 660}}} else {if value<2532528000 {if value<2516803200 {return 600} else {return 660}} else {if value<2548252800 {return 600} else {return 660}}}}}}}}
+
+func timezone_offset(value:int,zone:string)->int {
+ if zone=="UTC" or zone=="Etc/UTC" {return 0}
+ assert value>=946684800 and value<2556144000,"Named zones support 2000–2050"
+ if zone=="America/Bogota" {return __tz_0(value)}
+ if zone=="America/New_York" {return __tz_1(value)}
+ if zone=="America/Los_Angeles" {return __tz_2(value)}
+ if zone=="Europe/Madrid" {return __tz_3(value)}
+ if zone=="Europe/London" {return __tz_4(value)}
+ if zone=="Asia/Tokyo" {return __tz_5(value)}
+ if zone=="Asia/Kolkata" {return __tz_6(value)}
+ if zone=="America/Mexico_City" {return __tz_7(value)}
+ if zone=="America/Sao_Paulo" {return __tz_8(value)}
+ if zone=="Australia/Sydney" {return __tz_9(value)}
+ assert false,"Unsupported timezone"
+ return 0
+}
+func now(zone="UTC")->DateTime {
+ value=unix_seconds()
+ return from_unix(value,timezone_offset(value,zone))
+}
+func now(offset_minutes:int)->DateTime {return from_unix(unix_seconds(),offset_minutes)}
+func today(zone="UTC")->DateTime {
+ date=now(zone)
+ return create(date.year,date.month,date.day,offset_minutes:date.offset_minutes)
+}
+func today(offset_minutes:int)->DateTime {
+ date=now(offset_minutes)
+ return create(date.year,date.month,date.day,offset_minutes:offset_minutes)
+}
+func utc()->DateTime {return now("UTC")}
+func unix()->int {return unix_seconds()}
+func from_unix(value:int,zone:string)->DateTime {return from_unix(value,timezone_offset(value,zone))}
+func DateTime.in_zone(self:DateTime,zone:string)->DateTime {return from_unix(self.to_unix(),zone)}

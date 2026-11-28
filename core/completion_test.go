@@ -34,7 +34,8 @@ try {show await first} catch code {show code}
 try {show await second} catch code {show code}
 late=async {show "unexpected deadline";4}
 show late.timeout(1)
-sleep_ms(10)
+started=monotonic_ms()
+while monotonic_ms()-started<20 {sleep_ms(1)}
 try {show await late} catch code {show code}
 try {scratch {never=async {5}}} catch code {show code}
 show task_step()
