@@ -1,0 +1,5 @@
+import tripol.text
+show text.upper(text.trim("  hola mundo  "))
+show text.slug("Mi primer videojuego")
+parts=text.split("Manzana,Pera,Mango",",")
+show text.join(parts," | ")
