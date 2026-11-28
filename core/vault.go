@@ -270,7 +270,7 @@ func addVault(root, name, source, version string) {
 	for _, n := range sortedVault(l) {
 		loader.add(n)
 	}
-	compileParsed(loader.libs.functions, nil, "linux", "nano")
+	compileParsed(resolveSimpleProgram(loader.libs.functions, nil), nil, "linux", "nano")
 	writeLock(root, l)
 }
 func sortedVault(l vaultLock) []string {
@@ -323,7 +323,7 @@ func vaultCLI(args []string) bool {
 		for _, n := range sortedVault(l) {
 			loader.add(n)
 		}
-		compileParsed(loader.libs.functions, nil, "linux", "nano")
+		compileParsed(resolveSimpleProgram(loader.libs.functions, nil), nil, "linux", "nano")
 		writeLock(root, l)
 		fmt.Println("Removed", args[1], "(cached source preserved)")
 	case "packages", "verify":
@@ -337,7 +337,7 @@ func vaultCLI(args []string) bool {
 			for _, n := range sortedVault(l) {
 				loader.add(n)
 			}
-			compileParsed(loader.libs.functions, nil, "linux", "nano")
+			compileParsed(resolveSimpleProgram(loader.libs.functions, nil), nil, "linux", "nano")
 			fmt.Printf("Verified %d locked packages\n", len(l.Packages))
 		} else {
 			for _, n := range sortedVault(l) {

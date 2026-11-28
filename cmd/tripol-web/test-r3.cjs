@@ -4,6 +4,13 @@ require('./wasm_exec.js');const host=require('./host-r3.js');
 (async()=>{
  const go=new Go();const {instance}=await WebAssembly.instantiate(fs.readFileSync(path.join(__dirname,'tripol-compiler.wasm')),go.importObject);go.run(instance);
  const cases=[
+ [`import tripol.math
+show math.approximately(math.sin(math.pi()/6.0),0.5),math.approximately(math.exp(1.0),math.e())
+show math.pow(2,10),math.factorial(5),math.fibonacci(20)
+show math.is_nan(math.nan()),not math.is_finite(math.infinity())
+show math.lerp(0.0,100.0,0.5),math.floor(-2.1)
+d=math.divisors(12)
+show d`,'true true\n1024 120 6765\ntrue true\n50.000000 -3.000000\n[1, 2, 3, 4, 6, 12]\n'],
  ['import tripol.text\nmessage="  hola mundo  "\nshow message.trim().upper()\nshow "aé😀".length()\nparts="a,b".split(",")\nshow text.join(parts,"-")','HOLA MUNDO\n3\na-b\n'],
  [`struct Context {username:string}
 struct Handler {reply:func(Context)->string}
