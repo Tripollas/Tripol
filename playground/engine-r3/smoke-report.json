@@ -1,8 +1,12 @@
 {
-  "total": 57,
-  "passed": 57,
+  "total": 58,
+  "passed": 58,
   "failed": 0,
   "rows": [
+    {
+      "name": "import tripol.math\nshow math.approximately(math.sin(math.pi()/6.0),0.5),math.approximately(math.exp(1.0),math.e())\nshow math.pow(2,10),math.factorial(5),math.fibonacci(20)\nshow math.is_nan(math.nan()),not math.is_finite(math.infinity())\nshow math.lerp(0.0,100.0,0.5),math.floor(-2.1)\nd=math.divisors(12)\nshow d",
+      "status": "pass"
+    },
     {
       "name": "import tripol.text\nmessage=\"  hola mundo  \"\nshow message.trim().upper()\nshow \"aé😀\".length()\nparts=\"a,b\".split(\",\")\nshow text.join(parts,\"-\")",
       "status": "pass"

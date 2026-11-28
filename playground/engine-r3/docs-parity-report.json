@@ -1,10 +1,10 @@
 {
-  "commit": "64a4edbf7d8ac75adc9501c7cf37446648af638e",
+  "commit": "fcd8b3210ba323b15d0a7f2527af345c3b904568",
   "pagesRef": "origin/gh-pages",
   "pages": 93,
-  "total": 156,
+  "total": 148,
   "counts": {
-    "executed": 135,
+    "executed": 127,
     "native-only": 21
   },
   "rows": [
@@ -668,7 +668,7 @@
       "index": 1,
       "source": "import tripol.datetime\n\nfecha = datetime.create(2024, 1, 31, hour:18)\nshow fecha.add_months(1).format(\"DD/MM/YYYY\")\nshow datetime.now(\"America/Bogota\").iso()",
       "status": "executed",
-      "output": "29/02/2024\n2026-11-28T18:16:45-05:00\n"
+      "output": "29/02/2024\n2026-11-28T18:51:27-05:00\n"
     },
     {
       "file": "docs/libraries/dictionary.html",
@@ -803,65 +803,9 @@
     {
       "file": "docs/libraries/math.html",
       "index": 1,
-      "source": "show 7 + 3, 7 - 3, 7 * 3\nshow 7 / 3, 7 % 3",
+      "source": "import tripol.math\nshow math.factorial(5)\nshow math.lerp(0.0,100.0,0.5)\nshow math.approximately(math.sin(math.pi()/6.0),0.5)",
       "status": "executed",
-      "output": "10 4 21\n2 1\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 2,
-      "source": "show -7 / 3, -7 % 3\nshow 7 / -3, 7 % -3\nshow -7 / -3, -7 % -3",
-      "status": "executed",
-      "output": "-2 -1\n-2 1\n2 -1\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 3,
-      "source": "show 8 % 2 == 0\nshow 7 % 2 == 0",
-      "status": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 4,
-      "source": "show 7.0 / 3.0\nshow float(7) / 3.0\nshow 2.5 * 4.0\nshow 10.5 + 2.3",
-      "status": "executed",
-      "output": "2.333333\n2.333333\n10.000000\n12.800000\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 5,
-      "source": "show 2 + 3 * 4\nshow (2 + 3) * 4",
-      "status": "executed",
-      "output": "14\n20\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 6,
-      "source": "show 7 == 7, 7 != 3\nshow 7 > 3, 7 < 3\nshow 7 >= 7, 3 <= 7\nshow 7 > 3 and 3 > 0\nshow true or false, not true",
-      "status": "executed",
-      "output": "true true\ntrue false\ntrue true\ntrue\ntrue false\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 7,
-      "source": "score = 10\nscore += 5\nscore -= 2\nscore *= 3\nscore /= 2\nscore %= 4\nshow score",
-      "status": "executed",
-      "output": "3\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 8,
-      "source": "a = 10\nb = 0\nif b != 0 {\n    show a / b\n} else {\n    show \"Cannot divide by zero\"\n}",
-      "status": "executed",
-      "output": "Cannot divide by zero\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 9,
-      "source": "import tripol.math\n\nshow math.power(2, 10)",
-      "status": "executed",
-      "output": "1024\n"
+      "output": "120\n50.000000\ntrue\n"
     },
     {
       "file": "docs/libraries/matrix.html",
@@ -1050,7 +994,7 @@
       "index": 1,
       "source": "import tripol.time\n\nstart = time.now_ns()\nshow time.elapsed_ns(start)",
       "status": "executed",
-      "output": "6813\n"
+      "output": "6029\n"
     },
     {
       "file": "docs/libraries/ui.html",
