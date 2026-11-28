@@ -1,8 +1,8 @@
 (function editorTools(root){
 'use strict';
 const keywords=new Set('show let const func return if else while for in repeat break continue assert and or not import struct try catch finally throw scratch async await'.split(' '));
-const types=new Set('int bool float string ints list string_list bool_list float_list'.split(' '));
-const builtins=new Set('input input_int len sum range ints abs min max sqrt float text parse_int slice some'.split(' '));
+const types=new Set('int bool float string ints list task string_list bool_list float_list'.split(' '));
+const builtins=new Set('input input_int len sum range ints abs min max sqrt float text parse_int slice some task_step task_limit'.split(' '));
 const reserved=new Set([...keywords,...types,...builtins,'true','false','null']);
 function tokenize(src){const pattern=/(\/\/[^\n]*|#[^\n]*|f?"(?:\\.|[^"\\\n])*"?|\b\d+(?:\.\d+)?\b|[A-Za-z_][A-Za-z_0-9]*|==|!=|<=|>=|=>|->|\+=|-=|\*=|\/=|%=|&&|\|\||[+\-*/%=<>!]|[{}()[\],.:;]|\s+|.)/gu;let out=[];for(const m of src.matchAll(pattern)){const v=m[0];let kind='plain';if(v.startsWith('//')||v.startsWith('#'))kind='comment';else if(v.startsWith('"')||v.startsWith('f"'))kind='string';else if(/^\d/.test(v))kind='number';else if(v==='true'||v==='false'||v==='null')kind='literal';else if(keywords.has(v))kind='keyword';else if(types.has(v))kind='type';else if(builtins.has(v)||/^[A-Za-z_]/.test(v)&&/^\s*\(/.test(src.slice(m.index+v.length)))kind='function';else if(/^[A-Za-z_]/.test(v)&&/^\s*\./.test(src.slice(m.index+v.length)))kind='namespace';else if(/^[+\-*/%=<>!&|]/.test(v))kind='operator';else if(/^[{}()[\],.:;]$/.test(v))kind='punct';out.push({v,kind})}return out}
 function recordOwner(libs,source,name){

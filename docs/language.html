@@ -38,4 +38,25 @@ show buffer.values(b)
 <p>OMEGA adds no grammar changes. ArrayCore specializes eligible dynamic integer array reduction loops without changing checked arithmetic or bounds semantics.</p>
 <p>ECLIPSE adds the stateful Discord REST API (see <a href="discord.html">Discord guide</a>) and native array copy/search; no new grammar.</p>
 <p>Direct self tail calls with full argument lists reuse the frame in all profiles unless tracing. Other recursion remains subject to the OS stack limit.</p>
+<section id="async-core"><h2 data-es="Tareas cooperativas nativas">Native cooperative tasks</h2><p><span data-es="Los bloques y funciones asíncronos nativos cooperan en el hilo del programa. Esperar una tarea puede avanzar la cola. Los callbacks síncronos de WebAssembly admiten capturas de estructuras y listas.">Native async blocks and functions run cooperatively on the program thread. Awaiting a task can run other queued work. Struct and list captures work in synchronous WebAssembly callbacks.</span></p><pre data-native-only><code class="language-tripol">struct Counter {
+    value:int
+}
+
+async func process(counter:Counter, step:int) {
+    counter.value=counter.value+step
+    counter.value
+}
+
+counter=Counter(10)
+first=process(counter,2)
+second=async {
+    value=await first
+    value*2
+}
+
+show &quot;Procesando...&quot;
+jobs=list([first,second])
+results=await jobs
+show results[0],results[1],counter.value
+</code></pre><p><a href="https://github.com/Tripollas/Tripol/blob/main/docs/language.md#async-core-r1--tareas-nativas" data-es="Guía de Async Core">Async Core guide</a></p></section>
 </article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>

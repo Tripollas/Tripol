@@ -311,4 +311,64 @@ tripol run
 <h2 id="origin-routing">ORIGIN routing</h2>
 <p><code>configured()</code> now means a token is configured, rather than a token and channel. <code>has_channel()</code> checks whether a channel filter exists. <code>all_channels()</code> clears the filter. <code>send_to(channel, message)</code> uses the configured bot token; <code>say()</code> and a nonempty <code>welcome()</code> require a selected channel. <code>run_rest()</code> still requires a channel. <code>event_channel(event)</code> validates the numeric channel ID and optional filter; <code>gateway_reply(event)</code> ignores bot/webhook authors as before. Guild message intents are unchanged; DMs are not enabled. Tests verify routing on Linux in all four profiles, but live Windows Gateway is not validated here.</p>
 <h2 id="dipo-http"><span data-es="APIs externas">External APIs</span></h2><p><span data-es="Usa peticiones HTTP diferidas desde callbacks de Discord.">Use deferred HTTP requests from Discord callbacks.</span></p>
-<p><a href="libraries/http.html#http-discord">DIPO HTTP 2</a></p></article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
+<p><a href="libraries/http.html#http-discord">DIPO HTTP 2</a></p><section id="http-await"><h2 data-es="Panel de Discord con espera HTTP">Discord dashboard with HTTP await</h2><p><span data-es="Un callback compatible confirma la interacción, espera una petición HTTP y edita la respuesta. El lanzador nativo sigue recibiendo eventos del Gateway durante la espera.">A supported callback acknowledges the interaction, awaits one HTTP request and edits the reply. The native launcher continues to receive Gateway events during the wait.</span></p><pre data-native-only><code class="language-tripol">import tripol.discord
+import tripol.http
+
+func dashboard(status:int)-&gt;discord.Components {
+    panel=discord.components()
+    panel.text(&quot;# Panel de TRIPOL&quot;)
+    panel.text(&quot;Estado HTTP: &quot;+text(status))
+    panel.button(&quot;Actualizar&quot;,&quot;dash-refresh&quot;,&quot;primary&quot;)
+    panel.button(&quot;Abrir formulario&quot;,&quot;dash-form&quot;,&quot;secondary&quot;)
+    menu=discord.select(&quot;dash-provider&quot;)
+    menu.placeholder(&quot;Selecciona una consulta&quot;)
+    menu.option(&quot;Página de ejemplo&quot;,&quot;example&quot;)
+    menu.option(&quot;httpbin&quot;,&quot;httpbin&quot;)
+    panel.select(menu)
+    return panel
+}
+
+bot=discord.bot()
+
+bot.slash(&quot;panel&quot;,&quot;Abre el panel interactivo&quot;,func(ctx) {
+    ctx.reply(dashboard(200),true)
+})
+
+bot.slash(&quot;estado&quot;,&quot;Comprueba una página&quot;,func(ctx) {
+    ctx.respond(ctx.defer(true))
+    response=await http.get(&quot;https://example.com&quot;)
+    ctx.edit_reply(&quot;Estado: &quot;+text(response.status))
+})
+
+bot.on_button(&quot;dash-refresh&quot;,func(ctx) {
+    ctx.respond(ctx.ack())
+    response=await http.get(&quot;https://example.com&quot;)
+    ctx.edit_reply(dashboard(response.status))
+})
+
+bot.on_select(&quot;dash-provider&quot;,func(ctx) {
+    choices=ctx.values()
+    url=&quot;https://example.com&quot;
+    if choices.size()&gt;0 and choices[0]==&quot;httpbin&quot; {url=&quot;https://httpbin.org/status/200&quot;}
+    request=http.request(&quot;GET&quot;,url)
+    request.timeout(5000)
+    ctx.respond(ctx.defer(true))
+    response=await request.send()
+    ctx.edit_reply(&quot;Consulta completada con estado &quot;+text(response.status))
+})
+
+bot.on_button(&quot;dash-form&quot;,func(ctx) {
+    form=discord.modal(&quot;dash-notes&quot;,&quot;Prueba de formulario&quot;)
+    form.text(&quot;notes&quot;,&quot;Notas&quot;,2,true,1,250)
+    ctx.open_modal(form)
+})
+
+bot.on_modal(&quot;dash-notes&quot;,func(ctx) {
+    ctx.respond(ctx.defer(true))
+    response=await http.get(&quot;https://example.com&quot;)
+    ctx.edit_reply(&quot;Formulario recibido. Estado del servicio: &quot;+text(response.status))
+})
+
+bot.start()
+</code></pre><p><a href="https://github.com/Tripollas/Tripol/blob/main/docs/http.md#validación-del-panel-asíncrono--async-dashboard-validation" data-es="Validación manual en un servidor privado">Manual validation in a private server</a></p></section>
+</article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
