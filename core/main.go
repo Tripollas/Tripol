@@ -42,6 +42,8 @@ type fn struct {
  implicit []bool
  inferRet bool
  anonymous bool
+ aggregateCapture bool
+ discordEvent string
 	name, ret string
 	args      []param
 	defaults  []*expr
@@ -112,6 +114,11 @@ func (p *parser) typ() string {
 			t = listType(element)
 			if t == "" { p.err("list elements must have a concrete value type") }
 		}
+	} else if p.t().s=="task" && p.ts[p.i+1].s=="[" {
+		p.take()
+		p.need("[")
+		t="task["+p.typ()+"]"
+		p.need("]")
 	} else if p.eat("func") {
 		p.need("(")
 		var args []string
@@ -400,12 +407,8 @@ func (p *parser) expression(min int) *expr {
 			die("line %d: invalid string", t.line)
 		}
 	case t.s == "async" && p.t().s == "{":
-		p.need("{")
-		p.skip()
-		e.op="async"
-		e.args=[]*expr{p.expression(1)}
-		p.skip()
-		p.need("}")
+		body:=p.block()
+		e=p.asyncBlock(body,t.line,t.col,"",true)
 	case t.s == "await" && startsAwaitOperand(p.t()) && p.t().col>t.col+len(t.s):
 		e.op="await"
 		e.args=[]*expr{p.expression(7)}
@@ -579,8 +582,9 @@ func parseUnit(s string) ([]string, []fn, []stmt) {
 				}
 			}
 			fs = append(fs, f)
-		} else if p.t().s == "func" && p.ts[p.i+1].s != "(" {
-			p.take()
+		} else if p.t().s == "func" && p.ts[p.i+1].s != "(" || p.t().s=="async" && p.ts[p.i+1].s=="func" {
+			asynchronous:=p.eat("async")
+			p.need("func")
 			name := p.take()
 			f := fn{line: name.line, col: name.col, name: name.s}
 			if name.k != "id" {
@@ -591,7 +595,14 @@ func parseUnit(s string) ([]string, []fn, []stmt) {
 				receiver = f.name
 				f.name = methodName(receiver, p.name())
 			}
-			fs = append(fs, p.functionBody(f, receiver))
+			f=p.functionBody(f,receiver)
+			if asynchronous {
+				work:=p.asyncBlock(f.body,f.line,f.col,f.ret,f.inferRet)
+				work.args=nil
+				f.body=[]stmt{{op:"return",line:f.line,e:work}}
+				f.inferRet=true
+			}
+			fs = append(fs, f)
 		} else {
 			ss = append(ss, p.statement())
 		}
@@ -745,6 +756,7 @@ type compiler struct {
 	loops         [][2]string
 	protected     []int
 	scratchScopes []int
+ taskSafety bool
 	tirCache      map[string]tirFunction
 	callbackTargets map[string]bool
 }
@@ -797,6 +809,18 @@ func (c *compiler) expression(e *expr) string {
 		return c.formatExpression(e)
 	case "function-ref":
 		return c.functionReference(e.s)
+	case "local-task":
+		typ:=c.expression(e.args[0])
+		params,result,valid:=callbackParts(typ)
+		if !valid||len(params)!=0||result!=taskResult(e.s) {c.err("invalid task callback")}
+		a.call("task_submit")
+		return e.s
+	case "task-group":
+		return c.emitTaskGroup(e.args[0])
+	case "task-await":
+		t:=c.expression(e.args[0])
+		if taskResult(t)=="" {c.err("await requires a task")}
+		return c.emitTaskMethod(taskResult(t),"await",nil)
 	case "closure":
 		return c.emitClosure(e)
 	case "capture":
@@ -891,7 +915,7 @@ func (c *compiler) expression(e *expr) string {
 		if !ok {
 			if t, handled := c.listMethod(e); handled {return t}
 			if name, method, qualified := strings.Cut(e.s, "."); qualified {
-				if v, exists := c.lookup(name); exists && (c.isRecord(v.typ) || optionalElement(v.typ)!="") {
+				if v, exists := c.lookup(name); exists && (c.isRecord(v.typ) || optionalElement(v.typ)!="" || taskResult(v.typ)!="") {
 					c.a.load(v.off)
 					return c.emitMethodCall(v.typ, method, e.args)
 				}
@@ -1336,6 +1360,7 @@ func (c *compiler) function(f fn, main bool) {
 	}
 	if !main && len(a.b)%2!=0 {a.emit(0x90)}
 	a.label("fn:" + f.name)
+	if f.aggregateCapture {a.call("task_scope")}
 	if !main && f.ret != "void" {
 		if c.emitNativeSSA(f){return}
 		if r, ok := c.recurrence(f); ok {
@@ -1389,6 +1414,7 @@ func (c *compiler) function(f fn, main bool) {
 func (a *asm) rt() {
 	a.visionRuntime()
 	a.graphicsRuntime()
+	if a.needed("task_await")||a.needed("task_step") {a.taskInvoke()}
 	a.libertyRuntime()
 	a.quantumNativeRuntime()
 	if !a.opt || a.needed("streq") {
@@ -1531,7 +1557,7 @@ func elf(a *asm) []byte {
 		a.rel("linux_env", 0x48, 0x89, 0x05)
 		a.jmp("fn:@main")
 	}
-	arena := a.needed("arena_state") || a.needed("guard_state") || bot || environment
+	arena := a.needed("arena_state") || a.needed("guard_state") || bot || environment || a.needed("task_state")
 	arenaOff := align(off+len(a.b), 0x1000)
 	memsz := 48
 	if bot { memsz += botStateSize }
@@ -1544,6 +1570,10 @@ func elf(a *asm) []byte {
 		if environment {
 			a.labels["linux_env"] = arenaOff - off + memsz
 			memsz += 8
+		}
+		if a.needed("task_state") {
+			a.labels["task_state"] = arenaOff - off + memsz
+			memsz += 48
 		}
 	}
 	a.finish()
@@ -1682,6 +1712,10 @@ func pe(a *asm) []byte {
 		a.labels["gw_state"] = idRVA - textRVA + virtualIDSize
 		virtualIDSize += 65584
 	}
+	if a.needed("task_state") {
+		a.labels["task_state"] = idRVA - textRVA + virtualIDSize
+		virtualIDSize += 48
+	}
 	a.finish()
 	b := make([]byte, header+raw+len(id))
 	copy(b, "MZ")
@@ -1780,7 +1814,8 @@ func generateCodePGO(fs []fn, ss []stmt, target string, opt bool, live map[strin
 		}
 		c.fs[f.name] = f
 	}
-	a.guard = containsGuard(ss)
+	c.taskSafety = taskProgram(fs, ss, live, opt)
+	a.guard = c.taskSafety || containsGuard(ss)
 	for _, f := range fs {
 		if (!opt || live[f.name]) && containsGuard(f.body) {
 			a.guard = true

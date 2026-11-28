@@ -1,5 +1,10 @@
 # v0.29.0 DIPO HTTP 2 (development)
 
+- Added cooperative native tasks, asynchronous functions, ordered joins, bounded scheduling and task error propagation.
+- Added escaping closures over mutable structs and typed collections. The program arena retains captured aggregates, and cooperative callbacks share their mutations.
+- Added one HTTP suspension point to registered Discord slash, button, selector and modal callbacks that acknowledge an interaction and then edit its reply. Added a single-file interactive dashboard.
+- Added compact launcher frames for default GET requests, reused parsed URLs and pooled streamed-download buffers. Published paired local measurements against `ab69048`.
+
 - Final Polish adds named arguments, nested indexing, scalar closure snapshots and optional values.
 - Typed JSON supports defaults, nullable fields, correctly rounded finite decimals and user-defined record serialization.
 - Launcher-backed operations support `async` and `await` syntax. HTTP can group, cancel and collect submitted tasks.

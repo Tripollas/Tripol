@@ -89,3 +89,25 @@ Seven rotated samples compare the updated worker with `8fc0852` under the same w
 La ejecución de un millón de GET terminó en unos 208 segundos, con 4.805 GET/s, p95 de 1,113 ms por tanda y 17.708 KiB de RSS máximo combinado. En las muestras cortas, el RSS concurrente pasó de 13.120 a 13.648 KiB. El p95 de descarga aumentó y el objetivo experimental de 5.000 GET/s en concurrencia Linux quedó pendiente. Las comparativas con Requests, HTTPX, Fetch, Reqwest y Go incluyen p50, p95, p99, RAM, CPU, arranque y conexiones en los datos originales. Las mediciones de Windows y Linux de CI pueden consultarse por separado en [QUANTUM X benchmarks](https://github.com/Tripollas/Tripol/actions/workflows/quantum-benchmarks.yml).
 
 [GET secuencial](results-polish-sequential-linux.json) · [GET concurrente](results-polish-concurrent-linux.json) · [Archivos](results-polish-stream-linux.json) · [Un millón de peticiones](results-polish-million-linux.json)
+
+## Final Completion
+
+Cada perfil corto alterna siete muestras de la misma carga local con `ab69048`. Compila ambos workers con el mismo `tripol.tri` y usa `--reference` para incluir la base. La concurrencia utiliza cuatro peticiones por tanda. El p95 de archivos incluye transferencia y sincronización del archivo. El servidor y los clientes del arnés son los mismos en ambas pasadas.
+
+| Perfil / Profile | Base ab69048 | Final Completion | p95 base / actual |
+| --- | ---: | ---: | ---: |
+| GET secuencial | 5.092 GET/s | 4.823 GET/s | 0,286 / 0,308 ms |
+| GET concurrente ×4 | 4.495 GET/s | 4.889 GET/s | 1,152 / 1,039 ms |
+| Descarga sincronizada | 683,3 MiB/s | 705,8 MiB/s | 8,491 / 8,461 ms |
+
+El pico combinado en concurrencia corta pasó de 13.660 a 13.576 KiB. El objetivo de 6.000 GET/s concurrentes queda pendiente. El p99 concurrente subió de 1,505 a 1,822 ms y el perfil secuencial bajó. Una pasada de un millón de GET tardó unos 242 s, con 4.138 GET/s, p95 de 1,404 ms por tanda y 17.816 KiB de RSS máximo. La ejecución histórica de Final Polish fue más rápida. Las pasadas de un millón no están emparejadas.
+
+The launcher profile covers repeated HTTP GET frames with a 512-byte loopback response. Before the changes, system calls accounted for 20.39% of sampled CPU and allocation for 13.60% cumulative. The benchmark went from 49.3 to 46.0 µs per frame and from 102 to 98 allocations per frame. This isolates the Go launcher and its HTTP server fixture. Use the programs below from the repository root to repeat the CPU and allocation profiles.
+
+```sh
+go test -o /tmp/tripol-http.test ./internal/httptransport -run '^$' -bench '^BenchmarkLoopbackFrame$' -benchmem -benchtime=3s -cpuprofile=/tmp/tripol-http.cpu -memprofile=/tmp/tripol-http.mem
+go tool pprof -top /tmp/tripol-http.test /tmp/tripol-http.cpu
+go tool pprof -top -alloc_objects /tmp/tripol-http.test /tmp/tripol-http.mem
+```
+
+[GET secuencial](results-completion-sequential-linux.json) · [GET concurrente](results-completion-concurrent-linux.json) · [Archivos](results-completion-stream-linux.json) · [Un millón de peticiones](results-completion-million-linux.json)

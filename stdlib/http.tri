@@ -322,10 +322,23 @@ struct Progress {
  upload_total:int=0
 }
 
+func Request.__plain_get(self:Request)->bool {
+ if self.method!="GET" or self.url=="" or self.__session!=0 or self.__secure or self.__base!="" {return false}
+ if self.__retries!=0 or self.__timeout!=0 or self.__redirect!="none" or self.__destination!="" {return false}
+ if self.__body!="" or self.__encoding!="" or self.__bearer!="" or self.__basic or self.__key_name!="" {return false}
+ headers=self.__headers
+ query=self.__query
+ form=self.__form
+ files=self.__files
+ return headers.size()==0 and query.size()==0 and form.size()==0 and files.size()==0
+}
+
 func Request.start(self:Request)->Task {
  if not gw_host_available() {return Task(0,"launcher_required")}
  if self.__open_error!="" {return Task(0,self.__open_error)}
- raw=http_exchange("start",self.__payload())
+ raw=""
+ if self.__plain_get() {raw=http_exchange("startget",self.url)}
+ else {raw=http_exchange("start",self.__payload())}
  id=errors.int_or(raw,0)
  if id>0 {return Task(id)}
  return Task(0,json.unquote(json.get_raw_large(raw,"error")))
@@ -536,7 +549,11 @@ func Client.patch(self:Client,url:string,body:string)->Response {
  return r.send()
 }
 
-func get(url:string)->Response {return request("GET",url).send()}
+func get(url:string)->Response {
+ if not gw_host_available() {return parse_response("")}
+ if url=="" {return Response(0,"","invalid_url","",0,0,0,"")}
+ return __response(http_exchange("get2",url))
+}
 func delete(url:string)->Response {return request("DELETE",url).send()}
 func head(url:string)->Response {return request("HEAD",url).send()}
 func options(url:string)->Response {return request("OPTIONS",url).send()}

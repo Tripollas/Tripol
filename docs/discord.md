@@ -470,3 +470,24 @@ Use `events.on_http` for the upstream result and `event.queue_http` to enqueue t
 For a bot handling several HTTP commands, retain `ctx.defer_http` and `event.queue_http`. A direct `await http.get(url)` waits on the TRIPOL event dispatcher, even though the launcher's Gateway heartbeat continues.
 
 Para un bot con varios comandos HTTP simultáneos, usa `ctx.defer_http` y `event.queue_http`. Un `await http.get(url)` directo espera en el despachador de eventos de TRIPOL, aunque el lanzador siga enviando los heartbeats del Gateway.
+
+## Espera HTTP en callbacks / Awaiting HTTP in callbacks
+
+```tripol
+import tripol.discord
+import tripol.http
+
+bot=discord.bot()
+bot.slash("estado","Comprueba una página",func(ctx) {
+    ctx.respond(ctx.defer(true))
+    response=await http.get("https://example.com")
+    ctx.edit_reply("Estado: "+text(response.status))
+})
+bot.start()
+```
+
+Use this pattern in handlers registered with `slash`, `slash_with_options`, `on_button`, `on_select` and `on_modal`. Send the initial response with `ctx.respond(ctx.defer(true))` for a private response or `ctx.respond(ctx.ack())` to update the message of a component interaction. Then assign the result of one `await` of `http.get`, `https.get` or a configured request's `.send()`. End with `ctx.edit_reply` using text, an embed or Components V2. The generated continuation takes the response and an interaction receipt. Compute values needed after the wait from the response or a separate function. If a handler needs to preserve other state or submit several operations, it can continue using the explicit continuation API. The shared launcher handles the HTTP work while its Gateway processes other interactions and heartbeats.
+
+Usa este patrón en callbacks registrados mediante `slash`, `slash_with_options`, `on_button`, `on_select` y `on_modal`. Envía la respuesta inicial con `ctx.respond(ctx.defer(true))` para una respuesta privada o con `ctx.respond(ctx.ack())` para actualizar el mensaje de un componente. Asigna después el resultado de un solo `await` sobre `http.get`, `https.get` o un `.send()` configurado. Termina con `ctx.edit_reply` y pasa texto, un embed o Components V2. La continuación generada recibe el resultado y el identificador de interacción. Calcula los valores que uses tras la espera a partir del resultado o en una función aparte. Si necesitas conservar otros estados o iniciar varias operaciones, puedes usar la API de continuaciones explícitas. El lanzador gestiona HTTP mientras su Gateway procesa otras interacciones y heartbeats.
+
+[Bot completo / Full example](../examples/discord_async_dashboard.tri) · [Pruebas en un servidor autorizado / Authorized-server tests](http.md#validación-del-panel-asíncrono--async-dashboard-validation)

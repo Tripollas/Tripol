@@ -2,7 +2,7 @@
 
 ## v0.29.0 DIPO HTTP 2 — development
 
-Typed HTTP requests, private cookie stores, client metrics, streamed files and queued Discord replies. SIMPLE R3 adds named arguments, optional fields, scalar closure snapshots and typed JSON round trips. HTTP tasks support `async` and `await` through the launcher. The development compiler builds for Windows and Linux x86-64. [HTTP guide](docs/http.md) · [Validation and status](docs/http-status.md)
+Typed HTTP requests, private cookie stores, client metrics, streamed files and queued Discord replies. SIMPLE R3 adds named arguments, optional fields, scalar closure snapshots and typed JSON round trips. Native programs can submit cooperative tasks using `async { … }` or `async func`. Discord handlers can acknowledge an interaction, await one HTTP request and edit the original response while the Gateway continues to handle events. [Async Core guide](docs/language.md#async-core-r1--tareas-nativas) The development compiler builds for Windows and Linux x86-64. [HTTP guide](docs/http.md) · [Validation and status](docs/http-status.md)
 
 <img src="assets/tripol-emblem.png" alt="TRIPOL official logo" width="220" />
 

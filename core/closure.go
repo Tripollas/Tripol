@@ -1,5 +1,7 @@
 package core
 
+import "strings"
+
 func scalarCapture(typ string) bool {
 	switch typ {
 	case "int", "bool", "float", "string":
@@ -7,6 +9,12 @@ func scalarCapture(typ string) bool {
 	default:
 		return false
 	}
+}
+
+func (r *simpleResolver) captureValue(typ string) bool {
+	f := r.functions[typ]
+	return scalarCapture(typ) || typ == "ints" || isList(typ) || optionalElement(typ) != "" || taskResult(typ) != "" || strings.HasPrefix(typ, callbackPrefix) ||
+		(f != nil && f.record)
 }
 
 func (r *simpleResolver) captureSlot(function, name, typ string) int {
@@ -28,8 +36,9 @@ func (c *compiler) emitClosure(e *expr) string {
 	}
 	a := c.a
 	for _, capture := range e.args {
-		if !scalarCapture(c.expression(capture)) {
-			c.err("closures capture scalar snapshots")
+		typ := c.expression(capture)
+		if !c.validType(typ) {
+			c.err("capture needs an arena-owned value")
 		}
 		a.emit(0x50)
 	}

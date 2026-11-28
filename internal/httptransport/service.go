@@ -3,6 +3,7 @@ package httptransport
 import (
 	"context"
 	"encoding/json"
+	"net/http"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -44,7 +45,13 @@ func (s *Service) Close() {
 
 func (s *Service) Handle(ctx context.Context, action string, data []byte) []byte {
 	reply := encode
+	plainGET := action == "get2" || action == "startget"
 	switch action {
+	case "get2":
+		action = "send"
+		reply = encodeTextFrame
+	case "startget":
+		action = "start"
 	case "send2", "await2", "poll2":
 		action = action[:len(action)-1]
 		reply = encodeTextFrame
@@ -106,7 +113,9 @@ func (s *Service) Handle(ctx context.Context, action string, data []byte) []byte
 		return []byte("0")
 	case "send", "start":
 		var request spec
-		if json.Unmarshal(data, &request) != nil {
+		if plainGET {
+			request = spec{Method: http.MethodGet, URL: string(data)}
+		} else if json.Unmarshal(data, &request) != nil {
 			return encode(result{Error: "invalid_request"})
 		}
 		client := s.sessions[request.Session]

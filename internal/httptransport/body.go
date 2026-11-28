@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
 )
 
@@ -126,6 +127,19 @@ func (w progressWriter) Write(data []byte) (int, error) {
 	return n, err
 }
 
+var downloadBuffer = sync.Pool{New: func() any {
+	return new([65536]byte)
+}}
+
+func readInline(body io.Reader, length int64) ([]byte, error) {
+	if length >= 0 && length <= maxInline {
+		raw := make([]byte, length)
+		n, err := io.ReadFull(body, raw)
+		return raw[:n], err
+	}
+	return io.ReadAll(io.LimitReader(body, maxInline+1))
+}
+
 func download(path string, body io.Reader, progress *transfer) (int64, string) {
 	if _, err := os.Lstat(path); err == nil {
 		return 0, "file_exists"
@@ -137,7 +151,9 @@ func download(path string, body io.Reader, progress *transfer) (int64, string) {
 		return 0, "file_error"
 	}
 	defer os.Remove(file.Name())
-	n, err := io.Copy(progressWriter{file, progress}, body)
+	buffer := downloadBuffer.Get().(*[65536]byte)
+	n, err := io.CopyBuffer(progressWriter{file, progress}, body, buffer[:])
+	downloadBuffer.Put(buffer)
 	if err != nil {
 		file.Close()
 		return n, "transfer_failed"

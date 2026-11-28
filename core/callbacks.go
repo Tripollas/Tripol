@@ -84,6 +84,12 @@ func callbackTargets(fs []fn, main []stmt) map[string]bool {
 	}
 	block(main)
 	for _, f := range fs {
+		if f.discordEvent != "" {
+			if targets == nil {
+				targets = make(map[string]bool)
+			}
+			targets[f.name] = true
+		}
 		block(f.body)
 	}
 	return targets

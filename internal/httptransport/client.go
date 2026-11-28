@@ -97,7 +97,7 @@ func newSession(cookies bool) *session {
 		MaxResponseHeaderBytes: 64 << 10, ExpectContinueTimeout: time.Second,
 		TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12},
 	}
-	c := &http.Client{Transport: transport}
+	c := &http.Client{Transport: transport, CheckRedirect: denyRedirect}
 	if cookies {
 		jar, _ := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
 		c.Jar = jar
@@ -238,6 +238,16 @@ func (q spec) validate() error {
 	return nil
 }
 
+func denyRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
+func sameOriginRedirect(next *http.Request, via []*http.Request) error {
+	if len(via) >= 10 || origin(next.URL) != origin(via[0].URL) ||
+		(via[0].Method != "GET" && via[0].Method != "HEAD") {
+		return http.ErrUseLastResponse
+	}
+	return nil
+}
+
 func (s *session) send(parent context.Context, q spec, progress *transfer) (out result) {
 	start := time.Now()
 	defer func() {
@@ -282,17 +292,11 @@ func (s *session) send(parent context.Context, q spec, progress *transfer) (out 
 	}
 	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
-	client := *s.client
+	client := s.client
 	if q.Redirect == "same-origin" {
-		client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
-			if len(via) >= 10 || origin(next.URL) != origin(via[0].URL) ||
-				(via[0].Method != "GET" && via[0].Method != "HEAD") {
-				return http.ErrUseLastResponse
-			}
-			return nil
-		}
-	} else {
-		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+		copy := *client
+		copy.CheckRedirect = sameOriginRedirect
+		client = &copy
 	}
 
 	body, contentType, bodyErr := q.requestBody(ctx, progress)
@@ -306,11 +310,11 @@ func (s *session) send(parent context.Context, q spec, progress *transfer) (out 
 	retryableMethod := body == nil && (q.Method == "GET" || q.Method == "HEAD" || q.Method == "OPTIONS")
 	for i := 0; i <= q.Retries; i++ {
 		out.Attempts = i + 1
-		req, err := http.NewRequestWithContext(ctx, q.Method, target.String(), body)
-		if err != nil {
-			out.Error = "invalid_request"
-			return
-		}
+		// q.target and q.validate have checked the URL and method. Pass the
+		// parsed URL through instead of parsing its escaped form a second time.
+		req := (&http.Request{Method: q.Method, URL: target, Host: strings.TrimSuffix(target.Host, ":"),
+			Header: make(http.Header), Body: body, Proto: "HTTP/1.1", ProtoMajor: 1, ProtoMinor: 1}).WithContext(ctx)
+
 		for _, header := range q.Headers {
 			req.Header.Add(header.Name, header.Value)
 		}
@@ -382,7 +386,7 @@ func (s *session) send(parent context.Context, q spec, progress *transfer) (out 
 				out.Error = networkError(ctx, ctx.Err())
 			}
 		} else {
-			raw, err := io.ReadAll(io.LimitReader(bodyReader, maxInline+1))
+			raw, err := readInline(bodyReader, total)
 			out.Bytes = int64(len(raw))
 			progress.bytes.Store(out.Bytes)
 			switch {

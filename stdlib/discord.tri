@@ -396,6 +396,7 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
        }
       }
      }
+     if has_prefix(kind,"\"TRIPOL_HTTP:tr-await-") {discord_await_delivery(event)}
      for i in range(events.size()) {
       name=events.get(i)
       if json.string_equals(kind,name) {

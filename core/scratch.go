@@ -39,6 +39,10 @@ func (c *compiler) scratchBlock(s stmt) {
 	a.store(pending.off)
 	fail, cleanup, done := a.fresh(), a.fresh(), a.fresh()
 	a.installHandler(off, fail)
+	if c.taskSafety {
+		a.rel("task_state", 0x48, 0x8d, 0x15)
+		a.emit(0x48, 0xff, 0x42, 32)
+	}
 	c.scratchScopes = append(c.scratchScopes, len(c.scopes))
 	c.protectedBlock(s.yes)
 	c.scratchScopes = c.scratchScopes[:len(c.scratchScopes)-1]
@@ -47,6 +51,10 @@ func (c *compiler) scratchBlock(s stmt) {
 	a.label(fail)
 	a.store(pending.off)
 	a.label(cleanup)
+	if c.taskSafety {
+		a.rel("task_state", 0x48, 0x8d, 0x15)
+		a.emit(0x48, 0xff, 0x4a, 32)
+	}
 	a.rel("arena_state", 0x48, 0x8d, 0x15)
 	for i := 0; i < 3; i++ {
 		a.load(mark + i*8)

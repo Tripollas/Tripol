@@ -108,3 +108,11 @@ Linux x86-64, AMD EPYC 7763, Go 1.23.12 y perfil TRIPOL `turbo`. Cada muestra ej
 | Distribución CLI Windows sin símbolos | 7.466.496 B | 7.778.816 B |
 
 Los tamaños del CLI corresponden a `CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w" .` para cada plataforma. La medición de consultas se limita al procesamiento local de JSON. Las comparativas con SDK externos y la latencia del Gateway conectado permanecen en la matriz.
+
+## Discord en DIPO HTTP 2 / Discord in DIPO HTTP 2
+
+| Área / Area | Estado / Status | Evidencia / Evidence |
+| --- | --- | --- |
+| Suspensión HTTP en interacciones | Verificada localmente en slash commands, botones, selectores y envíos de formulario. El lanzador puede resolver las peticiones fuera de orden y enviar cada edición a su interacción. | [Fixture de integración](../core/discord_bridge_linux_test.go), [ejemplo multifuncional](../examples/discord_async_dashboard.tri) |
+| Alcance / Scope | Una espera HTTP entre la confirmación inicial y la edición de la respuesta, con texto, embed o Components V2. El estado local ajeno a la respuesta y varias suspensiones requieren la API explícita. | [Guía bilingüe](discord.md#espera-http-en-callbacks--awaiting-http-in-callbacks) |
+| Servidor conectado / Live server | Pendiente de una aplicación y un servidor autorizados en Windows y Linux. | [Pasos de verificación](http.md#validación-del-panel-asíncrono--async-dashboard-validation) |

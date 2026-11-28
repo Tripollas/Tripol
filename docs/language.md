@@ -153,11 +153,11 @@ show apply(twice)
 show apply(func(x) { x+1 })
 ```
 
-An inferred function returns the value of its last expression when it reaches the end. Final `if/else` branches can each yield a value. Explicit `return` remains available. An anonymous function can capture a scalar literal declared with `const`. The compiler copies that value into the function. Mutable captures, runtime values and aggregate captures require explicit arguments. Method overloads use distinct parameter types. The compiler selects one signature from the provided arguments and available defaults. Conflicting evidence requires a type annotation or separate functions.
+An inferred function returns the value of its last expression when it reaches the end. Final `if/else` branches can each yield a value. Explicit `return` remains available. An anonymous function can capture a scalar literal declared with `const`. The compiler copies that value into the function. SIMPLE R3 extends capture to runtime values and arena-owned aggregates, as described below. Method overloads use distinct parameter types. The compiler selects one signature from the provided arguments and available defaults. Conflicting evidence requires a type annotation or separate functions.
 
 TRIPOL infiere una firma por función en todo el proyecto. Las llamadas y los parámetros de callback tipados aportan contexto. En el ejemplo, `apply(twice)` aporta a `twice` la firma requerida por `apply`. El nombre de una función actúa como referencia si ninguna variable local lo oculta. `&twice` sigue siendo válido.
 
-Las funciones con retorno inferido devuelven el valor de la última expresión al llegar al final. Las ramas terminales de un `if/else` pueden aportar un valor cada una. También puedes escribir `return`. Una función anónima puede capturar un literal escalar declarado con `const`. El compilador copia ese valor a la función. Pasa como argumentos explícitos las variables mutables, los valores de ejecución y las estructuras. Las sobrecargas de un método se distinguen por los tipos de sus parámetros. El compilador elige una firma a partir de los argumentos y los valores predeterminados. Si hay conflicto, anota el tipo o escribe funciones separadas.
+Las funciones con retorno inferido devuelven el valor de la última expresión al llegar al final. Las ramas terminales de un `if/else` pueden aportar un valor cada una. También puedes escribir `return`. Una función anónima puede capturar un literal escalar declarado con `const`. El compilador copia ese valor a la función. SIMPLE R3 amplía la captura a valores de ejecución y agregados de la arena del programa, como se explica más adelante. Las sobrecargas de un método se distinguen por los tipos de sus parámetros. El compilador elige una firma a partir de los argumentos y los valores predeterminados. Si hay conflicto, anota el tipo o escribe funciones separadas.
 
 ## SIMPLE R3
 
@@ -185,10 +185,44 @@ Declare an optional value with `T?`. Use `null` for absence and `some(value)` fo
 
 Declara un valor opcional con `T?`. Usa `null` para la ausencia y `some(value)` para un valor presente. Puedes comprobarlo con `.has()`, leerlo con `.unwrap()` o proporcionar un valor alternativo con `.or_else(value)`. La alternativa solo se evalúa si falta el valor. Usa `rows[0][1]` para leer una lista anidada con comprobación de límites.
 
-An anonymous callback takes a snapshot of captured integer, Boolean, decimal and text values when it is created. Later changes to the original variables do not change the snapshot. Callbacks may outlive the function where they were created. Temporary `scratch` memory cannot be assigned to an outer callback. Mutable aggregate capture and general parallel execution of callback bodies remain pending.
+A closure snapshots integers, Booleans, decimals and text at creation. Captured structs and lists retain the original object. Mutations through the original variable and its aliases are visible to the closure. The closure cannot rebind the captured variable. Captured aggregates and escaping callbacks use the program arena. Native tasks and aggregate captures are forbidden in `scratch` because temporary memory is released on exit. Shared mutations run on the cooperative thread, and an explicit wait can allow another task to change the object before the first task resumes.
 
-Un callback anónimo captura el valor de las variables escalares cuando se crea. Los cambios posteriores de las variables originales no cambian la captura. El callback puede sobrevivir a la función en la que se creó. Un bloque `scratch` impide asignarlo a un callback exterior cuando su memoria es temporal. Siguen pendientes las capturas de agregados mutables y la ejecución paralela general de callbacks.
+Un closure captura una copia de enteros, booleanos, decimales y texto al crearse. Las estructuras y listas capturadas conservan la identidad del objeto original. Las mutaciones hechas desde la variable original o sus alias son visibles para el closure. El closure no puede reasignar la variable capturada. Los agregados y callbacks que sobreviven a la función quedan en la arena del programa. Las tareas nativas y las capturas de agregados se rechazan en `scratch` porque su memoria temporal se libera al salir. Las mutaciones compartidas se ejecutan en el hilo cooperativo. Una espera explícita puede permitir que otra tarea modifique el objeto antes de reanudar la primera.
 
 `json.decode(Player, text)` uses defaults for absent fields and validates the types of present fields. Optional fields accept `null`. `json.encode(Player, player)` serializes the fields in declaration order, with exact finite binary64 decimal output. Invalid recognizable fields produce a diagnostic naming the struct and field. Malformed input, overflow and unrepresentable string contents can be reported by the underlying value reader. Cycles fail the serialization depth check.
 
 `json.decode(Player, texto)` usa los valores predeterminados cuando faltan campos y valida los que están presentes. Los opcionales aceptan `null`. `json.encode(Player, player)` serializa los campos en orden de declaración y conserva el valor exacto de los decimales binarios finitos. Una incompatibilidad de tipo identifica la estructura y el campo cuando el lector puede reconocerlo. La serialización limita la profundidad y rechaza los ciclos. [Ejemplo / Example](../examples/simple_r3_polish.tri)
+
+## Async Core R1 / Tareas nativas
+
+```tripol
+async func double(value:int) { value*2 }
+
+first=double(21)
+second=async {
+    value=await first
+    value+1
+}
+show "Procesando..."
+results=await list([first,second])
+show results[0],results[1]
+```
+
+`async { … }` and `async func` create native tasks with a result inferred from the final expression or declared as `->Type` on the function. Declare a handle with `task[Type]`. The runtime starts queued callbacks in submission order on the program thread when `await` or `task_step()` runs. Each callback may await another task. Awaiting a homogeneous list snapshots its members and collects their results in list order. A task failure propagates to the waiting code using the ordinary `try/catch` mechanism.
+
+`async { … }` y `async func` crean tareas nativas con resultado inferido de la última expresión o declarado mediante `->Tipo` en la función. Puedes declarar un identificador con `task[Tipo]`. El runtime inicia los callbacks en orden de envío en el hilo del programa cuando se ejecuta `await` o `task_step()`. Un callback puede esperar otra tarea. Esperar una lista homogénea fija sus integrantes y recoge los resultados en el orden de la lista. Los fallos se propagan mediante `try/catch`.
+
+| API | English | Español |
+| --- | --- | --- |
+| `task_step()` | Advances the FIFO queue by one record. Returns false if it is empty. | Avanza un registro de la cola FIFO. Devuelve false si está vacía. |
+| `task_limit(n)` | Sets a limit of 1–256 queued and running tasks. Default 64. Returns false for invalid values. | Fija un límite de 1 a 256 tareas entre encoladas y en ejecución. El valor inicial es 64. Devuelve false para valores inválidos. |
+| `job.await()` | Waits for the cached result or raises the task error. Equivalent to `await job`. | Espera el resultado guardado o propaga el error. Equivale a `await job`. |
+| `job.ready()` | Tests whether the task has completed, failed or been canceled. | Comprueba si la tarea terminó, falló o fue cancelada. |
+| `job.cancel()` | Cancels a queued task. Returns false after execution starts. | Cancela una tarea en cola. Devuelve false si ya empezó. |
+| `job.timeout(ms)` | Sets a deadline on a queued task for 1–86,400,000 ms. An elapsed deadline prevents dispatch or discards a successful result. A CPU-bound callback runs to completion. | Fija un plazo de 1 a 86.400.000 ms en una tarea en cola. Un plazo vencido impide su inicio o descarta el resultado exitoso. Un callback intensivo en CPU continúa hasta terminar. |
+
+Task errors 122–127 mean cyclic or stalled wait, unsafe use inside `scratch`, full queue, cancellation, elapsed deadline and excessive scheduler nesting. Task handles and results remain in the process arena. The runtime cooperates on one thread, so a long calculation or an HTTP wait from an ordinary task holds up that thread. The HTTP launcher has its own concurrent I/O workers. General parallel workers and automatic collection of completed task records are pending. Native task scheduling is available for Linux and Windows x86-64. WebAssembly supports synchronous aggregate closures.
+
+Los errores 122–127 corresponden a espera cíclica o bloqueada, uso no seguro en `scratch`, cola llena, cancelación, plazo vencido y anidamiento excesivo del planificador. Los identificadores y resultados permanecen en la arena del proceso. El runtime coopera en un hilo, por lo que un cálculo largo o una espera HTTP dentro de una tarea ordinaria detiene ese hilo. El lanzador HTTP tiene sus propios trabajadores de E/S concurrente. Quedan pendientes los trabajadores paralelos para tareas generales y la recuperación automática de registros terminados. La planificación de tareas nativas está disponible en Linux y Windows x86-64. WebAssembly admite closures síncronos con agregados.
+
+[Ejemplo nativo / Native example](../examples/async_native.tri)

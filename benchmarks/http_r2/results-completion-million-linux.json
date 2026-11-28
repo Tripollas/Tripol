@@ -1,0 +1,23 @@
+{
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "mode": "concurrent",
+  "runs": 1,
+  "count": 1000000,
+  "width": 4,
+  "bytes": 512,
+  "results": {
+    "TRIPOL": {
+      "startup_ms": 4.236,
+      "idle_rss_kib": 8444,
+      "peak_rss_kib": 17816,
+      "cpu_ms_with_startup": 183980.0,
+      "batch_ms_per_request": 0.242,
+      "requests_per_second": 4138.336,
+      "bytes_per_second": 2118828.279,
+      "p50_ms": 0.768,
+      "p95_ms": 1.404,
+      "p99_ms": 4.789,
+      "connections": 4
+    }
+  }
+}

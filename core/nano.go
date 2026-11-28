@@ -202,6 +202,7 @@ func reachable(fs []fn, ss []stmt) map[string]bool {
 		}
 	}
 	visit(ss)
+	for _,f:=range fs {if f.discordEvent!="" {walkFunction(f.name)}}
 	return live
 }
 func (c *compiler) alloc(typ string, mut bool) variable {

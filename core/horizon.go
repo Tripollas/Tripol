@@ -8,6 +8,9 @@ import (
 // Horizon records are typed references to arena-resident sequences of 8-byte slots.
 func (c *compiler) isRecord(t string) bool { f, ok := c.fs[t]; return ok && f.record }
 func (c *compiler) validType(t string) bool {
+	if result := taskResult(t); result != "" {
+		return result == "void" || c.validType(result)
+	}
 	if inner := optionalElement(t); inner != "" {
 		return c.validType(inner)
 	}

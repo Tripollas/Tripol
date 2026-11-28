@@ -32,7 +32,7 @@ type simpleResolver struct {
 }
 
 func resolveSimpleProgram(fs []fn, main []stmt) []fn {
-	fs = lowerJSONDecoders(fs, main)
+	fs = lowerDiscordAwait(lowerJSONDecoders(fs, main), main)
 	r := simpleResolver{
 		functions: make(map[string]*fn, len(fs)),
 		overloads: make(map[string][]*fn),
@@ -143,8 +143,17 @@ func resolveSimpleProgram(fs []fn, main []stmt) []fn {
 	r.walkProgram(fs, main, standardBodies)
 	for i := range fs {
 		f := &fs[i]
-		if len(r.capturedValues[f.name]) != 0 {
+		if captured := r.capturedValues[f.name]; len(captured) != 0 {
 			f.args = append([]param{{closureEnvironment, "int"}}, f.args...)
+			var aliases []stmt
+			for slot, value := range captured {
+				if !scalarCapture(value.typ) {
+					f.aggregateCapture = true
+					aliases = append(aliases, stmt{op: "decl", name: value.name, typ: value.typ, mut: true,
+						e: &expr{op: "capture", s: value.typ, n: int64(slot), line: f.line}, line: f.line})
+				}
+			}
+			f.body = append(aliases, f.body...)
 		}
 	}
 	return fs
@@ -250,7 +259,7 @@ func (r *simpleResolver) failure(scope simpleScope, e *expr, message string) {
 		d.Hint = "Compare the argument types with the available method signatures."
 	} else if strings.Contains(message, "capture") {
 		d.Code = "TP1012"
-		d.Hint = "Capture a scalar value by snapshot, or pass an aggregate through an argument."
+		d.Hint = "Capture a scalar value or an arena-owned aggregate. Reassign a local variable instead of a captured name."
 	} else if strings.HasPrefix(message, "Callback ") {
 		d.Code = "TP1013"
 		d.Hint = "The callback must have the number of parameters in the expected function signature."
@@ -310,6 +319,9 @@ func (r *simpleResolver) block(body []stmt, scope simpleScope) {
 			want = "bool"
 		case "for", "throw":
 			want = "int"
+		}
+		if s.op == "indexassign" {
+			r.binding(&expr{op: "var", s: s.name, line: s.line, col: 1}, s.name, "", scope)
 		}
 		typ := r.expression(s.e, want, scope)
 		r.expression(s.bound, "", scope)
@@ -374,7 +386,7 @@ func (r *simpleResolver) parameter(f *fn, i int, typ string, scope simpleScope, 
 }
 
 func (r *simpleResolver) captureError(scope simpleScope, e *expr, name string) {
-	r.failure(scope, e, fmt.Sprintf("Anonymous callback cannot capture %q by mutation or as an aggregate. Use a scalar snapshot or pass the value through the callback context.", name))
+	r.failure(scope, e, fmt.Sprintf("Anonymous callback cannot capture %q through rebinding or temporary storage. Use an arena-owned value or pass it as an argument.", name))
 }
 
 func (r *simpleResolver) binding(e *expr, name, want string, scope simpleScope) (string, bool) {
@@ -396,11 +408,11 @@ func (r *simpleResolver) binding(e *expr, name, want string, scope simpleScope) 
 		if b.typ == "" && !r.final {
 			return "", true
 		}
-		if !scalarCapture(b.typ) {
+		if !r.captureValue(b.typ) {
 			r.captureError(scope, e, name)
 		}
 		slot := r.captureSlot(scope.function.name, name, b.typ)
-		if r.final && e.op == "var" {
+		if r.final && e.op == "var" && scalarCapture(b.typ) {
 			*e = expr{op: "capture", s: b.typ, n: int64(slot), line: e.line, col: e.col}
 		}
 		return b.typ, true
@@ -568,6 +580,9 @@ func (r *simpleResolver) expression(e *expr, want string, scope simpleScope) str
 		return r.call(e, want, scope)
 	case "method":
 		receiver := r.expression(e.args[0], "", scope)
+		if result := taskResult(receiver); result != "" {
+			return r.taskMethod(result, e.s, e.args[1:], scope)
+		}
 		if element := optionalElement(receiver); element != "" {
 			return r.optionalMethod(element, e.s, e.args[1:], scope)
 		}
@@ -616,6 +631,9 @@ func (r *simpleResolver) call(e *expr, want string, scope simpleScope) string {
 	name := strings.TrimPrefix(e.s, "@builtin:")
 	if receiver, member, ok := strings.Cut(name, "."); ok {
 		if typ, found := r.binding(e, receiver, "", scope); found {
+			if result := taskResult(typ); result != "" {
+				return r.taskMethod(result, member, e.args, scope)
+			}
 			if element := optionalElement(typ); element != "" {
 				return r.optionalMethod(element, member, e.args, scope)
 			}
@@ -680,7 +698,7 @@ func (r *simpleResolver) call(e *expr, want string, scope simpleScope) string {
 		return "string"
 	case "len", "abs", "min", "max", "input_int", "parse_int", "sum", "@array_len", "byte_at", "monotonic_ms", "monotonic_ns":
 		return "int"
-	case "has_prefix", "has_suffix":
+	case "has_prefix", "has_suffix", "task_step", "task_limit":
 		return "bool"
 	case "float", "sqrt":
 		return "float"

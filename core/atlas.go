@@ -65,6 +65,9 @@ func (l *stdLoader) qualify(name string, fs []fn) {
 	}
 	var qualifyType func(string) string
 	qualifyType = func(typ string) string {
+		if result := taskResult(typ); result != "" {
+			return "task[" + qualifyType(result) + "]"
+		}
 		if element := optionalElement(typ); element != "" {
 			return optionalType(qualifyType(element))
 		}
@@ -103,7 +106,7 @@ func (l *stdLoader) qualify(name string, fs []fn) {
 				e.s = "@builtin:" + e.s
 			}
 		}
-		if e.op == "function-ref" {
+		if e.op == "function-ref" || e.op == "async" {
 			if qualified, ok := names[e.s]; ok {
 				e.s = qualified
 			}

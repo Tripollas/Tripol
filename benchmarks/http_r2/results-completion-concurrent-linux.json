@@ -1,0 +1,101 @@
+{
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "mode": "concurrent",
+  "runs": 7,
+  "count": 400,
+  "width": 4,
+  "bytes": 512,
+  "results": {
+    "TRIPOL": {
+      "startup_ms": 3.747,
+      "idle_rss_kib": 8572,
+      "peak_rss_kib": 13576,
+      "cpu_ms_with_startup": 70.0,
+      "batch_ms_per_request": 0.205,
+      "requests_per_second": 4888.561,
+      "bytes_per_second": 2502943.28,
+      "p50_ms": 0.774,
+      "p95_ms": 1.039,
+      "p99_ms": 1.822,
+      "connections": 4
+    },
+    "Requests": {
+      "startup_ms": 123.672,
+      "idle_rss_kib": 21248,
+      "peak_rss_kib": 21768,
+      "cpu_ms_with_startup": 390.0,
+      "batch_ms_per_request": 0.694,
+      "requests_per_second": 1440.501,
+      "bytes_per_second": 737536.456,
+      "p50_ms": 2.586,
+      "p95_ms": 3.101,
+      "p99_ms": 4.093,
+      "connections": 4
+    },
+    "HTTPX": {
+      "startup_ms": 114.401,
+      "idle_rss_kib": 22712,
+      "peak_rss_kib": 23656,
+      "cpu_ms_with_startup": 390.0,
+      "batch_ms_per_request": 0.663,
+      "requests_per_second": 1507.366,
+      "bytes_per_second": 771771.301,
+      "p50_ms": 2.516,
+      "p95_ms": 3.238,
+      "p99_ms": 4.861,
+      "connections": 4
+    },
+    "Fetch": {
+      "startup_ms": 35.589,
+      "idle_rss_kib": 28520,
+      "peak_rss_kib": 73112,
+      "cpu_ms_with_startup": 390.0,
+      "batch_ms_per_request": 0.639,
+      "requests_per_second": 1566.03,
+      "bytes_per_second": 801807.296,
+      "p50_ms": 1.616,
+      "p95_ms": 4.755,
+      "p99_ms": 10.459,
+      "connections": 8
+    },
+    "Reqwest": {
+      "startup_ms": 1.947,
+      "idle_rss_kib": 2840,
+      "peak_rss_kib": 3340,
+      "cpu_ms_with_startup": 10.0,
+      "batch_ms_per_request": 0.118,
+      "requests_per_second": 8493.074,
+      "bytes_per_second": 4348453.836,
+      "p50_ms": 0.436,
+      "p95_ms": 0.571,
+      "p99_ms": 0.776,
+      "connections": 4
+    },
+    "Go": {
+      "startup_ms": 2.568,
+      "idle_rss_kib": 5156,
+      "peak_rss_kib": 8860,
+      "cpu_ms_with_startup": 40.0,
+      "batch_ms_per_request": 0.173,
+      "requests_per_second": 5778.655,
+      "bytes_per_second": 2958671.22,
+      "p50_ms": 0.65,
+      "p95_ms": 0.877,
+      "p99_ms": 0.952,
+      "connections": 4
+    },
+    "TRIPOL reference": {
+      "startup_ms": 3.724,
+      "idle_rss_kib": 8612,
+      "peak_rss_kib": 13660,
+      "cpu_ms_with_startup": 70.0,
+      "batch_ms_per_request": 0.222,
+      "requests_per_second": 4494.838,
+      "bytes_per_second": 2301357.3,
+      "p50_ms": 0.868,
+      "p95_ms": 1.152,
+      "p99_ms": 1.505,
+      "connections": 4
+    }
+  }
+}

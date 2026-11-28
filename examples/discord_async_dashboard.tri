@@ -1,0 +1,59 @@
+import tripol.discord
+import tripol.http
+
+func dashboard(status:int)->discord.Components {
+    panel=discord.components()
+    panel.text("# Panel de TRIPOL")
+    panel.text("Estado HTTP: "+text(status))
+    panel.button("Actualizar","dash-refresh","primary")
+    panel.button("Abrir formulario","dash-form","secondary")
+    menu=discord.select("dash-provider")
+    menu.placeholder("Selecciona una consulta")
+    menu.option("Página de ejemplo","example")
+    menu.option("httpbin","httpbin")
+    panel.select(menu)
+    return panel
+}
+
+bot=discord.bot()
+
+bot.slash("panel","Abre el panel interactivo",func(ctx) {
+    ctx.reply(dashboard(200),true)
+})
+
+bot.slash("estado","Comprueba una página",func(ctx) {
+    ctx.respond(ctx.defer(true))
+    response=await http.get("https://example.com")
+    ctx.edit_reply("Estado: "+text(response.status))
+})
+
+bot.on_button("dash-refresh",func(ctx) {
+    ctx.respond(ctx.ack())
+    response=await http.get("https://example.com")
+    ctx.edit_reply(dashboard(response.status))
+})
+
+bot.on_select("dash-provider",func(ctx) {
+    choices=ctx.values()
+    url="https://example.com"
+    if choices.size()>0 and choices[0]=="httpbin" {url="https://httpbin.org/status/200"}
+    request=http.request("GET",url)
+    request.timeout(5000)
+    ctx.respond(ctx.defer(true))
+    response=await request.send()
+    ctx.edit_reply("Consulta completada con estado "+text(response.status))
+})
+
+bot.on_button("dash-form",func(ctx) {
+    form=discord.modal("dash-notes","Prueba de formulario")
+    form.text("notes","Notas",2,true,1,250)
+    ctx.open_modal(form)
+})
+
+bot.on_modal("dash-notes",func(ctx) {
+    ctx.respond(ctx.defer(true))
+    response=await http.get("https://example.com")
+    ctx.edit_reply("Formulario recibido. Estado del servicio: "+text(response.status))
+})
+
+bot.start()

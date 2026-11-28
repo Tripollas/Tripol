@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"tripol/internal/discordtransport"
 )
@@ -521,5 +522,109 @@ func TestLinuxDiscordModerationTemplateEnforcesOperator(t *testing.T) {
 	const want = `{"interaction":"54","guild":"321","moderator":"22","target":"45","reason":"Prueba de advertencia"}` + "\n"
 	if err != nil || string(warnings) != want {
 		t.Fatalf("warnings %q, error %v", warnings, err)
+	}
+}
+
+func TestLinuxDiscordAwaitYieldsUntilHTTPCompletion(t *testing.T) {
+	if runtime.GOARCH != "amd64" {
+		t.Skip("requires native x86-64")
+	}
+	const source = `import tripol.discord
+import tripol.http
+bot=discord.bot()
+bot.slash("estado","Consulta una página",func(ctx){
+    ctx.respond(ctx.defer(true))
+    response=await http.get("https://example.com/")
+    ctx.edit_reply("Estado: "+text(response.status))
+})
+bot.on_button("refresh",func(ctx){
+    ctx.respond(ctx.ack())
+    response=await http.get("https://example.com/result")
+    panel=discord.components()
+    panel.text("Actualizado: "+text(response.status))
+    ctx.edit_reply(panel)
+})
+bot.on_select("provider",func(ctx){
+    url="https://example.com/"+ctx.values()[0]
+    request=http.request("GET",url)
+    request.timeout(5000)
+    ctx.respond(ctx.defer(true))
+    response=await request.send()
+    ctx.edit_reply("Selector: "+text(response.status))
+})
+bot.on_modal("notes",func(ctx){
+    ctx.respond(ctx.defer(true))
+    response=await http.get("https://example.com/notes")
+    ctx.edit_reply("Formulario: "+text(response.status))
+})
+bot.start()
+`
+	fs, main := parse(source)
+	var stages []string
+	for _, f := range fs {
+		if f.discordEvent != "" {
+			stages = append(stages, "TRIPOL_HTTP:"+f.discordEvent)
+		}
+	}
+	if len(stages) != 4 {
+		t.Fatalf("expected four generated continuations: %v", stages)
+	}
+	program := filepath.Join(t.TempDir(), "async-bot")
+	if err := os.WriteFile(program, compileParsed(fs, main, "linux", "turbo"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	compileParsed(fs, main, "windows", "turbo")
+	t.Setenv("DISCORD_TOKEN", "fixture-token")
+	event := func(name string, receipt, status int) string {
+		return fmt.Sprintf(`{"op":0,"t":%q,"d":{"receipt":%d,"result":{"status":%d}}}`, name, receipt, status)
+	}
+	steps := []bridgeStep{
+		{discordtransport.OpREST, "/api/v10/oauth2/applications/@me", "fixture-token", "", `{"id":"890"}`},
+		{discordtransport.OpREST, "/api/v10/applications/890/commands", "fixture-token", "", `[]`},
+		{discordtransport.OpREST, "/api/v10/applications/890/commands", "fixture-token", `"name":"estado"`, `{"id":"922"}`},
+		{discordtransport.OpStart, "", "", `"intents":1,`, "1"},
+		{discordtransport.OpPoll, "", "", "", `{"op":0,"t":"READY","s":1,"d":{}}`},
+		{discordtransport.OpPoll, "", "", "", `{"op":0,"t":"INTERACTION_CREATE","s":2,"d":{"type":2,"id":"710","application_id":"890","token":"first-fixture","data":{"type":1,"name":"estado"}}}`},
+		{discordtransport.OpInteraction, "/api/v10/interactions/710/first-fixture/callback", "", `"type":5`, `{}`},
+		{discordtransport.OpHTTP, "startget", "", "https://example.com/", "1"},
+		{discordtransport.OpHTTP, "route", "", strings.TrimPrefix(stages[0], "TRIPOL_HTTP:"), "1"},
+		{discordtransport.OpPoll, "", "", "", `{"op":0,"t":"INTERACTION_CREATE","s":3,"d":{"type":3,"id":"711","application_id":"890","token":"second-fixture","message":{"id":"800"},"data":{"component_type":2,"custom_id":"refresh"}}}`},
+		{discordtransport.OpInteraction, "/api/v10/interactions/711/second-fixture/callback", "", `"type":6`, `{}`},
+		{discordtransport.OpHTTP, "startget", "", "https://example.com/result", "2"},
+		{discordtransport.OpHTTP, "route", "", strings.TrimPrefix(stages[1], "TRIPOL_HTTP:"), "1"},
+		{discordtransport.OpPoll, "", "", "", event(stages[1], 2, 202)},
+		{discordtransport.OpHTTP, "queue", "", `"content":"Actualizado: 202"`, "1"},
+		{discordtransport.OpPoll, "", "", "", event(stages[0], 1, 200)},
+		{discordtransport.OpHTTP, "queue", "", `"content":"Estado: 200"`, "1"},
+		{discordtransport.OpPoll, "", "", "", `{"op":0,"t":"INTERACTION_CREATE","s":4,"d":{"type":3,"id":"712","application_id":"890","token":"select-fixture","data":{"component_type":3,"custom_id":"provider","values":["selected"]}}}`},
+		{discordtransport.OpInteraction, "/api/v10/interactions/712/select-fixture/callback", "", `"type":5`, `{}`},
+		{discordtransport.OpHTTP, "start", "", "https://example.com/selected", "3"},
+		{discordtransport.OpHTTP, "route", "", strings.TrimPrefix(stages[2], "TRIPOL_HTTP:"), "1"},
+		{discordtransport.OpPoll, "", "", "", `{"op":0,"t":"INTERACTION_CREATE","s":5,"d":{"type":5,"id":"713","application_id":"890","token":"modal-fixture","data":{"custom_id":"notes","components":[]}}}`},
+		{discordtransport.OpInteraction, "/api/v10/interactions/713/modal-fixture/callback", "", `"type":5`, `{}`},
+		{discordtransport.OpHTTP, "startget", "", "https://example.com/notes", "4"},
+		{discordtransport.OpHTTP, "route", "", strings.TrimPrefix(stages[3], "TRIPOL_HTTP:"), "1"},
+		{discordtransport.OpPoll, "", "", "", event(stages[3], 4, 204)},
+		{discordtransport.OpHTTP, "queue", "", `"content":"Formulario: 204"`, "1"},
+		{discordtransport.OpPoll, "", "", "", event(stages[2], 3, 201)},
+		{discordtransport.OpHTTP, "queue", "", `"content":"Selector: 201"`, "1"},
+		{discordtransport.OpPoll, "", "", "", "!"},
+		{discordtransport.OpClose, "", "", "", "1"},
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, program)
+	var output bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &output, &output
+	fixture := make(chan error, 1)
+	if err := runDiscordPipes(cmd, func(_ context.Context, in, out *os.File) error {
+		err := serveBridgeFixture(in, out, steps)
+		fixture <- err
+		return err
+	}, nil); err != nil {
+		t.Fatalf("async bot: %v (%s)", err, output.String())
+	}
+	if err := <-fixture; err != nil {
+		t.Fatal(err)
 	}
 }

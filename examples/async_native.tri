@@ -1,0 +1,20 @@
+struct Counter {
+    value:int
+}
+
+async func process(counter:Counter, step:int) {
+    counter.value=counter.value+step
+    counter.value
+}
+
+counter=Counter(10)
+first=process(counter,2)
+second=async {
+    value=await first
+    value*2
+}
+
+show "Procesando..."
+jobs=list([first,second])
+results=await jobs
+show results[0],results[1],counter.value

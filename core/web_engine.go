@@ -69,6 +69,8 @@ func (e *webEmitter) expression(x *expr)string{
  case "capture":
   env,ok:=e.get(closureEnvironment);if !ok{webReject("capture requires a closure")}
   e.val(11,env.index,e.constant(x.n+1),e.constant(0));return x.s
+ case "local-task","task-await","task-group":
+  webReject("the cooperative task scheduler requires a native target")
  case "closure":
   return e.webClosure(x)
  case "function-ref":
