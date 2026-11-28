@@ -1,10 +1,10 @@
 {
   "modules": 64,
-  "functions": 467,
-  "methods": 254,
+  "functions": 489,
+  "methods": 284,
   "summary": {
-    "native compiled": 721,
-    "web executed": 539,
+    "native compiled": 773,
+    "web executed": 591,
     "web native-only": 182
   },
   "rows": [
@@ -247,6 +247,72 @@
       "native": "compiled",
       "web": "executed",
       "output": "2\n"
+    },
+    {
+      "name": "datetime.valid_time",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "datetime.valid_offset",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "datetime.create",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T00:00:00Z\n"
+    },
+    {
+      "name": "datetime.from_ordinal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0001-01-01T00:00:00Z\n"
+    },
+    {
+      "name": "datetime.from_unix",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1969-12-31T19:00:00-05:00\n"
+    },
+    {
+      "name": "datetime.parse",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T00:00:00Z\n"
+    },
+    {
+      "name": "datetime.timezone_offset",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-300\n"
+    },
+    {
+      "name": "datetime.now",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-300\n"
+    },
+    {
+      "name": "datetime.today",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0 0 0\n"
+    },
+    {
+      "name": "datetime.utc",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "datetime.unix",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
     },
     {
       "name": "errors.is_int",
@@ -1433,7 +1499,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "3452\n"
+      "output": "5060\n"
     },
     {
       "name": "time.elapsed",
@@ -1456,10 +1522,76 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "3487883088\n"
+      "output": "5095591786\n"
     },
     {
       "name": "time.elapsed_ns",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "time.to_ms",
+      "native": "compiled",
+      "web": "executed",
+      "output": "120000\n"
+    },
+    {
+      "name": "time.minutes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "time.hours",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "time.days",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "time.convert",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.500000\n"
+    },
+    {
+      "name": "time.format",
+      "native": "compiled",
+      "web": "executed",
+      "output": "01:01:01\n1h 1m 1s\n"
+    },
+    {
+      "name": "time.deadline",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "time.remaining",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "time.expired",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "time.timer",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "time.countdown",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
@@ -2639,7 +2771,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n21273\n"
+      "output": "4950\n37149\n"
     },
     {
       "name": "simd.equal",
@@ -2732,6 +2864,126 @@
   ],
   "methodRows": [
     {
+      "name": "datetime.DateTime.to_unix",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "datetime.DateTime.format",
+      "native": "compiled",
+      "web": "executed",
+      "output": "29/02/2024\n"
+    },
+    {
+      "name": "datetime.DateTime.iso",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T12:00:00Z\n"
+    },
+    {
+      "name": "datetime.DateTime.weekday",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4\n"
+    },
+    {
+      "name": "datetime.DateTime.day_of_year",
+      "native": "compiled",
+      "web": "executed",
+      "output": "60\n"
+    },
+    {
+      "name": "datetime.DateTime.is_weekend",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false\n"
+    },
+    {
+      "name": "datetime.DateTime.is_leap_year",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "datetime.DateTime.add_days",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-03-01T12:00:00Z\n"
+    },
+    {
+      "name": "datetime.DateTime.add_months",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-03-29T12:00:00Z\n"
+    },
+    {
+      "name": "datetime.DateTime.add_years",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2025-02-28T12:00:00Z\n"
+    },
+    {
+      "name": "datetime.DateTime.add_seconds",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T12:00:01Z\n"
+    },
+    {
+      "name": "datetime.DateTime.add_minutes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T12:01:00Z\n"
+    },
+    {
+      "name": "datetime.DateTime.add_hours",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T13:00:00Z\n"
+    },
+    {
+      "name": "datetime.DateTime.diff_days",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "datetime.DateTime.diff_seconds",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "datetime.DateTime.compare",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-1\n"
+    },
+    {
+      "name": "datetime.DateTime.start_of_month",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-01T00:00:00Z\n"
+    },
+    {
+      "name": "datetime.DateTime.end_of_month",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T23:59:59Z\n"
+    },
+    {
+      "name": "datetime.DateTime.with_offset",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T07:00:00-05:00\n"
+    },
+    {
+      "name": "datetime.DateTime.in_zone",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2024-02-29T07:00:00-05:00\n"
+    },
+    {
       "name": "json.Object.set",
       "native": "compiled",
       "web": "executed",
@@ -2748,6 +3000,66 @@
       "native": "compiled",
       "web": "executed",
       "output": "{\"n\":42}\n"
+    },
+    {
+      "name": "time.Timer.elapsed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "time.Timer.seconds",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "time.Timer.running",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "time.Timer.pause",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true false\n"
+    },
+    {
+      "name": "time.Timer.resume",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true false\n"
+    },
+    {
+      "name": "time.Timer.reset",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true true\n"
+    },
+    {
+      "name": "time.Countdown.remaining",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "time.Countdown.finished",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "time.Countdown.elapsed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "time.Countdown.reset",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true true\n"
     },
     {
       "name": "discord.Bot.prefix",
