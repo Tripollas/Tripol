@@ -137,7 +137,7 @@ A free, experimental programming language that turns readable code directly into
 
 ## AI-ready reference / Referencia para IA
 
-[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 489 functions and 284 methods (773 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
+[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 530 functions and 284 methods (814 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
 
 ## Why TRIPOL?
 
@@ -1774,7 +1774,7 @@ Crea un hilo con `channel.thread(name)` o `channel.thread_from(message_id, name)
 
 # Complete standard library reference / Biblioteca estándar completa
 
-Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 489 functions and 284 object methods (773 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
+Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 530 functions and 284 object methods (814 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
 
 Module index: `arrays` (8), `cli` (5), `collections` (6), `console` (3), `convert` (8), `csv` (3), `datetime` (7), `errors` (7), `files` (5), `math` (12), `path` (6), `random` (3), `search` (4), `sort` (4), `text` (9), `validate` (6), `animation` (6), `buffer` (8), `camera` (4), `canvas` (10), `colors` (8), `dictionary` (8), `geometry` (6), `heap` (6), `image` (6), `io` (2), `json` (17), `matrix` (6), `particles` (6), `physics` (5), `queue` (7), `regex` (2), `sequences` (4), `sprite` (6), `stack` (7), `stats` (6), `stream` (6), `testing` (4), `time` (6), `utf8` (5), `vector` (7), `atomic` (4), `audio` (6), `binary` (8), `bits` (6), `bitset` (6), `checksum` (3), `compression` (3), `crypto` (3), `discord` (98 functions + 196 methods), `encoding` (4), `env` (1), `events` (14), `game` (7), `http` (3), `https` (1), `memory` (4), `network` (3), `process` (3), `profiler` (2), `simd` (1), `system` (5), `thread` (3), `ui` (7).
 
@@ -4514,7 +4514,7 @@ true
 
 ---
 
-## tripol.text — 9 functions
+## tripol.text — 50 functions (BIBLER development)
 
 Import: `import tripol.text`
 
@@ -4719,6 +4719,913 @@ Documented expected output:
 ```text
 true
 ```
+
+### text.length
+
+`func text.length(s:string)->int`
+
+EN: Count Unicode scalar values
+
+ES: Cuenta valores escalares Unicode
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.length("aé😀")
+```
+
+Documented expected output:
+
+```text
+3
+```
+
+### text.valid_utf8
+
+`func text.valid_utf8(s:string)->bool`
+
+EN: Validate UTF-8
+
+ES: Valida UTF-8
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.valid_utf8("España")
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### text.last_index_of
+
+`func text.last_index_of(s:string,needle:string)->int`
+
+EN: Find the last byte index
+
+ES: Busca el último índice por bytes
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.last_index_of("ababa","ba")
+```
+
+Documented expected output:
+
+```text
+3
+```
+
+### text.count
+
+`func text.count(s:string,needle:string)->int`
+
+EN: Count non-overlapping matches
+
+ES: Cuenta coincidencias no solapadas
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.count("aaaa","aa")
+```
+
+Documented expected output:
+
+```text
+2
+```
+
+### text.replace
+
+`func text.replace(s:string,needle:string,value:string)->string`
+
+EN: Replace all matches
+
+ES: Reemplaza todas las coincidencias
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.replace("a-b-a","a","x")
+```
+
+Documented expected output:
+
+```text
+x-b-x
+```
+
+### text.replace_first
+
+`func text.replace_first(s:string,needle:string,value:string)->string`
+
+EN: Replace first match
+
+ES: Reemplaza la primera coincidencia
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.replace_first("aba","a","x")
+```
+
+Documented expected output:
+
+```text
+xba
+```
+
+### text.replace_last
+
+`func text.replace_last(s:string,needle:string,value:string)->string`
+
+EN: Replace last match
+
+ES: Reemplaza la última coincidencia
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.replace_last("aba","a","x")
+```
+
+Documented expected output:
+
+```text
+abx
+```
+
+### text.remove
+
+`func text.remove(s:string,needle:string)->string`
+
+EN: Remove all matches
+
+ES: Elimina todas las coincidencias
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.remove("a-b","-")
+```
+
+Documented expected output:
+
+```text
+ab
+```
+
+### text.insert
+
+`func text.insert(s:string,index:int,value:string)->string`
+
+EN: Insert at a byte boundary
+
+ES: Inserta en un límite de bytes
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.insert("ab",1,"X")
+```
+
+Documented expected output:
+
+```text
+aXb
+```
+
+### text.before
+
+`func text.before(s:string,delimiter:string)->string`
+
+EN: Text before delimiter
+
+ES: Texto antes del delimitador
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.before("a:b",":")
+```
+
+Documented expected output:
+
+```text
+a
+```
+
+### text.after
+
+`func text.after(s:string,delimiter:string)->string`
+
+EN: Text after delimiter
+
+ES: Texto después del delimitador
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.after("a:b",":")
+```
+
+Documented expected output:
+
+```text
+b
+```
+
+### text.between
+
+`func text.between(s:string,left:string,right:string)->string`
+
+EN: Text between delimiters
+
+ES: Texto entre delimitadores
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.between("[ok]","[","]")
+```
+
+Documented expected output:
+
+```text
+ok
+```
+
+### text.trim_start
+
+`func text.trim_start(s:string)->string`
+
+EN: Trim leading whitespace
+
+ES: Elimina espacios iniciales
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.trim_start("  hola")
+```
+
+Documented expected output:
+
+```text
+hola
+```
+
+### text.trim_end
+
+`func text.trim_end(s:string)->string`
+
+EN: Trim trailing whitespace
+
+ES: Elimina espacios finales
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.trim_end("hola  ")
+```
+
+Documented expected output:
+
+```text
+hola
+```
+
+### text.trim
+
+`func text.trim(s:string)->string`
+
+EN: Trim both ends
+
+ES: Elimina espacios exteriores
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.trim("  hola  ")
+```
+
+Documented expected output:
+
+```text
+hola
+```
+
+### text.is_blank
+
+`func text.is_blank(s:string)->bool`
+
+EN: Check blank or empty text
+
+ES: Comprueba texto vacío o en blanco
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.is_blank("  ")
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### text.reverse
+
+`func text.reverse(s:string)->string`
+
+EN: Reverse Unicode scalars
+
+ES: Invierte valores escalares Unicode
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.reverse("aé😀")
+```
+
+Documented expected output:
+
+```text
+😀éa
+```
+
+### text.repeat_text
+
+`func text.repeat_text(s:string,times:int)->string`
+
+EN: Repeat a string
+
+ES: Repite una cadena
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.repeat_text("ab",3)
+```
+
+Documented expected output:
+
+```text
+ababab
+```
+
+### text.split
+
+`func text.split(s:string,delimiter:string)->string_list`
+
+EN: Split into a string list
+
+ES: Separa en una lista de textos
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+parts=text.split("a,b",",")
+show len(parts),parts[0],parts[1]
+```
+
+Documented expected output:
+
+```text
+2 a b
+```
+
+### text.join
+
+`func text.join(items:string_list,delimiter="")->string`
+
+EN: Join a string list
+
+ES: Une una lista de textos
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+parts=text.split("a,b",",")
+show text.join(parts,"-")
+```
+
+Documented expected output:
+
+```text
+a-b
+```
+
+### text.words
+
+`func text.words(s:string)->string_list`
+
+EN: Split on whitespace
+
+ES: Separa palabras por espacios
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+parts=text.words("  uno dos ")
+show len(parts),parts[0],parts[1]
+```
+
+Documented expected output:
+
+```text
+2 uno dos
+```
+
+### text.lines
+
+`func text.lines(s:string)->string_list`
+
+EN: Split CR/LF/CRLF lines
+
+ES: Separa líneas CR/LF/CRLF
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+parts=text.lines("a\nb")
+show len(parts),parts[0],parts[1]
+```
+
+Documented expected output:
+
+```text
+2 a b
+```
+
+### text.word_count
+
+`func text.word_count(s:string)->int`
+
+EN: Count whitespace-separated words
+
+ES: Cuenta palabras separadas por espacios
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.word_count("uno dos")
+```
+
+Documented expected output:
+
+```text
+2
+```
+
+### text.line_count
+
+`func text.line_count(s:string)->int`
+
+EN: Count lines
+
+ES: Cuenta líneas
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.line_count("a\nb")
+```
+
+Documented expected output:
+
+```text
+2
+```
+
+### text.normalize_spaces
+
+`func text.normalize_spaces(s:string)->string`
+
+EN: Collapse whitespace
+
+ES: Normaliza espacios
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.normalize_spaces("  a  b " )
+```
+
+Documented expected output:
+
+```text
+a b
+```
+
+### text.truncate
+
+`func text.truncate(s:string,width:int)->string`
+
+EN: Keep at most N Unicode scalars
+
+ES: Conserva como máximo N escalares Unicode
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.truncate("aé😀",2)
+```
+
+Documented expected output:
+
+```text
+aé
+```
+
+### text.pad_start
+
+`func text.pad_start(s:string,width:int,pad=" ")->string`
+
+EN: Pad at the start
+
+ES: Rellena al inicio
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.pad_start("x",3,"0")
+```
+
+Documented expected output:
+
+```text
+00x
+```
+
+### text.pad_end
+
+`func text.pad_end(s:string,width:int,pad=" ")->string`
+
+EN: Pad at the end
+
+ES: Rellena al final
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.pad_end("x",3,".")
+```
+
+Documented expected output:
+
+```text
+x..
+```
+
+### text.center
+
+`func text.center(s:string,width:int,pad=" ")->string`
+
+EN: Center with padding
+
+ES: Centra con relleno
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.center("x",3,"-")
+```
+
+Documented expected output:
+
+```text
+-x-
+```
+
+### text.upper
+
+`func text.upper(s:string)->string`
+
+EN: Uppercase per Unicode scalar
+
+ES: Convierte a mayúsculas por escalar Unicode
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.upper("España")
+```
+
+Documented expected output:
+
+```text
+ESPAÑA
+```
+
+### text.lower
+
+`func text.lower(s:string)->string`
+
+EN: Lowercase per Unicode scalar
+
+ES: Convierte a minúsculas por escalar Unicode
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.lower("ÁÉÑ")
+```
+
+Documented expected output:
+
+```text
+áéñ
+```
+
+### text.capitalize
+
+`func text.capitalize(s:string)->string`
+
+EN: Uppercase first scalar and lowercase the rest
+
+ES: Capitaliza el primer escalar y convierte el resto a minúsculas
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.capitalize("hOLA")
+```
+
+Documented expected output:
+
+```text
+Hola
+```
+
+### text.title
+
+`func text.title(s:string)->string`
+
+EN: Capitalize whitespace-separated words
+
+ES: Capitaliza palabras separadas por espacios
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.title("hola MUNDO")
+```
+
+Documented expected output:
+
+```text
+Hola Mundo
+```
+
+### text.is_numeric
+
+`func text.is_numeric(s:string)->bool`
+
+EN: Check Unicode decimal digits
+
+ES: Comprueba dígitos decimales Unicode
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.is_numeric("123")
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### text.is_alpha
+
+`func text.is_alpha(s:string)->bool`
+
+EN: Check Unicode letters
+
+ES: Comprueba letras Unicode
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.is_alpha("España")
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### text.is_alphanumeric
+
+`func text.is_alphanumeric(s:string)->bool`
+
+EN: Check Unicode letters and decimal digits
+
+ES: Comprueba letras y dígitos decimales Unicode
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.is_alphanumeric("A1")
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### text.is_upper
+
+`func text.is_upper(s:string)->bool`
+
+EN: Check uppercase cased text
+
+ES: Comprueba texto con mayúsculas
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.is_upper("Á")
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### text.is_lower
+
+`func text.is_lower(s:string)->bool`
+
+EN: Check lowercase cased text
+
+ES: Comprueba texto con minúsculas
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.is_lower("ñ")
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### text.equals_ignore_case
+
+`func text.equals_ignore_case(s:string,other:string)->bool`
+
+EN: Compare scalar lowercase forms
+
+ES: Compara formas minúsculas por escalar
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.equals_ignore_case("HOLA","hola")
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### text.remove_accents
+
+`func text.remove_accents(s:string)->string`
+
+EN: Remove supported Latin accents
+
+ES: Elimina acentos latinos compatibles
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.remove_accents("Árbol")
+```
+
+Documented expected output:
+
+```text
+Arbol
+```
+
+### text.slug
+
+`func text.slug(s:string)->string`
+
+EN: Create an ASCII lowercase URL slug
+
+ES: Crea un slug ASCII en minúsculas
+
+Native example flag: false.
+
+```tripol
+import tripol.text
+
+show text.slug("Mi canción")
+```
+
+Documented expected output:
+
+```text
+mi-cancion
+```
+
 
 ---
 
