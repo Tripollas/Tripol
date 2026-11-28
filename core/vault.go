@@ -270,9 +270,21 @@ func addVault(root, name, source, version string) {
 	for _, n := range sortedVault(l) {
 		loader.add(n)
 	}
-	compileParsed(resolveSimpleProgram(loader.libs.functions, nil), nil, "linux", "nano")
+	validateVaultFunctions(loader.libs.functions)
 	writeLock(root, l)
 }
+// Validate the complete graph with overload resolution, preserving Vault R1's
+// parser-assigned scalar signatures for packages that have no call site yet.
+func validateVaultFunctions(fs []fn) {
+ for i := range fs {
+  if !strings.HasPrefix(fs[i].source,"tripol.") {
+   fs[i].implicit=nil
+   fs[i].inferRet=false
+  }
+ }
+ compileParsed(resolveSimpleProgram(fs,nil),nil,"linux","nano")
+}
+
 func sortedVault(l vaultLock) []string {
 	var names []string
 	for n := range l.Packages {
@@ -323,7 +335,7 @@ func vaultCLI(args []string) bool {
 		for _, n := range sortedVault(l) {
 			loader.add(n)
 		}
-		compileParsed(resolveSimpleProgram(loader.libs.functions, nil), nil, "linux", "nano")
+		validateVaultFunctions(loader.libs.functions)
 		writeLock(root, l)
 		fmt.Println("Removed", args[1], "(cached source preserved)")
 	case "packages", "verify":
@@ -337,7 +349,7 @@ func vaultCLI(args []string) bool {
 			for _, n := range sortedVault(l) {
 				loader.add(n)
 			}
-			compileParsed(resolveSimpleProgram(loader.libs.functions, nil), nil, "linux", "nano")
+			validateVaultFunctions(loader.libs.functions)
 			fmt.Printf("Verified %d locked packages\n", len(l.Packages))
 		} else {
 			for _, n := range sortedVault(l) {
