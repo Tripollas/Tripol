@@ -1,4 +1,4 @@
-# TRIPOL AI Reference — v0.29.0 DIPO HTTP 2 (development)
+# TRIPOL AI Reference — v0.30.0 BIBLER (development)
 
 **Referencia oficial para asistentes de IA / Official reference for AI assistants**
 
@@ -137,7 +137,7 @@ A free, experimental programming language that turns readable code directly into
 
 ## AI-ready reference / Referencia para IA
 
-[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 449 functions and 196 methods (645 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
+[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 489 functions and 284 methods (773 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
 
 ## Why TRIPOL?
 
@@ -1774,7 +1774,7 @@ Crea un hilo con `channel.thread(name)` o `channel.thread_from(message_id, name)
 
 # Complete standard library reference / Biblioteca estándar completa
 
-Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 449 functions and 196 object methods (645 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
+Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 489 functions and 284 object methods (773 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
 
 Module index: `arrays` (8), `cli` (5), `collections` (6), `console` (3), `convert` (8), `csv` (3), `datetime` (7), `errors` (7), `files` (5), `math` (12), `path` (6), `random` (3), `search` (4), `sort` (4), `text` (9), `validate` (6), `animation` (6), `buffer` (8), `camera` (4), `canvas` (10), `colors` (8), `dictionary` (8), `geometry` (6), `heap` (6), `image` (6), `io` (2), `json` (17), `matrix` (6), `particles` (6), `physics` (5), `queue` (7), `regex` (2), `sequences` (4), `sprite` (6), `stack` (7), `stats` (6), `stream` (6), `testing` (4), `time` (6), `utf8` (5), `vector` (7), `atomic` (4), `audio` (6), `binary` (8), `bits` (6), `bitset` (6), `checksum` (3), `compression` (3), `crypto` (3), `discord` (98 functions + 196 methods), `encoding` (4), `env` (1), `events` (14), `game` (7), `http` (3), `https` (1), `memory` (4), `network` (3), `process` (3), `profiler` (2), `simd` (1), `system` (5), `thread` (3), `ui` (7).
 
@@ -2578,13 +2578,17 @@ true
 
 ---
 
-## tripol.datetime — 7 functions
+## tripol.datetime — 18 functions + 20 methods (BIBLER development)
 
 Import: `import tripol.datetime`
 
+UTC by default; named zones: ten regions, 2000–2050. Fixed offsets remain supported. DateTime stores a fixed offset.
+
 ### datetime.leap
 
-`func datetime.leap(y:int) -> bool`
+```text
+func datetime.leap(y:int) -> bool
+```
 
 EN: Check whether a year has 366 days.
 
@@ -2606,7 +2610,9 @@ true
 
 ### datetime.days_in_month
 
-`func datetime.days_in_month(y:int,m:int) -> int`
+```text
+func datetime.days_in_month(y:int,m:int) -> int
+```
 
 EN: Count the days in a month and year.
 
@@ -2628,7 +2634,9 @@ Documented expected output:
 
 ### datetime.valid
 
-`func datetime.valid(y:int,m:int,d:int) -> bool`
+```text
+func datetime.valid(y:int,m:int,d:int) -> bool
+```
 
 EN: Check whether a date exists.
 
@@ -2650,7 +2658,9 @@ true
 
 ### datetime.day_of_year
 
-`func datetime.day_of_year(y:int,m:int,d:int) -> int`
+```text
+func datetime.day_of_year(y:int,m:int,d:int) -> int
+```
 
 EN: Find the position of a day within its year.
 
@@ -2672,17 +2682,15 @@ Documented expected output:
 
 ### datetime.ordinal
 
-`func datetime.ordinal(y:int,m:int,d:int) -> int`
+```text
+func datetime.ordinal(y:int,m:int,d:int) -> int
+```
 
 EN: Return the day number counted from year 1.
 
 ES: Devuelve el número de día contado desde el año 1.
 
 Native example flag: false.
-
-Note: January 1 of year 1 is day 1; Gregorian years 1–9999.
-
-Nota: El 1 de enero del año 1 es el día 1; años gregorianos de 1 a 9999.
 
 ```tripol
 import tripol.datetime
@@ -2700,7 +2708,9 @@ Documented expected output:
 
 ### datetime.weekday
 
-`func datetime.weekday(y:int,m:int,d:int) -> int`
+```text
+func datetime.weekday(y:int,m:int,d:int) -> int
+```
 
 EN: Return a weekday number, with Monday = 1.
 
@@ -2722,7 +2732,9 @@ Documented expected output:
 
 ### datetime.days_between
 
-`func datetime.days_between(y1:int,m1:int,d1:int,y2:int,m2:int,d2:int) -> int`
+```text
+func datetime.days_between(y1:int,m1:int,d1:int,y2:int,m2:int,d2:int) -> int
+```
 
 EN: Calculate the signed difference in days between dates.
 
@@ -2740,6 +2752,780 @@ Documented expected output:
 
 ```text
 2
+```
+
+### datetime.valid_time
+
+```text
+func datetime.valid_time(hour:int,minute:int,second:int)->bool
+```
+
+EN: Validate time fields
+
+ES: Valida campos horarios
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+show datetime.valid_time(23,59,59)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### datetime.valid_offset
+
+```text
+func datetime.valid_offset(offset_minutes:int)->bool
+```
+
+EN: Validate UTC offset in minutes
+
+ES: Valida desplazamiento UTC en minutos
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+show datetime.valid_offset(-300)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### datetime.create
+
+```text
+func datetime.create(year:int,month:int,day:int,hour=0,minute=0,second=0,offset_minutes=0)->DateTime
+```
+
+EN: Create a date/time object
+
+ES: Crea un objeto de fecha y hora
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29)
+show d.iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T00:00:00Z
+```
+
+### datetime.from_ordinal
+
+```text
+func datetime.from_ordinal(value:int)->DateTime
+```
+
+EN: Convert a Gregorian ordinal
+
+ES: Convierte un ordinal gregoriano
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.from_ordinal(1)
+show d.iso()
+```
+
+Documented expected output:
+
+```text
+0001-01-01T00:00:00Z
+```
+
+### datetime.from_unix
+
+```text
+func datetime.from_unix(value:int,offset_minutes=0)->DateTime
+func datetime.from_unix(value:int,zone:string)->DateTime
+```
+
+EN: Convert Unix seconds
+
+ES: Convierte segundos Unix
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.from_unix(0,-300)
+show d.iso()
+```
+
+Documented expected output:
+
+```text
+1969-12-31T19:00:00-05:00
+```
+
+### datetime.parse
+
+```text
+func datetime.parse(value:string)->DateTime
+```
+
+EN: Parse an ISO date/time
+
+ES: Interpreta fecha y hora ISO
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.parse("2024-02-29")
+show d.iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T00:00:00Z
+```
+
+### datetime.timezone_offset
+
+```text
+func datetime.timezone_offset(value:int,zone:string)->int
+```
+
+EN: Get named zone offset at an instant
+
+ES: Obtiene desplazamiento de zona en un instante
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+show datetime.timezone_offset(1704067200,"America/Bogota")
+```
+
+Documented expected output:
+
+```text
+-300
+```
+
+### datetime.now
+
+```text
+func datetime.now(zone="UTC")->DateTime
+func datetime.now(offset_minutes:int)->DateTime
+```
+
+EN: Read the wall clock
+
+ES: Lee el reloj civil
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.now("America/Bogota")
+show d.offset_minutes
+```
+
+Documented expected output:
+
+```text
+-300
+```
+
+### datetime.today
+
+```text
+func datetime.today(zone="UTC")->DateTime
+func datetime.today(offset_minutes:int)->DateTime
+```
+
+EN: Read the current calendar date at midnight
+
+ES: Lee fecha actual a medianoche
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.today()
+show d.hour,d.minute,d.second
+```
+
+Documented expected output:
+
+```text
+0 0 0
+```
+
+### datetime.utc
+
+```text
+func datetime.utc()->DateTime
+```
+
+EN: Read the UTC wall clock
+
+ES: Lee el reloj UTC
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.utc()
+show d.offset_minutes
+```
+
+Documented expected output:
+
+```text
+0
+```
+
+### datetime.unix
+
+```text
+func datetime.unix()->int
+```
+
+EN: Read current Unix seconds
+
+ES: Lee segundos Unix actuales
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+show datetime.unix()>0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### datetime.DateTime.to_unix
+
+```text
+func datetime.DateTime.to_unix()->int
+```
+
+EN: Convert to Unix seconds
+
+ES: Convierte a segundos Unix
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show datetime.parse("1970-01-01").to_unix()
+```
+
+Documented expected output:
+
+```text
+0
+```
+
+### datetime.DateTime.format
+
+```text
+func datetime.DateTime.format(pattern="YYYY-MM-DD HH:mm:ss")->string
+```
+
+EN: Format date and time
+
+ES: Formatea fecha y hora
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.format("DD/MM/YYYY")
+```
+
+Documented expected output:
+
+```text
+29/02/2024
+```
+
+### datetime.DateTime.iso
+
+```text
+func datetime.DateTime.iso()->string
+```
+
+EN: Format an ISO date/time
+
+ES: Formatea fecha y hora ISO
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T12:00:00Z
+```
+
+### datetime.DateTime.weekday
+
+```text
+func datetime.DateTime.weekday()->int
+```
+
+EN: Weekday, Monday=1
+
+ES: Día de la semana, lunes=1
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.weekday()
+```
+
+Documented expected output:
+
+```text
+4
+```
+
+### datetime.DateTime.day_of_year
+
+```text
+func datetime.DateTime.day_of_year()->int
+```
+
+EN: Day of year
+
+ES: Día del año
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.day_of_year()
+```
+
+Documented expected output:
+
+```text
+60
+```
+
+### datetime.DateTime.is_weekend
+
+```text
+func datetime.DateTime.is_weekend()->bool
+```
+
+EN: Check weekend
+
+ES: Comprueba fin de semana
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.is_weekend()
+```
+
+Documented expected output:
+
+```text
+false
+```
+
+### datetime.DateTime.is_leap_year
+
+```text
+func datetime.DateTime.is_leap_year()->bool
+```
+
+EN: Check leap year
+
+ES: Comprueba año bisiesto
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.is_leap_year()
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### datetime.DateTime.add_days
+
+```text
+func datetime.DateTime.add_days(days:int)->DateTime
+```
+
+EN: Add calendar days
+
+ES: Suma días de calendario
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_days(1).iso()
+```
+
+Documented expected output:
+
+```text
+2024-03-01T12:00:00Z
+```
+
+### datetime.DateTime.add_months
+
+```text
+func datetime.DateTime.add_months(months:int)->DateTime
+```
+
+EN: Add calendar months
+
+ES: Suma meses de calendario
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_months(1).iso()
+```
+
+Documented expected output:
+
+```text
+2024-03-29T12:00:00Z
+```
+
+### datetime.DateTime.add_years
+
+```text
+func datetime.DateTime.add_years(years:int)->DateTime
+```
+
+EN: Add calendar years
+
+ES: Suma años de calendario
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_years(1).iso()
+```
+
+Documented expected output:
+
+```text
+2025-02-28T12:00:00Z
+```
+
+### datetime.DateTime.add_seconds
+
+```text
+func datetime.DateTime.add_seconds(seconds:int)->DateTime
+```
+
+EN: Add seconds
+
+ES: Suma segundos
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_seconds(1).iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T12:00:01Z
+```
+
+### datetime.DateTime.add_minutes
+
+```text
+func datetime.DateTime.add_minutes(minutes:int)->DateTime
+```
+
+EN: Add minutes
+
+ES: Suma minutos
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_minutes(1).iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T12:01:00Z
+```
+
+### datetime.DateTime.add_hours
+
+```text
+func datetime.DateTime.add_hours(hours:int)->DateTime
+```
+
+EN: Add hours
+
+ES: Suma horas
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_hours(1).iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T13:00:00Z
+```
+
+### datetime.DateTime.diff_days
+
+```text
+func datetime.DateTime.diff_days(other:DateTime)->int
+```
+
+EN: Signed local calendar day difference
+
+ES: Diferencia de días locales con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.diff_days(d.add_days(2))
+```
+
+Documented expected output:
+
+```text
+2
+```
+
+### datetime.DateTime.diff_seconds
+
+```text
+func datetime.DateTime.diff_seconds(other:DateTime)->int
+```
+
+EN: Signed elapsed second difference
+
+ES: Diferencia de segundos con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.diff_seconds(d.add_seconds(2))
+```
+
+Documented expected output:
+
+```text
+2
+```
+
+### datetime.DateTime.compare
+
+```text
+func datetime.DateTime.compare(other:DateTime)->int
+```
+
+EN: Compare two instants
+
+ES: Compara dos instantes
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.compare(d.add_days(1))
+```
+
+Documented expected output:
+
+```text
+-1
+```
+
+### datetime.DateTime.start_of_month
+
+```text
+func datetime.DateTime.start_of_month()->DateTime
+```
+
+EN: First day of month at midnight
+
+ES: Primer día del mes a medianoche
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.start_of_month().iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-01T00:00:00Z
+```
+
+### datetime.DateTime.end_of_month
+
+```text
+func datetime.DateTime.end_of_month()->DateTime
+```
+
+EN: Last day of month at 23:59:59
+
+ES: Último día del mes a las 23:59:59
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.end_of_month().iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T23:59:59Z
+```
+
+### datetime.DateTime.with_offset
+
+```text
+func datetime.DateTime.with_offset(offset_minutes:int)->DateTime
+```
+
+EN: Convert to another fixed UTC offset
+
+ES: Convierte a otro desplazamiento UTC fijo
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.with_offset(-300).iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T07:00:00-05:00
+```
+
+### datetime.DateTime.in_zone
+
+```text
+func datetime.DateTime.in_zone(zone:string)->DateTime
+```
+
+EN: Convert to a supported named zone
+
+ES: Convierte a una zona horaria compatible
+
+Native example flag: false.
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.in_zone("America/New_York").iso()
+```
+
+Documented expected output:
+
+```text
+2024-02-29T07:00:00-05:00
 ```
 
 ---

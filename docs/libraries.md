@@ -25,7 +25,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | stats | 6 | Mean, population variance, deviation, etc. |
 | system | 5 | Compiled target metadata |
 | text | 9 | Byte offsets, prefix/suffix and substring search |
-| time | 16 + 10 methods | Monotonic clock, durations, timers and countdowns; [TIME R2](time.md) |
+| time | 17 + 10 methods | Monotonic clock, durations, timers and countdowns; [TIME R2](time.md) |
 | ui | 7 | Windows modal dialogs and text form |
 | validate | 6 | ASCII validation |
 
