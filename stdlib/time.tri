@@ -1,9 +1,99 @@
-// Monotonic time in milliseconds, not wall-clock date/time.
+// TIME R2 — monotonic timing and durations. No calendar or Unix clock.
 func now_ms() -> int {return monotonic_ms()}
 func elapsed(start:int) -> int {return now_ms()-start}
 func sleep(ms:int) -> int {return sleep_ms(ms)}
 func seconds(ms:int) -> float {return float(ms)/1000.0}
-
-// High-resolution monotonic timestamps; origin is unspecified.
 func now_ns() -> int {return monotonic_ns()}
 func elapsed_ns(start:int) -> int {return now_ns()-start}
+
+func __factor(unit:string)->int {
+    if unit=="ms" {return 1}
+    if unit=="s" {return 1000}
+    if unit=="min" {return 60000}
+    if unit=="h" {return 3600000}
+    assert unit=="d","Invalid time unit: use ms, s, min, h or d"
+    return 86400000
+}
+func to_ms(value:int,unit="s")->int {
+    factor=__factor(unit)
+    assert value>=0 and value<=9223372036854775807/factor,"Invalid duration or overflow"
+    return value*factor
+}
+func sleep(value:int,unit:string)->int {return sleep(to_ms(value,unit))}
+func minutes(ms:int)->float {return float(ms)/60000.0}
+func hours(ms:int)->float {return float(ms)/3600000.0}
+func days(ms:int)->float {return float(ms)/86400000.0}
+func convert(ms:int,unit:string)->float {return float(ms)/float(__factor(unit))}
+func __pad(n:int)->string {
+    if n<10 {return "0"+text(n)}
+    return text(n)
+}
+func format(ms:int,style="clock")->string {
+    assert ms>=0,"Negative duration"
+    assert style=="clock" or style=="human","Invalid duration style"
+    total=ms/1000
+    h=total/3600
+    m=total/60%60
+    s=total%60
+    if style=="human" {return text(h)+"h "+text(m)+"m "+text(s)+"s"}
+    return __pad(h)+":"+__pad(m)+":"+__pad(s)
+}
+func deadline(value:int,unit="ms")->int {
+    duration=to_ms(value,unit)
+    started=now_ms()
+    assert started>=0 and duration<=9223372036854775807-started,"Deadline overflow"
+    return started+duration
+}
+func remaining(until:int)->int {
+    current=now_ms()
+    if until<=current {return 0}
+    return until-current
+}
+func expired(until:int)->bool {return remaining(until)==0}
+
+struct Timer {
+    started:int
+    saved:int
+    active:bool
+}
+func timer()->Timer {return Timer(now_ms(),0,true)}
+func Timer.elapsed(self:Timer)->int {
+    if self.active {return self.saved+elapsed(self.started)}
+    return self.saved
+}
+func Timer.seconds(self:Timer)->float {return seconds(self.elapsed())}
+func Timer.running(self:Timer)->bool {return self.active}
+func Timer.pause(self:Timer)->bool {
+    if not self.active {return false}
+    self.saved=self.elapsed()
+    self.active=false
+    return true
+}
+func Timer.resume(self:Timer)->bool {
+    if self.active {return false}
+    self.started=now_ms()
+    self.active=true
+    return true
+}
+func Timer.reset(self:Timer)->bool {
+    self.saved=0
+    self.started=now_ms()
+    self.active=true
+    return true
+}
+
+struct Countdown {
+    duration:int
+    until:int
+}
+func countdown(value:int,unit="ms")->Countdown {
+    duration=to_ms(value,unit)
+    return Countdown(duration,deadline(duration))
+}
+func Countdown.remaining(self:Countdown)->int {return remaining(self.until)}
+func Countdown.finished(self:Countdown)->bool {return expired(self.until)}
+func Countdown.elapsed(self:Countdown)->int {return self.duration-self.remaining()}
+func Countdown.reset(self:Countdown)->bool {
+    self.until=deadline(self.duration)
+    return true
+}

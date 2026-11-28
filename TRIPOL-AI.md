@@ -10,7 +10,7 @@ Usa TRIPOL v0.29.0 de desarrollo. Prioriza SIMPLE R3, la guía de Discord de est
 
 Use development TRIPOL v0.29.0. Prefer the SIMPLE R3 section, the current Discord guide and exact catalog signatures over historical descriptions. Do not invent modules, syntax, methods, overloads or capabilities. Prefer readable code; add annotations when inference is insufficient. Distinguish native, browser and offline execution from connected validation. Test with the actual compiler before claiming that a program works.
 
-**Current catalog / Catálogo actual:** 64 libraries, 467 functions and 254 methods (721 entries).
+**Current catalog / Catálogo actual:** 64 libraries, 478 functions and 264 methods (742 entries).
 
 **Version precedence / Prioridad de versión:** SIMPLE R2 extends older SIMPLE R1, Infinity and Quantum rules: contextual monomorphic inference, implicit final-expression returns, named and inline callbacks, scalar literal constant captures and static overloads are supported in their documented scope. SIMPLE R3 Final Polish adds named arguments and immutable snapshots of dynamic scalar captures. Final Completion adds shared captures of structs and lists, cooperative native tasks and one HTTP suspension point in supported Discord callbacks. General polymorphism and parallel execution of arbitrary TRIPOL callbacks remain pending. Earlier limitations in historical sections describe earlier versions.
 
@@ -108,7 +108,7 @@ Usa este patrón en callbacks registrados mediante `slash`, `slash_with_options`
 - Project overview and downloads
 - Native language and toolchain guides (including SIMPLE R2)
 - Discord Revolution guide
-- Complete standard library catalog (721 entries)
+- Complete standard library catalog (742 entries)
 - Additional official guides and 14 lessons
 
 ---
@@ -7679,7 +7679,7 @@ true
 
 ---
 
-## tripol.time — 6 functions
+## tripol.time — 17 functions + 10 methods (BIBLER development)
 
 Import: `import tripol.time`
 
@@ -7728,7 +7728,10 @@ true
 
 ### time.sleep
 
-`func time.sleep(ms:int) -> int`
+```text
+func time.sleep(ms:int) -> int
+func time.sleep(value:int,unit:string) -> int
+```
 
 EN: Pause execution for a number of milliseconds.
 
@@ -7816,6 +7819,484 @@ Documented expected output:
 
 ```text
 true
+```
+
+### time.to_ms
+
+`func time.to_ms(value:int,unit="s") -> int`
+
+EN: Convert an integer duration to milliseconds, checking overflow.
+
+ES: Convierte una duración entera a milisegundos y comprueba el desbordamiento.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.to_ms(2, unit: "min")
+```
+
+Documented expected output:
+
+```text
+120000
+```
+
+### time.minutes
+
+`func time.minutes(ms:int) -> float`
+
+EN: Convert milliseconds to decimal minutes.
+
+ES: Convierte milisegundos a minutos decimales.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.minutes(120000)
+```
+
+Documented expected output:
+
+```text
+2.000000
+```
+
+### time.hours
+
+`func time.hours(ms:int) -> float`
+
+EN: Convert milliseconds to decimal hours.
+
+ES: Convierte milisegundos a horas decimales.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.hours(7200000)
+```
+
+Documented expected output:
+
+```text
+2.000000
+```
+
+### time.days
+
+`func time.days(ms:int) -> float`
+
+EN: Convert milliseconds to decimal days of 24 hours.
+
+ES: Convierte milisegundos a días decimales de 24 horas.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.days(86400000)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### time.convert
+
+`func time.convert(ms:int,unit:string) -> float`
+
+EN: Convert milliseconds to ms, s, min, h or d.
+
+ES: Convierte milisegundos a ms, s, min, h o d.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.convert(1500, "s")
+```
+
+Documented expected output:
+
+```text
+1.500000
+```
+
+### time.format
+
+`func time.format(ms:int,style="clock") -> string`
+
+EN: Format a nonnegative duration, truncating fractional seconds; hours are not wrapped.
+
+ES: Formatea una duración no negativa, truncando segundos fraccionarios y sin reiniciar las horas.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.format(3661000)
+show time.format(3661000, style: "human")
+```
+
+Documented expected output:
+
+```text
+01:01:01
+1h 1m 1s
+```
+
+### time.deadline
+
+`func time.deadline(value:int,unit="ms") -> int`
+
+EN: Create a monotonic deadline in milliseconds.
+
+ES: Crea un plazo monotónico en milisegundos.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.deadline(0) <= time.now_ms()
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### time.remaining
+
+`func time.remaining(until:int) -> int`
+
+EN: Return milliseconds remaining, clamped to zero.
+
+ES: Devuelve milisegundos restantes, con mínimo cero.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.remaining(time.now_ms())
+```
+
+Documented expected output:
+
+```text
+0
+```
+
+### time.expired
+
+`func time.expired(until:int) -> bool`
+
+EN: Check if a monotonic deadline has passed.
+
+ES: Comprueba si venció un plazo monotónico.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+show time.expired(time.now_ms())
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### time.timer
+
+`func time.timer() -> Timer`
+
+EN: Create and start a monotonic stopwatch.
+
+ES: Crea e inicia un cronómetro monotónico.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.running()
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### time.countdown
+
+`func time.countdown(value:int,unit="ms") -> Countdown`
+
+EN: Start a countdown with a nonnegative duration.
+
+ES: Inicia una cuenta regresiva con duración no negativa.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.finished()
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### time.Timer.elapsed
+
+`func time.Timer.elapsed() -> int`
+
+EN: Read accumulated milliseconds, excluding pauses.
+
+ES: Lee los milisegundos acumulados, sin contar las pausas.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.elapsed()>=0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### time.Timer.seconds
+
+`func time.Timer.seconds() -> float`
+
+EN: Read accumulated decimal seconds.
+
+ES: Lee los segundos decimales acumulados.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.seconds()>=0.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### time.Timer.running
+
+`func time.Timer.running() -> bool`
+
+EN: Check whether the stopwatch is running.
+
+ES: Comprueba si el cronómetro está en marcha.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.running()
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### time.Timer.pause
+
+`func time.Timer.pause() -> bool`
+
+EN: Pause once; return false if already paused.
+
+ES: Pausa una vez; devuelve false si ya estaba pausado.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.pause(),t.pause()
+```
+
+Documented expected output:
+
+```text
+true false
+```
+
+### time.Timer.resume
+
+`func time.Timer.resume() -> bool`
+
+EN: Resume once; return false if already running.
+
+ES: Reanuda una vez; devuelve false si ya estaba activo.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+t.pause()
+show t.resume(),t.resume()
+```
+
+Documented expected output:
+
+```text
+true false
+```
+
+### time.Timer.reset
+
+`func time.Timer.reset() -> bool`
+
+EN: Clear elapsed time and restart the stopwatch.
+
+ES: Borra el tiempo acumulado y reinicia el cronómetro.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+t.pause()
+show t.reset(),t.running()
+```
+
+Documented expected output:
+
+```text
+true true
+```
+
+### time.Countdown.remaining
+
+`func time.Countdown.remaining() -> int`
+
+EN: Read milliseconds left, clamped to zero.
+
+ES: Lee milisegundos restantes, con mínimo cero.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.remaining()
+```
+
+Documented expected output:
+
+```text
+0
+```
+
+### time.Countdown.finished
+
+`func time.Countdown.finished() -> bool`
+
+EN: Check whether the countdown has expired.
+
+ES: Comprueba si terminó la cuenta regresiva.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.finished()
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### time.Countdown.elapsed
+
+`func time.Countdown.elapsed() -> int`
+
+EN: Read elapsed milliseconds, capped at the original duration.
+
+ES: Lee milisegundos transcurridos, limitados a la duración original.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.elapsed()
+```
+
+Documented expected output:
+
+```text
+0
+```
+
+### time.Countdown.reset
+
+`func time.Countdown.reset() -> bool`
+
+EN: Restart with the original duration.
+
+ES: Reinicia con la duración original.
+
+Native example flag: false.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.reset(),c.finished()
+```
+
+Documented expected output:
+
+```text
+true true
 ```
 
 ---

@@ -862,10 +862,21 @@
   "time": {
     "now_ms": "func time.now_ms() -> int",
     "elapsed": "func time.elapsed(start:int) -> int",
-    "sleep": "func time.sleep(ms:int) -> int",
+    "sleep": "func time.sleep(ms:int) -> int\nfunc time.sleep(value:int,unit:string) -> int",
     "seconds": "func time.seconds(ms:int) -> float",
     "now_ns": "func time.now_ns() -> int",
-    "elapsed_ns": "func time.elapsed_ns(start:int) -> int"
+    "elapsed_ns": "func time.elapsed_ns(start:int) -> int",
+    "to_ms": "func time.to_ms(value:int,unit=\"s\") -> int",
+    "minutes": "func time.minutes(ms:int) -> float",
+    "hours": "func time.hours(ms:int) -> float",
+    "days": "func time.days(ms:int) -> float",
+    "convert": "func time.convert(ms:int,unit:string) -> float",
+    "format": "func time.format(ms:int,style=\"clock\") -> string",
+    "deadline": "func time.deadline(value:int,unit=\"ms\") -> int",
+    "remaining": "func time.remaining(until:int) -> int",
+    "expired": "func time.expired(until:int) -> bool",
+    "timer": "func time.timer() -> Timer",
+    "countdown": "func time.countdown(value:int,unit=\"ms\") -> Countdown"
   },
   "ui": {
     "message": "func ui.message(title:string, message:string)->bool",
@@ -899,5 +910,19 @@
     "normalized_x": "func vector.normalized_x(x:float,y:float)->float",
     "normalized_y": "func vector.normalized_y(x:float,y:float)->float",
     "scale": "func vector.scale(a:ints,k:int)->ints"
+  },
+  "time.Timer": {
+    "elapsed": "Timer.elapsed() -> int",
+    "seconds": "Timer.seconds() -> float",
+    "running": "Timer.running() -> bool",
+    "pause": "Timer.pause() -> bool",
+    "resume": "Timer.resume() -> bool",
+    "reset": "Timer.reset() -> bool"
+  },
+  "time.Countdown": {
+    "remaining": "Countdown.remaining() -> int",
+    "finished": "Countdown.finished() -> bool",
+    "elapsed": "Countdown.elapsed() -> int",
+    "reset": "Countdown.reset() -> bool"
   }
 }

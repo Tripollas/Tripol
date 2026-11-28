@@ -1,6 +1,10 @@
 <div align="center">
 
-## v0.29.0 DIPO HTTP 2 — development
+## BIBLER v0.30 — development
+
+TIME R2 expands monotonic durations, named-unit sleep, stopwatches and countdowns. [TIME R2 guide](docs/time.md).
+
+## v0.29.0 DIPO HTTP 2 — published experimental release
 
 Typed HTTP requests, private cookie stores, client metrics, streamed files and queued Discord replies. SIMPLE R3 adds named arguments, optional fields, scalar closure snapshots and typed JSON round trips. Native programs can submit cooperative tasks using `async { … }` or `async func`. Discord handlers can acknowledge an interaction, await one HTTP request and edit the original response while the Gateway continues to handle events. [Async Core guide](docs/language.md#async-core-r1--tareas-nativas) The development compiler builds for Windows and Linux x86-64. [HTTP guide](docs/http.md) · [Validation and status](docs/http-status.md)
 
@@ -12,13 +16,13 @@ Typed HTTP requests, private cookie stores, client metrics, streamed files and q
 
 A free, experimental programming language that turns readable code directly into native x86-64 executables.
 
-![Version](https://img.shields.io/badge/version-0.28.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b) ![Status](https://img.shields.io/badge/status-experimental-orange)
+![Version](https://img.shields.io/badge/version-0.29.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b) ![Status](https://img.shields.io/badge/status-experimental-orange)
 
 [Official website](https://tripollas.github.io/Tripol/) · [Online docs](https://tripollas.github.io/Tripol/docs/) · [Quick start](#quick-start) · [Language](#language) · [Libraries](#standard-library) · [Performance](#performance) · [Documentation](#documentation)
 
 </div>
 
-## DISCORD REVOLUTION — v0.28.0 experimental release
+## DISCORD REVOLUTION — historical v0.28.0 release
 
 **0.28.0 — DISCORD REVOLUTION** introduces SIMPLE R2 contextual inference, inline callbacks and static overloads, alongside slash commands, context menus, modals, embeds, Components V2, emojis, cooldowns, permissions and server administration. Windows and Linux support experimental Discord networking through the shared launcher, including Resume, compression, rate limits and multipart. Prolonged live validation remains pending. [Release and downloads](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0). See the bilingual guide and validation matrix for supported features and open work. [Discord guide](docs/discord.md) · [Status and evidence](docs/discord-status.md)
 
@@ -32,7 +36,7 @@ TRIPOL aims to combine approachable syntax, static type checking, fast compilati
 
 | Current release | Built-in modules | Callable library functions* | Hello world (Windows / Linux) |
 |---|---:|---:|---:|
-| **0.28.0 — DISCORD REVOLUTION (experimental release)** | 64 | 449 functions + 196 methods (645 catalog entries) | see v0.24 baseline |
+| **0.29.0 — DIPO HTTP 2 (experimental release)** | 64 | 467 functions + 254 methods (721 catalog entries) | see v0.24 baseline |
 
 *Includes JSON scanner helpers. Sizes are measured for `examples/hello.tri` in nano mode, not a promise for arbitrary programs. TRIPOL is pre-1.0 and is not yet a replacement for mature production languages.*
 
