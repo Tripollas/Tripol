@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/tripol-emblem.png" alt="TRIPOL logo" width="140" />
+<img src="assets/tripol-emblem.png" alt="TRIPOL logo" width="240" />
 
 # TRIPOL
 
@@ -92,5 +92,11 @@ Free and open source under [Apache 2.0](LICENSE).
 ## Mascot
 
 <div align="center">
-  <img src="assets/tripol-mascot.webp" alt="TRIPOL snowy owl mascot" width="150" />
+  <img src="assets/tripol-mascot.webp" alt="Pol, the snowy owl mascot of TRIPOL" width="260" />
+
+  **Meet Pol, the snowy owl of TRIPOL.**
+
+  Pol represents curiosity, precision and independence. Its white feathers, dark eyes and distinctive silhouette reflect the monochrome identity of the language.
+
+  Like TRIPOL, Pol embodies a simple idea: learning to program should be approachable, while the tools behind it should be powerful.
 </div>
