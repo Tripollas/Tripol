@@ -1,10 +1,10 @@
 {
   "modules": 64,
-  "functions": 668,
+  "functions": 720,
   "methods": 290,
   "summary": {
-    "native compiled": 958,
-    "web executed": 776,
+    "native compiled": 1010,
+    "web executed": 828,
     "web native-only": 182
   },
   "rows": [
@@ -439,6 +439,318 @@
       "native": "compiled",
       "web": "executed",
       "output": "0.000000\n"
+    },
+    {
+      "name": "convert.to_int",
+      "native": "compiled",
+      "web": "executed",
+      "output": "150 -3 1\n"
+    },
+    {
+      "name": "convert.to_float",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.140000 2.000000\n"
+    },
+    {
+      "name": "convert.to_string",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2026 0.5 true\n"
+    },
+    {
+      "name": "convert.to_bool",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true false\n"
+    },
+    {
+      "name": "convert.try_int",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7 42\n"
+    },
+    {
+      "name": "convert.try_float",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false 0.500000\n"
+    },
+    {
+      "name": "convert.try_bool",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false true\n"
+    },
+    {
+      "name": "convert.type_of",
+      "native": "compiled",
+      "web": "executed",
+      "output": "int float bool\n"
+    },
+    {
+      "name": "convert.to_binary",
+      "native": "compiled",
+      "web": "executed",
+      "output": "11111111\n"
+    },
+    {
+      "name": "convert.from_binary",
+      "native": "compiled",
+      "web": "executed",
+      "output": "255\n"
+    },
+    {
+      "name": "convert.to_hex",
+      "native": "compiled",
+      "web": "executed",
+      "output": "FF\n"
+    },
+    {
+      "name": "convert.from_hex",
+      "native": "compiled",
+      "web": "executed",
+      "output": "255\n"
+    },
+    {
+      "name": "convert.to_octal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "377\n"
+    },
+    {
+      "name": "convert.from_octal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "255\n"
+    },
+    {
+      "name": "convert.to_base",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Z\n"
+    },
+    {
+      "name": "convert.from_base",
+      "native": "compiled",
+      "web": "executed",
+      "output": "35\n"
+    },
+    {
+      "name": "convert.length",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5000.000000\n"
+    },
+    {
+      "name": "convert.mass",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2000.000000\n"
+    },
+    {
+      "name": "convert.temperature",
+      "native": "compiled",
+      "web": "executed",
+      "output": "86.000000\n"
+    },
+    {
+      "name": "convert.volume",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2000.000000\n"
+    },
+    {
+      "name": "convert.speed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "10.000000\n"
+    },
+    {
+      "name": "convert.storage",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5000.000000 5120.000000\n"
+    },
+    {
+      "name": "convert.duration",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7200.000000\n"
+    },
+    {
+      "name": "convert.angle",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.141593\n"
+    },
+    {
+      "name": "convert.meters_to_feet",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.feet_to_meters",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.304800\n"
+    },
+    {
+      "name": "convert.cm_to_inches",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.inches_to_cm",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.540000\n"
+    },
+    {
+      "name": "convert.meters_to_km",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.km_to_meters",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1000.000000\n"
+    },
+    {
+      "name": "convert.grams_to_kg",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.kg_to_grams",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1000.000000\n"
+    },
+    {
+      "name": "convert.liters_to_gallons",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.gallons_to_liters",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.785412\n"
+    },
+    {
+      "name": "convert.bytes_to_kb",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.kb_to_bytes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1000.000000\n"
+    },
+    {
+      "name": "convert.bytes_to_mb",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.mb_to_bytes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1000000.000000\n"
+    },
+    {
+      "name": "convert.bytes_to_gb",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.gb_to_bytes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1000000000.000000\n"
+    },
+    {
+      "name": "convert.bytes_to_tb",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.tb_to_bytes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1000000000000.000000\n"
+    },
+    {
+      "name": "convert.bytes_to_bits",
+      "native": "compiled",
+      "web": "executed",
+      "output": "8.000000\n"
+    },
+    {
+      "name": "convert.bits_to_bytes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.kmh_to_mph",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.mph_to_kmh",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.609344\n"
+    },
+    {
+      "name": "convert.ms_to_kmh",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.600000\n"
+    },
+    {
+      "name": "convert.kmh_to_ms",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.hours_to_seconds",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3600.000000\n"
+    },
+    {
+      "name": "convert.seconds_to_hours",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "convert.fahrenheit_to_kelvin",
+      "native": "compiled",
+      "web": "executed",
+      "output": "273.150000\n"
+    },
+    {
+      "name": "convert.kelvin_to_fahrenheit",
+      "native": "compiled",
+      "web": "executed",
+      "output": "32.000000\n"
     },
     {
       "name": "csv.escape",
@@ -2573,7 +2885,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "22498\n"
+      "output": "17351\n"
     },
     {
       "name": "time.elapsed",
@@ -2596,7 +2908,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "22535278685\n"
+      "output": "17377009241\n"
     },
     {
       "name": "time.elapsed_ns",
@@ -3845,7 +4157,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n36678\n"
+      "output": "4950\n29196\n"
     },
     {
       "name": "simd.equal",

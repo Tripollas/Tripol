@@ -91,6 +91,7 @@ function execute(binary,options={}){
     return intern('"'+s+'"');
    }
    if(op>=60&&op<=63){if(a<0n||a>0xffffffffn||b<0n||b>(op>=62?31n:0xffffffffn))fail(line,'Invalid u32 argument');if(op===60)return a^b;if(op===61)return a&b;if(op===62)return ((a>>b)|(a<<(32n-b)))&0xffffffffn;return a>>b}
+   if(op===127){const n=f64(a);if(!Number.isFinite(n)||n<-9223372036854775808||n>=9223372036854775808)fail(line,'Integer conversion overflow');return BigInt(Math.trunc(n))}
    if(op===120)return BigInt(Math.floor(Date.now()/1000));
    if(op===121)return rngInit(rngGlobal,a);
    if(op===122)return rngInit(rngGlobal,rngGlobal[4]===0n?autoSeed():rngGlobal[5]);
