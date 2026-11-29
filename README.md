@@ -100,3 +100,4 @@ Free and open source under [Apache 2.0](LICENSE).
 
   Like TRIPOL, Pol embodies a simple idea: learning to program should be approachable, while the tools behind it should be powerful.
 </div>
+
