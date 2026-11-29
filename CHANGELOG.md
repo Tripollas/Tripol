@@ -1,3 +1,10 @@
+# v0.30.0 BIBLER (experimental)
+
+- Expanded eight standard libraries: time (17 functions), datetime (18), text (50), math (70), random (41), arrays (50), convert (60) and stats (61).
+- Added statistical regression, time-series and model metrics, online accumulators, decimal overloads and centered int64 statistics. Added independent-reference and precision-boundary tests for native and WebAssembly execution.
+- Updated library documentation, examples and editor catalog. See the individual library guides for exact signatures and limitations.
+- 64 libraries and 775 unique public functions, excluding methods and duplicate overloads.
+
 # v0.29.0 DIPO HTTP 2 (development)
 
 - Added cooperative native tasks, asynchronous functions, ordered joins, bounded scheduling and task error propagation.

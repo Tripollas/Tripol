@@ -13,8 +13,8 @@ import (
 	"strings"
 )
 
-const version = "0.29.0"
-const releaseName = "DIPO HTTP 2"
+const version = "0.30.0"
+const releaseName = "BIBLER"
 
 type token struct {
 	s, k      string

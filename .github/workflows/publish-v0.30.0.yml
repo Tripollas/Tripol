@@ -1,0 +1,125 @@
+name: Publish BIBLER v0.30.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-v0.30.0.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+  pages: write
+concurrency:
+  group: release-v0.30.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require version and all four exact-commit CI workflows
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fx 'const version = "0.30.0"' core/main.go
+          grep -Fx 'const releaseName = "BIBLER"' core/main.go
+          for attempt in $(seq 1 80); do
+            runs=$(gh api "repos/$GH_REPO/actions/runs?head_sha=$GITHUB_SHA&per_page=100")
+            ready=1
+            for name in "Compiler CI" "Public ecosystem" "TRIPOL Web Engine" "QUANTUM X benchmarks"; do
+              run=$(jq -c --arg name "$name" '[.workflow_runs[] | select(.name==$name)] | sort_by(.id) | last // {}' <<< "$runs")
+              status=$(jq -r '.status // "missing"' <<< "$run")
+              conclusion=$(jq -r '.conclusion // ""' <<< "$run")
+              if [ "$status" = completed ] && [ "$conclusion" != success ]; then
+                echo "$name failed: $conclusion"; exit 1
+              fi
+              if [ "$status" != completed ]; then ready=0; fi
+              if [ "$name" = "Public ecosystem" ]; then ecosystem=$(jq -r '.id // ""' <<< "$run"); fi
+            done
+            if [ "$ready" = 1 ]; then echo "RUN_ID=$ecosystem" >> "$GITHUB_ENV"; exit 0; fi
+            sleep 30
+          done
+          echo 'Exact source CI did not finish successfully within the release window'; exit 1
+      - name: Download verified installers and editor
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          gh run download "$RUN_ID" -n windows -D dist
+          gh run download "$RUN_ID" -n linux-and-editor -D dist
+          cd dist
+          sha256sum TRIPOL-v0.30-Windows-x64.exe TRIPOL-v0.30-Setup-x64.exe TRIPOL-v0.30-Installer.zip TRIPOL-v0.30-Linux-x64.tar.gz tripol-language-0.30.0.vsix > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish experimental release
+        run: |
+          set -euo pipefail
+          if gh release view v0.30.0 --json tagName >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.'; exit 1
+          fi
+          cd dist
+          cat > release-notes.md <<'EOF'
+          ## BIBLER — Standard library expansion
+          Experimental pre-release / Versión preliminar experimental — Windows and Linux x86-64.
+
+          64 built-in libraries and 775 unique public functions (excluding methods and duplicate overloads).
+          - TIME R2: 17 functions.
+          - DATETIME: 18 functions.
+          - TEXT R2: 50 functions.
+          - MATH R2: 70 functions.
+          - RANDOM R2: 41 functions.
+          - ARRAYS R2: 50 functions.
+          - CONVERT R2: 60 functions.
+          - STATS R2: 61 functions, descriptive statistics, regression, time series, model metrics and streaming accumulators.
+
+          Exact-commit Compiler CI, Public ecosystem, Web Engine and QUANTUM X benchmark workflows passed before publication.
+          Absolute floating-point results remain subject to Float64 rounding; see the library documentation. Windows installer is unsigned. Verify SHA256SUMS.txt before installing.
+
+          [Documentation](https://tripollas.github.io/Tripol/docs/) · [Source and library guides](https://github.com/Tripollas/Tripol/tree/main/docs)
+
+          Simple by design. Native by nature.
+          EOF
+          gh release create v0.30.0 --target "$GITHUB_SHA" --prerelease --title 'TRIPOL v0.30.0 — BIBLER' --notes-file release-notes.md TRIPOL-v0.30-Windows-x64.exe TRIPOL-v0.30-Setup-x64.exe TRIPOL-v0.30-Installer.zip TRIPOL-v0.30-Linux-x64.tar.gz tripol-language-0.30.0.vsix SHA256SUMS.txt
+      - name: Update public site and pinned installer checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          git worktree add --detach "$RUNNER_TEMP/tripol-pages" origin/gh-pages
+          export PAGES_DIR="$RUNNER_TEMP/tripol-pages"
+          python3 - <<'PY'
+          import os, pathlib, re
+          p = pathlib.Path(os.environ['PAGES_DIR'])
+          sums = dict((name, digest) for digest, name in (line.split() for line in pathlib.Path('dist/SHA256SUMS.txt').read_text().splitlines()))
+          for name in ('index.html', 'install.sh', 'install.ps1', 'README.md', 'README-WEB.txt'):
+              f = p / name
+              s = f.read_text()
+              if name == 'README.md':
+                  s = s.replace('DIPO HTTP 2 — v0.29.0 experimental release', 'BIBLER — v0.30.0 experimental release').replace('DIPO HTTP 2 is a pre-release.', 'BIBLER is a pre-release.')
+                  s = s.replace('/v0.29.0/', '/v0.30.0/').replace('/tags/v0.29.0.zip', '/tags/v0.30.0.zip').replace('TRIPOL-v0.29-', 'TRIPOL-v0.30-').replace('tripol-language-0.29.0.vsix', 'tripol-language-0.30.0.vsix')
+              else:
+                  s = re.sub(r'0\.29(?![0-9])', '0.30', s).replace('DIPO HTTP 2', 'BIBLER')
+              if name == 'install.sh':
+                  s = re.sub(r"(?m)^expected='[0-9a-f]{64}'$", "expected='" + sums['TRIPOL-v0.30-Linux-x64.tar.gz'] + "'", s)
+                  assert sums['TRIPOL-v0.30-Linux-x64.tar.gz'] in s
+              if name == 'install.ps1':
+                  s = re.sub(r"(?m)^\$expected = '[0-9a-f]{64}'$", "$expected = '" + sums['TRIPOL-v0.30-Installer.zip'] + "'", s)
+                  assert sums['TRIPOL-v0.30-Installer.zip'] in s
+              f.write_text(s)
+          f = p / 'docs/index.html'
+          s = f.read_text().replace('<strong>0.29.0</strong>', '<strong>0.30.0</strong>').replace('DIPO HTTP 2 · En desarrollo', 'BIBLER · Versión experimental').replace('DIPO HTTP 2 · In development', 'BIBLER · Experimental release').replace('TRIPOL 0.29 experimental', 'TRIPOL 0.30 experimental').replace('<strong>753</strong><span data-es="Firmas públicas de la versión publicada (721 entradas)">Published release signatures (721 entries)</span>', '<strong>775</strong><span data-es="Funciones públicas únicas">Unique public functions</span>')
+          f.write_text(s)
+          PY
+          cd "$PAGES_DIR"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html install.sh install.ps1 README.md README-WEB.txt docs/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish BIBLER v0.30 website and installer checksums'
+            git push origin HEAD:gh-pages
+          fi
+          gh api --method POST "repos/$GH_REPO/pages/builds" || echo 'Pages rebuild may require manual request'

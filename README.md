@@ -8,7 +8,7 @@
 
 A free, open-source programming language designed to make native programming easy.
 
-![Release](https://img.shields.io/badge/release-0.29.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
+![Release](https://img.shields.io/badge/version-0.30.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
 [Website](https://tripollas.github.io/Tripol/) · [Documentation](https://tripollas.github.io/Tripol/docs/) · [Playground](https://tripollas.github.io/Tripol/playground/) · [Download](https://github.com/Tripollas/Tripol/releases)
 
@@ -40,9 +40,9 @@ tripol build
 
 Learn in Spanish with `tripol learn es`, or in English with `tripol learn en`.
 
-## BIBLER v0.30 — in development
+## BIBLER v0.30 — experimental
 
-The development version contains **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.
+This version contains **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.
 
 | Updated library | Functions |
 | --- | ---: |
@@ -66,7 +66,7 @@ show math.factorial(5)
 show random.int(1, 100)
 ```
 
-These APIs are on `main`; v0.29.0 is the previous published experimental version. TRIPOL is pre-1.0, with platform-specific features and documented runtime limits.
+These APIs are on `main`; see GitHub Releases for verified experimental downloads. TRIPOL is pre-1.0, with platform-specific features and documented runtime limits.
 
 ## Explore
 
