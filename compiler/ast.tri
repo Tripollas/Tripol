@@ -54,12 +54,20 @@ func ast_arguments(p:SelfParser,tree:list,depth:int,closing=")")->int {
     head=0
     tail=0
     count=0
+    named=false
     if self_take(p,closing) {return 0}
     while true {
         token=p.cursor
         if count>=256 {self_error(p,token,"Call exceeds 256 arguments")}
+        label=0
+        if closing==")" and self_kind(p)==1 and self_word_at(p,token+1)==":" {
+            label=self_identifier(p)+1
+            self_expect(p,":")
+            named=true
+        } else if named {self_error(p,token,"Positional arguments must come before named arguments")}
         value=ast_expr(p,tree,1,depth)
         item=ast_node(tree,10,value,0,token)
+        ast_set(tree,item,4,label)
         if head==0 {head=item} else {ast_set(tree,tail,2,item)}
         tail=item
         count+=1

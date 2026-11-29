@@ -31,6 +31,18 @@ jobs:
           "./$bin" build examples/hello.tri --profile compact -o "compact-$bin"
           "./$bin" build examples/hello.tri --profile fast -o "fast-$bin"
           "./$bin" pkg list
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bootstrap and run self on the native host
+        shell: bash
+        env:
+          TRIPOL_NO_UPDATE: '1'
+        run: |
+          set -euo pipefail
+          bin=tripc
+          if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
+          python compiler/bootstrap.py "./$bin"
       - if: runner.os == 'Linux'
         run: |
           ./tripol build examples/hello.tri --target linux -o hello

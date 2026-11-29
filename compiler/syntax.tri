@@ -94,7 +94,8 @@ func self_type(p:SelfParser)->int {
     if word=="bool" {return 2}
     if word=="string" {return 3}
     if word=="float" {return 5}
-    return self_error(p,p.cursor-1,"Expected int, bool, string or float")
+    if word=="void" {return 4}
+    return self_error(p,p.cursor-1,"Expected int, bool, string, float or void")
 }
 
 func self_unsigned(p:SelfParser,token:int,raw:string)->int {

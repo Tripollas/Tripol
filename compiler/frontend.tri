@@ -25,9 +25,11 @@ struct SelfFunction {
     name:string
     params:string_list
     types:list
+    defaults:list
     result:int
     body:int
     module:int
+    overload:int=0
     frame:int=0
     state:int=0
 }
@@ -233,9 +235,10 @@ func self_function(unit:SelfProgram)->int {
     token=p.cursor
     self_expect(p,"func")
     name=self_word_at(p,self_identifier(p))
-    if self_value(unit.project.names,name)!=0 {self_error(p,token,"Duplicate function "+name)}
     params=string_list()
     kinds=list()
+    defaults=list()
+    optional=false
     self_expect(p,"(")
     if not self_take(p,")") {
         while true {
@@ -243,9 +246,20 @@ func self_function(unit:SelfProgram)->int {
             param=self_word_at(p,self_identifier(p))
             if params.contains(param) {self_error(p,at,"Duplicate parameter "+param)}
             if len(params)>=256 {self_error(p,at,"Function exceeds 256 parameters")}
-            self_expect(p,":")
+            typ=0
+            if self_take(p,":") {typ=self_type(p)}
+            if typ==4 {self_error(p,at,"A parameter cannot have type void")}
+            default=0
+            if self_take(p,"=") {
+                default=ast_expr(p,unit.expressions,1,0)
+                optional=true
+            } else {
+                if typ==0 {self_error(p,at,"Parameter "+param+" needs a type or scalar default")}
+                if optional {self_error(p,at,"A required parameter cannot follow a default")}
+            }
             params.add(param)
-            kinds.add(self_type(p))
+            kinds.add(typ)
+            defaults.add(default)
             if self_take(p,")") {break}
             self_expect(p,",")
         }
@@ -254,7 +268,8 @@ func self_function(unit:SelfProgram)->int {
     if self_take(p,"->") {result=self_type(p)}
     body=self_block(unit,1)
     functions=unit.project.functions
-    functions.add(SelfFunction(token,name,params,kinds,result,body,unit.module))
+    prior=self_value(unit.project.names,name)
+    functions.add(SelfFunction(token,name,params,kinds,defaults,result,body,unit.module,prior))
     self_set(unit.project.names,name,len(functions))
     return 0
 }

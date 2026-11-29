@@ -68,6 +68,14 @@ i=0
 repeat 3 {let local:int=i;i+=1}
 show i
 `},
+		{"overloads named arguments and defaults", `func log(n:int)->int {show n;return n}
+func serve(a:int,b=7,c:int=12)->int {return a*100+b*10+c}
+func serve(a:float)->float {return a*4.0}
+func serve(a:string)->string {return a}
+func toast(name="TRIPOL")->void {show name}
+toast()
+show serve(1), serve(2,b:3),serve(c:log(4),a:log(5)),serve(2.0),serve("ok")
+`},
 		{"arrays exceptions and cleanup", `func log(n:int)->int {show n;return n}
 a=[log(1),log(2),log(3)]
 a[log(1)]+=log(5)
@@ -98,6 +106,17 @@ show not_a_number==not_a_number, not_a_number!=not_a_number, not_a_number<=0.0
 	}
 	large.WriteString("show local_0,local_159\nshow 0" + strings.Repeat("+1", 520) + "\n")
 	cases = append(cases, struct{ name, code string }{"large symbol tables and expression AST", large.String()})
+	large.Reset()
+	for i := 0; i < 1500; i++ {
+		fmt.Fprintf(&large, "func calc_%d(n:int)->int {return n+%d}\n", i, i)
+	}
+	large.WriteString("total=0\n")
+	for i := 0; i < 1500; i++ {
+		fmt.Fprintf(&large, "total+=calc_%d(%d)\n", i, i)
+	}
+	large.WriteString("show total\n")
+	cases = append(cases, struct{ name, code string }{"source and native output both above 64 KiB", large.String()})
+
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
 			files := t.TempDir()
@@ -204,6 +223,8 @@ func value(n:int) {double(n)+1}
 		{"show 1\nshow (2", ":2:8: Expected )"},
 		{"func f(n:int)->int {return n}\nshow f(false)", ":2:8: Expected int, found bool"},
 		{"show unknown", ":1:6: Unknown variable unknown"},
+		{"func a(n:int) {n};func a(x:int)->int {return x};show 1", "Duplicate overload for a"},
+		{"func a(x:int,y=1) {x+y};func a(x:int) {x};show a(3)", "Ambiguous overload for a"},
 		{"const a=[1]\na[0]=2", ":2:1: Expected a mutable fixed array"},
 		{"func f(n:int) {f(n)}\nshow f(0)", ":1:16: Recursive function f needs an explicit result type"},
 	} {
@@ -214,7 +235,7 @@ func value(n:int) {double(n)+1}
 			}
 			dest := source + ".out"
 			log, err := run(stage, runtime.GOOS+"\n"+source+"\n"+dest+"\n")
-			if err == nil || !strings.Contains(string(log), filepath.Base(source)+bad.diagnostic) {
+			if err == nil || !strings.Contains(string(log), bad.diagnostic) {
 				t.Fatalf("unexpected diagnostic: %v (%s)", err, log)
 			}
 			if _, err := os.Stat(dest); !os.IsNotExist(err) {

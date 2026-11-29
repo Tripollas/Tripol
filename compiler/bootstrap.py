@@ -10,17 +10,17 @@ import tempfile
 
 
 def run(argv, data=None):
-    return subprocess.run(
-        argv, input=data, text=True, check=True, encoding="utf-8",
-        stdout=subprocess.PIPE, timeout=120,
-    ).stdout
+    try:
+        return subprocess.run(
+            argv, input=data, text=True, check=True, encoding="utf-8",
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120,
+        ).stdout
+    except subprocess.CalledProcessError as exc:
+        raise SystemExit(exc.stdout.rstrip() or str(exc)) from exc
 
 
 def native_build(compiler, source, output, target):
-    try:
-        run([compiler], f"{target}\n{source}\n{output}\n")
-    except subprocess.CalledProcessError as exc:
-        raise SystemExit(exc.stdout.rstrip() or str(exc)) from exc
+    run([compiler], f"{target}\n{source}\n{output}\n")
     if target == "linux":
         output.chmod(0o755)
 

@@ -85,18 +85,41 @@ func gen_call(code:list,target:int)->int {
 }
 
 func gen_value(code:list,value:int)->int {
+    if value>=0 and value<=4294967295 {
+        gen_bytes(code,"b8")
+        return gen_imm(code,value,4)
+    }
+    if value>=-2147483648 and value<0 {
+        gen_bytes(code,"48c7c0")
+        return gen_imm(code,value,4)
+    }
     gen_bytes(code,"48b8")
     return gen_imm(code,value,8)
 }
 
-func gen_load(code:list,slot:int)->int {
+func gen_frame_load(code:list,offset:int)->int {
+    if offset>=-128 and offset<=127 {gen_bytes(code,"488b45");return gen_imm(code,offset,1)}
     gen_bytes(code,"488b85")
-    return gen_imm(code,-(abs(slot)/8)*8,4)
+    return gen_imm(code,offset,4)
+}
+
+func gen_load(code:list,slot:int)->int {
+    return gen_frame_load(code,-(abs(slot)/8)*8)
 }
 
 func gen_store(code:list,slot:int)->int {
+    offset=-(abs(slot)/8)*8
+    if offset>=-128 {gen_bytes(code,"488945");return gen_imm(code,offset,1)}
     gen_bytes(code,"488985")
-    return gen_imm(code,-(abs(slot)/8)*8,4)
+    return gen_imm(code,offset,4)
+}
+
+func gen_frame(code:list,slots:int)->int {
+    bytes=genesis_align(slots*8,16)
+    if bytes==0 {return 0}
+    if bytes<=127 {gen_bytes(code,"4883ec");return gen_imm(code,bytes,1)}
+    gen_bytes(code,"4881ec")
+    return gen_imm(code,bytes,4)
 }
 
 // Access string data through a RIP-relative pointer. The branch skips the literal.
@@ -179,6 +202,56 @@ func gen_decimal(code:list,kind:int)->int {
     return gen_bytes(code,"0fb6c0")
 }
 
+func gen_user_call(image:SelfImage,unit:SelfProgram,target:int,head:int)->int {
+    code=image.code
+    tree=unit.expressions
+    fn=self_fn(unit,target)
+    args=fn.params
+    defaults=fn.defaults
+    owner=self_module(unit,fn.module)
+    count=0
+    reorder=false
+    link=head
+    while link!=0 {
+        gen_expression(image,unit,ast_field(tree,link,1))
+        gen_bytes(code,"50")
+        count+=1
+        if ast_field(tree,link,4)!=count {reorder=true}
+        link=ast_field(tree,link,2)
+    }
+    cleanup=len(args)
+    if reorder {
+        mapping=ints(len(args))
+        link=head
+        source=1
+        while link!=0 {
+            position=ast_field(tree,link,4)-1
+            mapping[position]=source
+            source+=1
+            link=ast_field(tree,link,2)
+        }
+        for i in range(len(args)) {
+            source=mapping[i]
+            if source==0 {gen_expression(image,owner,defaults[i])}
+            else {
+                gen_bytes(code,"488b8424")
+                gen_imm(code,(i+count-source)*8,4)
+            }
+            gen_bytes(code,"50")
+        }
+        cleanup+=count
+    } else {
+        for i in range(count,len(args)) {
+            gen_expression(image,owner,defaults[i])
+            gen_bytes(code,"50")
+        }
+    }
+    gen_call(code,20+(target-1)*5)
+    if cleanup>0 and cleanup<=15 {gen_bytes(code,"4883c4");gen_imm(code,cleanup*8,1)}
+    else if cleanup>0 {gen_bytes(code,"4881c4");gen_imm(code,cleanup*8,4)}
+    return 0
+}
+
 func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     code=image.code
     tree=unit.expressions
@@ -198,19 +271,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
         gen_bytes(code,"48f7d8")
         return gen_guard(code)
     }
-    if kind==9 {
-        n=0
-        link=right
-        while link!=0 {
-            gen_expression(image,unit,ast_field(tree,link,1))
-            gen_bytes(code,"50")
-            n+=1
-            link=ast_field(tree,link,2)
-        }
-        gen_call(code,20+(left-1)*5)
-        if n!=0 {gen_bytes(code,"4881c4");gen_imm(code,n*8,4)}
-        return 0
-    }
+    if kind==9 {return gen_user_call(image,unit,left,right)}
     if kind==18 {
         gen_expression(image,unit,left)
         return gen_bytes(code,"83f001")
@@ -420,12 +481,11 @@ func gen_function(image:SelfImage,unit:SelfProgram,index:int)->int {
     code=image.code
     fn=self_fn(unit,index)
     gen_patch(code,21+(index-1)*5,len(code))
-    gen_bytes(code,"554889e54881ec")
-    gen_imm(code,genesis_align(fn.frame*8,16),4)
+    gen_bytes(code,"554889e5")
+    gen_frame(code,fn.frame)
     params=fn.params
     for i in range(len(params)) {
-        gen_bytes(code,"488b85")
-        gen_imm(code,16+(len(params)-i-1)*8,4)
+        gen_frame_load(code,16+(len(params)-i-1)*8)
         gen_store(code,(i+1)*8)
     }
     gen_statements(image,unit,fn.body,-1,-1)
@@ -493,8 +553,8 @@ func gen_program(unit:SelfProgram,target:string)->ints {
     decimal_exit=gen_jump(code,"e9");gen_patch(code,decimal_exit,10)
     for i in range(len(functions)) {fn=functions[i];gen_function(image,self_module(unit,fn.module),i+1)}
     gen_patch(code,entry,len(code))
-    gen_bytes(code,"4531ff4889e54881ec")
-    gen_imm(code,genesis_align(unit.frame*8,16),4)
+    gen_bytes(code,"4531ff4889e5")
+    gen_frame(code,unit.frame)
     gen_statements(image,unit,unit.main,-1,-1)
     gen_bytes(code,"31c0")
     last=gen_jump(code,"e9");gen_patch(code,last,10)
