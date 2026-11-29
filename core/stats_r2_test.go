@@ -140,3 +140,22 @@ func TestStatsR2IndependentReference(t *testing.T) {
  }{source+=fmt.Sprintf("show math.approximately(%s,%.16f,0.000000001)\n",v.expr,v.expected)}
  runCase(t,source,strings.Repeat("true\n",8),false)
 }
+
+func TestStatsR2Int64SmallDifferences(t *testing.T) {
+ source:=`import tripol.stats
+import tripol.math
+a=[9007199254740992,9007199254740993,9007199254740994]
+b=[9007199254740993,9007199254740994,9007199254740995]
+show math.approximately(stats.variance(a),0.6666666666666666)
+show stats.sample_variance(a),stats.range(a)
+show stats.difference(a),stats.normalize(a),stats.histogram(a,2)
+show stats.mae(a,b),stats.mse(a,b)
+c=[-9007199254740994,-9007199254740993,-9007199254740992]
+show math.approximately(stats.variance(c),0.6666666666666666),stats.range(c)
+d=[-9223372036854775807-1,9223372036854775807]
+show stats.range(d)>18446744073709549568.0,stats.normalize(d),stats.histogram(d,2)
+`
+ want:="true\n1.000000 2.000000\n[1.000000, 1.000000] [0.000000, 0.500000, 1.000000] [1, 2]\n1.000000 1.000000\ntrue 2.000000\ntrue [0.000000, 1.000000] [1, 1]\n"
+ for _,p:=range []string{"nano","balanced","turbo","debug"}{t.Run(p,func(t *testing.T){got,bad:=hyperRun(t,source,p);if bad||got!=want{t.Fatalf("%q %v",got,bad)}})}
+ if _,err:=CompileWeb(source);err!=nil{t.Fatal(err)}
+}
