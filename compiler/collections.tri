@@ -288,3 +288,26 @@ func gen_show_collection(image:SelfImage,unit:SelfProgram,id:int,kind:int,delimi
     gen_bytes(code,"4883c410")
     return gen_raw_text(image,utf8_char(delimiter))
 }
+
+func gen_collection_sum(image:SelfImage,unit:SelfProgram,receiver:int)->int {
+    code=image.code
+    tree=unit.expressions
+    typ=ast_field(tree,receiver,4)
+    if typ==6 {
+        gen_bytes(code,"488d85")
+        gen_imm(code,-self_slot_index(ast_field(tree,receiver,1))*8,4)
+    } else {
+        gen_expression(image,unit,receiver)
+        if typ==8 {gen_bytes(code,"488b4008")}
+    }
+    gen_bytes(code,"488b0831d24531c0")
+    start=len(code)
+    gen_bytes(code,"4939c8")
+    done=gen_jump(code,"0f83")
+    gen_bytes(code,"4a0354c008")
+    gen_guard(code)
+    gen_bytes(code,"49ffc0")
+    gen_patch(code,gen_jump(code,"e9"),start)
+    gen_patch(code,done,len(code))
+    return gen_bytes(code,"4889d0")
+}

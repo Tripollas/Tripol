@@ -259,7 +259,10 @@ func self_statements(unit:SelfProgram,depth:int)->int {
     head=0
     tail=0
     self_skip(p)
-    while self_word(p)!="" and self_word(p)!="}" and (self_word(p)!="func" or self_word_at(p,p.cursor+1)=="(") and self_word(p)!="import" and self_word(p)!="struct" {
+    while true {
+        word=self_word(p)
+        if word=="" or word=="}" or word=="import" or word=="struct" {break}
+        if word=="func" and self_word_at(p,p.cursor+1)!="(" {break}
         id=self_statement(unit,depth)
         if head==0 {head=id} else {previous=self_stmt(unit,tail);previous.next=id}
         tail=id
@@ -272,14 +275,15 @@ func self_function(unit:SelfProgram,anonymous=false)->int {
     p=unit.parser
     token=p.cursor
     self_expect(p,"func")
-    name="@callback"+text(unit.module)+"."+text(token)
+    name=""
     receiver=0
-    if not anonymous {
-        name=self_word_at(p,self_identifier(p))
-        if p.namespace!="" {name=p.namespace+"."+name}
+    if anonymous {name="@callback"+text(unit.module)+"."+text(token)}
+    else {
+        if p.namespace=="" {name=self_word_at(p,self_identifier(p))}
+        else {name=p.namespace+"."+self_word_at(p,self_member_identifier(p))}
         if self_take(p,".") {
             receiver=self_intern(p.types,name)
-            name+="."+self_word_at(p,self_identifier(p))
+            name+="."+self_word_at(p,self_member_identifier(p))
         }
     }
     params=string_list()

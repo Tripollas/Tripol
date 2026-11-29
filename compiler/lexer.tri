@@ -14,20 +14,20 @@ func boot_pair(a:int,b:int)->bool {
 func self_chunks(source:string)->string_list {
  chunks=string_list()
  size=len(source)
- for i in range((size+1023)/1024) {
-  start=i*1024
-  chunks.add(slice(source,start,min(start+1024,size)))
+ for i in range((size+511)/512) {
+  start=i*512
+  chunks.add(slice(source,start,min(start+512,size)))
  }
  return chunks
 }
 
 func self_char(chunks:string_list,offset:int)->int {
- return byte_at(chunks[offset/1024],offset%1024)
+ return byte_at(chunks[offset/512],offset%512)
 }
 
 func self_source_slice(source:string,chunks:string_list,start:int,end:int)->string {
- if start/1024==(end-1)/1024 {
-  return slice(chunks[start/1024],start%1024,start%1024+end-start)
+ if start/512==(end-1)/512 {
+  return slice(chunks[start/512],start%512,start%512+end-start)
  }
  return slice(source,start,end)
 }
@@ -50,7 +50,7 @@ func boot_lex(source:string,path="<source>")->list {
 func boot_tokens(source:string,chunks:string_list,path:string)->list {
  n=len(source)
  if n>1048576 {self_error_at(source,path,0,"Source exceeds 1 MiB")}
- out=list(64);i=0
+ out=list(min(16384,max(64,n/4)));i=0
  while i<n {
   b=self_char(chunks,i)
   start=i;kind=0
@@ -60,7 +60,11 @@ func boot_tokens(source:string,chunks:string_list,path:string)->list {
   } else if b==10 {kind=5;i+=1}
   else if boot_identifier(b) {
    kind=1;i+=1
-   while i<n and (boot_identifier(self_char(chunks,i)) or validate.digit(self_char(chunks,i))) {i+=1}
+   while i<n {
+    next=self_char(chunks,i)
+    if not boot_identifier(next) and not validate.digit(next) {break}
+    i+=1
+   }
   } else if validate.digit(b) {
    kind=2;i+=1
    while i<n and validate.digit(self_char(chunks,i)) {i+=1}

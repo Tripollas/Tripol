@@ -7,28 +7,48 @@ func genesis_string(data:ints,off:int,value:string)->int {
  for i in range(len(value)) {data[off+i]=byte_at(value,i)}
  data[off+len(value)]=0;return 0
 }
-func self_pe_import_ids(extended:bool)->list {
- if extended {return list([0,1,2,3,4,5,6,7,93])}
- return list([0,1,2])
-}
-func self_pe_import_names(extended:bool)->string_list {
- if extended {
-  return string_list(["GetStdHandle","WriteFile","ExitProcess","ReadFile","VirtualAlloc","GetLastError","CreateFileA","CloseHandle","GetFinalPathNameByHandleA"])
+func self_pe_import_ids(link:SelfLink)->list {
+ all=[0,1,2,3,4,5,6,7,8,9,63,64,91,93]
+ ids=list()
+ labels=link.pending_names
+ for id in all {
+  if labels.contains("iat:"+text(id)) {ids.add(id)}
  }
- return string_list(["GetStdHandle","WriteFile","ExitProcess"])
+ return ids
+}
+func self_pe_import_name(id:int)->string {
+ if id==0 {return "GetStdHandle"}
+ if id==1 {return "WriteFile"}
+ if id==2 {return "ExitProcess"}
+ if id==3 {return "ReadFile"}
+ if id==4 {return "VirtualAlloc"}
+ if id==5 {return "GetLastError"}
+ if id==6 {return "CreateFileA"}
+ if id==7 {return "CloseHandle"}
+ if id==8 {return "GetTickCount64"}
+ if id==9 {return "Sleep"}
+ if id==63 {return "QueryPerformanceCounter"}
+ if id==64 {return "QueryPerformanceFrequency"}
+ if id==91 {return "GetSystemTimeAsFileTime"}
+ if id==93 {return "GetFinalPathNameByHandleA"}
+ assert false,"Unknown Windows import"
+ return ""
 }
 func self_pe_iat(count:int)->int {return 40+8*(count+1)}
-func self_pe_arena()->int {return 448}
+func self_pe_arena(count:int)->int {if count>9 {return 960};return 448}
 
-func genesis_code_pe(code:ints,extended=false)->ints {
+func genesis_code_pe(code:ints,imports:list)->ints {
  raw=genesis_align(len(code),512);assert raw>0 and raw<=self_code_limit(),"PE code limit"
  idrva=genesis_align(4096+len(code),4096);id=512+raw
- b=ints(id+512)
+ count=len(imports)
+ arena=self_pe_arena(count)
+ size=arena+64
+ b=ints(id+size)
  b[0]=77;b[1]=90;genesis_put_le(b,60,128,4)
  b[128]=80;b[129]=69
  co=132;o=152
  genesis_put_le(b,co,34404,2);genesis_put_le(b,co+2,2,2);genesis_put_le(b,co+16,240,2);genesis_put_le(b,co+18,35,2)
- genesis_put_le(b,o,523,2);genesis_put_le(b,o+4,raw,4);genesis_put_le(b,o+8,512,4)
+ genesis_put_le(b,o,523,2);genesis_put_le(b,o+4,raw,4);genesis_put_le(b,o+8,size,4)
  genesis_put_le(b,o+16,4096,4);genesis_put_le(b,o+20,4096,4);genesis_put_le(b,o+24,5368709120,8)
  genesis_put_le(b,o+32,4096,4);genesis_put_le(b,o+36,512,4)
  genesis_put_le(b,o+40,6,2);genesis_put_le(b,o+48,6,2)
@@ -37,16 +57,14 @@ func genesis_code_pe(code:ints,extended=false)->ints {
  genesis_put_le(b,o+72,1048576,8);genesis_put_le(b,o+80,4096,8)
  genesis_put_le(b,o+88,1048576,8);genesis_put_le(b,o+96,4096,8)
  genesis_put_le(b,o+108,16,4);genesis_put_le(b,o+120,idrva,4);genesis_put_le(b,o+124,40,4)
- names=self_pe_import_names(extended)
- count=len(names)
  iat=self_pe_iat(count)
  genesis_put_le(b,o+208,idrva+iat,4);genesis_put_le(b,o+212,8*(count+1),4)
  sec=o+240
  genesis_string(b,sec,".text");genesis_put_le(b,sec+8,len(code),4);genesis_put_le(b,sec+12,4096,4)
  genesis_put_le(b,sec+16,raw,4);genesis_put_le(b,sec+20,512,4);genesis_put_le(b,sec+36,1610612768,4)
  sec+=40
- genesis_string(b,sec,".idata");genesis_put_le(b,sec+8,512,4);genesis_put_le(b,sec+12,idrva,4)
- genesis_put_le(b,sec+16,512,4);genesis_put_le(b,sec+20,id,4);genesis_put_le(b,sec+36,3221225536,4)
+ genesis_string(b,sec,".idata");genesis_put_le(b,sec+8,size,4);genesis_put_le(b,sec+12,idrva,4)
+ genesis_put_le(b,sec+16,size,4);genesis_put_le(b,sec+20,id,4);genesis_put_le(b,sec+36,3221225536,4)
  for i in range(len(code)) {b[512+i]=code[i]}
  dll=iat+8*(count+1)
  cursor=genesis_align(dll+13,2)
@@ -55,8 +73,8 @@ func genesis_code_pe(code:ints,extended=false)->ints {
  genesis_put_le(b,id+16,idrva+iat,4)
  genesis_string(b,id+dll,"KERNEL32.dll")
  for i in range(count) {
-  key=names[i]
-  assert cursor+len(key)+3<=self_pe_arena(),"PE import table overlaps arena state"
+  key=self_pe_import_name(imports[i])
+  assert cursor+len(key)+3<=arena,"PE import table overlaps arena state"
   genesis_put_le(b,id+40+8*i,idrva+cursor,8)
   genesis_put_le(b,id+iat+8*i,idrva+cursor,8)
   genesis_string(b,id+cursor+2,key)

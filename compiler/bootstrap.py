@@ -87,6 +87,26 @@ try {
 """,
         encoding="utf-8",
     )
+    native = directory / "platform.tri"
+    native.write_text(
+        """import tripol.arrays
+import tripol.simd
+import tripol.time
+import tripol.datetime
+import tripol.io
+import tripol.files
+import tripol.memory
+import tripol.math
+before=time.now_ns()
+a=arrays.range(1,5)
+show arrays.total(a),simd.equal(a,arrays.copy(a)),sqrt(9.0)
+show time.now_ns()>=before, unix_seconds()>0, memory.used()>0
+bytes=ints(2)
+bytes[0]=65
+bytes[1]=90
+show io.write("fixture.bin",bytes),io.read("fixture.bin")
+show files.write("fixture.txt","abc"),files.read("fixture.txt")
+""", encoding="utf-8")
     rng = random.Random(0x545249)
     randomized = directory / "generated.tri"
     lines = [
@@ -127,7 +147,7 @@ try {
     wide.write_text(slots + "\nshow local_0+local_999\n"
                      + "repeat 500 {scratch {temp=ints(100000);temp[0]=1;assert temp[0]==1}}\n"
                      + "show 42\n", encoding="utf-8")
-    return [smoke, project, randomized], invalid, {wide: "999\n42\n"}
+    return [smoke, project, randomized, native], invalid, {wide: "999\n42\n"}
 
 
 def verify(compiler, expected, invalid, differential_count, directory, extension, target, library, name):
@@ -152,7 +172,10 @@ def main():
     parser.add_argument("tripc", type=Path, help="path to the Stage 0 executable")
     parser.add_argument("--require-self-hosting", action="store_true")
     parser.add_argument("--report", type=Path, help="write verified hashes and fixture counts as JSON")
+    parser.add_argument("--library-report", type=Path, help="audit standard modules with Stage 2")
     options = parser.parse_args()
+    if options.library_report and not options.require_self_hosting:
+        parser.error("--library-report requires --require-self-hosting")
     target = platform.system().lower()
     if target not in {"linux", "windows"} or platform.machine().lower() not in {"x86_64", "amd64"}:
         parser.error("requires a Linux or Windows x86-64 host")
@@ -170,7 +193,7 @@ def main():
         run([stage0, "build", source, "--target", target, "--profile", "fast", "-o", stage1])
 
         fixtures, invalid, stress = build_fixtures(directory)
-        expected = {fixture: run([stage0, "run", fixture, "--profile", "fast"])
+        expected = {fixture: run([stage0, "run", fixture, "--profile", "fast"], cwd=directory)
                     for fixture in fixtures}
         expected.update(stress)
         for fixture in invalid:
@@ -199,6 +222,12 @@ def main():
             validate(stage3, 3)
             if report["stage2"]["sha256"] != report["stage3"]["sha256"]:
                 raise SystemExit("Stage 2 and Stage 3 are not byte-for-byte identical")
+            if options.library_report:
+                from library_audit import audit
+                audited = audit(stage2, library)
+                options.library_report.parent.mkdir(parents=True, exist_ok=True)
+                options.library_report.write_text(json.dumps(audited, indent=2) + "\n", encoding="utf-8")
+                print(f"Stage 2 verified {audited['verified']}/{audited['total']} standard imports", flush=True)
     if options.report:
         options.report.parent.mkdir(parents=True, exist_ok=True)
         options.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -76,7 +76,7 @@ func self_materialize(image:SelfImage)->bool {
     return arena
 }
 
-func self_apply_fixes(image:SelfImage,arena:bool)->int {
+func self_apply_fixes(image:SelfImage,arena:bool,imports:list)->int {
     code=image.code
     link=image.link
     names=link.pending_names
@@ -84,11 +84,11 @@ func self_apply_fixes(image:SelfImage,arena:bool)->int {
     if link.target=="windows" {
         idata=genesis_align(4096+len(code),4096)-4096
         // Both tables are laid out by genesis_code_pe in the same fixed order.
-        positions=self_pe_import_ids(arena)
+        positions=imports
         for i in range(len(positions)) {
             self_label(link,"iat:"+text(positions[i]),idata+self_pe_iat(len(positions))+i*8)
         }
-        if arena {self_label(link,"arena_state",idata+self_pe_arena())}
+        if arena {self_label(link,"arena_state",idata+self_pe_arena(len(imports)))}
     } else if arena {
         self_label(link,"arena_state",genesis_align(self_elf_header(true)+len(code),4096)-self_elf_header(true))
     }

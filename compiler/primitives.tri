@@ -8,6 +8,8 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     first=0
     second=0
     third=0
+    fourth=0
+    prompt=false
     if name=="byte_at" {operation=50;first=3;second=1}
     else if name=="text" {operation=51;first=1;result=3}
     else if name=="slice" {operation=52;first=3;second=1;third=1;result=3}
@@ -17,7 +19,27 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="has_prefix" {operation=56;first=3;second=3;result=2}
     else if name=="has_suffix" {operation=57;first=3;second=3;result=2}
     else if name=="find_bytes" {operation=58;first=3;second=3}
-    else if name=="input" {operation=59;result=3}
+    else if name=="input" {operation=59;result=3;prompt=true}
+    else if name=="input_int" {operation=100;prompt=true}
+    else if name=="sqrt" {operation=101;first=5;result=5}
+    else if name=="convert_trunc_int" and p.namespace=="convert" {operation=102;first=5}
+    else if name=="unix_seconds" {operation=103}
+    else if name=="monotonic_ms" {operation=104}
+    else if name=="monotonic_ns" {operation=105}
+    else if name=="sleep_ms" {operation=106;first=1}
+    else if name=="arena_used" {operation=107}
+    else if name=="arena_committed" {operation=108}
+    else if name=="compiler_version" {operation=109;result=3}
+    else if name=="array_fill" {operation=110;first=7;second=1}
+    else if name=="array_fill_range" {operation=111;first=7;second=1;third=1;fourth=1}
+    else if name=="array_equal" {operation=112;first=7;second=7;result=2}
+    else if name=="array_copy" {operation=113;first=7;result=7}
+    else if name=="array_copy_into" {operation=114;first=7;second=7;result=2}
+    else if name=="array_find" {operation=115;first=7;second=1}
+    else if name=="read_bytes" {operation=116;first=3;second=1;result=7}
+    else if name=="write_bytes" {operation=117;first=3;second=7}
+    else if name=="write_text" {operation=118;first=3;second=3}
+    else if name=="append_text" {operation=119;first=3;second=3}
     else if name=="native_source_path" {operation=60;first=3;result=3}
     else if name=="native_read_source" {operation=61;first=3;result=3}
     else if name=="write_new_bytes" {operation=62;first=3;second=7}
@@ -31,7 +53,8 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
-    signature=[first,second,third]
+    if prompt and link!=0 {first=3}
+    signature=[first,second,third,fourth]
     for wanted in signature {
         if wanted==0 {break}
         if link==0 {self_error(p,token,"Missing argument to "+name)}
@@ -49,6 +72,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     code=image.code
     tree=unit.expressions
     if kind==63 {return gen_text(code,image.link.target)}
+    if kind==109 {return gen_text(code,compiler_version())}
     link=ast_field(tree,id,2)
     count=0
     while link!=0 {
@@ -68,6 +92,18 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     }
     if count==2 {gen_bytes(code,"4889c158")}
     else if count==3 {gen_bytes(code,"4889c25958")}
+    else if count==4 {gen_bytes(code,"4989c05a5958")}
+    if kind==59 or kind==100 {
+        if count!=0 {
+            gen_bytes(code,"50")
+            self_native_call(image,"strlen")
+            gen_bytes(code,"4889c25e41b801000000")
+            gen_call(code,image.output_raw)
+        }
+        self_native_call(image,"input")
+        if kind==100 {self_native_call(image,"parseint")}
+        return 0
+    }
     if kind==51 {return self_native_call(image,"int_text")}
     if kind==52 {return self_native_call(image,"text_slice")}
     if kind==53 {return gen_bytes(code,"4839c8480f4fc1")}
@@ -82,7 +118,6 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     if kind==56 {return self_native_call(image,"has_prefix")}
     if kind==57 {return self_native_call(image,"has_suffix")}
     if kind==58 {return self_native_call(image,"find_bytes")}
-    if kind==59 {return self_native_call(image,"input")}
     if kind==60 {return self_native_call(image,"source_path")}
     if kind==61 {return self_native_call(image,"source_read")}
     if kind==62 {
@@ -93,6 +128,27 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     if kind==65 {return self_native_call(image,"parseint")}
     if kind==66 {return self_native_call(image,"json_quote")}
     if kind==67 {return self_native_call(image,"file_read")}
+    if kind==101 {return gen_bytes(code,"66480f6ec0f20f51c066480f7ec0")}
+    if kind==102 {return gen_bytes(code,"66480f6ec0f2480f2cc0")}
+    if kind==103 {return self_native_call(image,"clock_unix")}
+    if kind==104 {return self_native_call(image,"clock_ms")}
+    if kind==105 {return self_native_call(image,"clock_ns")}
+    if kind==106 {return self_native_call(image,"sleep_ms")}
+    if kind==107 {return self_native_call(image,"arena_used")}
+    if kind==108 {return self_native_call(image,"arena_committed")}
+    if kind==110 {return self_native_call(image,"array_fill")}
+    if kind==111 {return self_native_call(image,"array_fill_range")}
+    if kind==112 {return self_native_call(image,"array_equal")}
+    if kind==113 {return self_native_call(image,"array_copy")}
+    if kind==114 {return self_native_call(image,"array_copy_into")}
+    if kind==115 {return self_native_call(image,"array_find")}
+    if kind==116 {return self_native_call(image,"bytes_read")}
+    if kind==117 {
+        gen_bytes(code,"ba01000000")
+        return self_native_call(image,"bytes_write")
+    }
+    if kind==118 {return self_native_call(image,"file_write")}
+    if kind==119 {return self_native_call(image,"file_append")}
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
     return 0

@@ -306,7 +306,13 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==30 {return gen_collection(image,unit,id)}
     if kind==31 {return gen_collection_length(image,unit,left)}
     if kind>=40 and kind<=47 {return gen_list_method(image,unit,id,kind)}
-    if kind>=50 and kind<=69 {return gen_primitive(image,unit,id,kind)}
+    if kind==120 {return gen_collection_sum(image,unit,left)}
+    if kind>=50 and kind<=69 or kind>=100 and kind<=119 {return gen_primitive(image,unit,id,kind)}
+    if kind==83 {
+        gen_bytes(code,"488d85")
+        gen_imm(code,-self_slot_index(left)*8,4)
+        return self_native_call(image,"array_copy")
+    }
     if kind>=70 and kind<=74 {return gen_optional(image,unit,id,kind)}
     if kind==75 {return gen_dictionary(image,unit,id)}
     if kind==77 {return gen_callback(image,unit,left)}
@@ -625,9 +631,11 @@ func gen_program(unit:SelfProgram,target:string)->ints {
     last=gen_jump(code,"e9");gen_patch(code,last,10)
     if target=="windows" {self_patch_imports(image,image.output,exit_start)}
     arena=self_materialize(image)
-    self_apply_fixes(image,arena)
+    imports=list(0)
+    if target=="windows" {imports=self_pe_import_ids(image.link)}
+    self_apply_fixes(image,arena,imports)
     raw=ints(len(code))
     for i in range(len(code)) {raw[i]=code[i]}
-    if target=="windows" {return genesis_code_pe(raw,arena)}
+    if target=="windows" {return genesis_code_pe(raw,imports)}
     return genesis_code_elf(raw,arena)
 }

@@ -32,27 +32,29 @@ func self_bucket(index:ints,hash:int,hashes:list,names:string_list,name:string)-
 }
 
 func self_symbol(table:SelfSymbols,name:string)->int {
+    names=table.names
+    if len(names)==0 {return -1}
     index=table.buckets
-    slot=self_bucket(index,self_name_hash(name),table.hashes,table.names,name)
+    slot=self_bucket(index,self_name_hash(name),table.hashes,names,name)
     return index[slot]-1
 }
 
-func self_add_symbol(table:SelfSymbols,name:string,value:int)->int {
+func self_add_symbol(table:SelfSymbols,name:string,value:int,hash:int,position:int)->int {
     names=table.names
     values=table.values
     hashes=table.hashes
     index=table.buckets
     assert len(names)<65536,"Symbol table exceeds 65,536 names"
+    slot=position
     if (len(names)+1)*4>len(index)*3 {
         index=ints(len(index)*2)
         for i in range(len(names)) {
-            slot=self_bucket(index,hashes[i],hashes,names,names[i])
-            index[slot]=i+1
+            to=self_bucket(index,hashes[i],hashes,names,names[i])
+            index[to]=i+1
         }
         table.buckets=index
+        slot=self_bucket(index,hash,hashes,names,name)
     }
-    hash=self_name_hash(name)
-    slot=self_bucket(index,hash,hashes,names,name)
     assert index[slot]==0,"Duplicate slot in symbol index"
     id=len(names)
     names.add(name)
@@ -70,8 +72,11 @@ func self_value(table:SelfSymbols,name:string)->int {
 }
 
 func self_set(table:SelfSymbols,name:string,value:int)->int {
-    id=self_symbol(table,name)
-    if id<0 {return self_add_symbol(table,name,value)}
+    index=table.buckets
+    hash=self_name_hash(name)
+    slot=self_bucket(index,hash,table.hashes,table.names,name)
+    id=index[slot]-1
+    if id<0 {return self_add_symbol(table,name,value,hash,slot)}
     values=table.values
     values[id]=value
     return id

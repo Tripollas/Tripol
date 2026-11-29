@@ -16,6 +16,15 @@ import (
 // The selected stage performs all compilation. The legacy driver returns
 // hex over stdout; the current native driver writes its own executable.
 func genesisCLI(args []string) {
+	library := ""
+	if n := len(args); n >= 5 && args[n-2] == "--stdlib" {
+		var err error
+		library, err = filepath.Abs(args[n-1])
+		if err != nil {
+			die("standard library directory: %v", err)
+		}
+		args = args[:n-2]
+	}
 	mode := ""
 	output := ""
 	switch len(args) {
@@ -32,8 +41,8 @@ func genesisCLI(args []string) {
 			mode, output = args[5], args[3]
 		}
 	}
-	if mode != "check" && output == "" {
-		die("usage: tripc self STAGE FILE -o OUTPUT [--target linux|windows] or tripc self STAGE FILE --check")
+	if (mode != "check" && output == "") || (mode == "" && library != "") {
+		die("usage: tripc self STAGE FILE -o OUTPUT [--target linux|windows] [--stdlib DIR] or tripc self STAGE FILE --check [--stdlib DIR]")
 	}
 	stage, e := filepath.Abs(args[0])
 	if e != nil {
@@ -43,7 +52,7 @@ func genesisCLI(args []string) {
 	if e != nil {
 		die("%v", e)
 	}
-	if strings.ContainsAny(src, "\r\n") || strings.ContainsAny(output, "\r\n") {
+	if strings.ContainsAny(src, "\r\n") || strings.ContainsAny(output, "\r\n") || strings.ContainsAny(library, "\r\n") {
 		die("invalid path for self")
 	}
 	st, e := os.Stat(src)
@@ -56,7 +65,11 @@ func genesisCLI(args []string) {
 	cmd.Stderr = os.Stderr
 	if mode != "" {
 		cmd.Stdout = os.Stdout
-		cmd.Stdin = strings.NewReader(mode + "\n" + src + "\n" + output + "\n")
+		protocol := mode + "\n" + src + "\n"
+		if mode != "check" {
+			protocol += output + "\n"
+		}
+		cmd.Stdin = strings.NewReader(protocol + library + "\n")
 		if e = cmd.Run(); e != nil {
 			die("self stage failed: %v", e)
 		}

@@ -85,12 +85,22 @@ func self_end(p:SelfParser)->int {
 func self_identifier(p:SelfParser)->int {
     token=p.cursor
     word=self_word(p)
-    reserved="|true|false|null|func|import|struct|and|or|not|if|else|while|for|in|repeat|break|continue|show|return|let|const|assert|try|catch|finally|throw|async|await|scratch|int|bool|string|float|void|range|"
+    reserved="|true|false|null|func|import|struct|and|or|not|if|else|while|for|in|repeat|break|continue|show|return|let|const|assert|try|catch|finally|throw|scratch|int|bool|string|float|void|range|"
     if self_kind(p)!=1 or find_bytes(reserved,"|"+word+"|")>=0 {
         self_error(p,token,"Expected an identifier")
     }
     p.cursor+=1
     return token
+}
+
+func self_member_identifier(p:SelfParser)->int {
+    token=p.cursor
+    word=self_word(p)
+    if word=="int" or word=="float" or word=="bool" or word=="string" or word=="range" or word=="repeat" {
+        p.cursor+=1
+        return token
+    }
+    return self_identifier(p)
 }
 
 func self_text_literal(p:SelfParser,token:int)->string {
@@ -122,8 +132,16 @@ func self_type_atom(p:SelfParser,depth:int)->int {
         self_expect(p,"]")
         return self_list_type(types,element)
     }
-    known=self_value(types.lookup,word)
-    if known>0 and known<=11 {return known}
+    if word=="int" {return 1}
+    if word=="bool" {return 2}
+    if word=="string" {return 3}
+    if word=="void" {return 4}
+    if word=="float" {return 5}
+    if word=="ints" {return 7}
+    if word=="list" {return 8}
+    if word=="bool_list" {return 9}
+    if word=="string_list" {return 10}
+    if word=="float_list" {return 11}
     if self_take(p,".") {word+="."+self_word_at(p,self_identifier(p))}
     else if p.namespace!="" {word=p.namespace+"."+word}
     return self_intern(types,word)

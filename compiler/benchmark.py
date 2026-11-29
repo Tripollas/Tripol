@@ -45,6 +45,8 @@ def main():
     parser.add_argument("tripc", type=Path)
     parser.add_argument("stage1", type=Path)
     parser.add_argument("--legacy", type=Path, help="optional baseline compiler/direct.tri executable")
+    parser.add_argument("--reference", type=Path, help="optional baseline using the self.tri protocol")
+    parser.add_argument("--stage2", type=Path, help="compiler produced by Stage 1")
     parser.add_argument("--samples", type=int, default=7)
     options = parser.parse_args()
     if options.samples < 1:
@@ -52,15 +54,29 @@ def main():
     tripc = options.tripc.resolve()
     stage1 = options.stage1.resolve()
     legacy = options.legacy.resolve() if options.legacy else None
+    reference = options.reference.resolve() if options.reference else None
+    stage2 = options.stage2.resolve() if options.stage2 else None
     target = platform.system().lower()
     extension = ".exe" if target == "windows" else ""
     report = {"platform": platform.platform(), "samples": options.samples, "cases": {}}
     with tempfile.TemporaryDirectory(prefix="tripol-self-bench-") as folder:
         directory = Path(folder).resolve()
-        for name, count in (("small", 24), ("large", 1500)):
-            source = directory / (name + ".tri")
-            workload(source, count)
-            results = {"tripc": [], "self": []}
+        library = Path(__file__).resolve().parent.parent / "stdlib"
+        projects = [("small", 24), ("medium", 250), ("large", 1500)]
+        compilers = {"stage1": stage1}
+        if reference:
+            compilers["phase1"] = reference
+        if stage2:
+            compilers["stage2"] = stage2
+            projects.append(("bootstrap", 0))
+        for name, count in projects:
+            if count:
+                source = directory / (name + ".tri")
+                workload(source, count)
+            else:
+                source = Path(__file__).resolve().with_name("self.tri")
+            results = {"tripc": []}
+            results.update({label: [] for label in compilers if count or label != "phase1"})
             if legacy is not None and name == "small":
                 results["legacy"] = []
             for sample in range(options.samples):
@@ -71,18 +87,32 @@ def main():
                     if compiler == "tripc":
                         elapsed, peak = measure([tripc, "build", source, "--target", target,
                                                 "--profile", "fast", "-o", output])
-                    elif compiler == "self":
-                        elapsed, peak = measure([stage1], f"{target}\n{source}\n{output}\n")
+                    elif compiler in compilers:
+                        elapsed, peak = measure([compilers[compiler]], f"{target}\n{source}\n{output}\n{library}\n")
                     else:
                         elapsed, peak = measure([legacy], f"{source}\n{output}\n")
                     if target == "linux":
                         output.chmod(0o755)
-                    actual = subprocess.check_output([output], text=True, timeout=10).strip()
-                    if actual != str(count * (count - 1)):
+                    if count:
+                        actual = subprocess.check_output([output], text=True, timeout=10).strip()
+                        expected = str(count * (count - 1))
+                    else:
+                        fixture = directory / "test.tri"
+                        fixture.write_text("show 42\n", encoding="utf-8")
+                        executable = directory / ("test" + extension)
+                        subprocess.run([output], input=f"{target}\n{fixture}\n{executable}\n",
+                                       text=True, check=True, capture_output=True, timeout=10)
+                        if target == "linux":
+                            executable.chmod(0o755)
+                        actual = subprocess.check_output([executable], text=True, timeout=10).strip()
+                        expected = "42"
+                        executable.unlink()
+                    if actual != expected:
                         raise SystemExit(f"{compiler} produced incorrect output: {actual}")
                     results[compiler].append((elapsed, peak, output.stat().st_size))
                     output.unlink()
-            report["cases"][name] = {"source_bytes": source.stat().st_size, "functions": count}
+            report["cases"][name] = ({"source_bytes": source.stat().st_size, "functions": count}
+                                     if count else {"source": "compiler/self.tri and imports"})
             summary = report["cases"][name]["compilers"] = {}
             for compiler, rows in results.items():
                 times, peaks, sizes = zip(*rows)

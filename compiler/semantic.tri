@@ -31,6 +31,9 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,ex
     unit=context.unit
     p=unit.parser
     name=self_word_at(p,ast_field(tree,id,1))
+    if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {
+        return self_bind_call(context,tree,id,p.namespace+"."+name,token,depth)
+    }
     if name=="float" {
         link=ast_field(tree,id,2)
         if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {self_error(p,token,"float needs one argument")}
@@ -41,6 +44,16 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,ex
         return 5
     }
     if name=="some" {return self_check_some(context,id,token,depth,expected)}
+    if name=="sum" {
+        link=ast_field(tree,id,2)
+        if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {self_error(p,token,"sum needs one argument")}
+        receiver=ast_field(tree,link,1)
+        typ=self_check_receiver(context,receiver,depth+1)
+        if typ!=6 and typ!=7 and typ!=8 {self_error(p,token,"sum requires an integer collection")}
+        ast_set(tree,id,0,120)
+        ast_set(tree,id,1,receiver)
+        return 1
+    }
     if name=="len" {
         link=ast_field(tree,id,2)
         if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {self_error(p,token,"len needs one argument")}
@@ -63,7 +76,6 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,ex
         ast_set(tree,callee,4,kind)
         return self_bind_invocation(context,id,callee,kind,token,depth)
     }
-    if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {name=p.namespace+"."+name}
     return self_bind_call(context,tree,id,name,token,depth)
 }
 
@@ -225,8 +237,11 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
             typ=self_bind_function_reference(context,id,name,token,expected)
         } else {
             typ=self_slot_type(slot)
-            if typ==6 {self_error(p,token,"Use an index or len() with a local fixed array")}
-            self_check_scratch_read(context,slot,token)
+            if typ==6 {
+                if expected!=7 {self_error(p,token,"Use an index or len() with a local fixed array")}
+                ast_set(tree,id,0,83)
+                typ=7
+            } else {self_check_scratch_read(context,slot,token)}
             ast_set(tree,id,1,slot)
         }
     } else if kind==79 {

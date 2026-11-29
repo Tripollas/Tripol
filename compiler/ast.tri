@@ -24,16 +24,20 @@ func ast_set(tree:list,id:int,field:int,value:int)->int {
 }
 
 func ast_operator(word:string)->int {
-    if word=="+" {return 4}
-    if word=="-" {return 5}
-    if word=="*" {return 6}
-    if word=="/" {return 7}
-    if word=="%" {return 8}
+    if len(word)==1 {
+        symbol=byte_at(word,0)
+        if symbol==43 {return 4}
+        if symbol==45 {return 5}
+        if symbol==42 {return 6}
+        if symbol==47 {return 7}
+        if symbol==37 {return 8}
+        if symbol==60 {return 14}
+        if symbol==62 {return 16}
+        return 0
+    }
     if word=="==" {return 12}
     if word=="!=" {return 13}
-    if word=="<" {return 14}
     if word=="<=" {return 15}
-    if word==">" {return 16}
     if word==">=" {return 17}
     if word=="and" or word=="&&" {return 19}
     if word=="or" or word=="||" {return 20}
