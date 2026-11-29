@@ -1,8 +1,12 @@
 {
-  "total": 64,
-  "passed": 64,
+  "total": 65,
+  "passed": 65,
   "failed": 0,
   "rows": [
+    {
+      "name": "import tripol.stats\nimport tripol.math\na=[9007199254740992,9007199254740993,9007199254740994]\nb=[9007199254740993,9007199254740994,9007199254740995]\nshow math.approximately(stats.variance(a),0.6666666666666666)\nshow stats.sample_variance(a),stats.range(a)\nshow stats.difference(a),stats.normalize(a),stats.histogram(a,2)\nshow stats.mae(a,b),stats.mse(a,b)\nshow math.approximately(stats.covariance(a,b),0.6666666666666666),math.approximately(stats.correlation(a,b),1.0),stats.slope(a,b)\nc=[-9007199254740994,-9007199254740993,-9007199254740992]\nshow math.approximately(stats.variance(c),0.6666666666666666),stats.range(c)\nd=[-9223372036854775807-1,9223372036854775807]\nshow stats.range(d)>18446744073709549568.0,stats.normalize(d),stats.histogram(d,2)\n",
+      "status": "pass"
+    },
     {
       "name": "import tripol.stats\nimport tripol.math\na=list([1.0,2.0,3.0,4.0,5.0])\nb=list([2.0,4.0,6.0,8.0,10.0])\nw=list([1.0,1.0,1.0,1.0,1.0])\nshow stats.mean(a),stats.total(a),stats.minimum(a),stats.maximum(a),stats.median(a),stats.mode(a)\nshow stats.range(a),stats.midrange(a),stats.weighted_mean(a,w),stats.trimmed_mean(a,0.2)\nshow math.approximately(stats.geometric_mean(a),2.605171084697352),math.approximately(stats.harmonic_mean(a),2.18978102189781),math.approximately(stats.rms(a),3.3166247903554)\ns=stats.summary(a)\nshow s.count,s.mean,s.median,s.variance\nshow stats.variance(a),stats.sample_variance(a),stats.mean_absolute_deviation(a),stats.median_absolute_deviation(a)\nshow math.approximately(stats.deviation(a),1.4142135623730951),math.approximately(stats.sample_deviation(a),1.5811388300841898)\nshow math.approximately(stats.standard_error(a),0.7071067811865476),math.approximately(stats.coefficient_variation(a),0.4714045207910317)\nshow stats.skewness(a),stats.kurtosis(a),stats.z_score(a,3.0)\nshow stats.quantile(a,0.25),stats.percentile(a,75.0),stats.quartiles(a),stats.iqr(a)\nshow stats.frequency(a,2.0),stats.relative_frequency(a,2.0),stats.histogram(a,2)\nshow stats.outliers(a)\nshow stats.covariance(a,b),stats.sample_covariance(a,b),stats.correlation(a,b),stats.spearman(a,b)\nm=stats.linear_regression(a,b)\nshow m.predict(6.0),stats.predict(m,6.0),stats.slope(a,b),stats.intercept(a,b),stats.r_squared(a,b)\nshow stats.residuals(a,b)\nshow stats.moving_average(a,3),stats.weighted_moving_average(a,2)\nshow stats.exponential_average(a,0.5),stats.difference(a),stats.cumulative_mean(a)\nshow stats.growth_rate(b),stats.normalize(a)\nshow stats.z_scores(a)[2],stats.standardize(a)[2]\nshow stats.mae(a,b),stats.mse(a,b),math.approximately(stats.rmse(a,b),3.3166247903554),stats.mape(a,b)\nactual=list([true,true,false,false])\npred=list([true,false,true,false])\nshow stats.accuracy(actual,pred),stats.precision(actual,pred),stats.recall(actual,pred),stats.f1_score(actual,pred)\n",
       "status": "pass"
