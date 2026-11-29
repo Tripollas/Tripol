@@ -50,6 +50,8 @@ func self_type_exists(types:SelfTypes,id:int)->bool {
     if self_record_id(types,id)!=0 {return true}
     element=self_element(types,id)
     if element!=0 {return self_type_exists(types,element)}
+    element=self_optional_element(types,id)
+    if element!=0 {return self_type_exists(types,element)}
     return false
 }
 
@@ -110,6 +112,8 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
         }
     }
     parent=self_check_expr(context,receiver,depth+1)
+    optional=self_optional_element(p.types,parent)
+    if optional!=0 {return self_optional_method(context,id,token,depth,optional)}
     element=self_element(p.types,parent)
     if element!=0 {return self_list_method(context,id,element,token,depth)}
     if self_record_id(p.types,parent)==0 {return self_error(p,token,"Method requires a list or record")}

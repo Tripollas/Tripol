@@ -4,7 +4,7 @@ import tripol.validate
 // 4=operator, 5=newline. Comments and horizontal whitespace are skipped.
 func boot_identifier(b:int)->bool {return validate.letter(b) or b==95}
 func boot_op(b:int)->bool {
- return b==43 or b==45 or b==42 or b==47 or b==37 or b==60 or b==62 or b==61 or b==33 or b==40 or b==41 or b==123 or b==125 or b==91 or b==93 or b==44 or b==46 or b==58 or b==59 or b==38 or b==124
+ return b==43 or b==45 or b==42 or b==47 or b==37 or b==60 or b==62 or b==61 or b==33 or b==40 or b==41 or b==123 or b==125 or b==91 or b==93 or b==44 or b==46 or b==58 or b==59 or b==63 or b==38 or b==124
 }
 func boot_pair(a:int,b:int)->bool {
  return (b==61 and (a==43 or a==45 or a==42 or a==47 or a==37 or a==60 or a==62 or a==61 or a==33)) or (a==45 and b==62) or (a==61 and b==62) or (a==38 and b==38) or (a==124 and b==124)

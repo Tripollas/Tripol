@@ -6,7 +6,7 @@ func self_collection_length(context:SelfAnalysis,id:int,child:int,token:int,dept
     receiver=self_check_receiver(context,child,depth+1)
     if receiver==3 {
         ast_set(tree,id,0,25)
-    } else if receiver==6 or receiver==7 or self_element(p.types,receiver)!=0 {
+    } else if receiver==6 or receiver==7 or self_element(p.types,receiver)!=0 or self_dictionary_id(p.types,receiver)!=0 {
         ast_set(tree,id,0,31)
     } else {self_error(p,token,"len requires text or a collection")}
     ast_set(tree,id,1,child)
@@ -158,6 +158,10 @@ func gen_collection_length(image:SelfImage,unit:SelfProgram,receiver:int)->int {
     typ=ast_field(tree,receiver,4)
     if typ==6 {return gen_load(image.code,ast_field(tree,receiver,1))}
     gen_expression(image,unit,receiver)
+    if self_dictionary_id(unit.parser.types,typ)!=0 {
+        shape=self_shape(unit.parser.types,typ)
+        return gen_value(image.code,len(shape.keys))
+    }
     if typ!=7 {gen_bytes(image.code,"488b4008")}
     return gen_bytes(image.code,"488b00")
 }
@@ -241,4 +245,46 @@ func gen_list_method(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     gen_bytes(code,"4889c158")
     if kind==43 {return self_native_call(image,"list_add")}
     return self_native_call(image,"list_remove")
+}
+
+func self_show_supported(types:SelfTypes,kind:int)->bool {
+    if kind==1 or kind==2 or kind==3 or kind==5 or kind==6 or kind==7 {return true}
+    if self_dictionary_id(types,kind)!=0 {return true}
+    elem=self_element(types,kind)
+    return elem==1 or elem==2 or elem==3 or elem==5
+}
+
+func gen_show_collection(image:SelfImage,unit:SelfProgram,id:int,kind:int,delimiter:int)->int {
+    code=image.code
+    tree=unit.expressions
+    elem=1
+    if kind==6 {
+        gen_bytes(code,"488d85")
+        gen_imm(code,-self_slot_index(ast_field(tree,id,1))*8,4)
+    } else {
+        gen_expression(image,unit,id)
+        if kind!=7 {gen_bytes(code,"488b4008");elem=self_element(unit.parser.types,kind)}
+    }
+    gen_bytes(code,"506a00")
+    gen_raw_text(image,"[")
+    start=len(code)
+    gen_bytes(code,"488b442408488b0c24483b08")
+    empty=gen_jump(code,"0f83")
+    gen_bytes(code,"488b44c808") // next element
+    gen_bytes(code,"4889c2488b442408488b0c2448ffc1483b08")
+    final=gen_jump(code,"0f83")
+    gen_bytes(code,"4889d0")
+    gen_show_scalar(image,elem,44)
+    gen_raw_text(image," ")
+    gen_bytes(code,"48ff0424")
+    gen_patch(code,gen_jump(code,"e9"),start)
+    gen_patch(code,final,len(code))
+    gen_bytes(code,"4889d0")
+    gen_show_scalar(image,elem,93)
+    done=gen_jump(code,"e9")
+    gen_patch(code,empty,len(code))
+    gen_raw_text(image,"]")
+    gen_patch(code,done,len(code))
+    gen_bytes(code,"4883c410")
+    return gen_raw_text(image,utf8_char(delimiter))
 }

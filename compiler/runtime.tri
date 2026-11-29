@@ -5,6 +5,8 @@ import "link.tri"
 import "collections.tri"
 import "records.tri"
 import "primitives.tri"
+import "optional.tri"
+import "dictionaries.tri"
 // Direct x86-64 emission from the supported scalar language.
 func gen_nibble(b:int)->int {
  if b>=48 and b<=57 {return b-48}
@@ -12,7 +14,7 @@ func gen_nibble(b:int)->int {
  return b-87
 }
 func gen_reserve(code:list,count:int)->int {
- assert len(code)+count<=524288,"Native code and data exceed 512 KiB"
+ assert len(code)+count<=self_code_limit(),"Native code and data exceed the image capacity"
  return 0
 }
 func gen_bytes(code:list,bytes:string)->int {
@@ -121,6 +123,12 @@ func gen_store(code:list,slot:int)->int {
 
 func gen_frame(code:list,slots:int)->int {
     bytes=genesis_align(slots*8,16)
+    // Touch each page crossed by the stack adjustment. Windows relies on
+    // this to extend the guard region. It also avoids skipping guard pages on Linux.
+    while bytes>=4096 {
+        gen_bytes(code,"4881ec00100000f6042400")
+        bytes-=4096
+    }
     if bytes==0 {return 0}
     if bytes<=127 {gen_bytes(code,"4883ec");return gen_imm(code,bytes,1)}
     gen_bytes(code,"4881ec")
@@ -179,6 +187,7 @@ func gen_assignment(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
 func gen_index_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
     code=image.code
     tree=unit.expressions
+    if ast_field(tree,row.index,0)==76 {return gen_dictionary_store(image,unit,row)}
     gen_access(image,unit,row.index)
     typ=self_slot_type(row.slot)
     fixed=typ==6
@@ -284,11 +293,13 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==24 {return gen_load(code,left)}
     if kind==25 {gen_expression(image,unit,left);return gen_call(code,image.text_length)}
     if kind==27 {gen_expression(image,unit,left);return gen_bytes(code,"f2480f2ac066480f7ec0")}
-    if kind==28 {gen_expression(image,unit,left);gen_bytes(code,"488b80");return gen_imm(code,right*8,4)}
+    if kind==28 or kind==76 {gen_expression(image,unit,left);gen_bytes(code,"488b80");return gen_imm(code,right*8,4)}
     if kind==30 {return gen_collection(image,unit,id)}
     if kind==31 {return gen_collection_length(image,unit,left)}
     if kind>=40 and kind<=47 {return gen_list_method(image,unit,id,kind)}
     if kind>=50 and kind<=69 {return gen_primitive(image,unit,id,kind)}
+    if kind>=70 and kind<=74 {return gen_optional(image,unit,id,kind)}
+    if kind==75 {return gen_dictionary(image,unit,id)}
     if kind==3 {
         gen_expression(image,unit,left)
         if ast_field(tree,id,4)==5 {return gen_bytes(code,"480fbaf83f")}
@@ -335,9 +346,15 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
 }
 
 func gen_show(image:SelfImage,unit:SelfProgram,id:int,delimiter:int)->int {
-    code=image.code
-    gen_expression(image,unit,id)
     kind=ast_field(unit.expressions,id,4)
+    if kind==6 or kind==7 or self_element(unit.parser.types,kind)!=0 {return gen_show_collection(image,unit,id,kind,delimiter)}
+    gen_expression(image,unit,id)
+    if self_dictionary_id(unit.parser.types,kind)!=0 {return gen_show_dictionary(image,unit,kind,delimiter)}
+    return gen_show_scalar(image,kind,delimiter)
+}
+
+func gen_show_scalar(image:SelfImage,kind:int,delimiter:int)->int {
+    code=image.code
     if kind==1 or kind==5 {
         gen_bytes(code,"41b8");gen_imm(code,delimiter,4)
         if kind==5 {return gen_call(code,image.output_decimal)}

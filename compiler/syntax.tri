@@ -100,6 +100,15 @@ func self_text_literal(p:SelfParser,token:int)->string {
 
 func self_type(p:SelfParser,depth=0)->int {
     token=p.cursor
+    kind=self_type_atom(p,depth)
+    if not self_take(p,"?") {return kind}
+    optional=self_optional_type(p.types,kind)
+    if optional==0 {self_error(p,token,"Invalid optional element type")}
+    return optional
+}
+
+func self_type_atom(p:SelfParser,depth:int)->int {
+    token=p.cursor
     if depth>=64 or self_kind(p)!=1 {return self_error(p,token,"Expected a type name")}
     word=self_word(p)
     p.cursor+=1

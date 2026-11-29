@@ -1,0 +1,134 @@
+struct SelfShape {
+    keys:string_list
+    kinds:list
+}
+
+func self_dictionary_id(types:SelfTypes,kind:int)->int {
+    if kind==0 {return 0}
+    ids=types.dictionaries
+    return ids[kind-1]
+}
+
+func self_shape(types:SelfTypes,kind:int)->SelfShape {
+    shapes=types.shapes
+    return shapes[self_dictionary_id(types,kind)-1]
+}
+
+func self_dictionary_literal(context:SelfAnalysis,id:int,depth:int)->int {
+    unit=context.unit
+    p=unit.parser
+    types=p.types
+    tree=unit.expressions
+    keys=string_list()
+    kinds=list()
+    schema="@dictionary"
+    link=ast_field(tree,id,1)
+    while link!=0 {
+        token=ast_field(tree,link,3)
+        key=self_text_literal(p,token)
+        if len(key)==0 or len(key)>128 or keys.contains(key) {
+            self_error(p,token,"Invalid or duplicate dictionary key "+key)
+        }
+        elem=ast_field(tree,link,1)
+        kind=self_check_expr(context,elem,depth+1)
+        if kind!=1 and kind!=2 and kind!=3 and kind!=5 {
+            self_error(p,ast_field(tree,elem,3),"Dictionary entries require scalar values")
+        }
+        keys.add(key)
+        kinds.add(kind)
+        schema+=":"+text(len(key))+":"+key+":"+text(kind)
+        link=ast_field(tree,link,2)
+    }
+    if len(keys)==0 {self_error(p,ast_field(tree,id,3),"Dictionary requires at least one entry")}
+    typ=self_intern(types,schema)
+    ids=types.dictionaries
+    if ids[typ-1]==0 {
+        shapes=types.shapes
+        shapes.add(SelfShape(keys,kinds))
+        ids[typ-1]=len(shapes)
+    }
+    return typ
+}
+
+func self_dictionary_index(context:SelfAnalysis,id:int,kind:int,token:int)->int {
+    unit=context.unit
+    p=unit.parser
+    tree=unit.expressions
+    receiver=ast_field(tree,id,1)
+    key_node=ast_field(tree,id,2)
+    if ast_field(tree,receiver,0)!=2 or ast_field(tree,key_node,0)!=21 {
+        self_error(p,token,"Dictionary indexing requires a named dictionary and a literal string key")
+    }
+    key=self_text_literal(p,ast_field(tree,key_node,3))
+    shape=self_shape(p.types,kind)
+    keys=shape.keys
+    kinds=shape.kinds
+    for i in range(len(keys)) {
+        if keys[i]==key {
+            ast_set(tree,id,0,76)
+            ast_set(tree,id,2,i)
+            return kinds[i]
+        }
+    }
+    return self_error(p,token,"Unknown dictionary key "+key)
+}
+
+func gen_dictionary(image:SelfImage,unit:SelfProgram,id:int)->int {
+    code=image.code
+    tree=unit.expressions
+    link=ast_field(tree,id,1)
+    count=0
+    while link!=0 {
+        gen_expression(image,unit,ast_field(tree,link,1))
+        gen_bytes(code,"50")
+        count+=1
+        link=ast_field(tree,link,2)
+    }
+    gen_value(code,count*8)
+    self_native_call(image,"alloc")
+    for i in range(count) {
+        gen_bytes(code,"59488988")
+        gen_imm(code,(count-1-i)*8,4)
+    }
+    return 0
+}
+
+func gen_dictionary_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
+    code=image.code
+    tree=unit.expressions
+    if row.operation!=1 {gen_expression(image,unit,row.index);gen_bytes(code,"50")}
+    gen_expression(image,unit,row.value)
+    if row.operation!=1 {gen_binary(code,row.operation)}
+    gen_frame_load_rcx(code,-self_slot_index(row.slot)*8)
+    gen_bytes(code,"488981")
+    return gen_imm(code,ast_field(tree,row.index,2)*8,4)
+}
+
+func gen_raw_text(image:SelfImage,value:string)->int {
+    code=image.code
+    gen_text(code,value)
+    gen_bytes(code,"4889c641b801000000ba")
+    gen_imm(code,len(value),4)
+    return gen_call(code,image.output_raw)
+}
+
+func gen_show_dictionary(image:SelfImage,unit:SelfProgram,kind:int,delimiter:int)->int {
+    code=image.code
+    shape=self_shape(unit.parser.types,kind)
+    keys=shape.keys
+    kinds=shape.kinds
+    gen_bytes(code,"50")
+    gen_raw_text(image,"{")
+    for i in range(len(keys)) {
+        prefix=keys[i]+": "
+        if i>0 {prefix=" "+prefix}
+        gen_raw_text(image,prefix)
+        gen_bytes(code,"488b0424488b80")
+        gen_imm(code,i*8,4)
+        sep=44
+        if i+1==len(keys) {sep=125}
+        gen_show_scalar(image,kinds[i],sep)
+    }
+    gen_bytes(code,"58")
+    return gen_raw_text(image,utf8_char(delimiter))
+}

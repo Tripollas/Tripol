@@ -1,0 +1,65 @@
+func self_check_some(context:SelfAnalysis,id:int,token:int,depth:int,expected:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    link=ast_field(tree,id,2)
+    if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {
+        self_error(p,token,"some needs one positional argument")
+    }
+    child=ast_field(tree,link,1)
+    element=self_check_expr(context,child,depth+1,self_optional_element(p.types,expected))
+    typ=self_optional_type(p.types,element)
+    if typ==0 {self_error(p,token,"some requires a storable non-optional value")}
+    ast_set(tree,id,0,71)
+    ast_set(tree,id,1,child)
+    return typ
+}
+
+func self_optional_method(context:SelfAnalysis,id:int,token:int,depth:int,element:int)->int {
+    tree=context.unit.expressions
+    p=context.unit.parser
+    name=self_word_at(p,token)
+    link=ast_field(tree,id,2)
+    if name=="has" or name=="unwrap" {
+        if link!=0 {self_error(p,token,name+" takes no arguments")}
+        if name=="has" {ast_set(tree,id,0,72);return 2}
+        ast_set(tree,id,0,73)
+        return element
+    }
+    if name!="or_else" {self_error(p,token,"Unknown optional method "+name)}
+    if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {
+        self_error(p,token,"or_else needs one positional fallback")
+    }
+    value=ast_field(tree,link,1)
+    self_require(p,token,self_check_expr(context,value,depth+1,element),element)
+    ast_set(tree,id,0,74)
+    ast_set(tree,id,2,value)
+    return element
+}
+
+func gen_optional(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
+    code=image.code
+    tree=unit.expressions
+    if kind==70 {return gen_value(code,0)}
+    gen_expression(image,unit,ast_field(tree,id,1))
+    if kind==71 {
+        gen_bytes(code,"50")
+        gen_value(code,8)
+        self_native_call(image,"alloc")
+        return gen_bytes(code,"59488908")
+    }
+    gen_bytes(code,"4885c0")
+    if kind==72 {return gen_bytes(code,"0f95c00fb6c0")}
+    if kind==73 {
+        present=gen_jump(code,"0f85")
+        gen_trap(code,11)
+        gen_patch(code,present,len(code))
+        return gen_bytes(code,"488b00")
+    }
+    absent=gen_jump(code,"0f84")
+    gen_bytes(code,"488b00")
+    done=gen_jump(code,"e9")
+    gen_patch(code,absent,len(code))
+    gen_expression(image,unit,ast_field(tree,id,2))
+    return gen_patch(code,done,len(code))
+}

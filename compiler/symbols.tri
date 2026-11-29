@@ -77,11 +77,11 @@ func self_set(table:SelfSymbols,name:string,value:int)->int {
     return id
 }
 
+func self_frame_limit()->int {return 16384}
+
 func self_allocate_slot(table:SelfSymbols)->int {
     table.frame+=1
-    // Large frames require stack probing on Windows. Reserve less than one
-    // 4 KiB page and leave room for saved registers and in-flight operands.
-    assert table.frame<=480,"Function uses more than 480 simultaneous slots"
+    assert table.frame<=self_frame_limit(),"Native frame exceeds 128 KiB"
     table.high_water=max(table.high_water,table.frame)
     return table.frame
 }

@@ -77,6 +77,30 @@ func ast_arguments(p:SelfParser,tree:list,depth:int,closing=")")->int {
     return head
 }
 
+func ast_dictionary(p:SelfParser,tree:list,depth:int)->int {
+    head=0
+    tail=0
+    count=0
+    self_skip(p)
+    while not self_take(p,"}") {
+        token=p.cursor
+        if count>=64 {self_error(p,token,"Dictionary exceeds 64 entries")}
+        if self_kind(p)!=3 {self_error(p,token,"Expected a literal string key")}
+        p.cursor+=1
+        self_expect(p,":")
+        value=ast_expr(p,tree,1,depth+1)
+        entry=ast_node(tree,10,value,0,token)
+        if head==0 {head=entry} else {ast_set(tree,tail,2,entry)}
+        tail=entry
+        count+=1
+        self_skip(p)
+        if self_take(p,"}") {return head}
+        self_expect(p,",")
+        self_skip(p)
+    }
+    return head
+}
+
 func ast_factor(p:SelfParser,tree:list,depth:int)->int {
     token=p.cursor
     kind=self_kind(p)
@@ -98,6 +122,7 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
         value=ast_expr(p,tree,precedence,depth+1)
         return ast_node(tree,18,value,0,token)
     }
+    if word=="null" {return ast_node(tree,70,0,0,token)}
     if word=="true" {return ast_node(tree,11,1,0,token)}
     if word=="false" {return ast_node(tree,11,0,0,token)}
     if kind==2 {
@@ -105,6 +130,7 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
         return ast_node(tree,1,self_unsigned(p,token,word),0,token)
     }
     if kind==3 {return ast_node(tree,21,0,0,token)}
+    if word=="{" {return ast_node(tree,75,ast_dictionary(p,tree,depth),0,token)}
     if word=="[" {return ast_node(tree,23,ast_arguments(p,tree,depth+1,"]"),0,token)}
     if kind!=1 {return self_error(p,token,"Expected an expression")}
     if self_take(p,"(") {return ast_node(tree,9,token,ast_arguments(p,tree,depth+1),token)}

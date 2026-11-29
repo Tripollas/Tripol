@@ -21,7 +21,7 @@ func self_pe_iat(count:int)->int {return 40+8*(count+1)}
 func self_pe_arena()->int {return 448}
 
 func genesis_code_pe(code:ints,extended=false)->ints {
- raw=genesis_align(len(code),512);assert raw>0 and raw<=524288,"PE code limit"
+ raw=genesis_align(len(code),512);assert raw>0 and raw<=self_code_limit(),"PE code limit"
  idrva=genesis_align(4096+len(code),4096);id=512+raw
  b=ints(id+512)
  b[0]=77;b[1]=90;genesis_put_le(b,60,128,4)

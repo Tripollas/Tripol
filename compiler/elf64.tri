@@ -36,13 +36,17 @@ func genesis_elf(message:string)->ints {
  return image
 }
 
+// The exclusive image writer accepts one MiB. Reserve two KiB for headers,
+// raw PE page alignment and the import section.
+func self_code_limit()->int {return 1046528}
+
 func self_elf_header(writable:bool)->int {
  if writable {return 232}
  return 120
 }
 
 func genesis_code_elf(code:ints,writable=false)->ints {
- assert len(code)>0 and len(code)<=524288,"Code limit"
+ assert len(code)>0 and len(code)<=self_code_limit(),"Code limit"
  header=self_elf_header(writable)
  image=ints(header+len(code))
  image[0]=127;image[1]=69;image[2]=76;image[3]=70

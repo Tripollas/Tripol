@@ -18,8 +18,8 @@ func self_require(p:SelfParser,token:int,found:int,want:int)->int {
 }
 
 func self_slot(context:SelfAnalysis,token:int,kind:int)->int {
-    if context.locals.frame>=480 {
-        self_error(context.unit.parser,token,"Function uses more than 480 simultaneous slots")
+    if context.locals.frame>=self_frame_limit() {
+        self_error(context.unit.parser,token,"Function exceeds the native frame size limit")
     }
     return self_slot_id(self_allocate_slot(context.locals),kind)
 }
@@ -37,6 +37,7 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,ex
         ast_set(tree,id,1,child)
         return 5
     }
+    if name=="some" {return self_check_some(context,id,token,depth,expected)}
     if name=="len" {
         link=ast_field(tree,id,2)
         if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {self_error(p,token,"len needs one argument")}
@@ -215,13 +216,20 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
         typ=3
     } else if kind==26 {
         typ=5
+    } else if kind==70 {
+        if self_optional_element(p.types,expected)==0 {self_error(p,token,"null requires an optional type")}
+        typ=expected
     } else if kind==22 {
         receiver=self_check_receiver(context,left,depth+1)
-        if receiver!=6 and receiver!=7 {
-            typ=self_element(p.types,receiver)
-            if typ==0 {self_error(p,token,"Indexing requires an array or list")}
+        if self_dictionary_id(p.types,receiver)!=0 {
+            typ=self_dictionary_index(context,id,receiver,token)
+        } else {
+            if receiver!=6 and receiver!=7 {
+                typ=self_element(p.types,receiver)
+                if typ==0 {self_error(p,token,"Indexing requires an array or list")}
+            }
+            self_require(p,token,self_check_expr(context,right,depth+1),1)
         }
-        self_require(p,token,self_check_expr(context,right,depth+1),1)
     } else if kind==29 {
         typ=self_check_method(context,id,token,depth)
     } else if kind==28 {
@@ -229,6 +237,8 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
     } else if kind==31 {
         typ=self_collection_length(context,id,left,token,depth)
         if ast_field(tree,id,0)!=31 {self_error(p,token,"Collection loop requires an array or list")}
+    } else if kind==75 {
+        typ=self_dictionary_literal(context,id,depth)
     } else if kind==23 {
         self_error(p,token,"A fixed array literal must initialize a local variable")
     } else if kind>=4 and kind<=8 {
@@ -269,7 +279,7 @@ func self_check_assignment(context:SelfAnalysis,row:SelfStatement)->int {
             count+=1
             link=ast_field(tree,link,2)
         }
-        if table.frame+count+1>480 {self_error(p,row.token,"Fixed array exceeds available frame slots")}
+        if table.frame+count+1>self_frame_limit() {self_error(p,row.token,"Fixed array exceeds available frame slots")}
         for i in range(count) {self_allocate_slot(table)}
         slot=self_slot(context,row.token,6)
         if row.kind==3 {slot=-slot}
@@ -325,8 +335,8 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
             tree=unit.expressions
             link=row.value
             while link!=0 {
-                typ=self_check_expr(context,ast_field(tree,link,1),0)
-                if typ==4 or typ>=6 {self_error(p,ast_field(tree,link,3),"show expects a scalar value")}
+                typ=self_check_receiver(context,ast_field(tree,link,1),0)
+                if not self_show_supported(p.types,typ) {self_error(p,ast_field(tree,link,3),"show expects scalar values or printable collections")}
                 link=ast_field(tree,link,2)
             }
         } else if kind==11 {self_check_expr(context,row.value,0)
@@ -436,14 +446,14 @@ func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int)->int {
     return 0
 }
 
-func self_default_type(unit:SelfProgram,context:SelfAnalysis,expression:int)->int {
+func self_default_type(unit:SelfProgram,context:SelfAnalysis,expression:int,expected:int)->int {
     tree=unit.expressions
     kind=ast_field(tree,expression,0)
     if kind==3 {kind=ast_field(tree,ast_field(tree,expression,1),0)}
-    if kind!=1 and kind!=11 and kind!=21 and kind!=26 {
+    if kind!=1 and kind!=11 and kind!=21 and kind!=26 and kind!=70 {
         self_error(unit.parser,ast_field(tree,expression,3),"Default argument must be a scalar literal")
     }
-    return self_check_expr(context,expression,0)
+    return self_check_expr(context,expression,0,expected)
 }
 
 func self_check_signatures(unit:SelfProgram)->int {
@@ -456,7 +466,7 @@ func self_check_signatures(unit:SelfProgram)->int {
         context.unit=owner
         for i in range(len(defaults)) {
             if defaults[i]!=0 {
-                kind=self_default_type(owner,context,defaults[i])
+                kind=self_default_type(owner,context,defaults[i],types[i])
                 if types[i]==0 {types[i]=kind}
                 else {self_require(owner.parser,ast_field(owner.expressions,defaults[i],3),kind,types[i])}
             }
