@@ -16,7 +16,7 @@ The `gh-pages` branch hosts the official static website for TRIPOL, a free exper
 
 The compiler and standard library source code live in [`main`](https://github.com/Tripollas/Tripol/tree/main).
 
-## DIPO HTTP 2 — v0.29.0 experimental release
+## BIBLER — v0.30.0 experimental release
 
 - Official landing page with a monochrome, code-focused design and the TRIPOL emblem.
 - English by default, with Spanish navigation and library overviews. Code examples remain in English.
@@ -27,14 +27,14 @@ The compiler and standard library source code live in [`main`](https://github.co
 
 | Platform | Distribution |
 | --- | --- |
-| Windows x64 | [Installer ZIP](https://github.com/Tripollas/Tripol/releases/download/v0.29.0/TRIPOL-v0.29-Installer.zip) |
-| Windows x64 | [Setup EXE](https://github.com/Tripollas/Tripol/releases/download/v0.29.0/TRIPOL-v0.29-Setup-x64.exe) |
-| Linux x64 | [Tarball](https://github.com/Tripollas/Tripol/releases/download/v0.29.0/TRIPOL-v0.29-Linux-x64.tar.gz) |
-| Source | [Source ZIP](https://github.com/Tripollas/Tripol/archive/refs/tags/v0.29.0.zip) |
-| VS Code | [VSIX](https://github.com/Tripollas/Tripol/releases/download/v0.29.0/tripol-language-0.29.0.vsix) |
-| Integrity | [SHA-256 checksums](https://github.com/Tripollas/Tripol/releases/download/v0.29.0/SHA256SUMS.txt) |
+| Windows x64 | [Installer ZIP](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Installer.zip) |
+| Windows x64 | [Setup EXE](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Setup-x64.exe) |
+| Linux x64 | [Tarball](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Linux-x64.tar.gz) |
+| Source | [Source ZIP](https://github.com/Tripollas/Tripol/archive/refs/tags/v0.30.0.zip) |
+| VS Code | [VSIX](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/tripol-language-0.30.0.vsix) |
+| Integrity | [SHA-256 checksums](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/SHA256SUMS.txt) |
 
-DIPO HTTP 2 is a pre-release. Live Discord validation remains pending. The previous v0.24 downloads remain archived in downloads/. The Windows installer is unsigned. Review installation scripts and verify the checksums before running downloaded software.
+BIBLER is a pre-release. Live Discord validation remains pending. The previous v0.24 downloads remain archived in downloads/. The Windows installer is unsigned. Review installation scripts and verify the checksums before running downloaded software.
 
 ## Playground / Web Engine R3 (experimental)
 
