@@ -132,6 +132,11 @@ func __int_delta(a:int,b:int)->float {
  if (a>=0 and b>=0) or (a<0 and b<0) {return float(a-b)}
  return float(a)-float(b)
 }
+func __centered_mean(a:ints,origin:int)->float {
+ assert len(a)>0,"Mean requires nonempty array";n=0;avg=0.0
+ for v in a {n+=1;avg+=(__int_delta(v,origin)-avg)/float(n)}
+ return avg
+}
 func __m2(a:ints)->float {
  n=0;avg=0.0;m2=0.0;origin=a[0]
  for v in a {n+=1;x=__int_delta(v,origin);d=x-avg;avg+=d/float(n);m2+=d*(x-avg)}
@@ -154,6 +159,13 @@ func __quantile_sorted(a:ints,q:float)->float {
  pos=q*float(len(a)-1);i=convert.to_int(pos);t=pos-float(i)
  if i==len(a)-1 {return float(a[i])}
  return float(a[i])*(1.0-t)+float(a[i+1])*t
+}
+func __relative_quantile(a:ints,q:float,origin:int)->float {
+ assert len(a)>0,"Quantile requires nonempty data";__unit(q)
+ pos=q*float(len(a)-1);i=convert.to_int(pos);t=pos-float(i)
+ x=__int_delta(a[i],origin)
+ if i==len(a)-1 {return x}
+ return x+__int_delta(a[i+1],a[i])*t
 }
 func quantile(a:ints,q:float)->float {
  return __quantile_sorted(__ordered(a),q)
@@ -205,10 +217,10 @@ func summary(a:ints)->Summary {
  assert len(a)>0,"Empty data";v=variance(a);return Summary(len(a),__sum(a),mean(a),median(a),float(minimum(a)),float(maximum(a)),v,sqrt(v))
 }
 func mean_absolute_deviation(a:ints)->float {
- avg=mean(a);s=0.0;for v in a {s+=math.absolute(float(v)-avg)};return s/float(len(a))
+ assert len(a)>0,"Empty data";origin=a[0];avg=__centered_mean(a,origin);s=0.0;for v in a {s+=math.absolute(__int_delta(v,origin)-avg)};return s/float(len(a))
 }
 func median_absolute_deviation(a:ints)->float {
- m=median(a);d=float_list();for v in a {d.add(math.absolute(float(v)-m))};return median(d)
+ assert len(a)>0,"Empty data";b=__ordered(a);origin=b[0];m=__relative_quantile(b,0.5,origin);d=float_list();for v in a {d.add(math.absolute(__int_delta(v,origin)-m))};return median(d)
 }
 func standard_error(a:ints)->float {
  return sample_deviation(a)/sqrt(float(len(a)))
@@ -217,24 +229,24 @@ func coefficient_variation(a:ints)->float {
  m=mean(a);assert m!=0.0,"Coefficient of variation requires nonzero mean";return deviation(a)/math.absolute(m)
 }
 func skewness(a:ints)->float {
- m=mean(a);d=deviation(a);assert d>0.0,"Skewness requires varying observations";s=0.0
- for v in a {z=(float(v)-m)/d;s+=z*z*z}
+ d=deviation(a);assert d>0.0,"Skewness requires varying observations";origin=a[0];m=__centered_mean(a,origin);s=0.0
+ for v in a {z=(__int_delta(v,origin)-m)/d;s+=z*z*z}
  return s/float(len(a))
 }
 func kurtosis(a:ints)->float {
- m=mean(a);d=deviation(a);assert d>0.0,"Kurtosis requires varying observations";s=0.0
- for v in a {z=(float(v)-m)/d;z*=z;s+=z*z}
+ d=deviation(a);assert d>0.0,"Kurtosis requires varying observations";origin=a[0];m=__centered_mean(a,origin);s=0.0
+ for v in a {z=(__int_delta(v,origin)-m)/d;z*=z;s+=z*z}
  return s/float(len(a))-3.0
 }
 func z_score(a:ints,value:float)->float {
  d=deviation(a);assert d>0.0 and math.is_finite(value),"Z-score requires varying observations";return (value-mean(a))/d
 }
 func z_score(a:ints,value:int)->float {
- return z_score(a,float(value))
+ d=deviation(a);assert d>0.0,"Z-score requires varying observations";origin=a[0];return (__int_delta(value,origin)-__centered_mean(a,origin))/d
 }
 func z_scores(a:ints)->float_list {
- m=mean(a);d=deviation(a);assert d>0.0,"Z-scores require varying observations";b=float_list()
- for v in a {b.add((float(v)-m)/d)}
+ d=deviation(a);assert d>0.0,"Z-scores require varying observations";origin=a[0];m=__centered_mean(a,origin);b=float_list()
+ for v in a {b.add((__int_delta(v,origin)-m)/d)}
  return b
 }
 func standardize(a:ints)->float_list {
@@ -244,7 +256,7 @@ func quartiles(a:ints)->float_list {
  b=__ordered(a);out=float_list();out.add(__quantile_sorted(b,0.25));out.add(__quantile_sorted(b,0.5));out.add(__quantile_sorted(b,0.75));return out
 }
 func iqr(a:ints)->float {
- b=__ordered(a);return __quantile_sorted(b,0.75)-__quantile_sorted(b,0.25)
+ assert len(a)>0,"Empty data";b=__ordered(a);origin=b[0];return __relative_quantile(b,0.75,origin)-__relative_quantile(b,0.25,origin)
 }
 func frequency(a:ints,value:int)->int {
  n=0;for v in a {if v==value {n+=1}};return n
@@ -260,8 +272,8 @@ func histogram(a:ints,bins:int)->ints {
  return out
 }
 func outliers(a:ints,factor=1.5)->list {
- assert math.is_finite(factor) and factor>=0.0,"Invalid outlier factor";b=__ordered(a);q1=__quantile_sorted(b,0.25);q3=__quantile_sorted(b,0.75);d=(q3-q1)*factor;out=list()
- for v in a {x=float(v);if x<q1-d or x>q3+d {out.add(v)}}
+ assert math.is_finite(factor) and factor>=0.0,"Invalid outlier factor";assert len(a)>0,"Empty data";b=__ordered(a);origin=b[0];q1=__relative_quantile(b,0.25,origin);q3=__relative_quantile(b,0.75,origin);d=(q3-q1)*factor;out=list()
+ for v in a {x=__int_delta(v,origin);if x<q1-d or x>q3+d {out.add(v)}}
  return out
 }
 func __pairs(a:ints,b:ints)->PairMoments {
@@ -325,7 +337,7 @@ func exponential_average(a:ints,alpha:float)->float_list {
  return out
 }
 func growth_rate(a:ints)->float_list {
- out=float_list();for i in range(1,len(a)) {prev=float(a[i-1]);assert prev!=0.0,"Growth rate requires nonzero previous value";out.add((float(a[i])-prev)/prev*100.0)};return out
+ out=float_list();for i in range(1,len(a)) {prev=float(a[i-1]);assert prev!=0.0,"Growth rate requires nonzero previous value";out.add(__int_delta(a[i],a[i-1])/prev*100.0)};return out
 }
 func difference(a:ints)->float_list {
  out=float_list();for i in range(1,len(a)) {out.add(__int_delta(a[i],a[i-1]))};return out
@@ -348,7 +360,7 @@ func rmse(a:ints,b:ints)->float {
  return sqrt(mse(a,b))
 }
 func mape(a:ints,b:ints)->float {
- assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {x=float(a[i]);assert x!=0.0,"MAPE requires nonzero actual values";s+=math.absolute((float(b[i])-x)/x)};return s/float(len(a))*100.0
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {x=float(a[i]);assert x!=0.0,"MAPE requires nonzero actual values";s+=math.absolute(__int_delta(b[i],a[i])/x)};return s/float(len(a))*100.0
 }
 func __sum(a:float_list)->float {
  __check(a);total_value=0.0;comp=0.0
