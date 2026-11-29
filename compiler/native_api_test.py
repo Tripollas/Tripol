@@ -6,6 +6,7 @@ import os
 import ssl
 import subprocess
 from threading import Thread
+import time
 from unittest.mock import patch
 
 from bootstrap import invoke, native_build, run
@@ -49,6 +50,54 @@ def local_tls(directory):
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.load_cert_chain(cert, key)
     return tls, cert
+
+
+def interact_with_dialog(binary, directory, title, replacement=None):
+    import ctypes
+    from ctypes import wintypes
+
+    user = ctypes.WinDLL("user32", use_last_error=True)
+    user.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    user.FindWindowW.restype = wintypes.HWND
+    user.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user.GetDlgItem.argtypes = [wintypes.HWND, ctypes.c_int]
+    user.GetDlgItem.restype = wintypes.HWND
+    user.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    user.SendMessageTimeoutW.argtypes = [
+        wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM,
+        wintypes.UINT, wintypes.UINT, ctypes.POINTER(ctypes.c_size_t),
+    ]
+    user.SendMessageTimeoutW.restype = wintypes.LPARAM
+    env = dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1")
+    with subprocess.Popen([binary], cwd=directory, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as child:
+        try:
+            deadline = time.monotonic() + 10
+            hwnd = None
+            while time.monotonic() < deadline and child.poll() is None:
+                found = user.FindWindowW("#32770", title)
+                owner = wintypes.DWORD()
+                if found and user.GetWindowThreadProcessId(found, ctypes.byref(owner)) and owner.value == child.pid:
+                    hwnd = found
+                    break
+                time.sleep(0.02)
+            if hwnd is None:
+                raise AssertionError(f"The test process did not open {title!r}")
+            if replacement is not None:
+                field = user.GetDlgItem(hwnd, 101)
+                buffer = ctypes.create_unicode_buffer(replacement)
+                response = ctypes.c_size_t()
+                assert field and user.SendMessageTimeoutW(field, 0x000C, 0, ctypes.addressof(buffer),
+                                                          2, 2000, ctypes.byref(response))
+            # IDOK closes the form, IDYES responds to a confirmation dialog.
+            assert user.PostMessageW(hwnd, 0x0111, 1 if replacement is not None else 6, 0)
+            output, _ = child.communicate(timeout=5)
+            assert child.returncode == 0, output
+            return output.decode("utf-8").strip()
+        finally:
+            if child.poll() is None:
+                child.kill()
+                child.communicate(timeout=5)
 
 
 def verify_apis(stage0, stage2, directory, extension, target, library):
@@ -98,6 +147,12 @@ wave=audio.wav_mono(tone,8000)
 assert len(wave)==108 and wave[0]==82 and wave[40]==64
 assert audio.save_wav("platform.wav",tone,8000)==108
 assert audio.playback_supported()==(process.platform()=="windows")
+for i in range(64) {
+    assert random.int(-13,9)>=-13
+    assert random.int(-13,9)<=9
+    sample=random.unit()
+    assert sample>=0.0 and sample<1.0
+}
 random.seed(42)
 first=random.int(0,1000000)
 second=random.unit()
@@ -152,6 +207,62 @@ assert raised==10
         _, binary = build("thread_error", "import tripol.thread\nvalues=ints(0)\nshow thread.sum(values)\n", [])
         result = invoke([binary], cwd=directory, isolated=True)
         assert result.returncode == 16 and "native thread unavailable" in result.stdout
+
+    _, binary = build("desktop_events", """import tripol.events
+import tripol.game
+import tripol.ui
+import tripol.time
+assert events.left()==37 and events.right()==39 and events.up()==38
+assert events.down()==40 and events.escape()==27 and events.space()==32
+assert events.mouse_x(64)==-1 and events.mouse_y(64)==-1
+assert game.wait(0)==0
+before=time.now_ns()
+assert time.now_ns()>=before and unix_seconds()>0
+if not events.pad_connected() {
+    assert events.pad_buttons()==-1
+    assert events.pad_axis(0)==-1 and events.pad_trigger(0)==-1
+}
+triangles=ints(0)
+assert not game.gl_frame(triangles)
+if platform_name()=="windows" {
+    assert not game.running() and not game.key(1)
+    assert game.close()
+}
+show "desktop no-window behavior"
+""", ["events.left", "events.right", "events.up", "events.down", "events.escape", "events.space",
+      "events.mouse_x", "events.mouse_y", "events.pad_connected", "events.pad_buttons",
+      "events.pad_axis", "events.pad_trigger", "game.wait", "game.gl_frame"]
+      + (["game.running", "game.key", "game.close"] if target == "windows" else []))
+    assert run([binary], cwd=directory, isolated=True).strip() == "desktop no-window behavior"
+
+    _, binary = build("desktop_ui_validation", 'import tripol.ui\nui.message("non-ASCII é","x")\n', [])
+    result = invoke([binary], cwd=directory, isolated=True)
+    assert result.returncode != 0 and "ASCII" in result.stdout
+
+    if target == "linux":
+        _, binary = build("desktop_ui_unavailable", 'import tripol.ui\nui.form("T","Entry","Ok")\n', [])
+        result = invoke([binary], cwd=directory, isolated=True)
+        assert result.returncode == 17 and "dialogs require Windows" in result.stdout
+
+    if target == "windows":
+        title = f"TRIPOL compiler CI {os.getpid()}"
+        _, binary = build("desktop_window", f"""import tripol.game
+import tripol.canvas
+pixels=canvas.create(16,16)
+canvas.clear(pixels,65280)
+assert game.window("{title} window",128,128)
+assert game.running()
+assert game.present(pixels,16,16)
+assert game.close()
+show "presented frame"
+""", ["game.window", "game.present"])
+        assert run([binary], cwd=directory, isolated=True).strip() == "presented frame"
+        _, binary = build("desktop_confirmation", f'import tripol.ui\nshow ui.confirm("{title} confirm","Confirm")\n',
+                          ["ui.confirm"])
+        assert interact_with_dialog(binary, directory, title+" confirm") == "true"
+        _, binary = build("desktop_form", f'import tripol.ui\nshow ui.form("{title} form","Text","Accept")\n',
+                          ["ui.form"])
+        assert interact_with_dialog(binary, directory, title+" form", "self hosted") == "self hosted"
 
     with http_endpoint() as port:
         url = f"http://127.0.0.1:{port}/parity"

@@ -94,6 +94,16 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="native_test_discard" {operation=162}
     else if name=="native_file_kind" {operation=163;first=3}
     else if name=="native_directory_entries" {operation=164;first=3;result=self_list_type(p.types,3)}
+    else if name=="game_open" {operation=165;first=3;second=1;third=1;result=2}
+    else if name=="game_running" {operation=166;result=2}
+    else if name=="game_present" {operation=167;first=7;second=1;third=1;result=2}
+    else if name=="game_key" {operation=168;first=1;result=2}
+    else if name=="game_close" {operation=169;result=2}
+    else if name=="native_gl_frame" {operation=170;first=7;second=1;result=2}
+    else if name=="native_mouse_axis" {operation=171;first=1;second=1}
+    else if name=="pad_read" {operation=172;first=1;second=1}
+    else if name=="ui_dialog" {operation=173;first=3;second=3;third=1}
+    else if name=="ui_form" {operation=174;first=3;second=3;third=3;result=3}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -297,6 +307,22 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     }
     if kind==163 {return self_native_call(image,"file_kind")}
     if kind==164 {return self_native_call(image,"directory_entries")}
+    if kind==165 {return self_native_call(image,"game_open")}
+    if kind==166 {return self_native_call(image,"game_running")}
+    if kind==167 {return self_native_call(image,"game_present")}
+    if kind==168 {return self_native_call(image,"game_key")}
+    if kind==169 {return self_native_call(image,"game_close")}
+    if kind==170 {
+        if image.link.target=="windows" {return self_native_call(image,"gl_frame")}
+        return gen_value(code,0)
+    }
+    if kind==171 or kind==172 {
+        if image.link.target!="windows" {return gen_value(code,-1)}
+        if kind==171 {return self_native_call(image,"mouse_axis")}
+        return self_native_call(image,"pad_read")
+    }
+    if kind==173 {return self_native_call(image,"ui_dialog")}
+    if kind==174 {return self_native_call(image,"ui_form")}
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
     return 0

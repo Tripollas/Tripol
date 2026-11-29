@@ -34,6 +34,28 @@ function normalize(output) {
   return output.replace(/\r\n/g, '\n');
 }
 
+function counter(output) {
+  const value = normalize(output).trim();
+  return /^[0-9]+$/.test(value) ? BigInt(value) : null;
+}
+
+function elapsed(output) {
+  const lines = normalize(output).trimEnd().split('\n');
+  return lines.length === 2 && lines[0] === '4950' && counter(lines[1]) !== null;
+}
+
+// The catalog still supplies the same programs. For runtime measurements
+// compare their contracts and preserve the actual observations in the report.
+const properties = new Map([
+  ['time.now_ms', ['nonnegative monotonic clock reading', output => counter(output) !== null]],
+  ['time.now_ns', ['nonnegative monotonic clock reading', output => counter(output) !== null]],
+  ['profiler.elapsed', ['unchanged workload result and nonnegative duration', elapsed]],
+  ['memory.used', ['positive live allocations within the arena capacity', output => {
+    const value = counter(output);
+    return value !== null && value > 0n && value <= 268435456n;
+  }]],
+]);
+
 const native = path.resolve(candidatePath);
 const reference = path.resolve(referencePath);
 const library = path.join(__dirname, '..', 'stdlib');
@@ -97,6 +119,12 @@ try {
           row.execution = 'execution-failed';
           row.exit_status = actual.status;
           row.diagnostic = shortDiagnostic(actual);
+        } else if (properties.has(name)) {
+          const [description, verify] = properties.get(name);
+          row.property = description;
+          row.output = actual.stdout.slice(0, 512);
+          row.reference_output = expected.stdout.slice(0, 512);
+          row.execution = verify(actual.stdout) && verify(expected.stdout) ? 'matched-property' : 'property-failed';
         } else if (normalize(actual.stdout) !== normalize(expected.stdout)) {
           row.execution = 'output-mismatch';
           row.output = actual.stdout.slice(0, 512);

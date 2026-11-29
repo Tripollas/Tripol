@@ -4245,3 +4245,4 @@ discord_delete: .short 68,69,76,69,84,69,0
 .list_sort_done:
  mov rax,r8
  ret
+.include "desktop.S"

@@ -56,7 +56,11 @@ func self_state_offset(name:string)->int {
     if name=="linux_env" or name=="args_vector" {return 56}
     if name=="rng_state" {return 64}
     if name=="pe_image_base" {return 120}
-    if name=="test_process_state" {return 128}
+    if name=="game_state" {return 128}
+    if name=="game_buffer" {return 136}
+    if name=="gl_state" {return 144}
+    if name=="gl_context" {return 152}
+    if name=="test_process_state" {return 160}
     return -1
 }
 
@@ -87,7 +91,7 @@ func self_materialize(image:SelfImage)->bool {
         name=names[i]
         i+=1
         if self_state_offset(name)>=0 {arena=true;continue}
-        if has_prefix(name,"iat:") or self_value(link.offsets,name)!=0 {continue}
+        if name=="graphics_cleanup" or has_prefix(name,"iat:") or self_value(link.offsets,name)!=0 {continue}
         if name=="arithmetic_error" {self_native_trap(image,name,10,false);continue}
         if name=="bounds" {self_native_trap(image,name,11,false);continue}
         if name=="text_error" {self_native_trap(image,name,13,true);continue}
@@ -110,12 +114,21 @@ func self_materialize(image:SelfImage)->bool {
         }
         section=self_native_template(name,link.target)
         assert section.code!="","Unknown native runtime dependency"
+        if name=="ui_form_template" {
+            while len(code)%4!=0 {code.add(0)}
+        }
+        self_label(link,name,len(code))
+        if name=="game_close" and link.target=="windows" {self_native_call(image,"graphics_cleanup")}
         start=len(code)
-        self_label(link,name,start)
         gen_bytes(code,section.code)
         positions=section.positions
         labels=section.labels
         for j in range(len(positions)) {self_fix(link,start+positions[j],labels[j])}
+    }
+    if names.contains("graphics_cleanup") {
+        existing=self_value(link.offsets,"gl_close")
+        if existing!=0 {self_label(link,"graphics_cleanup",existing-1)}
+        else {self_label(link,"graphics_cleanup",len(code));gen_bytes(code,"c3")}
     }
     return arena
 }
@@ -156,6 +169,7 @@ func self_link_pe(image:SelfImage,raw:ints)->ints {
 
 func self_state_size(link:SelfLink)->int {
     names=link.pending_names
-    if names.contains("test_process_state") {return 4256}
+    if names.contains("test_process_state") {return 4288}
+    if names.contains("gl_state") or names.contains("game_state") {return 160}
     return 128
 }
