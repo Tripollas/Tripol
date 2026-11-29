@@ -48,6 +48,12 @@ func self_type_exists(types:SelfTypes,id:int)->bool {
     if id>=1 and id<=11 {return id!=6}
     if id==0 {return false}
     if self_record_id(types,id)!=0 {return true}
+    if self_signature_id(types,id)!=0 {
+        signature=self_signature(types,id)
+        args=signature.params
+        for param in args {if not self_type_exists(types,param) {return false}}
+        return self_type_exists(types,signature.result)
+    }
     element=self_element(types,id)
     if element!=0 {return self_type_exists(types,element)}
     element=self_optional_element(types,id)
@@ -105,7 +111,7 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     receiver=ast_field(tree,id,1)
     if ast_field(tree,receiver,0)==2 and ast_field(tree,receiver,4)==0 {
         prefix=self_word_at(p,ast_field(tree,receiver,1))
-        if self_value(context.locals,prefix)==0 and self_value(unit.project.standard,prefix)!=0 {
+        if self_value(unit.project.standard,prefix)!=0 and self_binding(context,prefix,token)==0 {
             name=prefix+"."+self_word_at(p,token)
             ast_set(tree,id,0,9)
             return self_bind_call(context,tree,id,name,token,depth)
@@ -143,7 +149,7 @@ func gen_field_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
     code=image.code
     tree=unit.expressions
     gen_expression(image,unit,row.value)
-    gen_frame_load_rcx(code,-self_slot_index(row.slot)*8)
+    gen_binding_rcx(image,row.slot)
     gen_bytes(code,"488981")
     return gen_imm(code,ast_field(tree,row.index,2)*8,4)
 }

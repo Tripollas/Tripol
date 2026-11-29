@@ -1,0 +1,68 @@
+func self_scratch_enter(context:SelfAnalysis,row:SelfStatement,loops:int)->int {
+    protected=context.protected
+    scopes=context.scratch_scopes
+    self_enter_scope(context.locals)
+    row.slot=self_slot(context,row.token,1)
+    row.limit_slot=self_slot(context,row.token,1)
+    row.operation=self_slot(context,row.token,1)
+    row.index=self_slot(context,row.token,1)
+    protected.add(loops)
+    scopes.add(self_slot_index(row.slot))
+    self_check_statements(context,row.body,loops)
+    scopes.remove_at(len(scopes)-1)
+    protected.remove_at(len(protected)-1)
+    return self_exit_scope(context.locals)
+}
+
+func self_scratch_outer(context:SelfAnalysis,slot:int)->bool {
+    scopes=context.scratch_scopes
+    if len(scopes)==0 or slot==0 {return false}
+    return self_captured_slot(slot) or self_slot_index(slot)<scopes[len(scopes)-1]
+}
+
+func self_check_scratch_read(context:SelfAnalysis,slot:int,token:int)->int {
+    typ=self_slot_type(slot)
+    if typ>=6 and self_scratch_outer(context,slot) {
+        self_error(context.unit.parser,token,"A scratch block cannot copy an outer aggregate reference")
+    }
+    return 0
+}
+
+func gen_arena_address(image:SelfImage)->int {
+    return self_fix(image.link,gen_jump(image.code,"488d15"),"arena_state")
+}
+
+func gen_scratch(image:SelfImage,unit:SelfProgram,row:SelfStatement,stop:int,next:int)->int {
+    code=image.code
+    // Ensure the arena descriptor has been initialized before taking a mark.
+    gen_value(code,0)
+    self_native_call(image,"alloc")
+    gen_arena_address(image)
+    gen_bytes(code,"488b02")
+    gen_store(code,row.slot)
+    gen_bytes(code,"488b4208")
+    gen_store(code,row.limit_slot)
+    gen_bytes(code,"488b4210")
+    gen_store(code,row.operation)
+
+    handler=gen_handler(code)
+    gen_statements(image,unit,row.body,stop,next)
+    gen_remove_handler(code)
+    gen_value(code,0)
+    gen_patch(code,handler,len(code))
+    gen_store(code,row.index)
+
+    // Reset cursor, unallocated capacity and the input cache. Keep the
+    // committed high-water mark so future allocations can reuse its pages.
+    gen_arena_address(image)
+    gen_load(code,row.slot)
+    gen_bytes(code,"488902")
+    gen_load(code,row.limit_slot)
+    gen_bytes(code,"48894208")
+    gen_load(code,row.operation)
+    gen_bytes(code,"48894210")
+    gen_load(code,row.index)
+    gen_bytes(code,"4885c0")
+    pending=gen_jump(code,"0f85")
+    return gen_patch(code,pending,15)
+}

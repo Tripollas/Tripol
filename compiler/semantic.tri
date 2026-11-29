@@ -5,9 +5,12 @@ struct SelfAnalysis {
     locals:SelfSymbols
     declared:int
     protected:list
+    scratch_scopes:list
     result:int=0
     depth:int=0
     function_body:bool=false
+    parent:SelfAnalysis?=null
+    captures:SelfCaptures?=null
 }
 
 func self_require(p:SelfParser,token:int,found:int,want:int)->int {
@@ -52,7 +55,14 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,ex
     if initial!=0 {return self_check_list(context,id,initial,expected,depth)}
     builtin=self_primitive(context,id,name,token,depth)
     if builtin!=0 {return builtin}
-    if self_value(context.locals,name)!=0 {self_error(p,token,"Variable "+name+" is not callable")}
+    slot=self_binding(context,name,token)
+    if slot!=0 {
+        kind=self_slot_type(slot)
+        if self_signature_id(p.types,kind)==0 {self_error(p,token,"Variable "+name+" is not callable")}
+        callee=ast_node(tree,2,slot,0,token)
+        ast_set(tree,callee,4,kind)
+        return self_bind_invocation(context,id,callee,kind,token,depth)
+    }
     if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {name=p.namespace+"."+name}
     return self_bind_call(context,tree,id,name,token,depth)
 }
@@ -95,7 +105,13 @@ func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,
         current=fn.overload
     }
     if target==0 {return self_error(p,token,"No matching overload for "+name)}
-    for i in range(len(links)) {ast_set(tree,links[i],4,layout[i]+1)}
+    selected=self_fn(unit,target)
+    types=selected.types
+    for i in range(len(links)) {
+        parameter=layout[i]
+        if types[parameter]==0 {types[parameter]=kinds[i]}
+        ast_set(tree,links[i],4,parameter+1)
+    }
     return self_finish_call(context,id,target,token)
 }
 
@@ -119,7 +135,10 @@ func self_bind_positional(context:SelfAnalysis,fn:SelfFunction,tree:list,id:int,
         if i>=len(types) {self_error(p,token,"Wrong number of arguments for "+fn.name)}
         value=ast_field(tree,link,1)
         typ=self_check_expr(context,value,depth+1,types[i])
-        self_require(p,ast_field(tree,link,3),typ,types[i])
+        if types[i]==0 {
+            if typ==4 {self_error(p,ast_field(tree,link,3),"Cannot infer a parameter from a void result")}
+            types[i]=typ
+        } else {self_require(p,ast_field(tree,link,3),typ,types[i])}
         i+=1
         ast_set(tree,link,4,i)
         link=ast_field(tree,link,2)
@@ -168,7 +187,7 @@ func self_bind_arguments(context:SelfAnalysis,fn:SelfFunction,links:list,kinds:l
             if single {self_error(p,at,"Repeated argument "+params[position])}
             return ints(0)
         }
-        if kinds[i]!=types[position] {
+        if kinds[i]==4 or types[position]!=0 and kinds[i]!=types[position] {
             if single {self_require(p,at,kinds[i],types[position])}
             return ints(0)
         }
@@ -198,11 +217,22 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
     typ=1
     if kind==2 {
         name=self_word_at(p,left)
-        slot=self_value(context.locals,name)
-        if slot==0 {self_error(p,token,"Unknown variable "+name)}
-        typ=self_slot_type(slot)
-        if typ==6 {self_error(p,token,"Use an index or len() with a local fixed array")}
-        ast_set(tree,id,1,slot)
+        slot=self_binding(context,name,token)
+        if slot==0 {
+            target=self_value(unit.project.names,name)
+            if target==0 and p.namespace!="" {target=self_value(unit.project.names,p.namespace+"."+name)}
+            if target==0 {self_error(p,token,"Unknown variable "+name)}
+            typ=self_bind_function_reference(context,id,name,token,expected)
+        } else {
+            typ=self_slot_type(slot)
+            if typ==6 {self_error(p,token,"Use an index or len() with a local fixed array")}
+            self_check_scratch_read(context,slot,token)
+            ast_set(tree,id,1,slot)
+        }
+    } else if kind==79 {
+        typ=self_bind_anonymous(context,id,expected,token)
+    } else if kind==80 {
+        typ=self_bind_function_reference(context,id,self_word_at(p,left),token,expected)
     } else if kind==3 or kind==18 {
         typ=self_check_expr(context,left,depth+1)
         if kind==18 {self_require(p,token,typ,2)}
@@ -289,7 +319,15 @@ func self_check_assignment(context:SelfAnalysis,row:SelfStatement)->int {
         return 0
     }
     want=row.declared
-    if want==0 and row.kind==1 {want=self_slot_type(self_value(table,row.name))}
+    if row.kind==1 {
+        binding=self_binding(context,row.name,row.token)
+        if self_captured_slot(binding) {self_error(p,row.token,"Cannot rebind a captured value")}
+        binding_type=self_slot_type(binding)
+        if self_scratch_outer(context,binding) and (binding_type==3 or binding_type>=6) {
+            self_error(p,row.token,"A scratch block cannot store a reference in an outer variable")
+        }
+        if want==0 {want=self_slot_type(binding)}
+    }
     typ=self_check_expr(context,row.value,0,want)
     if typ==4 {self_error(p,row.token,"Cannot assign a void result")}
     if row.declared!=0 {self_require(p,row.token,typ,row.declared)}
@@ -377,7 +415,7 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
         } else if kind==12 {
             self_check_condition(context,row)
         } else if kind==13 {
-            slot=self_value(context.locals,row.name)
+            slot=self_binding(context,row.name,row.token)
             if slot<=0 {self_error(p,row.token,"Expected a mutable fixed array or list named "+row.name)}
             element=self_check_expr(context,row.index,0)
             if row.operation!=1 {self_require(p,row.token,element,1)}
@@ -401,11 +439,13 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
         } else if kind==15 {
             self_require(p,row.token,self_check_expr(context,row.value,0),1)
         } else if kind==16 {
-            slot=self_value(context.locals,row.name)
+            slot=self_binding(context,row.name,row.token)
             if slot<=0 {self_error(p,row.token,"Expected a mutable struct named "+row.name)}
             wanted=self_check_expr(context,row.index,0)
             self_require(p,row.token,self_check_expr(context,row.value,0,wanted),wanted)
             row.slot=slot
+        } else if kind==17 {
+            self_scratch_enter(context,row,loops)
         }
         id=row.next
     }
@@ -424,11 +464,12 @@ func self_tail_returns(unit:SelfProgram,id:int)->int {
     return 0
 }
 
-func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int)->int {
+func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:SelfAnalysis?=null)->int {
     if fn.state==2 or fn.record {return 0}
     if depth>128 {self_error(unit.parser,fn.token,"Result type inference exceeds 128 dependent functions")}
     fn.state=1
-    context=SelfAnalysis(unit,self_symbols(),fn.result,list(),0,depth,true)
+    context=SelfAnalysis(unit,self_symbols(),fn.result,list(),list(),0,depth,true,parent,fn.captures)
+    if fn.anonymous {self_allocate_slot(context.locals)}
     params=fn.params
     kinds=fn.types
     for i in range(len(params)) {self_bind(context.locals,params[i],self_slot(context,fn.token,kinds[i]))}
@@ -458,7 +499,7 @@ func self_default_type(unit:SelfProgram,context:SelfAnalysis,expression:int,expe
 
 func self_check_signatures(unit:SelfProgram)->int {
     rows=unit.project.functions
-    context=SelfAnalysis(unit,self_symbols(),0,list())
+    context=SelfAnalysis(unit,self_symbols(),0,list(),list())
     for fn in rows {
         defaults=fn.defaults
         types=fn.types
@@ -470,7 +511,7 @@ func self_check_signatures(unit:SelfProgram)->int {
                 if types[i]==0 {types[i]=kind}
                 else {self_require(owner.parser,ast_field(owner.expressions,defaults[i],3),kind,types[i])}
             }
-            if not self_type_exists(owner.parser.types,types[i]) {
+            if types[i]!=0 and not self_type_exists(owner.parser.types,types[i]) {
                 self_error(owner.parser,fn.token,"Unknown type "+self_type_label(owner.parser.types,types[i]))
             }
         }
@@ -496,6 +537,12 @@ func self_check_signatures(unit:SelfProgram)->int {
     return 0
 }
 
+func self_parameters_resolved(fn:SelfFunction)->bool {
+    args=fn.types
+    for typ in args {if typ==0 {return false}}
+    return true
+}
+
 func self_check(unit:SelfProgram)->int {
     imports=unit.imports
     if len(imports)!=0 and unit.project.root=="" {
@@ -504,9 +551,29 @@ func self_check(unit:SelfProgram)->int {
     }
     self_check_signatures(unit)
     rows=unit.project.functions
-    for i in range(len(rows)) {fn=rows[i];self_analyze_function(self_module(unit,fn.module),fn,0)}
-    context=SelfAnalysis(unit,self_symbols(),0,list())
+    for fn in rows {
+        if not fn.anonymous and self_parameters_resolved(fn) {
+            self_analyze_function(self_module(unit,fn.module),fn,0)
+        }
+    }
+    context=SelfAnalysis(unit,self_symbols(),0,list(),list())
     self_check_statements(context,unit.main,0)
+    changed=true
+    while changed {
+        changed=false
+        for fn in rows {
+            if not fn.anonymous and fn.state==0 and self_parameters_resolved(fn) {
+                self_analyze_function(self_module(unit,fn.module),fn,0)
+                changed=true
+            }
+        }
+    }
+    for fn in rows {
+        if not self_parameters_resolved(fn) {
+            owner=self_module(unit,fn.module)
+            self_error(owner.parser,fn.token,"Cannot infer every parameter of "+fn.name)
+        }
+    }
     unit.frame=context.locals.high_water
     return 0
 }

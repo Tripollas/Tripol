@@ -99,7 +99,7 @@ func gen_dictionary_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->i
     if row.operation!=1 {gen_expression(image,unit,row.index);gen_bytes(code,"50")}
     gen_expression(image,unit,row.value)
     if row.operation!=1 {gen_binary(code,row.operation)}
-    gen_frame_load_rcx(code,-self_slot_index(row.slot)*8)
+    gen_binding_rcx(image,row.slot)
     gen_bytes(code,"488981")
     return gen_imm(code,ast_field(tree,row.index,2)*8,4)
 }

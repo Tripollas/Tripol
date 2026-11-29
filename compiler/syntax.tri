@@ -12,6 +12,7 @@ struct SelfParser {
     types:SelfTypes
     namespace:string
     synthetic:string_list
+    units:list[SelfProgram]
     cursor:int=0
 }
 
@@ -23,7 +24,8 @@ func self_parser(source:string,path:string,types:SelfTypes,namespace:string)->Se
         offset=i*3
         words.add(self_source_slice(source,chunks,tokens[offset+1],tokens[offset+2]))
     }
-    return SelfParser(source,path,tokens,words,types,namespace,string_list())
+    let units:list[SelfProgram]=list(1)
+    return SelfParser(source,path,tokens,words,types,namespace,string_list(),units)
 }
 
 func self_error(p:SelfParser,token:int,message:string)->int {
@@ -113,6 +115,7 @@ func self_type_atom(p:SelfParser,depth:int)->int {
     word=self_word(p)
     p.cursor+=1
     types=p.types
+    if word=="func" {return self_callback_annotation(p,depth)}
     if word=="list" and self_take(p,"[") {
         element=self_type(p,depth+1)
         if element==4 {self_error(p,token,"A list cannot contain void")}

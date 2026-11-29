@@ -34,6 +34,8 @@ struct SelfFunction {
     state:int=0
     record:bool=false
     receiver:int=0
+    anonymous:bool=false
+    captures:SelfCaptures?=null
 }
 
 struct SelfImport {
@@ -157,6 +159,10 @@ func self_statement(unit:SelfProgram,depth:int)->int {
                 row.body=len(rows)
             }
         }
+    } else if word=="scratch" {
+        row.kind=17
+        p.cursor+=1
+        row.body=self_block(unit,depth+1)
     } else if word=="try" {
         row.kind=14
         p.cursor+=1
@@ -253,7 +259,7 @@ func self_statements(unit:SelfProgram,depth:int)->int {
     head=0
     tail=0
     self_skip(p)
-    while self_word(p)!="" and self_word(p)!="}" and self_word(p)!="func" and self_word(p)!="import" and self_word(p)!="struct" {
+    while self_word(p)!="" and self_word(p)!="}" and (self_word(p)!="func" or self_word_at(p,p.cursor+1)=="(") and self_word(p)!="import" and self_word(p)!="struct" {
         id=self_statement(unit,depth)
         if head==0 {head=id} else {previous=self_stmt(unit,tail);previous.next=id}
         tail=id
@@ -262,16 +268,19 @@ func self_statements(unit:SelfProgram,depth:int)->int {
     return head
 }
 
-func self_function(unit:SelfProgram)->int {
+func self_function(unit:SelfProgram,anonymous=false)->int {
     p=unit.parser
     token=p.cursor
     self_expect(p,"func")
-    name=self_word_at(p,self_identifier(p))
-    if p.namespace!="" {name=p.namespace+"."+name}
+    name="@callback"+text(unit.module)+"."+text(token)
     receiver=0
-    if self_take(p,".") {
-        receiver=self_intern(p.types,name)
-        name+="."+self_word_at(p,self_identifier(p))
+    if not anonymous {
+        name=self_word_at(p,self_identifier(p))
+        if p.namespace!="" {name=p.namespace+"."+name}
+        if self_take(p,".") {
+            receiver=self_intern(p.types,name)
+            name+="."+self_word_at(p,self_identifier(p))
+        }
     }
     params=string_list()
     kinds=list()
@@ -292,7 +301,6 @@ func self_function(unit:SelfProgram)->int {
                 default=ast_expr(p,unit.expressions,1,0)
                 optional=true
             } else {
-                if typ==0 {self_error(p,at,"Parameter "+param+" needs a type or scalar default")}
                 if optional {self_error(p,at,"A required parameter cannot follow a default")}
             }
             params.add(param)
@@ -310,9 +318,10 @@ func self_function(unit:SelfProgram)->int {
     if prior!=0 and self_fn(unit,prior).record {self_error(p,token,"Function conflicts with struct "+name)}
     fn=SelfFunction(token,name,params,kinds,defaults,result,body,unit.module,prior)
     fn.receiver=receiver
+    fn.anonymous=anonymous
     functions.add(fn)
-    self_set(unit.project.names,name,len(functions))
-    return 0
+    if not anonymous {self_set(unit.project.names,name,len(functions))}
+    return len(functions)
 }
 
 func self_parse(source:string,path:string)->SelfProgram {
@@ -326,12 +335,14 @@ func self_parse_unit(source:string,path:string,project:SelfProject,namespace="")
     modules=project.modules
     unit=SelfProgram(p,ast_create(),statements,imports,project,len(modules)+1)
     modules.add(unit)
+    inside=p.units
+    inside.add(unit)
     tail=0
     header=true
     self_skip(p)
     while self_word(p)!="" {
         word=self_word(p)
-        if word=="func" {
+        if word=="func" and self_word_at(p,p.cursor+1)!="(" {
             header=false
             self_function(unit)
         } else if word=="struct" {

@@ -1,0 +1,222 @@
+struct SelfSignature {
+    params:list
+    result:int
+}
+
+struct SelfCaptures {
+    names:string_list
+    slots:list
+}
+
+func self_signature_id(types:SelfTypes,kind:int)->int {
+    if kind==0 {return 0}
+    ids=types.callbacks
+    return ids[kind-1]
+}
+
+func self_signature(types:SelfTypes,kind:int)->SelfSignature {
+    signatures=types.signatures
+    return signatures[self_signature_id(types,kind)-1]
+}
+
+func self_callback_type(types:SelfTypes,params:list,result:int)->int {
+    key="func("
+    for kind in params {key+=text(kind)+","}
+    key+=")->"+text(result)
+    typ=self_intern(types,key)
+    ids=types.callbacks
+    if ids[typ-1]==0 {
+        signatures=types.signatures
+        signatures.add(SelfSignature(params,result))
+        ids[typ-1]=len(signatures)
+    }
+    return typ
+}
+
+func self_callback_annotation(p:SelfParser,depth:int)->int {
+    params=list()
+    self_expect(p,"(")
+    if not self_take(p,")") {
+        while true {
+            token=p.cursor
+            kind=self_type(p,depth+1)
+            if kind==4 {self_error(p,token,"A callback parameter cannot be void")}
+            params.add(kind)
+            if self_take(p,")") {break}
+            self_expect(p,",")
+        }
+    }
+    self_expect(p,"->")
+    return self_callback_type(p.types,params,self_type(p,depth+1))
+}
+
+// Captured values live in an arena descriptor. Pseudo-slots address the
+// descriptor instead of the stack, so nested lexical scopes may reuse locals
+// without overwriting a captured value.
+func self_captured_slot(slot:int)->bool {return self_slot_index(slot)>self_frame_limit()}
+
+func self_binding(context:SelfAnalysis,name:string,token:int)->int {
+    local=self_value(context.locals,name)
+    if local!=0 or not context.parent.has() {return local}
+    parent=context.parent.unwrap()
+    source=self_binding(parent,name,token)
+    if source==0 {return 0}
+    kind=self_slot_type(source)
+    if kind==6 {self_error(context.unit.parser,token,"A fixed stack array cannot escape in a callback")}
+    self_check_scratch_read(parent,source,token)
+    captures=context.captures.unwrap()
+    names=captures.names
+    slots=captures.slots
+    names.add(name)
+    slots.add(source)
+    slot=self_slot_id(self_frame_limit()+len(slots),kind)
+    self_set(context.locals,name,slot)
+    return slot
+}
+
+func self_callback_matches(fn:SelfFunction,signature:SelfSignature)->bool {
+    params=fn.types
+    wanted=signature.params
+    if len(params)!=len(wanted) {return false}
+    for i in range(len(params)) {
+        if params[i]!=0 and params[i]!=wanted[i] {return false}
+    }
+    return fn.result==0 or fn.result==signature.result
+}
+
+func self_bind_function_reference(context:SelfAnalysis,id:int,name:string,token:int,expected:int)->int {
+    unit=context.unit
+    p=unit.parser
+    first=self_value(unit.project.names,name)
+    if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {
+        first=self_value(unit.project.names,p.namespace+"."+name)
+    }
+    if first==0 {return self_error(p,token,"Unknown variable or function "+name)}
+    target=0
+    current=first
+    wanted=self_signature_id(p.types,expected)!=0
+    while current!=0 {
+        fn=self_fn(unit,current)
+        if not fn.record and (not wanted or self_callback_matches(fn,self_signature(p.types,expected))) {
+            if target!=0 {self_error(p,token,"Function reference needs an unambiguous callback type")}
+            target=current
+        }
+        current=fn.overload
+    }
+    if target==0 {return self_error(p,token,"No compatible function reference "+name)}
+    fn=self_fn(unit,target)
+    if wanted {
+        params=fn.types
+        signature=self_signature(p.types,expected)
+        ctx=signature.params
+        for i in range(len(params)) {if params[i]==0 {params[i]=ctx[i]}}
+    }
+    if not self_parameters_resolved(fn) {self_error(p,token,"Function reference needs parameter types or context")}
+    if fn.result==0 {
+        if fn.state==1 {self_error(p,token,"Recursive callback needs an explicit result type")}
+        self_analyze_function(self_module(unit,fn.module),fn,context.depth+1)
+    }
+    typ=self_callback_type(p.types,fn.types,fn.result)
+    if wanted {self_require(p,token,typ,expected)}
+    ast_set(unit.expressions,id,0,77)
+    ast_set(unit.expressions,id,1,target)
+    return typ
+}
+
+func self_bind_anonymous(context:SelfAnalysis,id:int,expected:int,token:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    target=ast_field(tree,id,1)
+    fn=self_fn(unit,target)
+    params=fn.types
+    if self_signature_id(p.types,expected)!=0 {
+        signature=self_signature(p.types,expected)
+        wanted=signature.params
+        if len(wanted)!=len(params) {self_error(p,token,"Callback parameter count does not match its context")}
+        for i in range(len(params)) {
+            if params[i]==0 {params[i]=wanted[i]}
+            else {self_require(p,token,params[i],wanted[i])}
+        }
+        if fn.result==0 {
+            if signature.result!=4 {self_tail_returns(unit,fn.body)}
+            fn.result=signature.result
+        } else {self_require(p,token,fn.result,signature.result)}
+    }
+    for kind in params {
+        if kind==0 {self_error(p,token,"Callback parameter needs a type or contextual signature")}
+    }
+    fn.captures=some(SelfCaptures(string_list(),list()))
+    self_analyze_function(unit,fn,context.depth+1,some(context))
+    typ=self_callback_type(p.types,fn.types,fn.result)
+    ast_set(tree,id,0,77)
+    return typ
+}
+
+func self_bind_invocation(context:SelfAnalysis,id:int,callee:int,kind:int,token:int,depth:int)->int {
+    unit=context.unit
+    p=unit.parser
+    if len(context.scratch_scopes)!=0 {self_error(p,token,"An indirect callback cannot run inside scratch")}
+    signature=self_signature(p.types,kind)
+    tree=unit.expressions
+    params=signature.params
+    link=ast_field(tree,id,2)
+    for wanted in params {
+        if link==0 {self_error(p,token,"Missing callback argument")}
+        at=ast_field(tree,link,3)
+        if ast_field(tree,link,4)!=0 {self_error(p,at,"Callbacks take positional arguments")}
+        actual=self_check_expr(context,ast_field(tree,link,1),depth+1,wanted)
+        self_require(p,at,actual,wanted)
+        link=ast_field(tree,link,2)
+    }
+    if link!=0 {self_error(p,token,"Too many callback arguments")}
+    ast_set(tree,id,0,78)
+    ast_set(tree,id,1,callee)
+    return signature.result
+}
+
+func gen_load_binding(image:SelfImage,slot:int)->int {
+    code=image.code
+    if not self_captured_slot(slot) {return gen_load(code,slot)}
+    gen_frame_load(code,-8)
+    gen_bytes(code,"488b80")
+    return gen_imm(code,(self_slot_index(slot)-self_frame_limit())*8,4)
+}
+
+func gen_callback(image:SelfImage,unit:SelfProgram,target:int)->int {
+    code=image.code
+    fn=self_fn(unit,target)
+    slots=list(0)
+    if fn.captures.has() {captures=fn.captures.unwrap();slots=captures.slots}
+    for slot in slots {gen_load_binding(image,slot);gen_bytes(code,"50")}
+    gen_value(code,(len(slots)+1)*8)
+    self_native_call(image,"alloc")
+    address=gen_jump(code,"488d15")
+    gen_patch(code,address,20+(target-1)*5)
+    gen_bytes(code,"488910")
+    for i in range(len(slots)) {
+        gen_bytes(code,"59488988")
+        gen_imm(code,(len(slots)-i)*8,4)
+    }
+    return 0
+}
+
+func gen_invocation(image:SelfImage,unit:SelfProgram,callee:int,head:int)->int {
+    code=image.code
+    tree=unit.expressions
+    gen_expression(image,unit,callee)
+    gen_bytes(code,"50")
+    link=head
+    count=0
+    while link!=0 {
+        gen_expression(image,unit,ast_field(tree,link,1))
+        gen_bytes(code,"50")
+        link=ast_field(tree,link,2)
+        count+=1
+    }
+    gen_bytes(code,"4c8b9424")
+    gen_imm(code,count*8,4)
+    gen_bytes(code,"41ff12") // call [r10], which also carries the environment
+    gen_bytes(code,"4881c4")
+    return gen_imm(code,(count+1)*8,4)
+}

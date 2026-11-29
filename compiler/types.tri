@@ -7,6 +7,8 @@ struct SelfTypes {
     optionals:list
     dictionaries:list
     shapes:list[SelfShape]
+    callbacks:list
+    signatures:list[SelfSignature]
     lookup:SelfSymbols
 }
 
@@ -18,11 +20,13 @@ func self_intern(types:SelfTypes,name:string,element=0)->int {
     records=types.records
     optionals=types.optionals
     dictionaries=types.dictionaries
+    callbacks=types.callbacks
     names.add(name)
     elements.add(element)
     records.add(0)
     optionals.add(0)
     dictionaries.add(0)
+    callbacks.add(0)
     id=len(names)
     self_set(types.lookup,name,id)
     return id
@@ -30,7 +34,8 @@ func self_intern(types:SelfTypes,name:string,element=0)->int {
 
 func self_types()->SelfTypes {
     let shapes:list[SelfShape]=list()
-    types=SelfTypes(string_list(16),list(16),list(16),list(16),list(16),shapes,self_symbols())
+    let signatures:list[SelfSignature]=list()
+    types=SelfTypes(string_list(16),list(16),list(16),list(16),list(16),shapes,list(16),signatures,self_symbols())
     self_intern(types,"int")
     self_intern(types,"bool")
     self_intern(types,"string")
@@ -84,7 +89,7 @@ func self_optional_element(types:SelfTypes,id:int)->int {
 }
 
 func self_optional_type(types:SelfTypes,element:int)->int {
-    if element==0 or element==4 or element==6 or self_optional_element(types,element)!=0 {return 0}
+    if element==0 or element==4 or element==6 or self_optional_element(types,element)!=0 or self_signature_id(types,element)!=0 {return 0}
     id=self_intern(types,self_type_label(types,element)+"?")
     items=types.optionals
     items[id-1]=element

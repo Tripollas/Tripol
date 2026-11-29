@@ -1,26 +1,37 @@
 #!/usr/bin/env python3
-"""Build native self and, when requested, require a three-generation bootstrap."""
+"""Verify the native self bootstrap, with differential execution across stages."""
 
 import argparse
 import hashlib
+import json
+import os
 from pathlib import Path
 import platform
+import random
 import subprocess
 import tempfile
 
 
-def run(argv, data=None):
-    try:
-        return subprocess.run(
-            argv, input=data, text=True, check=True, encoding="utf-8",
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120,
-        ).stdout
-    except subprocess.CalledProcessError as exc:
-        raise SystemExit(exc.stdout.rstrip() or str(exc)) from exc
+def invoke(argv, data=None, *, cwd=None, isolated=False):
+    env = dict(os.environ, TRIPOL_NO_UPDATE="1")
+    if isolated:
+        env["PATH"] = ""
+    return subprocess.run(
+        argv, input=data, text=True, encoding="utf-8", errors="replace",
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120, cwd=cwd, env=env,
+    )
 
 
-def native_build(compiler, source, output, target):
-    run([compiler], f"{target}\n{source}\n{output}\n")
+def run(argv, data=None, *, cwd=None, isolated=False):
+    result = invoke(argv, data, cwd=cwd, isolated=isolated)
+    if result.returncode:
+        raise SystemExit(result.stdout.rstrip() or f"{argv[0]} exited with {result.returncode}")
+    return result.stdout
+
+
+def native_build(compiler, source, output, target, library):
+    run([compiler], f"{target}\n{source}\n{output}\n{library}\n",
+        cwd=output.parent, isolated=True)
     if target == "linux":
         output.chmod(0o755)
 
@@ -29,20 +40,116 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def smoke(compiler, directory, extension, target, expected, stage):
-    source = directory / "smoke.tri"
-    image = directory / (stage + "-smoke" + extension)
-    native_build(compiler, source, image, target)
-    result = run([image])
-    if result != expected:
-        raise SystemExit(f"{stage} changed the test output: {result!r}")
-    print(f"{stage} emitted a working executable", flush=True)
+def build_fixtures(directory):
+    smoke = directory / "smoke.tri"
+    smoke.write_text(
+        'func twice(x:int) {x*2}\nshow twice(21), true, "tripc", 0.25\n',
+        encoding="utf-8",
+    )
+    (directory / "aggregate.tri").write_text(
+        """struct Counter {value:int;children:list[Counter]}
+func Counter.add(self:Counter,item:Counter)->void {
+    rows=self.children
+    rows.add(item)
+}
+func counter(state:Counter,base:int)->func(int)->int {
+    return func(by) {state.value+=by;base+state.value}
+}
+""", encoding="utf-8",
+    )
+    project = directory / "project.tri"
+    project.write_text(
+        r"""import "aggregate.tri"
+import tripol.json
+import tripol.validate
+import tripol.dictionary
+root=Counter(2,list())
+other=Counter(4,list())
+root.add(other)
+action=counter(root,10)
+let item:Counter?=some(root)
+let absent:int?=null
+show action(3), item.unwrap().value, absent.or_else(9)
+show root.children[0].value, json.unquote("\"été\""), validate.integer("-42")
+table=dictionary.create(8)
+dictionary.set(table,"data",21)
+show dictionary.get(table,"data")
+d={"id":1,"active":true}
+d["id"]+=4
+show d
+try {
+    scratch {
+        temp=ints(4096)
+        temp[0]=1
+        throw 183
+    }
+} catch code {show code}
+""",
+        encoding="utf-8",
+    )
+    rng = random.Random(0x545249)
+    randomized = directory / "generated.tri"
+    lines = [
+        "func combine(a:int,b:int)->int {return a*17-b}",
+        "func side(n:int)->int {show n;return n}",
+        "value=0", "values=list(0)",
+    ]
+    for _ in range(64):
+        left = rng.randint(-10000, 10000)
+        right = rng.randint(1, 100)
+        op = rng.choice(("+", "-", "*", "/", "%"))
+        lines.append(f"value=combine({left},{right}){op}{rng.randint(1, 100)}")
+        lines.append("values.add(value)")
+        lines.append(f"show value,{left}<{right} and false or value==0")
+    lines.extend([
+        "show values.size(),values[0],values[63]",
+        "show side(11),side(12)",
+        "try {values[99]=1} catch code {show code}",
+        "try {show 9223372036854775807+side(1)} catch code {show code}",
+        "try {show -9223372036854775807-1} catch code {show code}",
+    ])
+    randomized.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    invalid = []
+    for i in range(16):
+        wrong = rng.randint(-900, 900)
+        variants = (
+            f'show {wrong}\nx={wrong};x="bad"\n',
+            f'show {wrong}\nvalues=list([{wrong}]);values.add("bad")\n',
+            f'func work(a:int)->int {{return a+{wrong}}}\nshow work(false)\n',
+            f'show {wrong}\nshow (1+\n',
+        )
+        source = directory / f"invalid-{i}.tri"
+        source.write_text(variants[i % len(variants)], encoding="utf-8")
+        invalid.append(source)
+    wide = directory / "wide-frame.tri"
+    slots = "\n".join(f"local_{i}={i}" for i in range(1000))
+    wide.write_text(slots + "\nshow local_0+local_999\n"
+                     + "repeat 500 {scratch {temp=ints(100000);temp[0]=1;assert temp[0]==1}}\n"
+                     + "show 42\n", encoding="utf-8")
+    return [smoke, project, randomized, wide], invalid
+
+
+def verify(compiler, fixtures, expected, invalid, directory, extension, target, library, name):
+    for source in fixtures:
+        image = directory / (name + "-" + source.stem + extension)
+        native_build(compiler, source, image, target, library)
+        result = run([image], cwd=directory, isolated=True)
+        if result != expected[source]:
+            raise SystemExit(f"{name} changed {source.name}: {result!r}")
+    for source in invalid:
+        outcome = invoke([compiler], f"check\n{source}\n{library}\n",
+                         cwd=directory, isolated=True)
+        if outcome.returncode != 101 or source.name not in outcome.stdout:
+            raise SystemExit(f"{name} did not give a source diagnostic for {source.name}: {outcome.stdout}")
+    print(f"{name} passed {len(fixtures)} differential programs and {len(invalid)} rejection cases", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tripc", type=Path, help="path to the Stage 0 executable")
     parser.add_argument("--require-self-hosting", action="store_true")
+    parser.add_argument("--report", type=Path, help="write verified hashes and fixture counts as JSON")
     options = parser.parse_args()
     target = platform.system().lower()
     if target not in {"linux", "windows"} or platform.machine().lower() not in {"x86_64", "amd64"}:
@@ -50,37 +157,47 @@ def main():
     stage0 = options.tripc.resolve()
     extension = ".exe" if target == "windows" else ""
     source = Path(__file__).resolve().with_name("self.tri")
+    library = source.parent.parent / "stdlib"
+    report = {"target": target, "stage0": {"version": run([stage0, "--version"]).strip(), "sha256": sha256(stage0)}}
     with tempfile.TemporaryDirectory(prefix="tripol-bootstrap-") as work:
         directory = Path(work).resolve()
         stage1 = directory / ("stage1" + extension)
         stage2 = directory / ("stage2" + extension)
         stage3 = directory / ("stage3" + extension)
-        print("Stage 0", run([stage0, "--version"]).strip(), flush=True)
+        print("Stage 0", report["stage0"]["version"], flush=True)
         run([stage0, "build", source, "--target", target, "--profile", "fast", "-o", stage1])
-        print("Stage 1", sha256(stage1), flush=True)
 
-        smoke_source = directory / "smoke.tri"
-        smoke_source.write_text(
-            'func twice(x:int) {x*2}\nshow twice(21), true, "tripc", 0.25\n',
-            encoding="utf-8",
-        )
-        expected = run([stage0, "run", smoke_source, "--profile", "fast"])
-        smoke(stage1, directory, extension, target, expected, "Stage 1")
-        if not options.require_self_hosting:
-            return
+        fixtures, invalid = build_fixtures(directory)
+        expected = {fixture: run([stage0, "run", fixture, "--profile", "fast"])
+                    for fixture in fixtures}
+        for fixture in invalid:
+            if invoke([stage0, "check", fixture]).returncode == 0:
+                raise SystemExit(f"Stage 0 accepted invalid fixture {fixture.name}")
 
-        # Both commands below compile the exact checked-in compiler entry point.
-        # No transpiler, fallback, generated stand-in or Stage 0 subprocess.
-        print("Stage 2 compiling the source of self", flush=True)
-        native_build(stage1, source, stage2, target)
-        smoke(stage2, directory, extension, target, expected, "Stage 2")
-        print("Stage 3 compiling the source of self", flush=True)
-        native_build(stage2, source, stage3, target)
-        smoke(stage3, directory, extension, target, expected, "Stage 3")
-        left, right = sha256(stage2), sha256(stage3)
-        print(f"Stage 2 SHA-256 {left}\nStage 3 SHA-256 {right}", flush=True)
-        if left != right:
-            raise SystemExit("Stage 2 and Stage 3 are not byte-for-byte identical")
+        def validate(compiler, number):
+            name = f"Stage {number}"
+            digest = sha256(compiler)
+            print(f"{name} SHA-256 {digest}", flush=True)
+            verify(compiler, fixtures, expected, invalid, directory, extension, target, library, name)
+            report[f"stage{number}"] = {
+                "sha256": digest, "bytes": compiler.stat().st_size,
+                "differential_programs": len(fixtures), "invalid_programs": len(invalid),
+            }
+
+        validate(stage1, 1)
+        if options.require_self_hosting:
+            # Both steps compile the exact checked-in TRIPOL source tree.
+            print("Stage 2 compiling the source of self", flush=True)
+            native_build(stage1, source, stage2, target, library)
+            validate(stage2, 2)
+            print("Stage 3 compiling the source of self", flush=True)
+            native_build(stage2, source, stage3, target, library)
+            validate(stage3, 3)
+            if report["stage2"]["sha256"] != report["stage3"]["sha256"]:
+                raise SystemExit("Stage 2 and Stage 3 are not byte-for-byte identical")
+    if options.report:
+        options.report.parent.mkdir(parents=True, exist_ok=True)
+        options.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
