@@ -1,0 +1,110 @@
+{
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "samples": 11,
+  "cases": {
+    "small": {
+      "source_bytes": 1371,
+      "functions": 24,
+      "compilers": {
+        "tripc": {
+          "median_ms": 3.566,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 1715
+        },
+        "stage1": {
+          "median_ms": 1.028,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        },
+        "phase1": {
+          "median_ms": 1.018,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        },
+        "stage2": {
+          "median_ms": 1.045,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        }
+      }
+    },
+    "medium": {
+      "source_bytes": 15079,
+      "functions": 250,
+      "compilers": {
+        "tripc": {
+          "median_ms": 7.403,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 16290
+        },
+        "stage1": {
+          "median_ms": 4.428,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        },
+        "phase1": {
+          "median_ms": 5.3,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        },
+        "stage2": {
+          "median_ms": 5.052,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        }
+      }
+    },
+    "large": {
+      "source_bytes": 94579,
+      "functions": 1500,
+      "compilers": {
+        "tripc": {
+          "median_ms": 35.622,
+          "median_peak_rss_kib": 17292,
+          "image_bytes": 111290
+        },
+        "stage1": {
+          "median_ms": 25.18,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        },
+        "phase1": {
+          "median_ms": 29.498,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        },
+        "stage2": {
+          "median_ms": 29.165,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        }
+      }
+    },
+    "bootstrap": {
+      "source": "compiler/self.tri and imports",
+      "compilers": {
+        "tripc": {
+          "median_ms": 36.851,
+          "median_peak_rss_kib": 18136,
+          "image_bytes": 146016
+        },
+        "stage1": {
+          "median_ms": 37.444,
+          "median_peak_rss_kib": 14848,
+          "image_bytes": 210406
+        },
+        "stage2": {
+          "median_ms": 41.574,
+          "median_peak_rss_kib": 14864,
+          "image_bytes": 210406
+        }
+      }
+    }
+  },
+  "reference": "4b87f32",
+  "phase2": "bcf9bd3",
+  "go": "go1.23.12",
+  "python": "3.12.14",
+  "cpu": "AMD EPYC 9V74",
+  "cpu_quota": 2
+}

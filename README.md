@@ -28,7 +28,7 @@ TRIPOL combines readable syntax, static type checking and direct native x86-64 c
 
 ## TRIPOL v0.31.0 development
 
-The `compiler-v0.31` branch develops `self`, the next native compiler written in TRIPOL. Stage 1 compiles its supported subset into ELF64 and PE32+. The current Go compiler still builds Stage 1 and supplies full language and WebAssembly support. [Current coverage and bootstrap](docs/genesis.md)
+The `compiler-v0.31` branch develops `self`, the native compiler written in TRIPOL. Stages 2 and 3 rebuild its own sources and produce byte-identical native executables on each platform. The Go reference compiler builds Stage 1 and supplies full language and WebAssembly support. [Current coverage and bootstrap](docs/genesis.md)
 
 ## Get started
 

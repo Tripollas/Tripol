@@ -1,0 +1,18 @@
+import "runtime.tri"
+import "modules.tri"
+
+// Input: target, source path, new output path, optional library directory.
+// Output: bytes written, then load/parse, checking and code/link nanoseconds.
+target=input()
+source=input()
+destination=input()
+library=input()
+started=monotonic_ns()
+unit=self_load(source,library)
+parsed=monotonic_ns()
+self_check(unit)
+checked=monotonic_ns()
+image=gen_program(unit,target)
+generated=monotonic_ns()
+show write_new_bytes(destination,image)
+show parsed-started,checked-parsed,generated-checked
