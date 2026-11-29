@@ -16,12 +16,14 @@ The `gh-pages` branch hosts the official static website for TRIPOL, a free exper
 
 The compiler and standard library source code live in [`main`](https://github.com/Tripollas/Tripol/tree/main).
 
-## BIBLER — v0.30.0 experimental release
+## TRIPOL v0.30.0 experimental release
+
+The official compiler name is `tripc`. Build from current source with `go build -o tripc ./cmd/tripc`. The published 0.30 installers retain the compatible `tripol` command.
 
 - Official landing page with a monochrome, code-focused design and the TRIPOL emblem.
 - English by default, with Spanish navigation and library overviews. Code examples remain in English.
 - Reference pages for all 64 standard libraries, 467 functions and 254 methods (721 catalog entries; 753 signatures including overloads).
-- Searchable documentation, benchmark results, install scripts and official GitHub Releases downloads, GENESIS R3, UPDATE R2 and new Bitset/Profiler guides.
+- Searchable documentation, benchmark results, install scripts and official GitHub Releases downloads, self, update and new Bitset/Profiler guides.
 
 ## Downloads
 
@@ -34,7 +36,7 @@ The compiler and standard library source code live in [`main`](https://github.co
 | VS Code | [VSIX](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/tripol-language-0.30.0.vsix) |
 | Integrity | [SHA-256 checksums](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/SHA256SUMS.txt) |
 
-BIBLER is a pre-release. Live Discord validation remains pending. The previous v0.24 downloads remain archived in downloads/. The Windows installer is unsigned. Review installation scripts and verify the checksums before running downloaded software.
+TRIPOL 0.30 is a pre-release. Live Discord validation remains pending. The previous v0.24 downloads remain archived in downloads/. The Windows installer is unsigned. Review installation scripts and verify the checksums before running downloaded software.
 
 ## Playground / Web Engine R3 (experimental)
 
@@ -62,9 +64,9 @@ Report issues through the [official repository](https://github.com/Tripollas/Tri
 
 ## Source architecture
 
-The production Go compiler is now in [`core/`](https://github.com/Tripollas/Tripol/tree/main/core); GENESIS is in `compiler/`. CLI integration tests and historical logs are in `tests/`. The root Go entry point remains compatible.
+The production Go compiler is now in [`core/`](https://github.com/Tripollas/Tripol/tree/main/core); self is in `compiler/`. CLI integration tests and historical logs are in `tests/`. The root Go entry point remains compatible.
 
 
 ## AI-ready reference / Referencia para IA
 
-[Download TRIPOL-AI.md](TRIPOL-AI.md) — reference for DIPO HTTP 2, SIMPLE R3 and ASYNC CORE R1, including historical snapshots. Attach it to an AI assistant to ask questions or write TRIPOL code.
+[Download TRIPOL-AI.md](TRIPOL-AI.md) — reference for HTTP, syntax and async, including historical snapshots. Attach it to an AI assistant to ask questions or write TRIPOL code.
