@@ -137,7 +137,7 @@ A free, experimental programming language that turns readable code directly into
 
 ## AI-ready reference / Referencia para IA
 
-[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 588 functions and 284 methods (872 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
+[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 626 functions and 290 methods (916 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
 
 ## Why TRIPOL?
 
@@ -1774,7 +1774,7 @@ Crea un hilo con `channel.thread(name)` o `channel.thread_from(message_id, name)
 
 # Complete standard library reference / Biblioteca estándar completa
 
-Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 588 functions and 284 object methods (872 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
+Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 626 functions and 290 object methods (916 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
 
 Module index: `arrays` (8), `cli` (5), `collections` (6), `console` (3), `convert` (8), `csv` (3), `datetime` (7), `errors` (7), `files` (5), `math` (12), `path` (6), `random` (3), `search` (4), `sort` (4), `text` (9), `validate` (6), `animation` (6), `buffer` (8), `camera` (4), `canvas` (10), `colors` (8), `dictionary` (8), `geometry` (6), `heap` (6), `image` (6), `io` (2), `json` (17), `matrix` (6), `particles` (6), `physics` (5), `queue` (7), `regex` (2), `sequences` (4), `sprite` (6), `stack` (7), `stats` (6), `stream` (6), `testing` (4), `time` (6), `utf8` (5), `vector` (7), `atomic` (4), `audio` (6), `binary` (8), `bits` (6), `bitset` (6), `checksum` (3), `compression` (3), `crypto` (3), `discord` (98 functions + 196 methods), `encoding` (4), `env` (1), `events` (14), `game` (7), `http` (3), `https` (1), `memory` (4), `network` (3), `process` (3), `profiler` (2), `simd` (1), `system` (5), `thread` (3), `ui` (7).
 
@@ -5530,9 +5530,11 @@ docs/main.tri
 
 ---
 
-## tripol.random — 3 functions
+## tripol.random — 41 functions
 
 Import: `import tripol.random`
+
+Xoshiro256++ seeded by SplitMix64, not cryptographic; six independent Generator methods. Old explicit-seed functions retain their Park–Miller semantics.
 
 ### random.next
 
@@ -5543,10 +5545,6 @@ EN: Advance the deterministic pseudorandom seed.
 ES: Avanza la semilla pseudoaleatoria determinista.
 
 Native example flag: false.
-
-Note: Not cryptographically secure; seed must be 1–2147483646.
-
-Nota: No es criptográficamente seguro; semilla de 1 a 2147483646.
 
 ```tripol
 import tripol.random
@@ -5562,11 +5560,14 @@ Documented expected output:
 
 ### random.unit
 
-`func random.unit(seed:int) -> float`
+```text
+func random.unit(seed:int) -> float
+func random.unit()->float
+```
 
-EN: Generate a deterministic decimal between zero and one.
+EN: Legacy seeded Park–Miller unit or global Xoshiro unit in [0,1).
 
-ES: Genera un decimal determinista entre cero y uno.
+ES: Unidad Park–Miller con semilla o unidad Xoshiro global en [0,1).
 
 Native example flag: false.
 
@@ -5603,6 +5604,1065 @@ Documented expected output:
 ```text
 0
 ```
+
+### random.seed
+
+`func random.seed(value:int)->int`
+
+EN: Set the global seed
+
+ES: Establece la semilla global
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.seed(42)
+```
+
+Documented expected output:
+
+```text
+42
+```
+
+### random.reset
+
+`func random.reset()->int`
+
+EN: Replay the last global seed
+
+ES: Reinicia la última semilla global
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+a=random.int(1,100)
+random.reset()
+show a==random.int(1,100)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.int
+
+`func random.int(low:int,high:int)->int`
+
+EN: Unbiased inclusive integer interval
+
+ES: Intervalo entero inclusivo sin sesgo de módulo
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+show random.int(5,5)==5
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.float
+
+`func random.float(low:float,high:float)->float`
+
+EN: Uniform decimal interval
+
+ES: Intervalo decimal uniforme
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.float(0.0,1.0)
+show x>=0.0 and x<=1.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.bool
+
+`func random.bool()->bool`
+
+EN: Random boolean
+
+ES: Booleano aleatorio
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+a=random.bool()
+random.reset()
+show a==random.bool()
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.range
+
+```text
+func random.range(low:int,high:int)->int
+func random.range(low:float,high:float)->float
+```
+
+EN: Integer or decimal interval
+
+ES: Intervalo entero o decimal
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+show random.range(4,4)==4,random.range(2.0,2.0)==2.0
+```
+
+Documented expected output:
+
+```text
+true true
+```
+
+### random.sign
+
+`func random.sign()->int`
+
+EN: Random -1 or 1
+
+ES: Signo aleatorio -1 o 1
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.sign()
+show x==-1 or x==1
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.digit
+
+`func random.digit()->int`
+
+EN: Random digit 0..9
+
+ES: Dígito aleatorio 0..9
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.digit()
+show x>=0 and x<=9
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.chance
+
+```text
+func random.chance(percent:float)->bool
+func random.chance(percent:int)->bool
+```
+
+EN: Percent probability 0..100
+
+ES: Probabilidad porcentual 0..100
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.chance(0),random.chance(100)
+```
+
+Documented expected output:
+
+```text
+false true
+```
+
+### random.bernoulli
+
+`func random.bernoulli(p:float)->bool`
+
+EN: Bernoulli probability 0..1
+
+ES: Probabilidad Bernoulli 0..1
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.bernoulli(0.0),random.bernoulli(1.0)
+```
+
+Documented expected output:
+
+```text
+false true
+```
+
+### random.uniform
+
+`func random.uniform(low:float,high:float)->float`
+
+EN: Uniform decimal distribution
+
+ES: Distribución decimal uniforme
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.uniform(2.0,2.0)==2.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.normal
+
+`func random.normal(mean=0.0,deviation=1.0)->float`
+
+EN: Box–Muller normal distribution
+
+ES: Distribución normal Box–Muller
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+show random.normal(10.0,0.0)==10.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.exponential
+
+`func random.exponential(rate:float)->float`
+
+EN: Exponential distribution with positive rate
+
+ES: Distribución exponencial con tasa positiva
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+show random.exponential(2.0)>=0.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.binomial
+
+`func random.binomial(trials:int,p:float)->int`
+
+EN: Binomial count of successes
+
+ES: Número binomial de éxitos
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.binomial(10,1.0)==10
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.poisson
+
+`func random.poisson(lambda:float)->int`
+
+EN: Poisson count (lambda 0..30)
+
+ES: Conteo de Poisson (lambda 0..30)
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.poisson(0.0)
+```
+
+Documented expected output:
+
+```text
+0
+```
+
+### random.triangular
+
+`func random.triangular(low:float,high:float,mode:float)->float`
+
+EN: Triangular distribution
+
+ES: Distribución triangular
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.triangular(0.0,1.0,0.5)
+show x>=0.0 and x<=1.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.permutation
+
+`func random.permutation(n:int)->list`
+
+EN: Fisher–Yates permutation of indices
+
+ES: Permutación Fisher–Yates de índices
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+p=random.permutation(5)
+p.sort()
+show p
+```
+
+Documented expected output:
+
+```text
+[0, 1, 2, 3, 4]
+```
+
+### random.unique_ints
+
+`func random.unique_ints(low:int,high:int,count:int)->list`
+
+EN: Sample unique integers
+
+ES: Muestra de enteros únicos
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+p=random.unique_ints(5,7,3)
+p.sort()
+show p
+```
+
+Documented expected output:
+
+```text
+[5, 6, 7]
+```
+
+### random.weighted_choice
+
+```text
+func random.weighted_choice(weights:float_list)->int
+func random.weighted_choice(items:list,weights:float_list)->int
+func random.weighted_choice(items:string_list,weights:float_list)->string
+func random.weighted_choice(items:float_list,weights:float_list)->float
+func random.weighted_choice(items:bool_list,weights:float_list)->bool
+```
+
+EN: Select by nonnegative weights; one argument returns an index
+
+ES: Elige según pesos no negativos; un argumento devuelve índice
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+items=list(["a","b"])
+weights=list([0.0,1.0])
+show random.weighted_choice(items,weights)
+```
+
+Documented expected output:
+
+```text
+b
+```
+
+### random.choice
+
+```text
+func random.choice(items:list)->int
+func random.choice(items:string_list)->string
+func random.choice(items:float_list)->float
+func random.choice(items:bool_list)->bool
+```
+
+EN: Choose one element of a typed list
+
+ES: Elige un elemento de una lista tipada
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.choice(list(["Ada"]))
+```
+
+Documented expected output:
+
+```text
+Ada
+```
+
+### random.choices
+
+```text
+func random.choices(items:list,count:int)->list
+func random.choices(items:string_list,count:int)->string_list
+func random.choices(items:float_list,count:int)->float_list
+func random.choices(items:bool_list,count:int)->bool_list
+```
+
+EN: Sample with replacement
+
+ES: Selecciona con reemplazo
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.choices(list([7]),3)
+```
+
+Documented expected output:
+
+```text
+[7, 7, 7]
+```
+
+### random.shuffle
+
+```text
+func random.shuffle(items:list)->list
+func random.shuffle(items:string_list)->string_list
+func random.shuffle(items:float_list)->float_list
+func random.shuffle(items:bool_list)->bool_list
+```
+
+EN: Return a shuffled copy of a list
+
+ES: Devuelve una copia mezclada de una lista
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+a=list([1,2,3])
+b=random.shuffle(a)
+b.sort()
+show b,a
+```
+
+Documented expected output:
+
+```text
+[1, 2, 3] [1, 2, 3]
+```
+
+### random.sample
+
+```text
+func random.sample(items:list,count:int)->list
+func random.sample(items:string_list,count:int)->string_list
+func random.sample(items:float_list,count:int)->float_list
+func random.sample(items:bool_list,count:int)->bool_list
+```
+
+EN: Sample positions without replacement
+
+ES: Selecciona posiciones sin reemplazo
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+a=random.sample(list([1,2,3]),3)
+a.sort()
+show a
+```
+
+Documented expected output:
+
+```text
+[1, 2, 3]
+```
+
+### random.letter
+
+`func random.letter()->string`
+
+EN: Random ASCII letter
+
+ES: Letra ASCII aleatoria
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show len(random.letter())
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### random.lowercase
+
+`func random.lowercase()->string`
+
+EN: Random lowercase ASCII letter
+
+ES: Letra ASCII minúscula aleatoria
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show len(random.lowercase())
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### random.uppercase
+
+`func random.uppercase()->string`
+
+EN: Random uppercase ASCII letter
+
+ES: Letra ASCII mayúscula aleatoria
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show len(random.uppercase())
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### random.string
+
+`func random.string(length:int,alphabet="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")->string`
+
+EN: Random string from an ASCII alphabet
+
+ES: Texto aleatorio de alfabeto ASCII
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.string(4,"x")
+```
+
+Documented expected output:
+
+```text
+xxxx
+```
+
+### random.alphanumeric
+
+`func random.alphanumeric(length:int)->string`
+
+EN: Random ASCII alphanumeric text
+
+ES: Texto alfanumérico ASCII aleatorio
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show len(random.alphanumeric(8))
+```
+
+Documented expected output:
+
+```text
+8
+```
+
+### random.hex
+
+`func random.hex(length:int)->string`
+
+EN: Random lowercase hexadecimal text
+
+ES: Texto hexadecimal en minúsculas aleatorio
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show len(random.hex(8))
+```
+
+Documented expected output:
+
+```text
+8
+```
+
+### random.dice
+
+`func random.dice(sides=6)->int`
+
+EN: Roll an inclusive die
+
+ES: Lanza un dado inclusivo
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+show random.dice(1)
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### random.coin
+
+`func random.coin()->string`
+
+EN: Return heads or tails
+
+ES: Devuelve heads o tails
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.coin()
+show x=="heads" or x=="tails"
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.color
+
+`func random.color()->int`
+
+EN: Packed RGB24 color
+
+ES: Color RGB24 empaquetado
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.color()
+show x>=0 and x<=16777215
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.angle
+
+`func random.angle()->float`
+
+EN: Uniform angle in radians
+
+ES: Ángulo uniforme en radianes
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.angle()
+show x>=0.0 and x<6.283185307179586
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.point2d
+
+`func random.point2d(low:float,high:float)->float_list`
+
+EN: Uniform 2D point
+
+ES: Punto uniforme 2D
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+p=random.point2d(1.0,1.0)
+show len(p),p[0]==1.0,p[1]==1.0
+```
+
+Documented expected output:
+
+```text
+2 true true
+```
+
+### random.point3d
+
+`func random.point3d(low:float,high:float)->float_list`
+
+EN: Uniform 3D point
+
+ES: Punto uniforme 3D
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+p=random.point3d(1.0,1.0)
+show len(p),p[2]==1.0
+```
+
+Documented expected output:
+
+```text
+3 true
+```
+
+### random.direction2d
+
+`func random.direction2d()->float_list`
+
+EN: Uniform unit direction in 2D
+
+ES: Dirección unitaria uniforme 2D
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+p=random.direction2d()
+show len(p),p[0]*p[0]+p[1]*p[1]>0.999999
+```
+
+Documented expected output:
+
+```text
+2 true
+```
+
+### random.direction3d
+
+`func random.direction3d()->float_list`
+
+EN: Uniform unit direction on a sphere
+
+ES: Dirección unitaria uniforme en una esfera
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+random.seed(42)
+p=random.direction3d()
+show len(p),p[0]*p[0]+p[1]*p[1]+p[2]*p[2]>0.999999
+```
+
+Documented expected output:
+
+```text
+3 true
+```
+
+### random.generator
+
+`func random.generator(value:int)->Generator`
+
+EN: Create an independent seeded generator
+
+ES: Crea un generador independiente con semilla
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+h=random.generator(42)
+show g.int(1,100)==h.int(1,100)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.Generator.seed
+
+`func random.Generator.seed(value:int) ->int`
+
+EN: Reseed independent generator
+
+ES: Cambia la semilla independiente
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+show g.seed(7)
+```
+
+Documented expected output:
+
+```text
+7
+```
+
+### random.Generator.reset
+
+`func random.Generator.reset() ->int`
+
+EN: Replay independent seed
+
+ES: Reinicia la semilla independiente
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+a=g.int(1,100)
+g.reset()
+show a==g.int(1,100)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.Generator.int
+
+`func random.Generator.int(low:int,high:int) ->int`
+
+EN: Unbiased integer interval
+
+ES: Intervalo entero sin sesgo
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+show g.int(3,3)
+```
+
+Documented expected output:
+
+```text
+3
+```
+
+### random.Generator.unit
+
+`func random.Generator.unit() ->float`
+
+EN: Independent decimal in [0,1)
+
+ES: Decimal independiente en [0,1)
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+x=g.unit()
+show x>=0.0 and x<1.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.Generator.float
+
+`func random.Generator.float(low:float,high:float) ->float`
+
+EN: Independent uniform decimal interval
+
+ES: Intervalo decimal uniforme independiente
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+show g.float(3.0,3.0)==3.0
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### random.Generator.bool
+
+`func random.Generator.bool() ->bool`
+
+EN: Independent random boolean
+
+ES: Booleano aleatorio independiente
+
+Native example flag: false.
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+a=g.bool()
+g.reset()
+show a==g.bool()
+```
+
+Documented expected output:
+
+```text
+true
+```
+
 
 ---
 
