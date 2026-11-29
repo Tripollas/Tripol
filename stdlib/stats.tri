@@ -1,6 +1,8 @@
-import tripol.arrays
-import tripol.math
-import tripol.convert
+import tripol.arrays; import tripol.math; import tripol.convert
+func mean(a:ints)->float {
+    assert len(a)>0, "Mean requires nonempty array"
+    return __sum(a)/float(len(a))
+}
 
 // STATS R2 — checked finite Float64 statistics, exact int64 ordering and counts.
 struct Summary {
@@ -124,9 +126,6 @@ func __sum(a:ints)->float {
  total_value=0.0;comp=0.0
  for v in a {x=float(v);t=total_value+x;if math.absolute(total_value)>=math.absolute(x) {comp+=(total_value-t)+x} else {comp+=(x-t)+total_value};total_value=t}
  return total_value+comp
-}
-func mean(a:ints)->float {
- assert len(a)>0,"Mean requires nonempty array";return __sum(a)/float(len(a))
 }
 func __m2(a:ints)->float {
  n=0;avg=0.0;m2=0.0

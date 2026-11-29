@@ -1,5 +1,5 @@
 package core
-import ("testing";"fmt";"strings";"sort")
+import ("testing";"fmt";"strings";"sort";"math")
 func TestStatsR2Operations(t *testing.T) {
  source:=`import tripol.stats
 import tripol.math
@@ -90,4 +90,53 @@ for run in range(7) {
  if len(samples)!=7{t.Fatal(got)}
  sort.Slice(samples,func(i,j int)bool{return samples[i]<samples[j]})
  t.Logf("STATS_R2_BENCH n=1000000 mean+variance samples=7 profile=nano median_ns=%d",samples[3])
+}
+
+func TestStatsR2FloatOverloads(t *testing.T) {
+ source:=`import tripol.stats
+import tripol.math
+a=list([1.0,2.0,3.0,4.0,5.0])
+b=list([2.0,4.0,6.0,8.0,10.0])
+w=list([1.0,1.0,1.0,1.0,1.0])
+show stats.mean(a),stats.total(a),stats.minimum(a),stats.maximum(a),stats.median(a),stats.mode(a)
+show stats.range(a),stats.midrange(a),stats.weighted_mean(a,w),stats.trimmed_mean(a,0.2)
+show math.approximately(stats.geometric_mean(a),2.605171084697352),math.approximately(stats.harmonic_mean(a),2.18978102189781),math.approximately(stats.rms(a),3.3166247903554)
+s=stats.summary(a)
+show s.count,s.mean,s.median,s.variance
+show stats.variance(a),stats.sample_variance(a),stats.mean_absolute_deviation(a),stats.median_absolute_deviation(a)
+show math.approximately(stats.deviation(a),1.4142135623730951),math.approximately(stats.sample_deviation(a),1.5811388300841898)
+show math.approximately(stats.standard_error(a),0.7071067811865476),math.approximately(stats.coefficient_variation(a),0.4714045207910317)
+show stats.skewness(a),stats.kurtosis(a),stats.z_score(a,3.0)
+show stats.quantile(a,0.25),stats.percentile(a,75.0),stats.quartiles(a),stats.iqr(a)
+show stats.frequency(a,2.0),stats.relative_frequency(a,2.0),stats.histogram(a,2)
+show stats.outliers(a)
+show stats.covariance(a,b),stats.sample_covariance(a,b),stats.correlation(a,b),stats.spearman(a,b)
+m=stats.linear_regression(a,b)
+show m.predict(6.0),stats.predict(m,6.0),stats.slope(a,b),stats.intercept(a,b),stats.r_squared(a,b)
+show stats.residuals(a,b)
+show stats.moving_average(a,3),stats.weighted_moving_average(a,2)
+show stats.exponential_average(a,0.5),stats.difference(a),stats.cumulative_mean(a)
+show stats.growth_rate(b),stats.normalize(a)
+show stats.z_scores(a)[2],stats.standardize(a)[2]
+show stats.mae(a,b),stats.mse(a,b),math.approximately(stats.rmse(a,b),3.3166247903554),stats.mape(a,b)
+actual=list([true,true,false,false])
+pred=list([true,false,true,false])
+show stats.accuracy(actual,pred),stats.precision(actual,pred),stats.recall(actual,pred),stats.f1_score(actual,pred)
+`
+ runCase(t,source,"3.000000 15.000000 1.000000 5.000000 3.000000 1.000000\n4.000000 3.000000 3.000000 3.000000\ntrue true true\n5 3.000000 3.000000 2.000000\n2.000000 2.500000 1.200000 1.000000\ntrue true\ntrue true\n0.000000 -1.300000 0.000000\n2.000000 4.000000 [2.000000, 3.000000, 4.000000] 2.000000\n1 0.200000 [2, 3]\n[]\n4.000000 5.000000 1.000000 1.000000\n12.000000 12.000000 2.000000 0.000000 1.000000\n[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]\n[2.000000, 3.000000, 4.000000] [1.666667, 2.666667, 3.666667, 4.666667]\n[1.000000, 1.500000, 2.250000, 3.125000, 4.062500] [1.000000, 1.000000, 1.000000, 1.000000] [1.000000, 1.500000, 2.000000, 2.500000, 3.000000]\n[100.000000, 50.000000, 33.333333, 25.000000] [0.000000, 0.250000, 0.500000, 0.750000, 1.000000]\n0.000000 0.000000\n3.000000 11.000000 true 100.000000\n0.500000 0.500000 0.500000 0.500000\n",false)
+ if _,err:=CompileWeb(source);err!=nil{t.Fatal(err)}
+}
+func TestStatsR2IndependentReference(t *testing.T) {
+ x:=[]float64{1.5,3.25,4.0,6.75,9.5,12.25}
+ y:=[]float64{2.0,4.75,3.25,8.0,10.5,10.25}
+ n:=float64(len(x));mx,my:=0.0,0.0
+ for i:=range x{mx+=x[i];my+=y[i]};mx/=n;my/=n
+ xx,yy,xy:=0.0,0.0,0.0
+ for i:=range x{a,b:=x[i]-mx,y[i]-my;xx+=a*a;yy+=b*b;xy+=a*b}
+ slope:=xy/xx;intercept:=my-slope*mx;corr:=xy/math.Sqrt(xx*yy)
+ source:="import tripol.stats\nimport tripol.math\na=list([1.5,3.25,4.0,6.75,9.5,12.25])\nb=list([2.0,4.75,3.25,8.0,10.5,10.25])\n"
+ for _,v:=range []struct{expr string;expected float64}{
+ {"stats.mean(a)",mx},{"stats.variance(a)",xx/n},{"stats.sample_variance(a)",xx/(n-1)},{"stats.covariance(a,b)",xy/n},{"stats.correlation(a,b)",corr},{"stats.slope(a,b)",slope},{"stats.intercept(a,b)",intercept},{"stats.r_squared(a,b)",corr*corr},
+ }{source+=fmt.Sprintf("show math.approximately(%s,%.16f,0.000000001)\n",v.expr,v.expected)}
+ runCase(t,source,strings.Repeat("true\n",8),false)
 }
