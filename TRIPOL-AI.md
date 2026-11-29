@@ -137,7 +137,7 @@ A free, experimental programming language that turns readable code directly into
 
 ## AI-ready reference / Referencia para IA
 
-[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 626 functions and 290 methods (916 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
+[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 668 functions and 290 methods (958 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
 
 ## Why TRIPOL?
 
@@ -1774,13 +1774,15 @@ Crea un hilo con `channel.thread(name)` o `channel.thread_from(message_id, name)
 
 # Complete standard library reference / Biblioteca estándar completa
 
-Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 626 functions and 290 object methods (916 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
+Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 668 functions and 290 object methods (958 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
 
 Module index: `arrays` (8), `cli` (5), `collections` (6), `console` (3), `convert` (8), `csv` (3), `datetime` (7), `errors` (7), `files` (5), `math` (12), `path` (6), `random` (3), `search` (4), `sort` (4), `text` (9), `validate` (6), `animation` (6), `buffer` (8), `camera` (4), `canvas` (10), `colors` (8), `dictionary` (8), `geometry` (6), `heap` (6), `image` (6), `io` (2), `json` (17), `matrix` (6), `particles` (6), `physics` (5), `queue` (7), `regex` (2), `sequences` (4), `sprite` (6), `stack` (7), `stats` (6), `stream` (6), `testing` (4), `time` (6), `utf8` (5), `vector` (7), `atomic` (4), `audio` (6), `binary` (8), `bits` (6), `bitset` (6), `checksum` (3), `compression` (3), `crypto` (3), `discord` (98 functions + 196 methods), `encoding` (4), `env` (1), `events` (14), `game` (7), `http` (3), `https` (1), `memory` (4), `network` (3), `process` (3), `profiler` (2), `simd` (1), `system` (5), `thread` (3), `ui` (7).
 
-## tripol.arrays — 8 functions
+## tripol.arrays — 50 functions
 
 Import: `import tripol.arrays`
+
+Checked fixed-length int64 arrays; mutators require dynamic storage, new results are copies; half-open ranges.
 
 ### arrays.make
 
@@ -1954,10 +1956,6 @@ ES: Copia valores a un arreglo dinámico existente de igual longitud.
 
 Native example flag: false.
 
-Note: Returns false if lengths differ; the destination is unchanged.
-
-Nota: Devuelve false si las longitudes difieren; el destino no cambia.
-
 ```tripol
 import tripol.arrays
 
@@ -1973,6 +1971,982 @@ Documented expected output:
 true
 [4, 7]
 ```
+
+### arrays.zeros
+
+`func arrays.zeros(n:int)->ints`
+
+EN: Zero-filled array
+
+ES: Array de ceros
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+show arrays.zeros(3)
+```
+
+Documented expected output:
+
+```text
+[0, 0, 0]
+```
+
+### arrays.ones
+
+`func arrays.ones(n:int)->ints`
+
+EN: One-filled array
+
+ES: Array de unos
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+show arrays.ones(3)
+```
+
+Documented expected output:
+
+```text
+[1, 1, 1]
+```
+
+### arrays.range
+
+```text
+func arrays.range(start:int,end:int,step=1)->ints
+func arrays.range(end:int)->ints
+```
+
+EN: Half-open integer sequence, positive or negative step
+
+ES: Secuencia entera semiabierta, paso positivo o negativo
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+show arrays.range(5),arrays.range(5,-1,-2)
+```
+
+Documented expected output:
+
+```text
+[0, 1, 2, 3, 4] [5, 3, 1]
+```
+
+### arrays.repeat
+
+```text
+func arrays.repeat(a:ints,times:int)->ints
+func arrays.repeat(value:int,times:int)->ints
+```
+
+EN: Repeat an array or scalar
+
+ES: Repite un array o un entero
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2]
+show arrays.repeat(a,2),arrays.repeat(7,3)
+```
+
+Documented expected output:
+
+```text
+[1, 2, 1, 2] [7, 7, 7]
+```
+
+### arrays.concat
+
+`func arrays.concat(a:ints,b:ints)->ints`
+
+EN: Join arrays in independent storage
+
+ES: Une arrays en almacenamiento independiente
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2]
+b=[3,4]
+show arrays.concat(a,b)
+```
+
+Documented expected output:
+
+```text
+[1, 2, 3, 4]
+```
+
+### arrays.slice
+
+`func arrays.slice(a:ints,start:int,end:int)->ints`
+
+EN: Copy a half-open slice
+
+ES: Copia una sección semiabierta
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3,4]
+show arrays.slice(a,1,3)
+```
+
+Documented expected output:
+
+```text
+[2, 3]
+```
+
+### arrays.from_list
+
+`func arrays.from_list(a:list)->ints`
+
+EN: Copy integer list to array
+
+ES: Copia una lista de enteros a array
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+show arrays.from_list(list([1,2,3]))
+```
+
+Documented expected output:
+
+```text
+[1, 2, 3]
+```
+
+### arrays.to_list
+
+`func arrays.to_list(a:ints)->list`
+
+EN: Copy array to growable integer list
+
+ES: Copia un array a lista ampliable
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+b=arrays.to_list(a)
+b.add(4)
+show b
+```
+
+Documented expected output:
+
+```text
+[1, 2, 3, 4]
+```
+
+### arrays.index_of
+
+`func arrays.index_of(a:ints,value:int)->int`
+
+EN: First matching index or -1
+
+ES: Primer índice coincidente o -1
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,3]
+show arrays.index_of(a,3)
+```
+
+Documented expected output:
+
+```text
+0
+```
+
+### arrays.last_index_of
+
+`func arrays.last_index_of(a:ints,value:int)->int`
+
+EN: Last matching index or -1
+
+ES: Último índice coincidente o -1
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,3]
+show arrays.last_index_of(a,3)
+```
+
+Documented expected output:
+
+```text
+2
+```
+
+### arrays.find_all
+
+`func arrays.find_all(a:ints,value:int)->ints`
+
+EN: All matching indices
+
+ES: Todos los índices coincidentes
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,3]
+show arrays.find_all(a,3)
+```
+
+Documented expected output:
+
+```text
+[0, 2]
+```
+
+### arrays.first
+
+`func arrays.first(a:ints)->int`
+
+EN: First element; rejects empty arrays
+
+ES: Primer elemento; rechaza arrays vacíos
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,2]
+show arrays.first(a)
+```
+
+Documented expected output:
+
+```text
+3
+```
+
+### arrays.last
+
+`func arrays.last(a:ints)->int`
+
+EN: Last element; rejects empty arrays
+
+ES: Último elemento; rechaza arrays vacíos
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,2]
+show arrays.last(a)
+```
+
+Documented expected output:
+
+```text
+2
+```
+
+### arrays.min
+
+`func arrays.min(a:ints)->int`
+
+EN: Minimum signed integer
+
+ES: Menor entero con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,2]
+show arrays.min(a)
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### arrays.max
+
+`func arrays.max(a:ints)->int`
+
+EN: Maximum signed integer
+
+ES: Mayor entero con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,2]
+show arrays.max(a)
+```
+
+Documented expected output:
+
+```text
+3
+```
+
+### arrays.binary_search
+
+`func arrays.binary_search(a:ints,value:int)->int`
+
+EN: First match in sorted ascending input, or -1
+
+ES: Primera coincidencia en orden ascendente o -1
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,2,3]
+show arrays.binary_search(a,2)
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### arrays.fill
+
+`func arrays.fill(a:ints,value:int)->int`
+
+EN: Fill dynamic array in place; return length
+
+ES: Rellena array dinámico; devuelve longitud
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=arrays.zeros(3)
+show arrays.fill(a,7),a
+```
+
+Documented expected output:
+
+```text
+3 [7, 7, 7]
+```
+
+### arrays.fill_range
+
+`func arrays.fill_range(a:ints,start:int,end:int,value:int)->int`
+
+EN: Fill half-open interval in place
+
+ES: Rellena intervalo semiabierto en el mismo array
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=arrays.zeros(4)
+show arrays.fill_range(a,1,3,7),a
+```
+
+Documented expected output:
+
+```text
+2 [0, 7, 7, 0]
+```
+
+### arrays.reverse_in_place
+
+`func arrays.reverse_in_place(a:ints)->int`
+
+EN: Reverse dynamic array in place
+
+ES: Invierte el array dinámico sin copiar
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=arrays.range(1,4)
+show arrays.reverse_in_place(a),a
+```
+
+Documented expected output:
+
+```text
+3 [3, 2, 1]
+```
+
+### arrays.swap
+
+`func arrays.swap(a:ints,i:int,j:int)->bool`
+
+EN: Swap two valid indices in place
+
+ES: Intercambia dos índices válidos
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=arrays.range(1,4)
+show arrays.swap(a,0,2),a
+```
+
+Documented expected output:
+
+```text
+true [3, 2, 1]
+```
+
+### arrays.replace
+
+`func arrays.replace(a:ints,old:int,value:int)->bool`
+
+EN: Replace first occurrence in place
+
+ES: Reemplaza primera coincidencia
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=arrays.make(3,1)
+show arrays.replace(a,1,9),a
+```
+
+Documented expected output:
+
+```text
+true [9, 1, 1]
+```
+
+### arrays.replace_all
+
+`func arrays.replace_all(a:ints,old:int,value:int)->int`
+
+EN: Replace all occurrences, returning count
+
+ES: Reemplaza todas las coincidencias y devuelve cantidad
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=arrays.make(3,1)
+show arrays.replace_all(a,1,9),a
+```
+
+Documented expected output:
+
+```text
+3 [9, 9, 9]
+```
+
+### arrays.rotate
+
+`func arrays.rotate(a:ints,steps:int)->ints`
+
+EN: Right-rotated copy, negative steps rotate left
+
+ES: Copia rotada a la derecha; paso negativo a la izquierda
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+show arrays.rotate(a,1)
+```
+
+Documented expected output:
+
+```text
+[3, 1, 2]
+```
+
+### arrays.unique
+
+`func arrays.unique(a:ints)->ints`
+
+EN: Keep first occurrence of each value
+
+ES: Conserva primera aparición de cada valor
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,3,2,1]
+show arrays.unique(a)
+```
+
+Documented expected output:
+
+```text
+[3, 1, 2]
+```
+
+### arrays.sort
+
+`func arrays.sort(a:ints)->int`
+
+EN: Sort dynamic array in place, return length
+
+ES: Ordena array dinámico en el mismo almacenamiento
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=arrays.range(3,0,-1)
+show arrays.sort(a),a
+```
+
+Documented expected output:
+
+```text
+3 [1, 2, 3]
+```
+
+### arrays.sorted
+
+`func arrays.sorted(a:ints)->ints`
+
+EN: Return independent ascending copy
+
+ES: Devuelve copia ascendente independiente
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[3,1,2]
+show arrays.sorted(a),a
+```
+
+Documented expected output:
+
+```text
+[1, 2, 3] [3, 1, 2]
+```
+
+### arrays.is_sorted
+
+`func arrays.is_sorted(a:ints)->bool`
+
+EN: Check ascending order
+
+ES: Comprueba orden ascendente
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,2]
+show arrays.is_sorted(a)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### arrays.equal
+
+`func arrays.equal(a:ints,b:ints)->bool`
+
+EN: Exact integer-array equality
+
+ES: Igualdad exacta de arrays enteros
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2]
+b=[1,2]
+show arrays.equal(a,b)
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### arrays.add
+
+`func arrays.add(a:ints,b:ints)->ints`
+
+EN: Checked elementwise addition
+
+ES: Suma verificada elemento a elemento
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2]
+b=[3,4]
+show arrays.add(a,b)
+```
+
+Documented expected output:
+
+```text
+[4, 6]
+```
+
+### arrays.subtract
+
+`func arrays.subtract(a:ints,b:ints)->ints`
+
+EN: Checked elementwise subtraction
+
+ES: Resta verificada elemento a elemento
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2]
+b=[3,4]
+show arrays.subtract(a,b)
+```
+
+Documented expected output:
+
+```text
+[-2, -2]
+```
+
+### arrays.multiply
+
+`func arrays.multiply(a:ints,b:ints)->ints`
+
+EN: Checked elementwise multiplication
+
+ES: Multiplicación verificada elemento a elemento
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2]
+b=[3,4]
+show arrays.multiply(a,b)
+```
+
+Documented expected output:
+
+```text
+[3, 8]
+```
+
+### arrays.dot
+
+`func arrays.dot(a:ints,b:ints)->int`
+
+EN: Checked dot product
+
+ES: Producto escalar verificado
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2]
+b=[3,4]
+show arrays.dot(a,b)
+```
+
+Documented expected output:
+
+```text
+11
+```
+
+### arrays.map
+
+`func arrays.map(a:ints,transform:func(int)->int)->ints`
+
+EN: Apply integer callback to each element
+
+ES: Transforma cada elemento con callback entero
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+show arrays.map(a,func(n) {return n*2})
+```
+
+Documented expected output:
+
+```text
+[2, 4, 6]
+```
+
+### arrays.filter
+
+`func arrays.filter(a:ints,predicate:func(int)->bool)->ints`
+
+EN: Keep elements matching callback
+
+ES: Conserva elementos que cumplen callback
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3,4]
+show arrays.filter(a,func(n) {return n>=3})
+```
+
+Documented expected output:
+
+```text
+[3, 4]
+```
+
+### arrays.reduce
+
+`func arrays.reduce(a:ints,initial:int,combine:func(int,int)->int)->int`
+
+EN: Left fold with explicit initial value
+
+ES: Reducción de izquierda a derecha con valor inicial
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+show arrays.reduce(a,0,func(x,y) {return x+y})
+```
+
+Documented expected output:
+
+```text
+6
+```
+
+### arrays.any
+
+`func arrays.any(a:ints,predicate:func(int)->bool)->bool`
+
+EN: True if any callback result is true
+
+ES: Verdadero si alguna coincidencia cumple
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+show arrays.any(a,func(n) {return n==2})
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### arrays.all
+
+`func arrays.all(a:ints,predicate:func(int)->bool)->bool`
+
+EN: True if every callback result is true
+
+ES: Verdadero si todas las coincidencias cumplen
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+show arrays.all(a,func(n) {return n>0})
+```
+
+Documented expected output:
+
+```text
+true
+```
+
+### arrays.take
+
+`func arrays.take(a:ints,count:int)->ints`
+
+EN: Copy first count elements
+
+ES: Copia primeros elementos
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+show arrays.take(a,2)
+```
+
+Documented expected output:
+
+```text
+[1, 2]
+```
+
+### arrays.drop
+
+`func arrays.drop(a:ints,count:int)->ints`
+
+EN: Copy remaining elements after count
+
+ES: Copia elementos restantes tras descartar
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+show arrays.drop(a,1)
+```
+
+Documented expected output:
+
+```text
+[2, 3]
+```
+
+### arrays.prefix_sum
+
+`func arrays.prefix_sum(a:ints)->ints`
+
+EN: Checked inclusive prefix sums
+
+ES: Sumas acumuladas inclusivas verificadas
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[1,2,3]
+show arrays.prefix_sum(a)
+```
+
+Documented expected output:
+
+```text
+[1, 3, 6]
+```
+
+### arrays.cumulative_product
+
+`func arrays.cumulative_product(a:ints)->ints`
+
+EN: Checked inclusive cumulative products
+
+ES: Productos acumulados inclusivos verificados
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+a=[2,3,4]
+show arrays.cumulative_product(a)
+```
+
+Documented expected output:
+
+```text
+[2, 6, 24]
+```
+
+### arrays.is_empty
+
+`func arrays.is_empty(a:ints)->bool`
+
+EN: Check whether array length is zero
+
+ES: Comprueba si la longitud es cero
+
+Native example flag: false.
+
+```tripol
+import tripol.arrays
+
+show arrays.is_empty(arrays.zeros(0))
+```
+
+Documented expected output:
+
+```text
+true
+```
+
 
 ---
 
