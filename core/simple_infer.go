@@ -789,7 +789,7 @@ func (r *simpleResolver) selectOverload(e *expr, label string, args []*expr, gro
 		if matches {
 			for i, slot := range slots {
 				typ := params[slot].typ
-				if argumentValue(args[i]).op == "dictionary" && typ != "json.Object" || argumentValue(args[i]).op == "null" && optionalElement(typ) == "" || types[i] != "" && types[i] != typ {
+				if argumentValue(args[i]).op == "dictionary" && typ != "json.Object" || argumentValue(args[i]).op == "null" && optionalElement(typ) == "" || types[i] != "" && types[i] != typ && !(typ=="ints" && types[i]=="array:literal" && isStandardFunction(f.name) && !mutableArrayFunction(f.name) && argumentValue(args[i]).op=="var") {
 					matches = false
 					break
 				}
