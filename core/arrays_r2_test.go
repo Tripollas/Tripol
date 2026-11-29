@@ -77,6 +77,7 @@ b=arrays.zeros(n)
 arrays.fill(a,1)
 arrays.fill(b,1)
 for run in range(7) {
+ scalar=0;bulk=0;start=0
  value=run+2
  if run%2==0 {
   start=time.now_ns()
