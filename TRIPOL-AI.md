@@ -137,7 +137,7 @@ A free, experimental programming language that turns readable code directly into
 
 ## AI-ready reference / Referencia para IA
 
-[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 720 functions and 290 methods (1010 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
+[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 775 functions and 301 methods (1076 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
 
 ## Why TRIPOL?
 
@@ -1774,7 +1774,7 @@ Crea un hilo con `channel.thread(name)` o `channel.thread_from(message_id, name)
 
 # Complete standard library reference / Biblioteca estándar completa
 
-Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 720 functions and 290 object methods (1010 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
+Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 775 functions and 301 object methods (1076 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
 
 Module index: `arrays` (8), `cli` (5), `collections` (6), `console` (3), `convert` (8), `csv` (3), `datetime` (7), `errors` (7), `files` (5), `math` (12), `path` (6), `random` (3), `search` (4), `sort` (4), `text` (9), `validate` (6), `animation` (6), `buffer` (8), `camera` (4), `canvas` (10), `colors` (8), `dictionary` (8), `geometry` (6), `heap` (6), `image` (6), `io` (2), `json` (17), `matrix` (6), `particles` (6), `physics` (5), `queue` (7), `regex` (2), `sequences` (4), `sprite` (6), `stack` (7), `stats` (6), `stream` (6), `testing` (4), `time` (6), `utf8` (5), `vector` (7), `atomic` (4), `audio` (6), `binary` (8), `bits` (6), `bitset` (6), `checksum` (3), `compression` (3), `crypto` (3), `discord` (98 functions + 196 methods), `encoding` (4), `env` (1), `events` (14), `game` (7), `http` (3), `https` (1), `memory` (4), `network` (3), `process` (3), `profiler` (2), `simd` (1), `system` (5), `thread` (3), `ui` (7).
 
@@ -13525,13 +13525,18 @@ Documented expected output:
 
 ---
 
-## tripol.stats — 6 functions
+## tripol.stats — 61 functions
 
 Import: `import tripol.stats`
 
+Checked Float64 statistics, integer arrays and decimal lists, Welford moments, compensated sums, regression, model evaluation, and streaming accumulator. Eleven methods counted separately.
+
 ### stats.mean
 
-`func stats.mean(a:ints) -> float`
+```text
+func stats.mean(a:ints)->float
+func stats.mean(a:float_list)->float
+```
 
 EN: Calculate the arithmetic average of a nonempty array.
 
@@ -13554,7 +13559,10 @@ Documented expected output:
 
 ### stats.minimum
 
-`func stats.minimum(a:ints) -> int`
+```text
+func stats.minimum(a:ints) -> int
+func stats.minimum(a:float_list)->float
+```
 
 EN: Find the smallest element of a nonempty array.
 
@@ -13577,7 +13585,10 @@ Documented expected output:
 
 ### stats.maximum
 
-`func stats.maximum(a:ints) -> int`
+```text
+func stats.maximum(a:ints) -> int
+func stats.maximum(a:float_list)->float
+```
 
 EN: Find the largest element of a nonempty array.
 
@@ -13600,7 +13611,10 @@ Documented expected output:
 
 ### stats.variance
 
-`func stats.variance(a:ints) -> float`
+```text
+func stats.variance(a:ints)->float
+func stats.variance(a:float_list)->float
+```
 
 EN: Calculate population variance (divide by n).
 
@@ -13623,7 +13637,10 @@ Documented expected output:
 
 ### stats.deviation
 
-`func stats.deviation(a:ints) -> float`
+```text
+func stats.deviation(a:ints)->float
+func stats.deviation(a:float_list)->float
+```
 
 EN: Calculate population standard deviation.
 
@@ -13646,7 +13663,10 @@ Documented expected output:
 
 ### stats.total
 
-`func stats.total(a:ints) -> int`
+```text
+func stats.total(a:ints) -> int
+func stats.total(a:float_list)->float
+```
 
 EN: Sum all array elements.
 
@@ -13666,6 +13686,1739 @@ Documented expected output:
 ```text
 12
 ```
+
+### stats.accumulator
+
+`func stats.accumulator()->StatsAccumulator`
+
+EN: Create a constant-space streaming statistics accumulator
+
+ES: Crea un acumulador estadístico de memoria constante
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+s.add(20)
+show s.mean()
+```
+
+Documented expected output:
+
+```text
+15.000000
+```
+
+### stats.median
+
+```text
+func stats.median(a:ints)->float
+func stats.median(a:float_list)->float
+```
+
+EN: Type-7 interpolated median
+
+ES: Mediana interpolada tipo 7
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.median(a)
+```
+
+Documented expected output:
+
+```text
+3.000000
+```
+
+### stats.mode
+
+```text
+func stats.mode(a:ints)->int
+func stats.mode(a:float_list)->float
+```
+
+EN: Most frequent value; ties choose smallest
+
+ES: Moda; en empate elige el menor
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.mode(a)
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### stats.range
+
+```text
+func stats.range(a:ints)->float
+func stats.range(a:float_list)->float
+```
+
+EN: Maximum minus minimum as float
+
+ES: Máximo menos mínimo como decimal
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.range(a)
+```
+
+Documented expected output:
+
+```text
+4.000000
+```
+
+### stats.midrange
+
+```text
+func stats.midrange(a:ints)->float
+func stats.midrange(a:float_list)->float
+```
+
+EN: Midpoint of extrema
+
+ES: Punto medio de los extremos
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.midrange(a)
+```
+
+Documented expected output:
+
+```text
+3.000000
+```
+
+### stats.geometric_mean
+
+```text
+func stats.geometric_mean(a:ints)->float
+func stats.geometric_mean(a:float_list)->float
+```
+
+EN: Geometric mean of nonnegative values
+
+ES: Media geométrica de valores no negativos
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+b=[4,4,4]
+show stats.geometric_mean(b)
+```
+
+Documented expected output:
+
+```text
+4.000000
+```
+
+### stats.harmonic_mean
+
+```text
+func stats.harmonic_mean(a:ints)->float
+func stats.harmonic_mean(a:float_list)->float
+```
+
+EN: Harmonic mean of positive values
+
+ES: Media armónica de valores positivos
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+b=[4,4,4]
+show stats.harmonic_mean(b)
+```
+
+Documented expected output:
+
+```text
+4.000000
+```
+
+### stats.weighted_mean
+
+```text
+func stats.weighted_mean(a:ints,weights:float_list)->float
+func stats.weighted_mean(a:float_list,weights:float_list)->float
+```
+
+EN: Mean with nonnegative float weights
+
+ES: Media con pesos decimales no negativos
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+w=list([1.0,1.0,1.0,1.0,1.0])
+show stats.weighted_mean(a,w)
+```
+
+Documented expected output:
+
+```text
+3.000000
+```
+
+### stats.trimmed_mean
+
+```text
+func stats.trimmed_mean(a:ints,fraction:float)->float
+func stats.trimmed_mean(a:float_list,fraction:float)->float
+```
+
+EN: Mean after removing floor(n*fraction) values at each end
+
+ES: Media tras descartar floor(n*fracción) valores en cada extremo
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.trimmed_mean(a,0.2)
+```
+
+Documented expected output:
+
+```text
+3.000000
+```
+
+### stats.rms
+
+```text
+func stats.rms(a:ints)->float
+func stats.rms(a:float_list)->float
+```
+
+EN: Scaled root mean square
+
+ES: Media cuadrática escalada
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+b=[3,3,3]
+show stats.rms(b)
+```
+
+Documented expected output:
+
+```text
+3.000000
+```
+
+### stats.summary
+
+```text
+func stats.summary(a:ints)->Summary
+func stats.summary(a:float_list)->Summary
+```
+
+EN: Return summary record with count, total, mean, median, extrema, variance and deviation
+
+ES: Devuelve resumen con conteo, suma, media, mediana, extremos, varianza y desviación
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+s=stats.summary(a)
+show s.count,s.mean,s.variance
+```
+
+Documented expected output:
+
+```text
+5 3.000000 2.000000
+```
+
+### stats.sample_variance
+
+```text
+func stats.sample_variance(a:ints)->float
+func stats.sample_variance(a:float_list)->float
+```
+
+EN: Sample variance with n-1 denominator
+
+ES: Varianza muestral con denominador n-1
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.sample_variance(a)
+```
+
+Documented expected output:
+
+```text
+2.500000
+```
+
+### stats.sample_deviation
+
+```text
+func stats.sample_deviation(a:ints)->float
+func stats.sample_deviation(a:float_list)->float
+```
+
+EN: Sample standard deviation
+
+ES: Desviación estándar muestral
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+b=[1,3]
+show stats.sample_deviation(b)
+```
+
+Documented expected output:
+
+```text
+1.414214
+```
+
+### stats.mean_absolute_deviation
+
+```text
+func stats.mean_absolute_deviation(a:ints)->float
+func stats.mean_absolute_deviation(a:float_list)->float
+```
+
+EN: Mean absolute deviation from mean
+
+ES: Desviación absoluta media respecto de la media
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.mean_absolute_deviation(a)
+```
+
+Documented expected output:
+
+```text
+1.200000
+```
+
+### stats.median_absolute_deviation
+
+```text
+func stats.median_absolute_deviation(a:ints)->float
+func stats.median_absolute_deviation(a:float_list)->float
+```
+
+EN: Median absolute deviation from median
+
+ES: Desviación absoluta mediana respecto de la mediana
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.median_absolute_deviation(a)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### stats.standard_error
+
+```text
+func stats.standard_error(a:ints)->float
+func stats.standard_error(a:float_list)->float
+```
+
+EN: Sample deviation divided by square root of n
+
+ES: Desviación muestral dividida por raíz de n
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.standard_error(a)
+```
+
+Documented expected output:
+
+```text
+0.707107
+```
+
+### stats.coefficient_variation
+
+```text
+func stats.coefficient_variation(a:ints)->float
+func stats.coefficient_variation(a:float_list)->float
+```
+
+EN: Population deviation / absolute mean
+
+ES: Desviación poblacional / valor absoluto de media
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.coefficient_variation(a)
+```
+
+Documented expected output:
+
+```text
+0.471405
+```
+
+### stats.skewness
+
+```text
+func stats.skewness(a:ints)->float
+func stats.skewness(a:float_list)->float
+```
+
+EN: Population standardized third moment
+
+ES: Tercer momento poblacional estandarizado
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.skewness(a)
+```
+
+Documented expected output:
+
+```text
+0.000000
+```
+
+### stats.kurtosis
+
+```text
+func stats.kurtosis(a:ints)->float
+func stats.kurtosis(a:float_list)->float
+```
+
+EN: Population excess kurtosis
+
+ES: Exceso de curtosis poblacional
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.kurtosis(a)
+```
+
+Documented expected output:
+
+```text
+-1.300000
+```
+
+### stats.z_score
+
+```text
+func stats.z_score(a:ints,value:float)->float
+func stats.z_score(a:ints,value:int)->float
+func stats.z_score(a:float_list,value:float)->float
+func stats.z_score(a:float_list,value:int)->float
+```
+
+EN: Standard score of an observation
+
+ES: Puntuación estándar de una observación
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.z_score(a,3)
+```
+
+Documented expected output:
+
+```text
+0.000000
+```
+
+### stats.z_scores
+
+```text
+func stats.z_scores(a:ints)->float_list
+func stats.z_scores(a:float_list)->float_list
+```
+
+EN: Standardize observations in original order
+
+ES: Estandariza observaciones en orden original
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=stats.z_scores(a)
+show b[2]
+```
+
+Documented expected output:
+
+```text
+0.000000
+```
+
+### stats.percentile
+
+```text
+func stats.percentile(a:ints,p:float)->float
+func stats.percentile(a:float_list,p:float)->float
+```
+
+EN: Interpolated percentile 0..100
+
+ES: Percentil interpolado 0..100
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.percentile(a,75.0)
+```
+
+Documented expected output:
+
+```text
+4.000000
+```
+
+### stats.quantile
+
+```text
+func stats.quantile(a:ints,q:float)->float
+func stats.quantile(a:float_list,q:float)->float
+```
+
+EN: Interpolated quantile 0..1
+
+ES: Cuantil interpolado 0..1
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.quantile(a,0.25)
+```
+
+Documented expected output:
+
+```text
+2.000000
+```
+
+### stats.quartiles
+
+```text
+func stats.quartiles(a:ints)->float_list
+func stats.quartiles(a:float_list)->float_list
+```
+
+EN: Q1, median and Q3
+
+ES: Q1, mediana y Q3
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.quartiles(a)
+```
+
+Documented expected output:
+
+```text
+[2.000000, 3.000000, 4.000000]
+```
+
+### stats.iqr
+
+```text
+func stats.iqr(a:ints)->float
+func stats.iqr(a:float_list)->float
+```
+
+EN: Interquartile range
+
+ES: Rango intercuartílico
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.iqr(a)
+```
+
+Documented expected output:
+
+```text
+2.000000
+```
+
+### stats.frequency
+
+```text
+func stats.frequency(a:ints,value:int)->int
+func stats.frequency(a:float_list,value:float)->int
+```
+
+EN: Count exact matches
+
+ES: Cuenta coincidencias exactas
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.frequency(a,2)
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### stats.relative_frequency
+
+```text
+func stats.relative_frequency(a:ints,value:int)->float
+func stats.relative_frequency(a:float_list,value:float)->float
+```
+
+EN: Frequency divided by observation count
+
+ES: Frecuencia dividida por número de observaciones
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.relative_frequency(a,2)
+```
+
+Documented expected output:
+
+```text
+0.200000
+```
+
+### stats.histogram
+
+```text
+func stats.histogram(a:ints,bins:int)->ints
+func stats.histogram(a:float_list,bins:int)->ints
+```
+
+EN: Equal-width histogram counts, maximum included
+
+ES: Conteos de histograma de ancho igual, máximo incluido
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.histogram(a,2)
+```
+
+Documented expected output:
+
+```text
+[2, 3]
+```
+
+### stats.outliers
+
+```text
+func stats.outliers(a:ints,factor=1.5)->list
+func stats.outliers(a:float_list,factor=1.5)->float_list
+```
+
+EN: Tukey-fence outliers, original order
+
+ES: Valores atípicos según cercas de Tukey, orden original
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+b=[1,1,2,3,100]
+show stats.outliers(b)
+```
+
+Documented expected output:
+
+```text
+[100]
+```
+
+### stats.covariance
+
+```text
+func stats.covariance(a:ints,b:ints)->float
+func stats.covariance(a:float_list,b:float_list)->float
+```
+
+EN: Population covariance of paired observations
+
+ES: Covarianza poblacional de observaciones emparejadas
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.covariance(a,b)
+```
+
+Documented expected output:
+
+```text
+4.000000
+```
+
+### stats.sample_covariance
+
+```text
+func stats.sample_covariance(a:ints,b:ints)->float
+func stats.sample_covariance(a:float_list,b:float_list)->float
+```
+
+EN: Sample covariance of paired observations
+
+ES: Covarianza muestral de observaciones emparejadas
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.sample_covariance(a,b)
+```
+
+Documented expected output:
+
+```text
+5.000000
+```
+
+### stats.correlation
+
+```text
+func stats.correlation(a:ints,b:ints)->float
+func stats.correlation(a:float_list,b:float_list)->float
+```
+
+EN: Pearson correlation
+
+ES: Correlación de Pearson
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.correlation(a,b)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### stats.spearman
+
+```text
+func stats.spearman(a:ints,b:ints)->float
+func stats.spearman(a:float_list,b:float_list)->float
+```
+
+EN: Spearman correlation with average tied ranks
+
+ES: Correlación de Spearman con rangos promedio para empates
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.spearman(a,b)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### stats.linear_regression
+
+```text
+func stats.linear_regression(a:ints,b:ints)->LinearModel
+func stats.linear_regression(a:float_list,b:float_list)->LinearModel
+```
+
+EN: Ordinary least squares with intercept
+
+ES: Mínimos cuadrados ordinarios con intercepto
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+m=stats.linear_regression(a,b)
+show m.predict(6)
+```
+
+Documented expected output:
+
+```text
+12.000000
+```
+
+### stats.predict
+
+```text
+func stats.predict(model:LinearModel,x:float)->float
+func stats.predict(model:LinearModel,x:int)->float
+```
+
+EN: Predict from a fitted linear model
+
+ES: Predice usando un modelo lineal ajustado
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+m=stats.linear_regression(a,b)
+show stats.predict(m,6)
+```
+
+Documented expected output:
+
+```text
+12.000000
+```
+
+### stats.r_squared
+
+```text
+func stats.r_squared(a:ints,b:ints)->float
+func stats.r_squared(a:float_list,b:float_list)->float
+```
+
+EN: Coefficient of determination
+
+ES: Coeficiente de determinación
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.r_squared(a,b)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### stats.slope
+
+```text
+func stats.slope(a:ints,b:ints)->float
+func stats.slope(a:float_list,b:float_list)->float
+```
+
+EN: Least squares slope
+
+ES: Pendiente de mínimos cuadrados
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.slope(a,b)
+```
+
+Documented expected output:
+
+```text
+2.000000
+```
+
+### stats.intercept
+
+```text
+func stats.intercept(a:ints,b:ints)->float
+func stats.intercept(a:float_list,b:float_list)->float
+```
+
+EN: Least squares intercept
+
+ES: Intercepto de mínimos cuadrados
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.intercept(a,b)
+```
+
+Documented expected output:
+
+```text
+0.000000
+```
+
+### stats.residuals
+
+```text
+func stats.residuals(a:ints,b:ints)->float_list
+func stats.residuals(a:float_list,b:float_list)->float_list
+```
+
+EN: Observed minus fitted values
+
+ES: Observaciones menos valores ajustados
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.residuals(a,b)
+```
+
+Documented expected output:
+
+```text
+[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]
+```
+
+### stats.moving_average
+
+```text
+func stats.moving_average(a:ints,window:int)->float_list
+func stats.moving_average(a:float_list,window:int)->float_list
+```
+
+EN: Full-window simple moving average
+
+ES: Media móvil simple de ventanas completas
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.moving_average(a,3)
+```
+
+Documented expected output:
+
+```text
+[2.000000, 3.000000, 4.000000]
+```
+
+### stats.weighted_moving_average
+
+```text
+func stats.weighted_moving_average(a:ints,window:int)->float_list
+func stats.weighted_moving_average(a:float_list,window:int)->float_list
+```
+
+EN: Full-window linearly weighted moving average
+
+ES: Media móvil linealmente ponderada de ventanas completas
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.weighted_moving_average(a,2)
+```
+
+Documented expected output:
+
+```text
+[1.666667, 2.666667, 3.666667, 4.666667]
+```
+
+### stats.exponential_average
+
+```text
+func stats.exponential_average(a:ints,alpha:float)->float_list
+func stats.exponential_average(a:float_list,alpha:float)->float_list
+```
+
+EN: Exponential moving average, initialized from first value
+
+ES: Media móvil exponencial inicializada con primer valor
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.exponential_average(a,0.5)
+```
+
+Documented expected output:
+
+```text
+[1.000000, 1.500000, 2.250000, 3.125000, 4.062500]
+```
+
+### stats.growth_rate
+
+```text
+func stats.growth_rate(a:ints)->float_list
+func stats.growth_rate(a:float_list)->float_list
+```
+
+EN: Consecutive percentage growth
+
+ES: Crecimiento porcentual consecutivo
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.growth_rate(a)
+```
+
+Documented expected output:
+
+```text
+[100.000000, 50.000000, 33.333333, 25.000000]
+```
+
+### stats.difference
+
+```text
+func stats.difference(a:ints)->float_list
+func stats.difference(a:float_list)->float_list
+```
+
+EN: Consecutive differences
+
+ES: Diferencias consecutivas
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.difference(a)
+```
+
+Documented expected output:
+
+```text
+[1.000000, 1.000000, 1.000000, 1.000000]
+```
+
+### stats.cumulative_mean
+
+```text
+func stats.cumulative_mean(a:ints)->float_list
+func stats.cumulative_mean(a:float_list)->float_list
+```
+
+EN: Running arithmetic mean
+
+ES: Media aritmética acumulativa
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.cumulative_mean(a)
+```
+
+Documented expected output:
+
+```text
+[1.000000, 1.500000, 2.000000, 2.500000, 3.000000]
+```
+
+### stats.normalize
+
+```text
+func stats.normalize(a:ints)->float_list
+func stats.normalize(a:float_list)->float_list
+```
+
+EN: Min-max normalization; constant input yields zeros
+
+ES: Normalización min-max; entrada constante da ceros
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.normalize(a)
+```
+
+Documented expected output:
+
+```text
+[0.000000, 0.250000, 0.500000, 0.750000, 1.000000]
+```
+
+### stats.standardize
+
+```text
+func stats.standardize(a:ints)->float_list
+func stats.standardize(a:float_list)->float_list
+```
+
+EN: Population z-score normalization
+
+ES: Normalización poblacional z-score
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+v=stats.standardize(a)
+show v[2]
+```
+
+Documented expected output:
+
+```text
+0.000000
+```
+
+### stats.mae
+
+```text
+func stats.mae(a:ints,b:ints)->float
+func stats.mae(a:float_list,b:float_list)->float
+```
+
+EN: Mean absolute prediction error
+
+ES: Error absoluto medio de predicción
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mae(a,b)
+```
+
+Documented expected output:
+
+```text
+3.000000
+```
+
+### stats.mse
+
+```text
+func stats.mse(a:ints,b:ints)->float
+func stats.mse(a:float_list,b:float_list)->float
+```
+
+EN: Mean squared prediction error
+
+ES: Error cuadrático medio de predicción
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mse(a,b)
+```
+
+Documented expected output:
+
+```text
+11.000000
+```
+
+### stats.rmse
+
+```text
+func stats.rmse(a:ints,b:ints)->float
+func stats.rmse(a:float_list,b:float_list)->float
+```
+
+EN: Root mean squared prediction error
+
+ES: Raíz del error cuadrático medio
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.rmse(a,b)
+```
+
+Documented expected output:
+
+```text
+3.316625
+```
+
+### stats.mape
+
+```text
+func stats.mape(a:ints,b:ints)->float
+func stats.mape(a:float_list,b:float_list)->float
+```
+
+EN: Mean absolute percentage error, nonzero actuals
+
+ES: Error porcentual absoluto medio, valores reales no nulos
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mape(a,b)
+```
+
+Documented expected output:
+
+```text
+100.000000
+```
+
+### stats.accuracy
+
+```text
+func stats.accuracy(a:ints,b:ints)->float
+func stats.accuracy(a:bool_list,b:bool_list)->float
+```
+
+EN: Binary classification accuracy
+
+ES: Exactitud de clasificación binaria
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+actual=[1,1,0,0]
+pred=[1,0,1,0]
+show stats.accuracy(actual,pred)
+```
+
+Documented expected output:
+
+```text
+0.500000
+```
+
+### stats.precision
+
+```text
+func stats.precision(a:ints,b:ints)->float
+func stats.precision(a:bool_list,b:bool_list)->float
+```
+
+EN: Binary positive predictive value
+
+ES: Precisión de clasificación binaria
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+actual=[1,1,0,0]
+pred=[1,0,1,0]
+show stats.precision(actual,pred)
+```
+
+Documented expected output:
+
+```text
+0.500000
+```
+
+### stats.recall
+
+```text
+func stats.recall(a:ints,b:ints)->float
+func stats.recall(a:bool_list,b:bool_list)->float
+```
+
+EN: Binary sensitivity
+
+ES: Sensibilidad de clasificación binaria
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+actual=[1,1,0,0]
+pred=[1,0,1,0]
+show stats.recall(actual,pred)
+```
+
+Documented expected output:
+
+```text
+0.500000
+```
+
+### stats.f1_score
+
+```text
+func stats.f1_score(a:ints,b:ints)->float
+func stats.f1_score(a:bool_list,b:bool_list)->float
+```
+
+EN: Binary F1 score
+
+ES: Puntuación F1 binaria
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+actual=[1,1,0,0]
+pred=[1,0,1,0]
+show stats.f1_score(actual,pred)
+```
+
+Documented expected output:
+
+```text
+0.500000
+```
+
+### stats.LinearModel.predict
+
+```text
+func stats.LinearModel.predict(x:float) ->float
+func stats.LinearModel.predict(x:int) ->float
+```
+
+EN: Predict from fitted model
+
+ES: Predice con un modelo ajustado
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+a=[1,2,3]
+b=[2,4,6]
+m=stats.linear_regression(a,b)
+show m.predict(4)
+```
+
+Documented expected output:
+
+```text
+8.000000
+```
+
+### stats.StatsAccumulator.add
+
+```text
+func stats.StatsAccumulator.add(value:float) ->int
+func stats.StatsAccumulator.add(value:int) ->int
+```
+
+EN: Add an observation online
+
+ES: Añade una observación en línea
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+show s.add(5),s.add(6.0)
+```
+
+Documented expected output:
+
+```text
+1 2
+```
+
+### stats.StatsAccumulator.count
+
+`func stats.StatsAccumulator.count() ->int`
+
+EN: Read observation count
+
+ES: Lee el número de observaciones
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+show s.count()
+```
+
+Documented expected output:
+
+```text
+1
+```
+
+### stats.StatsAccumulator.mean
+
+`func stats.StatsAccumulator.mean() ->float`
+
+EN: Read running mean
+
+ES: Lee la media acumulada
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+s.add(20)
+show s.mean()
+```
+
+Documented expected output:
+
+```text
+15.000000
+```
+
+### stats.StatsAccumulator.total
+
+`func stats.StatsAccumulator.total() ->float`
+
+EN: Read compensated total
+
+ES: Lee la suma compensada
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+s.add(20)
+show s.total()
+```
+
+Documented expected output:
+
+```text
+30.000000
+```
+
+### stats.StatsAccumulator.variance
+
+`func stats.StatsAccumulator.variance() ->float`
+
+EN: Read population variance
+
+ES: Lee la varianza poblacional
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(1)
+s.add(3)
+show s.variance()
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### stats.StatsAccumulator.sample_variance
+
+`func stats.StatsAccumulator.sample_variance() ->float`
+
+EN: Read sample variance
+
+ES: Lee la varianza muestral
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(1)
+s.add(3)
+show s.sample_variance()
+```
+
+Documented expected output:
+
+```text
+2.000000
+```
+
+### stats.StatsAccumulator.deviation
+
+`func stats.StatsAccumulator.deviation() ->float`
+
+EN: Read population standard deviation
+
+ES: Lee la desviación estándar poblacional
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(1)
+s.add(3)
+show s.deviation()
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### stats.StatsAccumulator.minimum
+
+`func stats.StatsAccumulator.minimum() ->float`
+
+EN: Read running minimum
+
+ES: Lee el mínimo acumulado
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(3)
+s.add(1)
+show s.minimum()
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### stats.StatsAccumulator.maximum
+
+`func stats.StatsAccumulator.maximum() ->float`
+
+EN: Read running maximum
+
+ES: Lee el máximo acumulado
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(3)
+s.add(1)
+show s.maximum()
+```
+
+Documented expected output:
+
+```text
+3.000000
+```
+
+### stats.StatsAccumulator.reset
+
+`func stats.StatsAccumulator.reset() ->bool`
+
+EN: Clear observations and moments
+
+ES: Reinicia observaciones y momentos
+
+Native example flag: false.
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(1)
+show s.reset(),s.count()
+```
+
+Documented expected output:
+
+```text
+true 0
+```
+
 
 ---
 
