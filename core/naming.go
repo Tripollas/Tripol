@@ -1,11 +1,14 @@
 package core
 
-// normalizeCompilerArgs keeps historical command and profile spellings working.
-// Only the CLI surface changes; internal profile IDs and cache keys are stable.
+// normalizeCompilerArgs translates the public command names into private dispatcher IDs.
+// Obsolete public spellings are rejected; internal cache keys remain stable.
 func normalizeCompilerArgs(args []string) []string {
  if len(args)==0 { return args }
  out:=append([]string(nil),args...)
  switch out[0] {
+ case "genesis": die("unknown command genesis; use self")
+ case "arena": die("unknown command arena; use bench --compare")
+ case "add","remove","verify","packages": die("use pkg add, pkg remove, pkg verify or pkg list")
  case "self":
   out[0]="genesis"
  case "bench":
@@ -23,6 +26,7 @@ func normalizeCompilerArgs(args []string) []string {
   for i:=1;i+1<len(out);i++ {
    if out[i]!="--profile" { continue }
    switch out[i+1] {
+   case "nano","turbo": die("unknown profile %s; use compact or fast",out[i+1])
    case "compact": out[i+1]="nano"
    case "fast": out[i+1]="turbo"
    }
@@ -30,4 +34,10 @@ func normalizeCompilerArgs(args []string) []string {
   }
  }
  return out
+}
+
+// publicProfile converts internal profile IDs when launching another CLI process.
+func publicProfile(profile string) string {
+ switch profile {case "nano":return "compact";case "turbo":return "fast"}
+ return profile
 }

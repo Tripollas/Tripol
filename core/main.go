@@ -14,7 +14,7 @@ import (
 )
 
 const version = "0.30.0"
-const releaseName = "BIBLER"
+const releaseName = ""
 
 type token struct {
 	s, k      string
@@ -1899,7 +1899,7 @@ func cli() {
 		return
 	}
 	if len(args) == 0 || args[0] == "--help" {
-		fmt.Println("tripc — TRIPOL " + version + "\ntripol new NAME [--template basic|calculator|files|records|libraries|ecosystem|game|discord|discord-embeds|discord-components|discord-slash|discord-welcome|discord-moderation]\ntripol learn [es|en]\ntripol learn es|en list|LESSON\ntripol test [FILE.tri|DIRECTORY]\ntripol shell\ntripol doctor\ntripol explain CODE\ntripol ir [FILE.tri]\ntripol fmt [FILE.tri|--stdin]\ntripol lsp\ntripol self STAGE FILE -o OUTPUT\ntripol fix [FILE.tri]\ntripol libs\ntripol net-demo [PORT]\ntripol docs NAME\ntripol add NAME FILE.tri --version X.Y.Z\ntripol remove NAME\ntripol packages\ntripol verify\ntripol bench --compare [--runs N] [--profile compact|balanced|fast|debug] [--case all|division|registers|fibonacci|arrays|copy|search|copy-reuse] [--timeout SECONDS] [--tripol-only] [--json FILE]\ntripol compile-report [FILE.tri] [--profile compact|balanced|fast|debug] [--target windows|linux] [--json]\ntripol bench-build [FILE.tri] [--runs N] [--profile compact|balanced|fast|debug]\ntripol run [FILE.tri] [--profile compact|balanced|fast|debug]\ntripol net-run FILE (Linux or Windows)\ntripol discord studio FILE.tri [--metrics FILE.jsonl] (Linux)\ntripol pgo-train FILE.tri -o PROFILE.json\ntripol build [FILE.tri] [-o OUTPUT] [--target windows|linux] [--profile compact|balanced|fast|debug] [--cache|--pgo PROFILE.json]\ntripol check [FILE.tri]\ntripol bench [FILE.tri] [--runs 1..100] [--internal] [--profile compact|balanced|fast|debug]\ntripol update [--check|--download-only|--install|--rollback|--history]\ntripol --version\nGlobal: --diagnostics=json | --lang=es | --trace")
+		fmt.Println("tripc — TRIPOL " + version + "\ntripc new NAME [--template basic|calculator|files|records|libraries|ecosystem|game|discord|discord-embeds|discord-components|discord-slash|discord-welcome|discord-moderation]\ntripc learn [es|en]\ntripc learn es|en list|LESSON\ntripc test [FILE.tri|DIRECTORY]\ntripc shell\ntripc doctor\ntripc explain CODE\ntripc ir [FILE.tri]\ntripc fmt [FILE.tri|--stdin]\ntripc lsp\ntripc self STAGE FILE -o OUTPUT\ntripc fix [FILE.tri]\ntripc libs\ntripc net-demo [PORT]\ntripc docs NAME\ntripc pkg add NAME FILE.tri --version X.Y.Z\ntripc pkg remove NAME\ntripc pkg list\ntripc pkg verify\ntripc bench --compare [--runs N] [--profile compact|balanced|fast|debug] [--case all|division|registers|fibonacci|arrays|copy|search|copy-reuse] [--timeout SECONDS] [--tripol-only] [--json FILE]\ntripc compile-report [FILE.tri] [--profile compact|balanced|fast|debug] [--target windows|linux] [--json]\ntripc bench-build [FILE.tri] [--runs N] [--profile compact|balanced|fast|debug]\ntripc run [FILE.tri] [--profile compact|balanced|fast|debug]\ntripc net-run FILE (Linux or Windows)\ntripc discord studio FILE.tri [--metrics FILE.jsonl] (Linux)\ntripc pgo-train FILE.tri -o PROFILE.json\ntripc build [FILE.tri] [-o OUTPUT] [--target windows|linux] [--profile compact|balanced|fast|debug] [--cache|--pgo PROFILE.json]\ntripc check [FILE.tri]\ntripc bench [FILE.tri] [--runs 1..100] [--internal] [--profile compact|balanced|fast|debug]\ntripc update [--check|--download-only|--install|--rollback|--history]\ntripc --version\nGlobal: --diagnostics=json | --lang=es | --trace")
 		return
 	}
 	if args[0] == "--version" {

@@ -251,7 +251,7 @@ func arenaCLI(args []string) {
 		die("%v", e)
 	}
 	defer os.RemoveAll(root)
-	fmt.Printf("TRIPOL %s Arena | %s/%s | %d runs\nTRIPOL %s (%s) | %s\n", releaseName, runtime.GOOS, runtime.GOARCH, runs, version, profile, rv)
+	fmt.Printf("tripc bench | %s/%s | %d runs\nTRIPOL %s (%s) | %s\n", runtime.GOOS, runtime.GOARCH, runs, version, profile, rv)
 	fmt.Println("Checked i64 arithmetic. Runtime input before timer. Rust: -C opt-level=3 -C overflow-checks=yes -C debuginfo=0 -C strip=symbols.")
 	fmt.Println("Build median: 3 full CLI builds incl. startup/write. Runtime: interleaved after warm-up; every result checked.")
 	ext := ""
@@ -280,7 +280,7 @@ func arenaCLI(args []string) {
 		}
 		tbin := filepath.Join(root, w.name+"-tripol"+ext)
 		rbin := filepath.Join(root, w.name+"-rust"+ext)
-		cs := []contestant{{name: "TRIPOL", tool: self, bin: tbin, args: []string{"build", tri, "--profile", profile, "-o", tbin}}}
+		cs := []contestant{{name: "TRIPOL", tool: self, bin: tbin, args: []string{"build", tri, "--profile", publicProfile(profile), "-o", tbin}}}
 		if !only {
 			cs = append(cs, contestant{name: "Rust", tool: rust, bin: rbin, args: []string{rs, "-C", "opt-level=3", "-C", "overflow-checks=yes", "-C", "debuginfo=0", "-C", "strip=symbols", "-o", rbin}})
 		}

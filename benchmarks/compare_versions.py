@@ -14,7 +14,11 @@ def main():
         reports=[]
         for label,exe in [("old",args.old),("new",args.new)]:
             output=root/(label+".json")
-            subprocess.run([str(pathlib.Path(exe).resolve()),"arena","--runs",str(args.runs),"--profile","turbo","--tripol-only","--json",str(output)],cwd=root,env=env,check=True,timeout=1200)
+            tool = str(pathlib.Path(exe).resolve())
+            help_text = subprocess.check_output([tool,"--help"], cwd=root, env=env, text=True)
+            command = ["bench","--compare"] if "bench --compare" in help_text else ["arena"]
+            profile = "fast" if "compact|balanced|fast|debug" in help_text else "turbo"
+            subprocess.run([tool,*command,"--runs",str(args.runs),"--profile",profile,"--tripol-only","--json",str(output)],cwd=root,env=env,check=True,timeout=1200)
             reports.append(json.loads(output.read_text(encoding="utf8")))
         old,new=reports
         before={x["case"]:x for x in old["workloads"]}

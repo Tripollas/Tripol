@@ -16,7 +16,7 @@ import (
 // Host transport only: GENESIS produces every machine-code and ELF byte.
 // No Python dependency; the stage is an explicitly selected native executable.
 func genesisCLI(args []string) {
- if len(args)!=4||args[2]!="-o" {die("usage: tripol genesis STAGE FILE -o OUTPUT")}
+ if len(args)!=4||args[2]!="-o" {die("usage: tripc self STAGE FILE -o OUTPUT")}
  stage,e:=filepath.Abs(args[0]);if e!=nil{die("%v",e)}
  src,e:=filepath.Abs(args[1]);if e!=nil{die("%v",e)}
  if strings.ContainsAny(src,"\r\n"){die("invalid source path")}

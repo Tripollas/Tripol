@@ -57,7 +57,7 @@ try {a[0]/=0} catch e {show e}
 try {a[2]+=1} catch e {show e}
 '@ | Set-Content -LiteralPath $source -Encoding ASCII
     Test-Case 'Compiler check' { Invoke-Tripol @('check',$source) }
-    foreach ($profile in @('nano','balanced','turbo','debug')) {
+    foreach ($profile in @('compact','balanced','fast','debug')) {
         Test-Case "Native $profile" {
             $exe = Join-Path $root "$profile.exe"
             Invoke-Tripol @('build',$source,'--target','windows','--profile',$profile,'-o',$exe) | Out-Null
@@ -136,7 +136,7 @@ for i,v in a {show i,v}
 show crypto.sha256_text("abc")
 '@ | Set-Content -LiteralPath $source2 -Encoding ASCII
         $exe = Join-Path $root 'crypto-syntax.exe'
-        Invoke-Tripol @('build',$source2,'--target','windows','--profile','turbo','-o',$exe) | Out-Null
+        Invoke-Tripol @('build',$source2,'--target','windows','--profile','fast','-o',$exe) | Out-Null
         $actual = & $exe
         if ($LASTEXITCODE -ne 0) { throw "Native program exited $LASTEXITCODE" }
         Assert-Output ($actual -join "`n") "0 9`nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
@@ -164,7 +164,7 @@ show total,before==memory.used()
     }
     if ($CheckUpdates) { Test-Case 'Live update detection' { Invoke-Tripol @('update','--check') } }
     else { $results.Add([pscustomobject]@{name='Live update detection';status='SKIP';detail='Use -CheckUpdates'}) }
-    if ($Benchmark) { Test-Case 'Arena' { Invoke-Tripol @('arena','--runs','20','--profile','turbo','--tripol-only','--json',$benchmarkPath) } }
+    if ($Benchmark) { Test-Case 'Arena' { Invoke-Tripol @('bench','--compare','--runs','20','--profile','fast','--tripol-only','--json',$benchmarkPath) } }
     else { $results.Add([pscustomobject]@{name='Arena';status='SKIP';detail='Use -Benchmark'}) }
 } catch {
     $results.Add([pscustomobject]@{name='Setup';status='FAIL';detail=$_.Exception.Message})

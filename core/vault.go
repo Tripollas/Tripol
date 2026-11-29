@@ -317,13 +317,13 @@ func vaultCLI(args []string) bool {
 	switch args[0] {
 	case "add":
 		if len(args) != 5 || args[3] != "--version" {
-			die("usage: tripol add NAME FILE.tri --version X.Y.Z")
+			die("usage: tripc pkg add NAME FILE.tri --version X.Y.Z")
 		}
 		addVault(root, args[1], args[2], args[4])
 		fmt.Printf("Locked %s %s\nImport: import vault.%s\n", args[1], args[4], args[1])
 	case "remove":
 		if len(args) != 2 {
-			die("usage: tripol remove NAME")
+			die("usage: tripc pkg remove NAME")
 		}
 		l := readLock(root)
 		if _, ok := l.Packages[args[1]]; !ok {

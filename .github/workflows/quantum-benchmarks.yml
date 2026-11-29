@@ -53,7 +53,7 @@ jobs:
         run: |
           set -o pipefail
           go test ./core -run '^$' -bench BenchmarkValidationBuffer -benchmem -count=3 | tee benchmark-results/compiler-validation.txt
-          "$RUNNER_TEMP/tripol027" compile-report examples/academy/simple-r1.tri --profile turbo --target linux --json > benchmark-results/compiler-stages.json
+          "$RUNNER_TEMP/tripol027" compile-report examples/academy/simple-r1.tri --profile fast --target linux --json > benchmark-results/compiler-stages.json
           go test -count=1 ./core ./tests
           go test -race ./core -run '^TestCFGParallelDeterminism$' -count=1
           go test ./core -run '^$' -bench '^BenchmarkLinkLiterals$' -benchmem -count=3 | tee benchmark-results/link-literals.txt
@@ -101,7 +101,7 @@ jobs:
           fi
           "$worker_python" -m pip install -r requirements.txt
           cargo build --manifest-path reqwest/Cargo.toml --release --locked
-          ../../tripol-bench.exe build tripol.tri --target "$target" --profile turbo -o tripol-http.exe
+          ../../tripol-bench.exe build tripol.tri --target "$target" --profile fast -o tripol-http.exe
           go build -trimpath -ldflags='-s -w' -o go-http.exe net_http.go
       - name: Exercise sequential, concurrent and streaming profiles
         working-directory: benchmarks/http_r2

@@ -1,6 +1,6 @@
 # Component naming
 
-TRIPOL is the language; **tripc** is its production compiler. Use short, descriptive names in new documentation and plain version numbers for future releases. Historical release names, tags, public library APIs, source paths and internal identifiers remain compatible.
+TRIPOL is the language; **tripc** is its production compiler. Use short, descriptive names in new documentation and plain version numbers for future releases. Historical release names, tags, public library APIs, source paths and internal identifiers remain intact.
 
 | Component | Name |
 | --- | --- |
@@ -45,6 +45,6 @@ go build -o tripc ./cmd/tripc
 ./tripc bench --compare --tripol-only
 ```
 
-On Windows use `go build -o tripc.exe ./cmd/tripc`. The root `go build .` and installed `tripol` executable still work. The `self`, `pkg` and `bench --compare` aliases retain the behavior of the older commands; `compact` and `fast` map to the existing nano and turbo profiles. Internal report values retain the old IDs for compatibility. The self-hosting compiler is experimental; the name change does not expand its supported language subset.
+On Windows use `go build -o tripc.exe ./cmd/tripc`. The current CLI accepts only `self`, `pkg` and `bench --compare` for these operations. The former commands `genesis`, `arena`, `add`, `remove`, `packages` and `verify` are rejected. Select `compact`, `balanced`, `fast` or `debug`; the former public profile names `nano` and `turbo` are rejected. Internal report and cache IDs remain stable. The root build and existing installer executable filename are unchanged until new packaging is released. The self-hosting compiler is experimental; the name change does not expand its supported language subset.
 
 Published release assets and their historical names are not rewritten. New distribution packaging can adopt the compiler name without breaking existing updates.
