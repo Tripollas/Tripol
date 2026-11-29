@@ -22,7 +22,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | random | 41 | Xoshiro256++ / SplitMix64, selection, distributions, procedural values, independent generators; [RANDOM R2](random.md) |
 | search | 4 | Linear and binary search |
 | sort | 4 | Integer heapsort, returns copies |
-| stats | 6 | Mean, population variance, deviation, etc. |
+| stats | 61 | Descriptive statistics, regression, streaming and model metrics; [STATS R2](stats.md) |
 | system | 5 | Compiled target metadata |
 | text | 50 | UTF-8 text utilities, case, search, split/join, formatting; [TEXT R2](text.md) |
 | time | 17 + 10 methods | Monotonic clock, durations, timers and countdowns; [TIME R2](time.md) |

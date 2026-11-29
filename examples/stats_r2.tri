@@ -1,0 +1,9 @@
+import tripol.stats
+a=[1,2,3,4,5]
+b=[10,20,30,40,50]
+show stats.mean(a),stats.median(a)
+m=stats.linear_regression(a,b)
+show m.predict(6)
+s=stats.accumulator()
+s.add(10);s.add(20)
+show s.mean()

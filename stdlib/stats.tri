@@ -1,25 +1,595 @@
 import tripol.arrays
-func mean(a:ints) -> float {
-    assert len(a)>0, "Mean requires nonempty array"
-    return float(arrays.total(a))/float(len(a))
+import tripol.math
+import tripol.convert
+
+// STATS R2 — checked finite Float64 statistics, exact int64 ordering and counts.
+struct Summary {
+ count:int
+ total:float
+ mean:float
+ median:float
+ minimum:float
+ maximum:float
+ variance:float
+ deviation:float
 }
-func minimum(a:ints) -> int {
-    assert len(a)>0, "Minimum requires nonempty array"
-    result=a[0]
-    for v in a { result=min(result,v) }
-    return result
+struct LinearModel {
+ slope:float
+ intercept:float
+ r_squared:float
 }
-func maximum(a:ints) -> int {
-    assert len(a)>0, "Maximum requires nonempty array"
-    result=a[0]
-    for v in a { result=max(result,v) }
-    return result
+func LinearModel.predict(self:LinearModel,x:float)->float {assert math.is_finite(x),"Finite predictor required";return self.slope*x+self.intercept}
+func LinearModel.predict(self:LinearModel,x:int)->float {return self.predict(float(x))}
+struct StatsAccumulator {
+ __n:int
+ __mean:float
+ __m2:float
+ __sum:float
+ __comp:float
+ __min:float
+ __max:float
 }
-func variance(a:ints) -> float {
-    avg=mean(a)
-    result=0.0
-    for v in a { d=float(v)-avg; result+=d*d }
-    return result/float(len(a))
+func accumulator()->StatsAccumulator {return StatsAccumulator(0,0.0,0.0,0.0,0.0,0.0,0.0)}
+func StatsAccumulator.add(self:StatsAccumulator,value:float)->int {
+ assert math.is_finite(value),"Finite observation required"
+ n=self.__n+1
+ if n==1 {self.__min=value;self.__max=value}
+ else {
+  if value<self.__min {self.__min=value}
+  if value>self.__max {self.__max=value}
+ }
+ delta=value-self.__mean
+ avg=self.__mean+delta/float(n)
+ self.__m2+=delta*(value-avg)
+ self.__mean=avg
+ t=self.__sum+value
+ if math.absolute(self.__sum)>=math.absolute(value) {self.__comp+=(self.__sum-t)+value}
+ else {self.__comp+=(value-t)+self.__sum}
+ self.__sum=t;self.__n=n
+ return n
 }
-func deviation(a:ints) -> float { return sqrt(variance(a)) }
-func total(a:ints) -> int { return arrays.total(a) }
+func StatsAccumulator.add(self:StatsAccumulator,value:int)->int {return self.add(float(value))}
+func StatsAccumulator.count(self:StatsAccumulator)->int {return self.__n}
+func StatsAccumulator.mean(self:StatsAccumulator)->float {assert self.__n>0,"Empty accumulator";return self.__mean}
+func StatsAccumulator.total(self:StatsAccumulator)->float {return self.__sum+self.__comp}
+func StatsAccumulator.variance(self:StatsAccumulator)->float {assert self.__n>0,"Empty accumulator";return math.maximum(0.0,self.__m2/float(self.__n))}
+func StatsAccumulator.sample_variance(self:StatsAccumulator)->float {assert self.__n>1,"Sample requires at least two observations";return math.maximum(0.0,self.__m2/float(self.__n-1))}
+func StatsAccumulator.deviation(self:StatsAccumulator)->float {return sqrt(self.variance())}
+func StatsAccumulator.minimum(self:StatsAccumulator)->float {assert self.__n>0,"Empty accumulator";return self.__min}
+func StatsAccumulator.maximum(self:StatsAccumulator)->float {assert self.__n>0,"Empty accumulator";return self.__max}
+func StatsAccumulator.reset(self:StatsAccumulator)->bool {
+ self.__n=0;self.__mean=0.0;self.__m2=0.0;self.__sum=0.0;self.__comp=0.0;self.__min=0.0;self.__max=0.0
+ return true
+}
+struct PairMoments {
+ n:int
+ mx:float
+ my:float
+ xx:float
+ yy:float
+ xy:float
+}
+func __check(a:float_list)->bool {
+ for v in a {assert math.is_finite(v),"Finite observations required"}
+ return true
+}
+func __sift(a:float_list,root:int,size:int)->int {
+ while root*2+1<size {
+  child=root*2+1
+  if child+1<size and a[child]<a[child+1] {child+=1}
+  if a[root]>=a[child] {return 0}
+  v=a[root];a[root]=a[child];a[child]=v;root=child
+ }
+ return 0
+}
+func __ordered(a:float_list)->float_list {
+ __check(a)
+ b=float_list()
+ for v in a {b.add(v)}
+ i=len(b)/2
+ while i>0 {i-=1;__sift(b,i,len(b))}
+ n=len(b)
+ while n>1 {n-=1;v=b[0];b[0]=b[n];b[n]=v;__sift(b,0,n)}
+ return b
+}
+func __ordered(a:ints)->ints {return arrays.sorted(a)}
+func total(a:ints) -> int {return arrays.total(a)}
+func minimum(a:ints) -> int {return arrays.min(a)}
+func maximum(a:ints) -> int {return arrays.max(a)}
+func minimum(a:float_list)->float {
+ assert len(a)>0,"Empty data";__check(a);v=a[0]
+ for x in a {if x<v {v=x}}
+ return v
+}
+func maximum(a:float_list)->float {
+ assert len(a)>0,"Empty data";__check(a);v=a[0]
+ for x in a {if x>v {v=x}}
+ return v
+}
+func __unit(x:float)->float {assert math.is_finite(x),"Finite probability required";assert x>=0.0 and x<=1.0,"Probability must be 0..1";return x}
+func __cor(p:PairMoments)->float {
+ assert p.n>=2 and p.xx>0.0 and p.yy>0.0,"Correlation requires nonconstant paired observations"
+ return math.clamp((p.xy/sqrt(p.xx))/sqrt(p.yy),-1.0,1.0)
+}
+func __model(p:PairMoments)->LinearModel {
+ assert p.n>=2 and p.xx>0.0,"Regression requires varying predictors"
+ slope_value=p.xy/p.xx
+ score=1.0
+ if p.yy>0.0 {r=__cor(p);score=r*r}
+ return LinearModel(slope_value,p.my-slope_value*p.mx,score)
+}
+func predict(model:LinearModel,x:float)->float {return model.predict(x)}
+func predict(model:LinearModel,x:int)->float {return model.predict(x)}
+func __sum(a:ints)->float {
+ total_value=0.0;comp=0.0
+ for v in a {x=float(v);t=total_value+x;if math.absolute(total_value)>=math.absolute(x) {comp+=(total_value-t)+x} else {comp+=(x-t)+total_value};total_value=t}
+ return total_value+comp
+}
+func mean(a:ints)->float {
+ assert len(a)>0,"Mean requires nonempty array";return __sum(a)/float(len(a))
+}
+func __m2(a:ints)->float {
+ n=0;avg=0.0;m2=0.0
+ for v in a {n+=1;x=float(v);d=x-avg;avg+=d/float(n);m2+=d*(x-avg)}
+ return math.maximum(0.0,m2)
+}
+func variance(a:ints)->float {
+ assert len(a)>0,"Variance requires nonempty data";return __m2(a)/float(len(a))
+}
+func deviation(a:ints)->float {
+ return sqrt(variance(a))
+}
+func sample_variance(a:ints)->float {
+ assert len(a)>1,"Sample requires at least two observations";return __m2(a)/float(len(a)-1)
+}
+func sample_deviation(a:ints)->float {
+ return sqrt(sample_variance(a))
+}
+func __quantile_sorted(a:ints,q:float)->float {
+ assert len(a)>0,"Quantile requires nonempty data";__unit(q)
+ pos=q*float(len(a)-1);i=convert.to_int(pos);t=pos-float(i)
+ if i==len(a)-1 {return float(a[i])}
+ return float(a[i])*(1.0-t)+float(a[i+1])*t
+}
+func quantile(a:ints,q:float)->float {
+ return __quantile_sorted(__ordered(a),q)
+}
+func percentile(a:ints,p:float)->float {
+ assert p>=0.0 and p<=100.0,"Percentile must be 0..100";return quantile(a,p/100.0)
+}
+func median(a:ints)->float {
+ return quantile(a,0.5)
+}
+func mode(a:ints)->int {
+ assert len(a)>0,"Mode requires nonempty data";b=__ordered(a);best=b[0];run=1;best_count=1
+ for i in range(1,len(b)) {if b[i]==b[i-1] {run+=1} else {run=1};if run>best_count {best_count=run;best=b[i]}}
+ return best
+}
+func range(a:ints)->float {
+ return float(maximum(a))-float(minimum(a))
+}
+func midrange(a:ints)->float {
+ return float(minimum(a))/2.0+float(maximum(a))/2.0
+}
+func geometric_mean(a:ints)->float {
+ assert len(a)>0,"Empty data";s=0.0;zero=false
+ for v in a {x=float(v);assert x>=0.0,"Geometric mean requires nonnegative data";if x==0.0 {zero=true} else {s+=math.ln(x)}}
+ if zero {return 0.0}
+ return math.exp(s/float(len(a)))
+}
+func harmonic_mean(a:ints)->float {
+ assert len(a)>0,"Empty data";small=float(minimum(a));assert small>0.0,"Harmonic mean requires positive data";s=0.0
+ for v in a {s+=small/float(v)}
+ return small*(float(len(a))/s)
+}
+func weighted_mean(a:ints,weights:float_list)->float {
+ assert len(a)==len(weights) and len(a)>0,"Weights length mismatch";__check(weights);wmax=maximum(weights);assert wmax>0.0,"Positive weight required";s=0.0;w=0.0
+ for i in range(len(a)) {assert weights[i]>=0.0,"Negative weight";u=weights[i]/wmax;s+=float(a[i])*u;w+=u}
+ return s/w
+}
+func trimmed_mean(a:ints,fraction:float)->float {
+ assert fraction>=0.0 and fraction<0.5 and len(a)>0,"Trim fraction must be 0..0.5 exclusive";b=__ordered(a);k=convert.to_int(float(len(b))*fraction);s=0.0
+ for i in range(k,len(b)-k) {s+=float(b[i])}
+ return s/float(len(b)-2*k)
+}
+func rms(a:ints)->float {
+ assert len(a)>0,"Empty data";scale=math.maximum(math.absolute(float(minimum(a))),math.absolute(float(maximum(a))));if scale==0.0 {return 0.0};s=0.0
+ for v in a {x=float(v)/scale;s+=x*x}
+ return scale*sqrt(s/float(len(a)))
+}
+func summary(a:ints)->Summary {
+ assert len(a)>0,"Empty data";v=variance(a);return Summary(len(a),__sum(a),mean(a),median(a),float(minimum(a)),float(maximum(a)),v,sqrt(v))
+}
+func mean_absolute_deviation(a:ints)->float {
+ avg=mean(a);s=0.0;for v in a {s+=math.absolute(float(v)-avg)};return s/float(len(a))
+}
+func median_absolute_deviation(a:ints)->float {
+ m=median(a);d=float_list();for v in a {d.add(math.absolute(float(v)-m))};return median(d)
+}
+func standard_error(a:ints)->float {
+ return sample_deviation(a)/sqrt(float(len(a)))
+}
+func coefficient_variation(a:ints)->float {
+ m=mean(a);assert m!=0.0,"Coefficient of variation requires nonzero mean";return deviation(a)/math.absolute(m)
+}
+func skewness(a:ints)->float {
+ m=mean(a);d=deviation(a);assert d>0.0,"Skewness requires varying observations";s=0.0
+ for v in a {z=(float(v)-m)/d;s+=z*z*z}
+ return s/float(len(a))
+}
+func kurtosis(a:ints)->float {
+ m=mean(a);d=deviation(a);assert d>0.0,"Kurtosis requires varying observations";s=0.0
+ for v in a {z=(float(v)-m)/d;z*=z;s+=z*z}
+ return s/float(len(a))-3.0
+}
+func z_score(a:ints,value:float)->float {
+ d=deviation(a);assert d>0.0 and math.is_finite(value),"Z-score requires varying observations";return (value-mean(a))/d
+}
+func z_score(a:ints,value:int)->float {
+ return z_score(a,float(value))
+}
+func z_scores(a:ints)->float_list {
+ m=mean(a);d=deviation(a);assert d>0.0,"Z-scores require varying observations";b=float_list()
+ for v in a {b.add((float(v)-m)/d)}
+ return b
+}
+func standardize(a:ints)->float_list {
+ return z_scores(a)
+}
+func quartiles(a:ints)->float_list {
+ b=__ordered(a);out=float_list();out.add(__quantile_sorted(b,0.25));out.add(__quantile_sorted(b,0.5));out.add(__quantile_sorted(b,0.75));return out
+}
+func iqr(a:ints)->float {
+ b=__ordered(a);return __quantile_sorted(b,0.75)-__quantile_sorted(b,0.25)
+}
+func frequency(a:ints,value:int)->int {
+ n=0;for v in a {if v==value {n+=1}};return n
+}
+func relative_frequency(a:ints,value:int)->float {
+ assert len(a)>0,"Empty data";return float(frequency(a,value))/float(len(a))
+}
+func histogram(a:ints,bins:int)->ints {
+ assert bins>0 and bins<=100000,"Invalid histogram bin count";lo=float(minimum(a));hi=float(maximum(a));out=ints(bins)
+ if lo==hi {out[0]=len(a);return out}
+ for v in a {i=convert.to_int((float(v)-lo)/(hi-lo)*float(bins));if i>=bins {i=bins-1};out[i]+=1}
+ return out
+}
+func outliers(a:ints,factor=1.5)->list {
+ assert math.is_finite(factor) and factor>=0.0,"Invalid outlier factor";b=__ordered(a);q1=__quantile_sorted(b,0.25);q3=__quantile_sorted(b,0.75);d=(q3-q1)*factor;out=list()
+ for v in a {x=float(v);if x<q1-d or x>q3+d {out.add(v)}}
+ return out
+}
+func __pairs(a:ints,b:ints)->PairMoments {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";n=0;mx=0.0;my=0.0;xx=0.0;yy=0.0;xy=0.0
+ for i in range(len(a)) {n+=1;x=float(a[i]);y=float(b[i]);dx=x-mx;dy=y-my;mx+=dx/float(n);my+=dy/float(n);xx+=dx*(x-mx);yy+=dy*(y-my);xy+=dx*(y-my)}
+ return PairMoments(n,mx,my,xx,yy,xy)
+}
+func covariance(a:ints,b:ints)->float {
+ p=__pairs(a,b);return p.xy/float(p.n)
+}
+func sample_covariance(a:ints,b:ints)->float {
+ p=__pairs(a,b);assert p.n>1,"Sample requires at least two observations";return p.xy/float(p.n-1)
+}
+func correlation(a:ints,b:ints)->float {
+ return __cor(__pairs(a,b))
+}
+func __rank(a:ints)->float_list {
+ b=__ordered(a);out=float_list()
+ for v in a {
+  lo=0;hi=len(b)
+  while lo<hi {mid=lo+(hi-lo)/2;if b[mid]<v {lo=mid+1} else {hi=mid}}
+  first=lo;hi=len(b)
+  while lo<hi {mid=lo+(hi-lo)/2;if b[mid]<=v {lo=mid+1} else {hi=mid}}
+  out.add((float(first)+float(lo-1))/2.0+1.0)
+ }
+ return out
+}
+func spearman(a:ints,b:ints)->float {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";return correlation(__rank(a),__rank(b))
+}
+func linear_regression(a:ints,b:ints)->LinearModel {
+ return __model(__pairs(a,b))
+}
+func slope(a:ints,b:ints)->float {
+ m=linear_regression(a,b);return m.slope
+}
+func intercept(a:ints,b:ints)->float {
+ m=linear_regression(a,b);return m.intercept
+}
+func r_squared(a:ints,b:ints)->float {
+ m=linear_regression(a,b);return m.r_squared
+}
+func residuals(a:ints,b:ints)->float_list {
+ m=linear_regression(a,b);out=float_list();for i in range(len(a)) {out.add(float(b[i])-m.predict(float(a[i])))};return out
+}
+func moving_average(a:ints,window:int)->float_list {
+ assert window>0 and window<=len(a),"Invalid moving window";out=float_list();s=0.0
+ for i in range(len(a)) {if i>=window {s-=float(a[i-window])};s+=float(a[i]);if i+1>=window {out.add(s/float(window))}}
+ return out
+}
+func weighted_moving_average(a:ints,window:int)->float_list {
+ assert window>0 and window<=len(a),"Invalid moving window";out=float_list();s=0.0;w=0.0;div=float(window)*(float(window)+1.0)/2.0
+ for i in range(window) {x=float(a[i]);s+=x;w+=float(i+1)*x}
+ out.add(w/div)
+ for i in range(window,len(a)) {x=float(a[i]);w=w-s+float(window)*x;s=s-float(a[i-window])+x;out.add(w/div)}
+ return out
+}
+func exponential_average(a:ints,alpha:float)->float_list {
+ assert len(a)>0 and alpha>0.0 and alpha<=1.0,"Invalid smoothing factor";out=float_list();s=float(a[0]);out.add(s)
+ for i in range(1,len(a)) {s=alpha*float(a[i])+(1.0-alpha)*s;out.add(s)}
+ return out
+}
+func growth_rate(a:ints)->float_list {
+ out=float_list();for i in range(1,len(a)) {prev=float(a[i-1]);assert prev!=0.0,"Growth rate requires nonzero previous value";out.add((float(a[i])-prev)/prev*100.0)};return out
+}
+func difference(a:ints)->float_list {
+ out=float_list();for i in range(1,len(a)) {out.add(float(a[i])-float(a[i-1]))};return out
+}
+func cumulative_mean(a:ints)->float_list {
+ out=float_list();n=0;m=0.0;for v in a {n+=1;m+=(float(v)-m)/float(n);out.add(m)};return out
+}
+func normalize(a:ints)->float_list {
+ lo=float(minimum(a));hi=float(maximum(a));out=float_list()
+ for v in a {if hi==lo {out.add(0.0)} else {out.add((float(v)-lo)/(hi-lo))}}
+ return out
+}
+func mae(a:ints,b:ints)->float {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {s+=math.absolute(float(a[i])-float(b[i]))};return s/float(len(a))
+}
+func mse(a:ints,b:ints)->float {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {d=float(a[i])-float(b[i]);s+=d*d};return s/float(len(a))
+}
+func rmse(a:ints,b:ints)->float {
+ return sqrt(mse(a,b))
+}
+func mape(a:ints,b:ints)->float {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {x=float(a[i]);assert x!=0.0,"MAPE requires nonzero actual values";s+=math.absolute((float(b[i])-x)/x)};return s/float(len(a))*100.0
+}
+func __sum(a:float_list)->float {
+ __check(a);total_value=0.0;comp=0.0
+ for v in a {x=v;t=total_value+x;if math.absolute(total_value)>=math.absolute(x) {comp+=(total_value-t)+x} else {comp+=(x-t)+total_value};total_value=t}
+ return total_value+comp
+}
+func total(a:float_list)->float {
+ return __sum(a)
+}
+func mean(a:float_list)->float {
+ assert len(a)>0,"Mean requires nonempty array";return __sum(a)/float(len(a))
+}
+func __m2(a:float_list)->float {
+ __check(a);n=0;avg=0.0;m2=0.0
+ for v in a {n+=1;x=v;d=x-avg;avg+=d/float(n);m2+=d*(x-avg)}
+ return math.maximum(0.0,m2)
+}
+func variance(a:float_list)->float {
+ assert len(a)>0,"Variance requires nonempty data";return __m2(a)/float(len(a))
+}
+func deviation(a:float_list)->float {
+ return sqrt(variance(a))
+}
+func sample_variance(a:float_list)->float {
+ assert len(a)>1,"Sample requires at least two observations";return __m2(a)/float(len(a)-1)
+}
+func sample_deviation(a:float_list)->float {
+ return sqrt(sample_variance(a))
+}
+func __quantile_sorted(a:float_list,q:float)->float {
+ assert len(a)>0,"Quantile requires nonempty data";__unit(q)
+ pos=q*float(len(a)-1);i=convert.to_int(pos);t=pos-float(i)
+ if i==len(a)-1 {return a[i]}
+ return a[i]*(1.0-t)+a[i+1]*t
+}
+func quantile(a:float_list,q:float)->float {
+ return __quantile_sorted(__ordered(a),q)
+}
+func percentile(a:float_list,p:float)->float {
+ assert p>=0.0 and p<=100.0,"Percentile must be 0..100";return quantile(a,p/100.0)
+}
+func median(a:float_list)->float {
+ return quantile(a,0.5)
+}
+func mode(a:float_list)->float {
+ assert len(a)>0,"Mode requires nonempty data";b=__ordered(a);best=b[0];run=1;best_count=1
+ for i in range(1,len(b)) {if b[i]==b[i-1] {run+=1} else {run=1};if run>best_count {best_count=run;best=b[i]}}
+ return best
+}
+func range(a:float_list)->float {
+ return maximum(a)-minimum(a)
+}
+func midrange(a:float_list)->float {
+ return minimum(a)/2.0+maximum(a)/2.0
+}
+func geometric_mean(a:float_list)->float {
+ assert len(a)>0,"Empty data";__check(a);s=0.0;zero=false
+ for v in a {x=v;assert x>=0.0,"Geometric mean requires nonnegative data";if x==0.0 {zero=true} else {s+=math.ln(x)}}
+ if zero {return 0.0}
+ return math.exp(s/float(len(a)))
+}
+func harmonic_mean(a:float_list)->float {
+ assert len(a)>0,"Empty data";__check(a);small=minimum(a);assert small>0.0,"Harmonic mean requires positive data";s=0.0
+ for v in a {s+=small/v}
+ return small*(float(len(a))/s)
+}
+func weighted_mean(a:float_list,weights:float_list)->float {
+ assert len(a)==len(weights) and len(a)>0,"Weights length mismatch";__check(a);__check(weights);wmax=maximum(weights);assert wmax>0.0,"Positive weight required";s=0.0;w=0.0
+ for i in range(len(a)) {assert weights[i]>=0.0,"Negative weight";u=weights[i]/wmax;s+=a[i]*u;w+=u}
+ return s/w
+}
+func trimmed_mean(a:float_list,fraction:float)->float {
+ assert fraction>=0.0 and fraction<0.5 and len(a)>0,"Trim fraction must be 0..0.5 exclusive";b=__ordered(a);k=convert.to_int(float(len(b))*fraction);s=0.0
+ for i in range(k,len(b)-k) {s+=b[i]}
+ return s/float(len(b)-2*k)
+}
+func rms(a:float_list)->float {
+ assert len(a)>0,"Empty data";__check(a);scale=math.maximum(math.absolute(minimum(a)),math.absolute(maximum(a)));if scale==0.0 {return 0.0};s=0.0
+ for v in a {x=v/scale;s+=x*x}
+ return scale*sqrt(s/float(len(a)))
+}
+func summary(a:float_list)->Summary {
+ assert len(a)>0,"Empty data";v=variance(a);return Summary(len(a),__sum(a),mean(a),median(a),minimum(a),maximum(a),v,sqrt(v))
+}
+func mean_absolute_deviation(a:float_list)->float {
+ avg=mean(a);s=0.0;for v in a {s+=math.absolute(v-avg)};return s/float(len(a))
+}
+func median_absolute_deviation(a:float_list)->float {
+ m=median(a);d=float_list();for v in a {d.add(math.absolute(v-m))};return median(d)
+}
+func standard_error(a:float_list)->float {
+ return sample_deviation(a)/sqrt(float(len(a)))
+}
+func coefficient_variation(a:float_list)->float {
+ m=mean(a);assert m!=0.0,"Coefficient of variation requires nonzero mean";return deviation(a)/math.absolute(m)
+}
+func skewness(a:float_list)->float {
+ m=mean(a);d=deviation(a);assert d>0.0,"Skewness requires varying observations";s=0.0
+ for v in a {z=(v-m)/d;s+=z*z*z}
+ return s/float(len(a))
+}
+func kurtosis(a:float_list)->float {
+ m=mean(a);d=deviation(a);assert d>0.0,"Kurtosis requires varying observations";s=0.0
+ for v in a {z=(v-m)/d;z*=z;s+=z*z}
+ return s/float(len(a))-3.0
+}
+func z_score(a:float_list,value:float)->float {
+ d=deviation(a);assert d>0.0 and math.is_finite(value),"Z-score requires varying observations";return (value-mean(a))/d
+}
+func z_score(a:float_list,value:int)->float {
+ return z_score(a,float(value))
+}
+func z_scores(a:float_list)->float_list {
+ m=mean(a);d=deviation(a);assert d>0.0,"Z-scores require varying observations";b=float_list()
+ for v in a {b.add((v-m)/d)}
+ return b
+}
+func standardize(a:float_list)->float_list {
+ return z_scores(a)
+}
+func quartiles(a:float_list)->float_list {
+ b=__ordered(a);out=float_list();out.add(__quantile_sorted(b,0.25));out.add(__quantile_sorted(b,0.5));out.add(__quantile_sorted(b,0.75));return out
+}
+func iqr(a:float_list)->float {
+ b=__ordered(a);return __quantile_sorted(b,0.75)-__quantile_sorted(b,0.25)
+}
+func frequency(a:float_list,value:float)->int {
+ __check(a);n=0;for v in a {if v==value {n+=1}};return n
+}
+func relative_frequency(a:float_list,value:float)->float {
+ assert len(a)>0,"Empty data";return float(frequency(a,value))/float(len(a))
+}
+func histogram(a:float_list,bins:int)->ints {
+ assert bins>0 and bins<=100000,"Invalid histogram bin count";lo=minimum(a);hi=maximum(a);out=ints(bins)
+ if lo==hi {out[0]=len(a);return out}
+ for v in a {i=convert.to_int((v-lo)/(hi-lo)*float(bins));if i>=bins {i=bins-1};out[i]+=1}
+ return out
+}
+func outliers(a:float_list,factor=1.5)->float_list {
+ assert math.is_finite(factor) and factor>=0.0,"Invalid outlier factor";b=__ordered(a);q1=__quantile_sorted(b,0.25);q3=__quantile_sorted(b,0.75);d=(q3-q1)*factor;out=float_list()
+ for v in a {x=v;if x<q1-d or x>q3+d {out.add(v)}}
+ return out
+}
+func __pairs(a:float_list,b:float_list)->PairMoments {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";__check(a);__check(b);n=0;mx=0.0;my=0.0;xx=0.0;yy=0.0;xy=0.0
+ for i in range(len(a)) {n+=1;x=a[i];y=b[i];dx=x-mx;dy=y-my;mx+=dx/float(n);my+=dy/float(n);xx+=dx*(x-mx);yy+=dy*(y-my);xy+=dx*(y-my)}
+ return PairMoments(n,mx,my,xx,yy,xy)
+}
+func covariance(a:float_list,b:float_list)->float {
+ p=__pairs(a,b);return p.xy/float(p.n)
+}
+func sample_covariance(a:float_list,b:float_list)->float {
+ p=__pairs(a,b);assert p.n>1,"Sample requires at least two observations";return p.xy/float(p.n-1)
+}
+func correlation(a:float_list,b:float_list)->float {
+ return __cor(__pairs(a,b))
+}
+func __rank(a:float_list)->float_list {
+ b=__ordered(a);out=float_list()
+ for v in a {
+  lo=0;hi=len(b)
+  while lo<hi {mid=lo+(hi-lo)/2;if b[mid]<v {lo=mid+1} else {hi=mid}}
+  first=lo;hi=len(b)
+  while lo<hi {mid=lo+(hi-lo)/2;if b[mid]<=v {lo=mid+1} else {hi=mid}}
+  out.add((float(first)+float(lo-1))/2.0+1.0)
+ }
+ return out
+}
+func spearman(a:float_list,b:float_list)->float {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";__check(a);__check(b);return correlation(__rank(a),__rank(b))
+}
+func linear_regression(a:float_list,b:float_list)->LinearModel {
+ return __model(__pairs(a,b))
+}
+func slope(a:float_list,b:float_list)->float {
+ m=linear_regression(a,b);return m.slope
+}
+func intercept(a:float_list,b:float_list)->float {
+ m=linear_regression(a,b);return m.intercept
+}
+func r_squared(a:float_list,b:float_list)->float {
+ m=linear_regression(a,b);return m.r_squared
+}
+func residuals(a:float_list,b:float_list)->float_list {
+ m=linear_regression(a,b);out=float_list();for i in range(len(a)) {out.add(b[i]-m.predict(a[i]))};return out
+}
+func moving_average(a:float_list,window:int)->float_list {
+ assert window>0 and window<=len(a),"Invalid moving window";__check(a);out=float_list();s=0.0
+ for i in range(len(a)) {if i>=window {s-=a[i-window]};s+=a[i];if i+1>=window {out.add(s/float(window))}}
+ return out
+}
+func weighted_moving_average(a:float_list,window:int)->float_list {
+ assert window>0 and window<=len(a),"Invalid moving window";__check(a);out=float_list();s=0.0;w=0.0;div=float(window)*(float(window)+1.0)/2.0
+ for i in range(window) {x=a[i];s+=x;w+=float(i+1)*x}
+ out.add(w/div)
+ for i in range(window,len(a)) {x=a[i];w=w-s+float(window)*x;s=s-a[i-window]+x;out.add(w/div)}
+ return out
+}
+func exponential_average(a:float_list,alpha:float)->float_list {
+ assert len(a)>0 and alpha>0.0 and alpha<=1.0,"Invalid smoothing factor";__check(a);out=float_list();s=a[0];out.add(s)
+ for i in range(1,len(a)) {s=alpha*a[i]+(1.0-alpha)*s;out.add(s)}
+ return out
+}
+func growth_rate(a:float_list)->float_list {
+ __check(a);out=float_list();for i in range(1,len(a)) {prev=a[i-1];assert prev!=0.0,"Growth rate requires nonzero previous value";out.add((a[i]-prev)/prev*100.0)};return out
+}
+func difference(a:float_list)->float_list {
+ __check(a);out=float_list();for i in range(1,len(a)) {out.add(a[i]-a[i-1])};return out
+}
+func cumulative_mean(a:float_list)->float_list {
+ __check(a);out=float_list();n=0;m=0.0;for v in a {n+=1;m+=(v-m)/float(n);out.add(m)};return out
+}
+func normalize(a:float_list)->float_list {
+ lo=minimum(a);hi=maximum(a);out=float_list()
+ for v in a {if hi==lo {out.add(0.0)} else {out.add((v-lo)/(hi-lo))}}
+ return out
+}
+func mae(a:float_list,b:float_list)->float {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";__check(a);__check(b);s=0.0;for i in range(len(a)) {s+=math.absolute(a[i]-b[i])};return s/float(len(a))
+}
+func mse(a:float_list,b:float_list)->float {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";__check(a);__check(b);s=0.0;for i in range(len(a)) {d=a[i]-b[i];s+=d*d};return s/float(len(a))
+}
+func rmse(a:float_list,b:float_list)->float {
+ return sqrt(mse(a,b))
+}
+func mape(a:float_list,b:float_list)->float {
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";__check(a);__check(b);s=0.0;for i in range(len(a)) {x=a[i];assert x!=0.0,"MAPE requires nonzero actual values";s+=math.absolute((b[i]-x)/x)};return s/float(len(a))*100.0
+}
+func __confusion(a:ints,b:ints)->ints {
+ assert len(a)==len(b) and len(a)>0,"Label lengths must match and be nonempty"
+ c=ints(4)
+ for i in range(len(a)) {assert (a[i]==0 or a[i]==1) and (b[i]==0 or b[i]==1),"Binary labels must be 0 or 1";if a[i]==1 {if b[i]==1 {c[0]+=1} else {c[2]+=1}} else {if b[i]==1 {c[1]+=1} else {c[3]+=1}}}
+ return c
+}
+func accuracy(a:ints,b:ints)->float {c=__confusion(a,b);return float(c[0]+c[3])/float(len(a))}
+func precision(a:ints,b:ints)->float {c=__confusion(a,b);d=c[0]+c[1];if d==0 {return 0.0};return float(c[0])/float(d)}
+func recall(a:ints,b:ints)->float {c=__confusion(a,b);d=c[0]+c[2];if d==0 {return 0.0};return float(c[0])/float(d)}
+func f1_score(a:ints,b:ints)->float {c=__confusion(a,b);d=2*c[0]+c[1]+c[2];if d==0 {return 0.0};return float(2*c[0])/float(d)}
+func __confusion(a:bool_list,b:bool_list)->ints {
+ assert len(a)==len(b) and len(a)>0,"Label lengths must match and be nonempty"
+ c=ints(4)
+ for i in range(len(a)) {if a[i]==true {if b[i]==true {c[0]+=1} else {c[2]+=1}} else {if b[i]==true {c[1]+=1} else {c[3]+=1}}}
+ return c
+}
+func accuracy(a:bool_list,b:bool_list)->float {c=__confusion(a,b);return float(c[0]+c[3])/float(len(a))}
+func precision(a:bool_list,b:bool_list)->float {c=__confusion(a,b);d=c[0]+c[1];if d==0 {return 0.0};return float(c[0])/float(d)}
+func recall(a:bool_list,b:bool_list)->float {c=__confusion(a,b);d=c[0]+c[2];if d==0 {return 0.0};return float(c[0])/float(d)}
+func f1_score(a:bool_list,b:bool_list)->float {c=__confusion(a,b);d=2*c[0]+c[1]+c[2];if d==0 {return 0.0};return float(2*c[0])/float(d)}
