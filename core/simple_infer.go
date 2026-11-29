@@ -185,6 +185,7 @@ func (r *simpleResolver) contextualExpression(e *expr) bool {
 			return true
 		}
 	case "call":
+		if strings.TrimPrefix(e.s,"@builtin:")=="some" {return true}
 		if len(r.overloads[e.s]) > 0 {
 			return true
 		}
