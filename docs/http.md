@@ -1,4 +1,4 @@
-# TRIPOL v0.29 DIPO HTTP 2
+# TRIPOL v0.29 HTTP
 
 ## Primeros pasos / Getting started
 

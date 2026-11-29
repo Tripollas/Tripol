@@ -28,7 +28,7 @@ TRIPOL combines readable syntax, static type checking and direct native x86-64 c
 
 ## Get started
 
-The official compiler is **`tripc`**. Build it from source with `go build -o tripc ./cmd/tripc` (use `tripc.exe` on Windows). Existing `tripol` installations and commands remain supported. See [component naming](docs/naming.md).
+The official compiler is **`tripc`**. Build it from source with `go build -o tripc ./cmd/tripc` (use `tripc.exe` on Windows). Previously published installers are unchanged; current source uses the new command names. See [component naming](docs/naming.md).
 
 Download the [experimental releases](https://github.com/Tripollas/Tripol/releases) or [build from source](docs/build.md).
 

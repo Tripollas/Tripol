@@ -1,13 +1,13 @@
-# TRIPOL v0.28 — DISCORD REVOLUTION
+# TRIPOL v0.28 — Discord
 
 Estado de desarrollo frente al prompt maestro. «Completo» indica una capacidad delimitada con implementación y pruebas. «Experimental» indica una ruta implementada con validación local o con alcance reducido. Las pruebas TLS y Gateway usan un servidor local. Las pruebas reales de administración, mensajes y voz requieren un servidor privado autorizado.
 
 | Área | Funcionalidad | Estado | Evidencia |
 | --- | --- | --- | --- |
 | Lenguaje | Métodos de estructuras, inferencia básica, valores predeterminados y callbacks tipados con `&nombre` | Completo | [Pruebas de métodos](../core/methods_test.go), [pruebas de callbacks](../core/callbacks_test.go) |
-| SIMPLE R2 | Inferencia monomórfica entre módulos, referencias automáticas y retornos por expresión final | Completo en los casos verificados | [Pruebas nativas y web](../core/simple_r2_test.go), [documentación bilingüe](language.md) |
-| SIMPLE R2 | Funciones anónimas con captura de literales escalares `const`, resolución estática de sobrecargas y diagnósticos de ambigüedad con ubicación | Completo en los casos verificados | [Pruebas positivas y negativas](../core/simple_r2_test.go) |
-| SIMPLE R2 | Argumentos nombrados, capturas de valores de ejecución o agregados, e inferencia polimórfica | Pendiente | [Reglas de captura e inferencia](language.md) |
+| syntax | Inferencia monomórfica entre módulos, referencias automáticas y retornos por expresión final | Completo en los casos verificados | [Pruebas nativas y web](../core/simple_r2_test.go), [documentación bilingüe](language.md) |
+| syntax | Funciones anónimas con captura de literales escalares `const`, resolución estática de sobrecargas y diagnósticos de ambigüedad con ubicación | Completo en los casos verificados | [Pruebas positivas y negativas](../core/simple_r2_test.go) |
+| syntax | Argumentos nombrados, capturas de valores de ejecución o agregados, e inferencia polimórfica | Pendiente | [Reglas de captura e inferencia](language.md) |
 | Lenguaje | Contexto básico de mensaje y errores recuperables de validación | Completo | [Pruebas de contexto y validación](../core/discord_components_test.go) |
 | Lenguaje | Listas de callbacks tipados y lectura de elementos desde regiones scratch | Completo para las proyecciones verificadas | [Pruebas de listas y vida útil](../core/discord_interaction_test.go) |
 | Lenguaje | Estructuras anidadas generales, colecciones de objetos y concurrencia general de callbacks | Pendiente | [Referencia del lenguaje](language.md) |
@@ -78,15 +78,15 @@ Estado de desarrollo frente al prompt maestro. «Completo» indica una capacidad
 | Voz | Conexión, sesiones, Opus, DAVE, control de reproducción, colas y recuperación | Aplazado | [Protocolo oficial de voz](https://docs.discord.com/developers/topics/voice-connections) |
 | Compatibilidad | API anterior, PE32+, ELF64, perfiles nativos y previews WebAssembly | Completo para los casos de regresión | [CI del compilador](../.github/workflows/ci.yml), [pruebas web](../cmd/tripol-web/test-r3.cjs) |
 | Ecosistema | Autocompletado y ejemplos del Playground, VS Code, guía bilingüe y referencia de IA | Completo para la API implementada | [Playground](https://tripollas.github.io/Tripol/playground/?library=discord), [VS Code](../vscode/), [TRIPOL-AI](../TRIPOL-AI.md) |
-| Validación | Regresiones y artefactos Linux, Windows y VSIX | Cuatro workflows correctos para `1aaf450` | [Compiler CI](https://github.com/Tripollas/Tripol/actions/runs/46098671552), [Public ecosystem y artefactos](https://github.com/Tripollas/Tripol/actions/runs/46098671550), [QUANTUM X benchmarks](https://github.com/Tripollas/Tripol/actions/runs/46098671492), [TRIPOL Web Engine](https://github.com/Tripollas/Tripol/actions/runs/46098671508) |
+| Validación | Regresiones y artefactos Linux, Windows y VSIX | Cuatro workflows correctos para `1aaf450` | [Compiler CI](https://github.com/Tripollas/Tripol/actions/runs/46098671552), [Public ecosystem y artefactos](https://github.com/Tripollas/Tripol/actions/runs/46098671550), [compiler benchmarks](https://github.com/Tripollas/Tripol/actions/runs/46098671492), [TRIPOL Web Engine](https://github.com/Tripollas/Tripol/actions/runs/46098671508) |
 | Validación | 2.000 interacciones ordenadas y detección de secuencias repetidas en TLS local | Verificado localmente | [Pruebas de carga y Resume](../internal/discordtransport/transport_test.go) |
 | Validación | Prueba prolongada contra Discord con aplicación y servidor autorizados | Pendiente | [Procedimiento bilingüe y resultados esperados](discord-validation.md) |
 | Alcance | Sharding avanzado y Discord Visual Builder | Aplazado | Alcance de Final Stability |
 | Release | Release experimental final | Pendiente | [Public ecosystem](../.github/workflows/public-ecosystem.yml) |
 
-## Medición local de SIMPLE R2
+## Medición local de syntax
 
-31 ejecuciones por compilador y caso con Linux x86-64, perfil `turbo` y `GOMAXPROCS=2`. La comparación cubre `2556c86` y el bloque SIMPLE R2 publicado en `d3a66ea`. Los tiempos de arranque incluyen el proceso. Los tres casos produjeron la misma salida. [Script reproducible](../benchmarks/simple_r2.py)
+31 ejecuciones por compilador y caso con Linux x86-64, perfil `turbo` y `GOMAXPROCS=2`. La comparación cubre `2556c86` y el bloque syntax publicado en `d3a66ea`. Los tiempos de arranque incluyen el proceso. Los tres casos produjeron la misma salida. [Script reproducible](../benchmarks/simple_r2.py)
 
 | Programa | Compilación mediana antes → después | Arranque mediano antes → después | ELF antes → después |
 | --- | ---: | ---: | ---: |
@@ -109,7 +109,7 @@ Linux x86-64, AMD EPYC 7763, Go 1.23.12 y perfil TRIPOL `turbo`. Cada muestra ej
 
 Los tamaños del CLI corresponden a `CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags="-s -w" .` para cada plataforma. La medición de consultas se limita al procesamiento local de JSON. Las comparativas con SDK externos y la latencia del Gateway conectado permanecen en la matriz.
 
-## Discord en DIPO HTTP 2 / Discord in DIPO HTTP 2
+## Discord en HTTP / Discord in HTTP
 
 | Área / Area | Estado / Status | Evidencia / Evidence |
 | --- | --- | --- |

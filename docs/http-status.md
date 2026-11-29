@@ -1,4 +1,4 @@
-# Estado de DIPO HTTP 2 / DIPO HTTP 2 status
+# Estado de HTTP / HTTP status
 
 | Área | Estado | Evidencia |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | Archivos y tareas HTTP | Verificadas carga multipart y descarga incremental, cancelación, destino intacto en fallos y recolección de trabajos | [Pruebas de transferencia y cancelación](../internal/httptransport/http_test.go) |
 | Continuaciones de Discord | Verificadas localmente la cancelación y la edición única, encolada, de un panel. Validación conectada pendiente | [Prueba TLS local](../internal/discordtransport/http_continuation_test.go), [reconexión y Resume simulados](../internal/discordtransport/transport_test.go), [guía](discord.md#http-diferido-con-paneles--deferred-http-panels) |
 | Diez comandos de ejemplo | Código verificado por el compilador. Pendientes las respuestas de proveedores y las interacciones reales en Discord | [Aplicaciones](../examples/discord_http_apps.tri), [servicios](../examples/discord_http_services.tri), [pruebas manuales](http.md#pruebas-manuales-de-discord--manual-discord-checks) |
-| Colecciones de SIMPLE R3 | Verificadas listas de objetos, listas anidadas, alias tipados, comprobación de tipos y protección de la arena temporal | [Pruebas nativas y WebAssembly](../core/object_lists_test.go), [guía del lenguaje](language.md#simple-r3-collection-and-json-types--colecciones-y-tipos-json) |
+| Colecciones de syntax | Verificadas listas de objetos, listas anidadas, alias tipados, comprobación de tipos y protección de la arena temporal | [Pruebas nativas y WebAssembly](../core/object_lists_test.go), [guía del lenguaje](language.md#simple-r3-collection-and-json-types--colecciones-y-tipos-json) |
 | Decodificación tipada | Verificados structs, listas, cadenas, booleanos, enteros, claves duplicadas y entradas malformadas. Incluye decimales y valores nulos | [Pruebas](../core/object_lists_test.go), [ejemplo](../examples/simple_r3_objects.tri) |
 | Callbacks generales | Verificadas las capturas de escalares, estructuras y listas. Sigue pendiente el paralelismo general de callbacks TRIPOL | [Guía del lenguaje](language.md) |
 | Rendimiento y estabilidad | Mediciones locales de seis clientes y la base 08063b3. Prueba sostenida de 150.000 peticiones. Medición Windows y Linux en GitHub Actions | [Metodología y datos](../benchmarks/http_r2/) |
@@ -29,9 +29,9 @@
 
 | Área / Area | Estado / Status | Evidencia / Evidence |
 | --- | --- | --- |
-| Async Core R1 | Verificados los bloques, funciones, retornos, espera de una lista, cancelación en cola, plazos y propagación de excepciones. El planificador coopera en un hilo y acota tareas activas y profundidad. | [Pruebas de compilador y ejecutables](../core/completion_test.go), [guía](language.md#async-core-r1--tareas-nativas) |
+| async | Verificados los bloques, funciones, retornos, espera de una lista, cancelación en cola, plazos y propagación de excepciones. El planificador coopera en un hilo y acota tareas activas y profundidad. | [Pruebas de compilador y ejecutables](../core/completion_test.go), [guía](language.md#async-core-r1--tareas-nativas) |
 | Parallel workers and task memory | Pendientes los trabajadores para ejecutar código TRIPOL arbitrario en paralelo, la cancelación a mitad de un cálculo y la recuperación de registros de tareas completadas. | [Runtime](../native/liberty.S), [alcance](language.md#async-core-r1--tareas-nativas) |
-| SIMPLE R3 | Verificados los closures salientes con estructuras y listas compartidas, los snapshots de escalares, los argumentos nombrados, las listas tipadas y los opcionales. Se protege la frontera de memoria temporal. | [Capturas y tareas](../core/completion_test.go), [regresiones](../core/final_polish_test.go), [JSON tipado](../core/object_lists_test.go) |
+| syntax | Verificados los closures salientes con estructuras y listas compartidas, los snapshots de escalares, los argumentos nombrados, las listas tipadas y los opcionales. Se protege la frontera de memoria temporal. | [Capturas y tareas](../core/completion_test.go), [regresiones](../core/final_polish_test.go), [JSON tipado](../core/object_lists_test.go) |
 | Discord await | Comandos, botones, selectores y formularios verificados en una integración local con resultados HTTP fuera de orden. Un botón actualiza el mensaje original mediante un ACK de componente. El ejemplo completo compila para Windows y Linux. Se admite un único punto de espera con el patrón documentado. | [Prueba de Gateway y puente](../core/discord_bridge_linux_test.go), [bot de ejemplo](../examples/discord_async_dashboard.tri) |
 | Live Discord | Pendiente en Windows y Linux con credenciales y servidor autorizados. La reconexión, Resume, cancelación y edición se prueban con servidores locales. Quedan pendientes las pruebas conectadas y durante varias horas. | [Pruebas locales](../internal/discordtransport/transport_test.go), [validación manual](http.md#validación-del-panel-asíncrono--async-dashboard-validation) |
 | HTTP optimization | Perfil local, mediciones emparejadas con `ab69048` y comparativas con cinco clientes. El objetivo de 6.000 GET/s concurrentes sigue pendiente en la comparación local emparejada. | [Metodología y resultados](../benchmarks/http_r2/#final-completion) |
