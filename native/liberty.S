@@ -554,8 +554,14 @@
  mov qword ptr [rsp+32],0
  call qword ptr [rip+iat3]
  test eax,eax
- jz file_error
+ jz 1f
  mov eax,[rsp+48]
+ leave
+ ret
+1: call qword ptr [rip+iat5]
+ cmp eax,109              # Broken pipe means EOF for a redirected input.
+ jne file_error
+ xor eax,eax
  leave
  ret
 .section .text.file_chunk_write_windows,"ax"
@@ -3998,5 +4004,193 @@ discord_delete: .short 68,69,76,69,84,69,0
  test eax,eax
  setne al
  movzx eax,al
+ leave
+ ret
+
+# RAX is a list[int] handle and RCX is a NUL-terminated lowercase hex string.
+.section .text.append_hex,"ax"
+ push rbp
+ mov rbp,rsp
+ sub rsp,16
+ mov [rbp-8],rax
+ mov [rbp-16],rcx
+.hex_byte:
+ mov rsi,[rbp-16]
+ movzx eax,byte ptr [rsi]
+ test eax,eax
+ jz .hex_end
+ call .hex_nibble
+ mov edx,eax
+ movzx eax,byte ptr [rsi+1]
+ call .hex_nibble          # a missing second nibble is also invalid
+ shl edx,4
+ lea ecx,[rdx+rax]
+ mov rax,[rbp-8]
+ add qword ptr [rbp-16],2
+ call list_add
+ jmp .hex_byte
+.hex_end:
+ xor eax,eax
+ leave
+ ret
+.hex_nibble:
+ sub eax,48
+ cmp eax,9
+ jbe .hex_digit
+ sub eax,49
+ cmp eax,5
+ ja text_error
+ add eax,10
+.hex_digit:
+ ret
+
+# Checked sum on a Windows worker. The only shared memory is read-only
+# array storage and a private stack context retained until the worker joins.
+.section .text.thread_sum_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,80
+ mov [rsp+48],rax
+ mov qword ptr [rsp+56],0
+ mov qword ptr [rsp+64],0
+ xor ecx,ecx
+ xor edx,edx
+ lea r8,[rip+.thread_sum_worker]
+ lea r9,[rsp+48]
+ mov qword ptr [rsp+32],0
+ mov qword ptr [rsp+40],0
+ call qword ptr [rip+iat70]
+ test rax,rax
+ jz thread_unavailable
+ mov [rsp+72],rax
+ mov rcx,rax
+ mov edx,-1
+ call qword ptr [rip+iat71]
+ test eax,eax
+ jnz thread_unavailable
+ mov rcx,[rsp+72]
+ call qword ptr [rip+iat7]
+ mov rax,[rsp+56]
+ cmp qword ptr [rsp+64],0
+ leave
+ jne arithmetic_error
+ ret
+.thread_sum_worker:
+ mov rdx,[rcx]
+ mov r8,[rdx]
+ add rdx,8
+ xor eax,eax
+.thread_sum_loop:
+ test r8,r8
+ jz .thread_sum_done
+ add rax,[rdx]
+ jo .thread_sum_overflow
+ add rdx,8
+ dec r8
+ jmp .thread_sum_loop
+.thread_sum_overflow:
+ mov qword ptr [rcx+16],1
+.thread_sum_done:
+ mov [rcx+8],rax
+ xor eax,eax
+ ret
+
+.section .text.thread_unavailable,"ax"
+ lea rsi,[rip+1f]
+ mov edx,2f-1f
+ call writeerr
+ mov eax,16
+ jmp exit
+1: .ascii "TRIPOL runtime error: native thread unavailable or failed\n"
+2:
+
+.section .text.stdin_handle_linux,"ax"
+ xor eax,eax
+ ret
+
+.section .text.stdin_handle_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ mov ecx,-10
+ call qword ptr [rip+iat0]
+ test rax,rax
+ jz file_error
+ cmp rax,-1
+ je file_error
+ leave
+ ret
+
+# Read bounded NUL-free source from borrowed stdin. Preserve CRLF and an
+# absent final newline, and never close the process's standard handle.
+.section .text.stdin_source,"ax"
+ push rbp
+ mov rbp,rsp
+ sub rsp,24
+ call stdin_handle
+ mov [rbp-8],rax
+ mov eax,1048577
+ call alloc
+ mov [rbp-16],rax
+ mov qword ptr [rbp-24],0
+1: mov rax,[rbp-8]
+ mov rsi,[rbp-16]
+ add rsi,[rbp-24]
+ mov edx,1048577
+ sub rdx,[rbp-24]
+ call file_chunk_read
+ test rax,rax
+ js file_error
+ jz 2f
+ add [rbp-24],rax
+ cmp qword ptr [rbp-24],1048577
+ jae file_error
+ jmp 1b
+2: mov rcx,[rbp-24]
+ mov rax,[rbp-16]
+ mov byte ptr [rax+rcx],0
+ mov rdi,rax
+ test rcx,rcx
+ jz 3f
+ xor eax,eax
+ cld
+ repne scasb
+ je file_error
+3: mov edx,1048576
+ sub rdx,[rbp-24]
+ lea r8,[rip+arena_state]
+ sub [r8],rdx
+ add [r8+8],rdx
+ mov rax,[rbp-16]
+ leave
+ ret
+
+.section .text.self_executable_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,48
+ mov eax,4096
+ call alloc
+ mov [rsp+32],rax
+ xor ecx,ecx
+ mov rdx,rax
+ mov r8d,4096
+ call qword ptr [rip+iat103]
+ mov rdx,[rsp+32]
+ test eax,eax
+ jz 2f
+ cmp eax,4096
+ jb 1f
+2: xor eax,eax
+ mov byte ptr [rdx],0
+1: mov ecx,4095
+ sub rcx,rax
+ lea r8,[rip+arena_state]
+ sub [r8],rcx
+ add [r8+8],rcx
+ mov rax,rdx
  leave
  ret

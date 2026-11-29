@@ -46,12 +46,18 @@ def main():
     parser.add_argument("stage1", type=Path)
     parser.add_argument("--legacy", type=Path, help="optional baseline compiler/direct.tri executable")
     parser.add_argument("--reference", type=Path, help="optional baseline using the self.tri protocol")
+    parser.add_argument("--reference-source", type=Path, help="self.tri from the revision of --reference")
+    parser.add_argument("--native-cli", type=Path, help="standalone tripc with the compact profile")
     parser.add_argument("--stage2", type=Path, help="compiler produced by Stage 1")
     parser.add_argument("--samples", type=int, default=7)
     options = parser.parse_args()
     if options.samples < 1:
         parser.error("--samples must be positive")
+    if options.reference_source and not options.reference:
+        parser.error("--reference-source requires --reference")
     tripc = options.tripc.resolve()
+    reference_source = options.reference_source.resolve() if options.reference_source else None
+    native_cli = options.native_cli.resolve() if options.native_cli else None
     stage1 = options.stage1.resolve()
     legacy = options.legacy.resolve() if options.legacy else None
     reference = options.reference.resolve() if options.reference else None
@@ -65,7 +71,7 @@ def main():
         projects = [("small", 24), ("medium", 250), ("large", 1500)]
         compilers = {"stage1": stage1}
         if reference:
-            compilers["phase1"] = reference
+            compilers["reference"] = reference
         if stage2:
             compilers["stage2"] = stage2
             projects.append(("bootstrap", 0))
@@ -76,7 +82,9 @@ def main():
             else:
                 source = Path(__file__).resolve().with_name("self.tri")
             results = {"tripc": []}
-            results.update({label: [] for label in compilers if count or label != "phase1"})
+            results.update({label: [] for label in compilers if count or label != "reference" or reference_source})
+            if native_cli:
+                results["native_cli_compact"] = []
             if legacy is not None and name == "small":
                 results["legacy"] = []
             for sample in range(options.samples):
@@ -87,8 +95,12 @@ def main():
                     if compiler == "tripc":
                         elapsed, peak = measure([tripc, "build", source, "--target", target,
                                                 "--profile", "fast", "-o", output])
+                    elif compiler == "native_cli_compact":
+                        elapsed, peak = measure([native_cli, "build", source, "--target", target,
+                                                "--profile", "compact", "--stdlib", library, "-o", output])
                     elif compiler in compilers:
-                        elapsed, peak = measure([compilers[compiler]], f"{target}\n{source}\n{output}\n{library}\n")
+                        selected = reference_source if not count and compiler == "reference" else source
+                        elapsed, peak = measure([compilers[compiler]], f"{target}\n{selected}\n{output}\n{library}\n")
                     else:
                         elapsed, peak = measure([legacy], f"{source}\n{output}\n")
                     if target == "linux":
@@ -113,6 +125,8 @@ def main():
                     output.unlink()
             report["cases"][name] = ({"source_bytes": source.stat().st_size, "functions": count}
                                      if count else {"source": "compiler/self.tri and imports"})
+            if not count and reference_source:
+                report["cases"][name]["reference_source"] = "compiler/self.tri from the reference revision"
             summary = report["cases"][name]["compilers"] = {}
             for compiler, rows in results.items():
                 times, peaks, sizes = zip(*rows)

@@ -10,7 +10,7 @@ arena_used arena_committed array_fill array_fill_range array_equal array_copy ar
 clock_unix:linux clock_unix:windows clock_ms:linux clock_ms:windows clock_ns:linux clock_ns:windows sleep_ms:linux sleep_ms:windows
 alloc osalloc:linux osalloc:windows oscommit:linux oscommit:windows
 strlen concat text_slice input readbyte:linux readbyte:windows parseint self_ints_alloc
-list_new list_add list_remove int_text find_bytes has_prefix has_suffix utf8_char
+append_hex list_new list_add list_remove int_text find_bytes has_prefix has_suffix utf8_char
 source_path:linux source_path:windows file_open:linux file_open:windows
 source_read file_read file_read_limit file_chunk_read:linux file_chunk_read:windows
 file_chunk_write:linux file_chunk_write:windows file_close:linux file_close:windows
@@ -26,6 +26,7 @@ net_error
 http_exchange gw_host_available discord_pipe discord_pipe_prepare:linux discord_pipe_prepare:windows
 discord_pipe_io:linux discord_pipe_io:windows discord_pipe_handle gw_abort
 https_get:linux https_get:windows https_error audio_play_file:windows native_beep:windows
+thread_sum:windows thread_unavailable stdin_source stdin_handle:linux stdin_handle:windows self_executable:windows
 """.split()
 
 def main():

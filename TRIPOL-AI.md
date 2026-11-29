@@ -4,6 +4,12 @@
 
 Experimental v0.30 reference (includes historical material) · Apache-2.0 · Windows and Linux x86-64. Browser support is a separate subset. [Release and downloads](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0) · [Documentation](https://tripollas.github.io/Tripol/docs/)
 
+## Compilador v0.31.0 en desarrollo / Development compiler v0.31.0
+
+La CLI nativa escrita en TRIPOL se construye con el bootstrap de `main`. Los informes distinguen las sondas de importación de las firmas ejecutadas. Usa la referencia en Go para paquetes, LSP, WebAssembly, tareas generales y Discord. Para HTTP con el compilador nativo, usa `http.get_raw` para TCP directo o ejecuta la imagen con `tripc-go net-run` cuando requiera el transporte administrado. La guía siguiente conserva sus referencias por versión. [Guía del compilador nativo](docs/genesis.md)
+
+The TRIPOL-written CLI is built by the bootstrap on `main`. Its reports distinguish import probes from exercised API signatures. Use the Go reference for packages, LSP, WebAssembly, general tasks and Discord. With the native compiler, use `http.get_raw` for direct TCP or explicitly run the executable with `tripc-go net-run` when it requires the managed transport. The guide below preserves its version-specific references. [Native compiler guide](docs/genesis.md)
+
 ## Cómo usar este archivo / How to use this file
 
 Usa TRIPOL v0.29.0 de desarrollo. Prioriza syntax, la guía de Discord de esta versión y las firmas del catálogo actual frente a explicaciones de versiones anteriores. No inventes módulos, sintaxis, métodos, sobrecargas ni capacidades. Escribe ejemplos sencillos y legibles, con tipos explícitos cuando el compilador los necesite. Indica qué requiere el compilador nativo, qué funciona sin conexión y qué necesita una aplicación y un servidor de Discord autorizados.

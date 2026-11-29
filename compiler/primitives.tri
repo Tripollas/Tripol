@@ -82,6 +82,11 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="https_get" {operation=150;first=3;second=3;result=3}
     else if name=="audio_play_file" {operation=151;first=3;result=2}
     else if name=="native_beep" {operation=152;first=1;second=1;result=2}
+    else if name=="native_append_hex" {operation=153;first=8;second=3}
+    else if name=="thread_sum" {operation=154;first=7}
+    else if name=="native_read_stdin" {operation=155;result=3}
+    else if name=="native_write_stdout" {operation=156;first=3}
+    else if name=="native_executable_path" {operation=157;result=3}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -244,6 +249,30 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         if image.link.target!="windows" {return gen_bytes(code,"31c0")}
         if kind==151 {return self_native_call(image,"audio_play_file")}
         return self_native_call(image,"native_beep")
+    }
+    if kind==153 {return self_native_call(image,"append_hex")}
+    if kind==154 {
+        if image.link.target=="windows" {return self_native_call(image,"thread_sum")}
+        return self_native_call(image,"thread_unavailable")
+    }
+    if kind==155 {return self_native_call(image,"stdin_source")}
+    if kind==156 {
+        gen_bytes(code,"50")
+        self_native_call(image,"strlen")
+        gen_bytes(code,"4885c0")
+        empty=gen_jump(code,"0f84")
+        gen_bytes(code,"4889c25e41b801000000")
+        gen_call(code,image.output_raw)
+        done=gen_jump(code,"e9")
+        gen_patch(code,empty,len(code))
+        gen_bytes(code,"4883c408")
+        gen_patch(code,done,len(code))
+        return gen_bytes(code,"31c0")
+    }
+    if kind==157 {
+        if image.link.target=="windows" {return self_native_call(image,"self_executable")}
+        gen_text(code,"/proc/self/exe")
+        return self_native_call(image,"source_path")
     }
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"

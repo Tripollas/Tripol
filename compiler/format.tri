@@ -1,0 +1,52 @@
+// Indent tokens without reserializing them. String contents, comments,
+// horizontal spacing after the first token, and line endings remain intact.
+func self_format(source:string,path:string)->int {
+    bom=utf8_char(65279)
+    body=source
+    has_bom=has_prefix(source,bom)
+    if has_bom {body=slice(source,len(bom),len(source))}
+    chunks=self_chunks(body)
+    tokens=boot_tokens(body,chunks,path)
+    if has_bom {native_write_stdout(bom)}
+    start=0
+    at=0
+    depth=0
+    size=len(body)
+    while start<size {
+        end=start
+        while end<size and self_char(chunks,end)!=10 {end+=1}
+        head=depth
+        first=true
+        while at<len(tokens) and tokens[at+1]<end {
+            symbol=0
+            if tokens[at]==4 and tokens[at+2]==tokens[at+1]+1 {
+                symbol=self_char(chunks,tokens[at+1])
+            }
+            if first and symbol==125 {head=max(0,head-1)}
+            else {first=false}
+            if symbol==123 {depth+=1}
+            else if symbol==125 {depth=max(0,depth-1)}
+            at+=3
+        }
+        if at<len(tokens) and tokens[at]==5 {at+=3}
+        trimmed=start
+        while trimmed<end {
+            char=self_char(chunks,trimmed)
+            if char!=32 and char!=9 {break}
+            trimmed+=1
+        }
+        if trimmed<end and (trimmed+1!=end or self_char(chunks,trimmed)!=13) {
+            if head>0 {
+                // Generate indentation in bounded blocks instead of one write per space.
+                indent="                                                                "
+                while head>=16 {native_write_stdout(indent);head-=16}
+                if head>0 {native_write_stdout(slice(indent,0,head*4))}
+            }
+        }
+        final=end
+        if end<size {final+=1}
+        if trimmed<final {native_write_stdout(self_source_slice(body,chunks,trimmed,final))}
+        start=final
+    }
+    return 0
+}

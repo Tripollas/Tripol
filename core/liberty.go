@@ -95,6 +95,16 @@ func (c *compiler) builtin(e *expr) (string, bool) {
 		return "string", true
 	case "read_bytes", "write_bytes", "write_new_bytes":
 		return c.byteFileBuiltin(e), true
+	case "native_append_hex":
+		if len(e.args) != 2 {
+			c.err("native_append_hex expects an integer list and hexadecimal text")
+		}
+		c.require(c.expression(e.args[0]), "list")
+		a.emit(0x50)
+		c.require(c.expression(e.args[1]), "string")
+		a.emit(0x48, 0x89, 0xc1, 0x58)
+		a.call("append_hex")
+		return "int", true
 	case "native_source_path", "native_read_source":
         if len(e.args) != 1 { c.err(e.s + " expects a path") }
         c.require(c.expression(e.args[0]), "string")
@@ -192,7 +202,7 @@ func (c *compiler) floatOp(op string) string {
 // Runtime sections contain hand-written x86-64, with relocations resolved by Forge.
 // Ordered dependency closure keeps unused helpers out of tiny binaries.
 func (a *asm) libertyRuntime() {
-	order := []string{"task_await", "task_step", "task_submit", "task_limit", "task_timeout", "task_cancel", "task_scope", "gw_host_start", "gw_host_poll", "gw_host_stop", "gw_open", "gw_send", "gw_receive", "gw_worker", "gw_close", "game_open", "game_running", "game_present", "game_key", "game_close", "game_error", "arena_used", "arena_committed", "array_fill", "array_fill_range", "array_equal", "array_copy", "array_copy_into", "array_find", "vector_fill", "cpu_has_avx2", "bot_slot_set", "bot_slot_get", "ui_form", "ui_form_proc", "discord_callback", "discord_edit", "discord_request", "discord_rest", "http_exchange", "gw_host_available", "discord_pipe", "discord_pipe_prepare", "discord_pipe_io", "discord_pipe_handle", "gw_abort", "env_get", "discord_error", "https_get", "https_error", "tcp_exchange", "net_connect", "net_send", "net_shutdown", "net_recv", "net_close", "net_error", "find_bytes", "clock_ms", "clock_ns", "clock_unix", "sleep_ms", "has_prefix", "has_suffix", "raw_bool", "raw_int", "raw_float", "raw_string", "print:float", "input", "source_path", "concat", "parseint", "list_new", "list_add", "list_remove", "bytes_read", "bytes_write", "source_read", "file_read", "file_read_limit", "file_write", "file_append", "file_write_common", "file_open", "file_chunk_read", "file_chunk_write", "file_close", "file_error", "int_text", "text_slice", "json_quote", "utf8_char", "ints_alloc", "strlen", "alloc", "osalloc", "oscommit", "readbyte", "text_error", "float_error"}
+	order := []string{"task_await", "task_step", "task_submit", "task_limit", "task_timeout", "task_cancel", "task_scope", "gw_host_start", "gw_host_poll", "gw_host_stop", "gw_open", "gw_send", "gw_receive", "gw_worker", "gw_close", "game_open", "game_running", "game_present", "game_key", "game_close", "game_error", "arena_used", "arena_committed", "array_fill", "array_fill_range", "array_equal", "array_copy", "array_copy_into", "array_find", "vector_fill", "cpu_has_avx2", "bot_slot_set", "bot_slot_get", "ui_form", "ui_form_proc", "discord_callback", "discord_edit", "discord_request", "discord_rest", "http_exchange", "gw_host_available", "discord_pipe", "discord_pipe_prepare", "discord_pipe_io", "discord_pipe_handle", "gw_abort", "env_get", "discord_error", "https_get", "https_error", "tcp_exchange", "net_connect", "net_send", "net_shutdown", "net_recv", "net_close", "net_error", "find_bytes", "clock_ms", "clock_ns", "clock_unix", "sleep_ms", "has_prefix", "has_suffix", "raw_bool", "raw_int", "raw_float", "raw_string", "print:float", "input", "source_path", "concat", "parseint", "append_hex", "list_new", "list_add", "list_remove", "bytes_read", "bytes_write", "source_read", "file_read", "file_read_limit", "file_write", "file_append", "file_write_common", "file_open", "file_chunk_read", "file_chunk_write", "file_close", "file_error", "int_text", "text_slice", "json_quote", "utf8_char", "ints_alloc", "strlen", "alloc", "osalloc", "oscommit", "readbyte", "text_error", "float_error"}
 	for _, name := range order {
 		switch name {
 		case "discord_request", "env_get":

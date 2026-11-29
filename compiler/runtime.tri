@@ -9,23 +9,15 @@ import "optional.tri"
 import "dictionaries.tri"
 import "callbacks.tri"
 import "scratch.tri"
+import "optimizer.tri"
 // Direct x86-64 emission from the supported scalar language.
-func gen_nibble(b:int)->int {
- if b>=48 and b<=57 {return b-48}
- assert b>=97 and b<=102,"Invalid machine hex"
- return b-87
-}
 func gen_reserve(code:list,count:int)->int {
  assert len(code)+count<=self_code_limit(),"Native code and data exceed the image capacity"
  return 0
 }
 func gen_bytes(code:list,bytes:string)->int {
  gen_reserve(code,len(bytes)/2)
- assert len(bytes)%2==0,"Invalid machine hex"
- for i in range(len(bytes)/2) {
-  code.add(gen_nibble(byte_at(bytes,i*2))*16+gen_nibble(byte_at(bytes,i*2+1)))
- }
- return 0
+ return native_append_hex(code,bytes)
 }
 func gen_imm(code:list,value:int,width:int)->int {
  gen_reserve(code,width)
@@ -64,6 +56,7 @@ struct SelfImage {
     link:SelfLink
     live:ints
     queue:list
+    optimization:int
     output:int=0
     output_text:int=0
     output_raw:int=0
@@ -320,7 +313,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==31 {return gen_collection_length(image,unit,left)}
     if kind>=40 and kind<=47 {return gen_list_method(image,unit,id,kind)}
     if kind==120 {return gen_collection_sum(image,unit,left)}
-    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=152 {return gen_primitive(image,unit,id,kind)}
+    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=157 {return gen_primitive(image,unit,id,kind)}
     if kind==83 {
         gen_bytes(code,"488d85")
         gen_imm(code,-self_slot_index(left)*8,4)
@@ -350,6 +343,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
         gen_expression(image,unit,right)
         return gen_patch(code,skip,len(code))
     }
+    if kind>=4 and kind<=6 and image.optimization>0 and gen_integer_literal_operation(image,unit,kind,left,right) {return 0}
     gen_expression(image,unit,left)
     gen_bytes(code,"50")
     gen_expression(image,unit,right)
@@ -597,9 +591,12 @@ func gen_transport_marker(image:ints,link:SelfLink)->ints {
 }
 
 func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
-    assert profile=="compact" or profile=="debug","Unknown native code profile"
+    assert profile=="compact" or profile=="balanced" or profile=="fast" or profile=="debug","Unknown native code profile"
     code=list(512)
-    image=SelfImage(code,self_link(target),ints(0),list(0))
+    optimization=0
+    if profile=="balanced" {optimization=1}
+    if profile=="fast" {optimization=2}
+    image=SelfImage(code,self_link(target),ints(0),list(0),optimization)
     entry=gen_jump(code,"e9");print_jump=gen_jump(code,"e9");exit_jump=gen_jump(code,"e9");raise_jump=gen_jump(code,"e9")
     functions=unit.project.functions
     for i in range(len(functions)) {gen_jump(code,"e9")}
@@ -660,7 +657,7 @@ func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
     gen_statements(image,unit,unit.main,-1,-1)
     gen_bytes(code,"31c0")
     last=gen_jump(code,"e9");gen_patch(code,last,10)
-    if profile=="compact" {
+    if profile!="debug" {
         queue=image.queue
         i=0
         while i<len(queue) {

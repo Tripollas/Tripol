@@ -1,0 +1,141 @@
+{
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "samples": 15,
+  "cases": {
+    "small": {
+      "source_bytes": 1371,
+      "functions": 24,
+      "compilers": {
+        "tripc": {
+          "median_ms": 3.331,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 1715
+        },
+        "stage1": {
+          "median_ms": 0.877,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        },
+        "reference": {
+          "median_ms": 0.996,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        },
+        "stage2": {
+          "median_ms": 1.004,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        },
+        "native_cli_compact": {
+          "median_ms": 0.904,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        }
+      }
+    },
+    "medium": {
+      "source_bytes": 15079,
+      "functions": 250,
+      "compilers": {
+        "tripc": {
+          "median_ms": 7.127,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 16290
+        },
+        "stage1": {
+          "median_ms": 4.294,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        },
+        "reference": {
+          "median_ms": 5.212,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        },
+        "stage2": {
+          "median_ms": 4.828,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        },
+        "native_cli_compact": {
+          "median_ms": 4.674,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        }
+      }
+    },
+    "large": {
+      "source_bytes": 94579,
+      "functions": 1500,
+      "compilers": {
+        "tripc": {
+          "median_ms": 37.019,
+          "median_peak_rss_kib": 16756,
+          "image_bytes": 111290
+        },
+        "stage1": {
+          "median_ms": 24.369,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        },
+        "reference": {
+          "median_ms": 29.967,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        },
+        "stage2": {
+          "median_ms": 28.033,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        },
+        "native_cli_compact": {
+          "median_ms": 28.173,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        }
+      }
+    },
+    "bootstrap": {
+      "source": "compiler/self.tri and imports",
+      "reference_source": "compiler/self.tri from the reference revision",
+      "compilers": {
+        "tripc": {
+          "median_ms": 43.341,
+          "median_peak_rss_kib": 18960,
+          "image_bytes": 183071
+        },
+        "stage1": {
+          "median_ms": 41.681,
+          "median_peak_rss_kib": 16640,
+          "image_bytes": 252836
+        },
+        "reference": {
+          "median_ms": 43.028,
+          "median_peak_rss_kib": 14864,
+          "image_bytes": 210406
+        },
+        "stage2": {
+          "median_ms": 49.846,
+          "median_peak_rss_kib": 16696,
+          "image_bytes": 252836
+        },
+        "native_cli_compact": {
+          "median_ms": 47.483,
+          "median_peak_rss_kib": 16392,
+          "image_bytes": 228609
+        }
+      }
+    }
+  },
+  "cpu": "AMD EPYC 9V74",
+  "cpu_quota": 2,
+  "toolchain": "Go 1.23.12",
+  "reference_commit": "ad022a3306956863e0ea6d01ae381988ede48b29",
+  "compiler_sha256": {
+    "tripc": "5fcaa8b4547f376585fba4f8617948f398c1b76f022e9377a02328cbf8e2ef90",
+    "stage1": "57477f8d6bdcdd6f19b588445054f4a897f040ae1970c0261ab8d8b1ecce9789",
+    "stage2": "5dc9c153b255539734f599791ca6cba263732cfe158c046b36d2b4420a93b863",
+    "reference": "3b12c8c4a27ce945147da7e078e5d4b7eb375c63e52413b2c393c4ed3b30419f",
+    "native_cli_compact": "9b2e3e97d65858eb9ed3ddbb4c008ff79d4c643db30a3b6105104a3a48d19b53"
+  }
+}

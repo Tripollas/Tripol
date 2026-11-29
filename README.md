@@ -28,7 +28,7 @@ TRIPOL combines readable syntax, static type checking and direct native x86-64 c
 
 ## TRIPOL v0.31.0 development
 
-The `compiler-v0.31` branch develops `self`, the native compiler written in TRIPOL. Stages 2 and 3 rebuild its own sources and produce byte-identical native executables on each platform. The Go reference compiler builds Stage 1 and supplies full language and WebAssembly support. [Current coverage and bootstrap](docs/genesis.md)
+Development continues on `main`. The compiler written in TRIPOL rebuilds its own sources on Windows and Linux, with byte-identical Stage 2 and Stage 3 images on each platform. Compiler CI builds a standalone native CLI with four code-generation profiles. The Go reference still provides the complete toolchain and the WebAssembly backend. [Native CLI, bootstrap and compatibility](docs/genesis.md)
 
 ## Get started
 

@@ -2,13 +2,17 @@
 
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import os
+import ssl
+import subprocess
 from threading import Thread
+from unittest.mock import patch
 
 from bootstrap import invoke, native_build, run
 
 
 @contextmanager
-def http_endpoint():
+def http_endpoint(tls=None):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path != "/parity":
@@ -25,6 +29,8 @@ def http_endpoint():
             pass
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        if tls:
+            server.socket = tls.wrap_socket(server.socket, server_side=True)
         worker = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
         worker.start()
         try:
@@ -32,6 +38,17 @@ def http_endpoint():
         finally:
             server.shutdown()
             worker.join()
+
+
+def local_tls(directory):
+    cert, key = directory / "localhost.pem", directory / "localhost.key"
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+                    "-days", "1", "-subj", "/CN=127.0.0.1",
+                    "-addext", "subjectAltName=IP:127.0.0.1", "-keyout", key, "-out", cert],
+                   check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.load_cert_chain(cert, key)
+    return tls, cert
 
 
 def verify_apis(stage0, stage2, directory, extension, target, library):
@@ -112,6 +129,30 @@ show first,second,random.unit(42)
         _, binary = build(name, "import tripol.atomic\nvalues=ints(1)\n"+code+"\n", [])
         assert invoke([binary], cwd=directory, isolated=True).returncode == expected
 
+    thread_source = """import tripol.thread
+assert thread.supported()==(platform_name()=="windows")
+assert thread.sleep(0)==0
+show "thread support"
+"""
+    if target == "windows":
+        thread_source += """values=ints(3)
+values[0]=11;values[1]=-4;values[2]=8
+assert thread.sum(values)==15
+values[0]=9223372036854775807;values[1]=1
+raised=0
+try {thread.sum(values)} catch code {raised=code}
+assert raised==10
+"""
+    signatures = ["thread.supported", "thread.sleep"]
+    if target == "windows":
+        signatures.append("thread.sum")
+    _, binary = build("thread_api", thread_source, signatures)
+    assert run([binary], cwd=directory, isolated=True).strip() == "thread support"
+    if target == "linux":
+        _, binary = build("thread_error", "import tripol.thread\nvalues=ints(0)\nshow thread.sum(values)\n", [])
+        result = invoke([binary], cwd=directory, isolated=True)
+        assert result.returncode == 16 and "native thread unavailable" in result.stdout
+
     with http_endpoint() as port:
         url = f"http://127.0.0.1:{port}/parity"
         _, binary = build("raw_http", f"""import tripol.http
@@ -150,7 +191,24 @@ else {{
         assert run([stage0, "net-run", binary], cwd=directory,
                    isolated=True).strip() == "managed HTTP and HTTPS scheme check"
 
+    tls_verified = []
+    if target == "linux":
+        # The generated certificate is trusted only by one child process
+        # through its own SSL_CERT_FILE. The host trust store stays untouched.
+        tls, cert = local_tls(directory)
+        with http_endpoint(tls) as port:
+            _, binary = build("hosted_https", f"""import tripol.https
+response=https.get("https://127.0.0.1:{port}/parity")
+if response.ok() {{show response.text}} else {{show "certificate rejected",len(response.error)>0}}
+""", ["https.get(string)"])
+            argv = [stage0, "net-run", binary]
+            assert run(argv, cwd=directory, isolated=True).strip() == "certificate rejected true"
+            with patch.dict(os.environ, SSL_CERT_FILE=str(cert)):
+                assert run(argv, cwd=directory, isolated=True).strip() == "bridge and sockets"
+            tls_verified = ["untrusted certificate rejected", "explicitly trusted certificate accepted"]
+
     return {
+        "managed_https_tls": tls_verified,
         "unique_signatures": len({name for signatures in verified.values() for name in signatures}),
         "cases": verified,
         "managed_http_launcher": "explicit Stage 0 net-run",

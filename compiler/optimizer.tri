@@ -1,0 +1,35 @@
+// Operate only on bound expressions whose operands have been checked as int.
+func self_fold_integer(kind:int,left:int,right:int)->int? {
+    value=0
+    valid=true
+    try {
+        if kind==4 {value=left+right}
+        else if kind==5 {value=left-right}
+        else {value=left*right}
+    } catch code {
+        // Preserve an overflowing expression so it traps at its original site.
+        valid=false
+    }
+    if not valid {return null}
+    return some(value)
+}
+
+func gen_integer_literal_operation(image:SelfImage,unit:SelfProgram,kind:int,left:int,right:int)->bool {
+    tree=unit.expressions
+    if ast_field(tree,right,0)!=1 or ast_field(tree,left,4)!=1 {return false}
+    literal=ast_field(tree,right,1)
+    code=image.code
+    if ast_field(tree,left,0)==1 {
+        folded=self_fold_integer(kind,ast_field(tree,left,1),literal)
+        if folded.has() {gen_value(code,folded.unwrap());return true}
+    }
+    if image.optimization!=2 or literal< -2147483648 or literal>2147483647 {return false}
+    // The literal has no effects. Keep evaluation of the left operand and the overflow guard.
+    gen_expression(image,unit,left)
+    if kind==4 {gen_bytes(code,"4805")}
+    else if kind==5 {gen_bytes(code,"482d")}
+    else {gen_bytes(code,"4869c0")}
+    gen_imm(code,literal,4)
+    gen_guard(code)
+    return true
+}
