@@ -1,8 +1,9 @@
 import "runtime.tri"
 import tripol.encoding
 // Read source path on stdin; emit hexadecimal ELF transport to stdout.
-source=read_text(input())
-image=gen_runtime(source)
+path=input()
+source=read_text(path)
+image=gen_runtime(source,"linux",path)
 encoded=""
 for b in image {encoded+=encoding.hex_byte(b)}
 show encoded

@@ -1,0 +1,119 @@
+import "lexer.tri"
+import tripol.json
+import tripol.validate
+
+// Token offsets identify source locations until lowering is complete.
+struct SelfParser {
+    source:string
+    path:string
+    tokens:list
+    words:string_list
+    cursor:int=0
+}
+
+func self_parser(source:string,path:string)->SelfParser {
+    chunks=self_chunks(source)
+    tokens=boot_tokens(source,chunks,path)
+    words=string_list(len(tokens)/3)
+    for i in range(len(tokens)/3) {
+        offset=i*3
+        words.add(self_source_slice(source,chunks,tokens[offset+1],tokens[offset+2]))
+    }
+    return SelfParser(source,path,tokens,words)
+}
+
+func self_error(p:SelfParser,token:int,message:string)->int {
+    tokens=p.tokens
+    offset=len(p.source)
+    if token*3<len(tokens) {offset=tokens[token*3+1]}
+    return self_error_at(p.source,p.path,offset,message)
+}
+
+func self_kind(p:SelfParser)->int {
+    tokens=p.tokens
+    if p.cursor*3>=len(tokens) {return 0}
+    return tokens[p.cursor*3]
+}
+
+func self_word_at(p:SelfParser,token:int)->string {
+    words=p.words
+    if token>=len(words) {return ""}
+    return words[token]
+}
+
+func self_word(p:SelfParser)->string {return self_word_at(p,p.cursor)}
+
+func self_take(p:SelfParser,word:string)->bool {
+    if self_word(p)!=word {return false}
+    p.cursor+=1
+    return true
+}
+
+func self_expect(p:SelfParser,word:string)->int {
+    if not self_take(p,word) {self_error(p,p.cursor,"Expected "+word)}
+    return 0
+}
+
+func self_separator(word:string)->bool {return word==";" or word=="\n"}
+
+func self_skip(p:SelfParser)->int {
+    while self_separator(self_word(p)) {p.cursor+=1}
+    return 0
+}
+
+func self_end(p:SelfParser)->int {
+    word=self_word(p)
+    if word!="" and word!="}" and not self_separator(word) {
+        self_error(p,p.cursor,"Expected a newline or semicolon between statements")
+    }
+    return self_skip(p)
+}
+
+func self_identifier(p:SelfParser)->int {
+    token=p.cursor
+    word=self_word(p)
+    reserved="|true|false|null|func|import|struct|and|or|not|if|else|while|for|in|repeat|break|continue|show|return|let|const|assert|try|catch|finally|throw|async|await|scratch|int|bool|string|float|void|range|"
+    if self_kind(p)!=1 or find_bytes(reserved,"|"+word+"|")>=0 {
+        self_error(p,token,"Expected an identifier")
+    }
+    p.cursor+=1
+    return token
+}
+
+func self_text_literal(p:SelfParser,token:int)->string {
+    raw=self_word_at(p,token)
+    value=json.unquote(raw)
+    if value=="" and raw!="\"\"" {self_error(p,token,"Invalid string literal or embedded NUL")}
+    return value
+}
+
+func self_type(p:SelfParser)->int {
+    word=self_word(p)
+    p.cursor+=1
+    if word=="int" {return 1}
+    if word=="bool" {return 2}
+    if word=="string" {return 3}
+    if word=="float" {return 5}
+    return self_error(p,p.cursor-1,"Expected int, bool, string or float")
+}
+
+func self_unsigned(p:SelfParser,token:int,raw:string)->int {
+    number=0
+    for i in range(len(raw)) {
+        digit=byte_at(raw,i)-48
+        if digit<0 or digit>9 {self_error(p,token,"Expected a signed 64-bit integer literal")}
+        if number>(9223372036854775807-digit)/10 {self_error(p,token,"Integer literal is outside the signed 64-bit range")}
+        number=number*10+digit
+    }
+    return number
+}
+
+
+func self_decimal(p:SelfParser,token:int,raw:string)->int {
+    start=0
+    while start+1<len(raw) and byte_at(raw,start)==48 and validate.digit(byte_at(raw,start+1)) {start+=1}
+    if start>0 {raw=slice(raw,start,len(raw))}
+    bits=json.__parse_finite_decimal_bits(raw)
+    if bits==9221120237041090560 {self_error(p,token,"Decimal is outside the finite binary64 range")}
+    return bits
+}

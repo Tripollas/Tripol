@@ -1,4 +1,5 @@
 import "runtime.tri"
+import "parser.tri"
 import tripol.encoding
 // R1 remains compatible. R2 adds semicolon-separated integer assignments.
 source=input()

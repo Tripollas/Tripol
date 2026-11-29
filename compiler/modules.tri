@@ -1,0 +1,83 @@
+import "frontend.tri"
+
+// Use canonical filesystem paths for both cycle detection and containment.
+func self_dir(path:string)->string {
+    end=len(path)
+    while end>0 {
+        char=byte_at(path,end-1)
+        if char==47 or char==92 {return slice(path,0,end)}
+        end-=1
+    }
+    return ""
+}
+
+func self_join_import(base:string,name:string)->string {
+    path=base
+    divider="/"
+    if platform_name()=="windows" {divider="\\"}
+    size=len(name)
+    start=0
+    for i in range(size+1) {
+        if i!=size and byte_at(name,i)!=47 {continue}
+        part=slice(name,start,i)
+        start=i+1
+        if part=="" or part=="." {continue}
+        if part==".." {
+            if len(path)>1 {path=self_dir(slice(path,0,len(path)-1))}
+        } else {
+            path+=part
+            if i<size {path+=divider}
+        }
+    }
+    return path
+}
+
+func self_import_path(parser:SelfParser,item:SelfImport)->string {
+    name=item.relative
+    if len(name)<5 or len(name)>4095 or not has_suffix(name,".tri") or has_prefix(name,"/") or find_bytes(name,":")>=0 or find_bytes(name,"\\")>=0 {
+        self_error(parser,item.token,"Expected a relative .tri import with slash separators")
+    }
+    candidate=native_source_path(self_join_import(self_dir(parser.path),name))
+    if candidate=="" {self_error(parser,item.token,"Module file does not exist: "+name)}
+    return candidate
+}
+
+func self_visit(unit:SelfProgram,depth:int)->int {
+    project=unit.project
+    imports=unit.imports
+    for item in imports {
+        path=self_import_path(unit.parser,item)
+        if not has_prefix(path,project.root) {self_error(unit.parser,item.token,"Module resolves outside the project directory")}
+        state=self_value(project.visits,path)
+        if state==1 {self_error(unit.parser,item.token,"Cyclic import: "+item.relative)}
+        if state==2 {continue}
+        modules=project.modules
+        if depth>=64 or len(modules)>=256 {self_error(unit.parser,item.token,"Project module limit exceeded")}
+        source=native_read_source(path)
+        project.total+=len(source)
+        if project.total>1048576 {self_error(unit.parser,item.token,"Project source exceeds 1 MiB")}
+        self_set(project.visits,path,1)
+        loaded=self_parse_unit(source,path,project)
+        if loaded.main!=0 {
+            first=self_stmt(loaded,loaded.main)
+            self_error(loaded.parser,first.token,"Imported modules may contain functions only")
+        }
+        self_visit(loaded,depth+1)
+        self_set(project.visits,path,2)
+    }
+    return 0
+}
+
+func self_load(path:string)->SelfProgram {
+    canonical=native_source_path(path)
+    if canonical=="" {self_error_at("",path,0,"Unable to resolve the source file")}
+    source=native_read_source(canonical)
+    project=self_project()
+    project.root=self_dir(canonical)
+    project.total=len(source)
+    self_set(project.visits,canonical,1)
+    unit=self_parse_unit(source,canonical,project)
+    self_visit(unit,0)
+    self_set(project.visits,canonical,2)
+    return unit
+}

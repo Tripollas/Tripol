@@ -1,6 +1,5 @@
 import tripol.validate
-import tripol.collections
-// Self-hosting experiment: ASCII lexer, not the production compiler frontend.
+// ASCII identifiers and UTF-8 string literal contents.
 // Flat triples [kind,start,endExclusive]. Kinds: 1=id, 2=number, 3=string,
 // 4=operator, 5=newline. Comments and horizontal whitespace are skipped.
 func boot_identifier(b:int)->bool {return validate.letter(b) or b==95}
@@ -10,40 +9,82 @@ func boot_op(b:int)->bool {
 func boot_pair(a:int,b:int)->bool {
  return (b==61 and (a==43 or a==45 or a==42 or a==47 or a==37 or a==60 or a==62 or a==61 or a==33)) or (a==45 and b==62) or (a==61 and b==62) or (a==38 and b==38) or (a==124 and b==124)
 }
-func boot_lex(source:string)->ints {
- n=len(source);assert n<=4096,"Bootstrap source limit"
- out=ints(n*3);count=0;i=0
+// Bounded windows avoid rescanning the complete NUL-terminated source for
+// every checked byte access. A token crossing a window uses the original text.
+func self_chunks(source:string)->string_list {
+ chunks=string_list()
+ size=len(source)
+ for i in range((size+1023)/1024) {
+  start=i*1024
+  chunks.add(slice(source,start,min(start+1024,size)))
+ }
+ return chunks
+}
+
+func self_char(chunks:string_list,offset:int)->int {
+ return byte_at(chunks[offset/1024],offset%1024)
+}
+
+func self_source_slice(source:string,chunks:string_list,start:int,end:int)->string {
+ if start/1024==(end-1)/1024 {
+  return slice(chunks[start/1024],start%1024,start%1024+end-start)
+ }
+ return slice(source,start,end)
+}
+
+func self_error_at(source:string,path:string,offset:int,message:string)->int {
+ line=1;column=1
+ chunks=self_chunks(source)
+ for i in range(offset) {
+  if self_char(chunks,i)==10 {line+=1;column=1}
+  else {column+=1}
+ }
+ show path+":"+text(line)+":"+text(column)+": "+message
+ throw 101
+ return 0
+}
+func boot_lex(source:string,path="<source>")->list {
+ return boot_tokens(source,self_chunks(source),path)
+}
+
+func boot_tokens(source:string,chunks:string_list,path:string)->list {
+ n=len(source)
+ if n>1048576 {self_error_at(source,path,0,"Source exceeds 1 MiB")}
+ out=list(64);i=0
  while i<n {
-  b=byte_at(source,i)
+  b=self_char(chunks,i)
   start=i;kind=0
   if b==32 or b==9 or b==13 {i+=1}
-  else if b==35 or (b==47 and i+1<n and byte_at(source,i+1)==47) {
-   while i<n and byte_at(source,i)!=10 {i+=1}
+  else if b==35 or (b==47 and i+1<n and self_char(chunks,i+1)==47) {
+   while i<n and self_char(chunks,i)!=10 {i+=1}
   } else if b==10 {kind=5;i+=1}
   else if boot_identifier(b) {
    kind=1;i+=1
-   while i<n and (boot_identifier(byte_at(source,i)) or validate.digit(byte_at(source,i))) {i+=1}
+   while i<n and (boot_identifier(self_char(chunks,i)) or validate.digit(self_char(chunks,i))) {i+=1}
   } else if validate.digit(b) {
    kind=2;i+=1
-   while i<n and validate.digit(byte_at(source,i)) {i+=1}
-   if i+1<n and byte_at(source,i)==46 and validate.digit(byte_at(source,i+1)) {
-    i+=1;while i<n and validate.digit(byte_at(source,i)) {i+=1}
+   while i<n and validate.digit(self_char(chunks,i)) {i+=1}
+   if i+1<n and self_char(chunks,i)==46 and validate.digit(self_char(chunks,i+1)) {
+    i+=1;while i<n and validate.digit(self_char(chunks,i)) {i+=1}
    }
   } else if b==34 {
    kind=3;i+=1;closed=false
    while i<n and not closed {
-    c=byte_at(source,i)
-    if c==92 {i+=2;assert i<=n,"Unterminated escape"}
+    c=self_char(chunks,i)
+    if c==92 {i+=2;if i>n {self_error_at(source,path,start,"Unterminated escape")}}
     else if c==34 {i+=1;closed=true}
-    else {assert c!=10 and c!=13,"Newline in string";i+=1}
+    else {if c==10 or c==13 {self_error_at(source,path,i,"Newline in string")};i+=1}
    }
-   assert closed,"Unterminated string"
+   if not closed {self_error_at(source,path,start,"Unterminated string")}
   } else {
-   assert boot_op(b),"Unknown bootstrap character"
+   if not boot_op(b) {self_error_at(source,path,start,"Unexpected source character")}
    kind=4;i+=1
-   if i<n and boot_pair(b,byte_at(source,i)) {i+=1}
+   if i<n and boot_pair(b,self_char(chunks,i)) {i+=1}
   }
-  if kind!=0 {out[count]=kind;out[count+1]=start;out[count+2]=i;count+=3}
+  if kind!=0 {
+   if i-start>65535 {self_error_at(source,path,start,"Token exceeds 65,535 bytes")}
+   out.add(kind);out.add(start);out.add(i)
+  }
  }
- return collections.part(out,0,count)
+ return out
 }

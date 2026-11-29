@@ -1,0 +1,334 @@
+import "frontend.tri"
+
+struct SelfAnalysis {
+    unit:SelfProgram
+    locals:SelfSymbols
+    declared:int
+    protected:list
+    result:int=0
+    depth:int=0
+    function_body:bool=false
+}
+
+func self_type_name(kind:int)->string {
+    if kind==1 {return "int"}
+    if kind==2 {return "bool"}
+    if kind==3 {return "string"}
+    if kind==5 {return "float"}
+    if kind==6 {return "fixed array"}
+    return "void"
+}
+
+func self_require(p:SelfParser,token:int,found:int,want:int)->int {
+    if found!=want {self_error(p,token,"Expected "+self_type_name(want)+", found "+self_type_name(found))}
+    return want
+}
+
+func self_slot(context:SelfAnalysis,token:int,kind:int)->int {
+    if context.locals.frame>=480 {
+        self_error(context.unit.parser,token,"Function uses more than 480 simultaneous slots")
+    }
+    return self_allocate_slot(context.locals)*8+kind
+}
+
+func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int)->int {
+    unit=context.unit
+    p=unit.parser
+    name=self_word_at(p,ast_field(tree,id,1))
+    if name=="float" {
+        link=ast_field(tree,id,2)
+        if link==0 or ast_field(tree,link,2)!=0 {self_error(p,token,"float needs one argument")}
+        child=ast_field(tree,link,1)
+        self_require(p,token,self_check_expr(context,child,depth+1),1)
+        ast_set(tree,id,0,27)
+        ast_set(tree,id,1,child)
+        return 5
+    }
+    if name=="len" {
+        link=ast_field(tree,id,2)
+        if link==0 or ast_field(tree,link,2)!=0 {self_error(p,token,"len needs one argument")}
+        child=ast_field(tree,link,1)
+        if ast_field(tree,child,0)==2 {
+            key=self_word_at(p,ast_field(tree,child,1))
+            slot=self_value(context.locals,key)
+            if abs(slot)%8==6 {
+                ast_set(tree,id,0,24)
+                ast_set(tree,id,1,slot)
+                return 1
+            }
+        }
+        self_require(p,token,self_check_expr(context,child,depth+1),3)
+        ast_set(tree,id,0,25)
+        ast_set(tree,id,1,child)
+        return 1
+    }
+    if self_value(context.locals,name)!=0 {self_error(p,token,"Variable "+name+" is not callable")}
+    target=self_value(unit.project.names,name)
+    if target==0 {return self_error(p,token,"Unknown function "+name)}
+    fn=self_fn(unit,target)
+    if fn.result==0 {
+        if fn.state==1 {self_error(p,token,"Recursive function "+name+" needs an explicit result type")}
+        self_analyze_function(self_module(unit,fn.module),fn,context.depth+1)
+    }
+    args=fn.types
+    link=ast_field(tree,id,2)
+    i=0
+    while link!=0 and i<len(args) {
+        value=ast_field(tree,link,1)
+        typ=self_check_expr(context,value,depth+1)
+        self_require(p,ast_field(tree,link,3),typ,args[i])
+        i+=1
+        link=ast_field(tree,link,2)
+    }
+    if link!=0 or i!=len(args) {self_error(p,token,"Wrong number of arguments for "+name)}
+    ast_set(tree,id,1,target)
+    return fn.result
+}
+
+func self_check_expr(context:SelfAnalysis,id:int,depth:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    token=ast_field(tree,id,3)
+    if depth>1024 {self_error(p,token,"Expression tree exceeds 1,024 nested operations")}
+    kind=ast_field(tree,id,0)
+    left=ast_field(tree,id,1)
+    right=ast_field(tree,id,2)
+    typ=1
+    if kind==2 {
+        name=self_word_at(p,left)
+        slot=self_value(context.locals,name)
+        if slot==0 {self_error(p,token,"Unknown variable "+name)}
+        typ=abs(slot)%8
+        if typ==6 {self_error(p,token,"Use an index or len() with a local fixed array")}
+        ast_set(tree,id,1,slot)
+    } else if kind==3 or kind==18 {
+        typ=self_check_expr(context,left,depth+1)
+        if kind==18 {self_require(p,token,typ,2)}
+        else if typ!=1 and typ!=5 {self_error(p,token,"Negation requires an int or float")}
+    } else if kind==9 {
+        typ=self_call_type(context,tree,id,token,depth)
+    } else if kind==11 {
+        typ=2
+    } else if kind==21 {
+        self_text_literal(p,token)
+        typ=3
+    } else if kind==26 {
+        typ=5
+    } else if kind==22 {
+        name=self_word_at(p,left)
+        slot=self_value(context.locals,name)
+        if abs(slot)%8!=6 {self_error(p,token,"Expected a local fixed array named "+name)}
+        self_require(p,token,self_check_expr(context,right,depth+1),1)
+        ast_set(tree,id,1,slot)
+    } else if kind==23 {
+        self_error(p,token,"A fixed array literal must initialize a local variable")
+    } else if kind>=4 and kind<=8 {
+        typ=self_check_expr(context,left,depth+1)
+        if typ!=1 and (typ!=5 or kind==8) {self_error(p,token,"Unsupported arithmetic operands")}
+        self_require(p,token,self_check_expr(context,right,depth+1),typ)
+    } else if kind>=12 and kind<=20 {
+        lt=self_check_expr(context,left,depth+1)
+        rt=self_check_expr(context,right,depth+1)
+        if kind<=13 {
+            self_require(p,token,rt,lt)
+            if lt==4 {self_error(p,token,"Cannot compare void results")}
+        } else if kind<=17 {
+            if lt!=1 and lt!=5 {self_error(p,token,"Ordering requires int or float operands")}
+            self_require(p,token,rt,lt)
+        } else {
+            self_require(p,token,lt,2)
+            self_require(p,token,rt,2)
+        }
+        typ=2
+    }
+    ast_set(tree,id,4,typ)
+    return typ
+}
+
+func self_check_assignment(context:SelfAnalysis,row:SelfStatement)->int {
+    p=context.unit.parser
+    table=context.locals
+    tree=context.unit.expressions
+    if ast_field(tree,row.value,0)==23 {
+        if row.declared!=0 or self_value(table,row.name)!=0 {
+            self_error(p,row.token,"A fixed array needs a new variable without a type annotation")
+        }
+        link=ast_field(tree,row.value,1)
+        count=0
+        while link!=0 {
+            self_require(p,row.token,self_check_expr(context,ast_field(tree,link,1),0),1)
+            count+=1
+            link=ast_field(tree,link,2)
+        }
+        if table.frame+count+1>480 {self_error(p,row.token,"Fixed array exceeds available frame slots")}
+        for i in range(count) {self_allocate_slot(table)}
+        slot=self_slot(context,row.token,6)
+        if row.kind==3 {slot=-slot}
+        row.slot=slot
+        row.limit_slot=count
+        self_bind(table,row.name,slot)
+        return 0
+    }
+    typ=self_check_expr(context,row.value,0)
+    if typ==4 {self_error(p,row.token,"Cannot assign a void result")}
+    if row.declared!=0 {self_require(p,row.token,typ,row.declared)}
+    slot=self_value(table,row.name)
+    if row.kind!=1 {
+        if slot!=0 {self_error(p,row.token,"Duplicate or shadowed variable "+row.name)}
+        slot=0
+    }
+    if slot==0 {
+        slot=self_slot(context,row.token,typ)
+        if row.kind==3 {slot=-slot}
+        self_bind(table,row.name,slot)
+    } else {
+        if slot<0 {self_error(p,row.token,"Cannot assign to immutable "+row.name)}
+        self_require(p,row.token,typ,slot%8)
+    }
+    row.slot=slot
+    return 0
+}
+
+func self_check_condition(context:SelfAnalysis,row:SelfStatement)->int {
+    return self_require(context.unit.parser,row.token,self_check_expr(context,row.value,0),2)
+}
+
+func self_check_block(context:SelfAnalysis,head:int,loops:int)->bool {
+    self_enter_scope(context.locals)
+    returns=self_check_statements(context,head,loops)
+    self_exit_scope(context.locals)
+    return returns
+}
+
+func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
+    unit=context.unit
+    p=unit.parser
+    returns=false
+    id=head
+    while id!=0 {
+        row=self_stmt(unit,id)
+        kind=row.kind
+        if kind<=3 {
+            self_check_assignment(context,row)
+        } else if kind==4 {
+            tree=unit.expressions
+            link=row.value
+            while link!=0 {
+                typ=self_check_expr(context,ast_field(tree,link,1),0)
+                if typ==4 {self_error(p,ast_field(tree,link,3),"Cannot show a void result")}
+                link=ast_field(tree,link,2)
+            }
+        } else if kind==11 {self_check_expr(context,row.value,0)
+        } else if kind==5 {
+            if len(context.protected)!=0 {self_error(p,row.token,"Return is not allowed inside try/catch/finally")}
+            if not context.function_body {self_error(p,row.token,"Return is outside a function")}
+            typ=self_check_expr(context,row.value,0)
+            if typ==4 {self_error(p,row.token,"Expected a value to return")}
+            known=max(context.declared,context.result)
+            if known!=0 {self_require(p,row.token,typ,known)}
+            context.result=typ
+            returns=true
+        } else if kind==6 or kind==7 {
+            self_check_condition(context,row)
+            if kind==6 {
+                yes=self_check_block(context,row.body,loops)
+                no=self_check_block(context,row.otherwise,loops)
+                returns=returns or (yes and no)
+            } else {self_check_block(context,row.body,loops+1)}
+        } else if kind==8 {
+            self_require(p,row.token,self_check_expr(context,row.value,0),1)
+            self_require(p,row.token,self_check_expr(context,row.bound,0),1)
+            self_enter_scope(context.locals)
+            row.slot=self_slot(context,row.token,1)
+            row.limit_slot=self_slot(context,row.token,1)
+            if row.name!="" {
+                if self_value(context.locals,row.name)!=0 {self_error(p,row.token,"Duplicate range variable "+row.name)}
+                self_bind(context.locals,row.name,-row.slot)
+            }
+            self_check_statements(context,row.body,loops+1)
+            self_exit_scope(context.locals)
+        } else if kind==9 or kind==10 {
+            if loops==0 {self_error(p,row.token,"Loop control is outside a loop")}
+            protected=context.protected
+            if len(protected)!=0 and loops<=protected[len(protected)-1] {
+                self_error(p,row.token,"Loop control cannot leave a try/catch/finally block")
+            }
+        } else if kind==12 {
+            self_check_condition(context,row)
+        } else if kind==13 {
+            slot=self_value(context.locals,row.name)
+            if slot<=0 or slot%8!=6 {self_error(p,row.token,"Expected a mutable fixed array named "+row.name)}
+            self_require(p,row.token,self_check_expr(context,row.index,0),1)
+            self_require(p,row.token,self_check_expr(context,row.value,0),1)
+            row.slot=slot
+        } else if kind==14 {
+            if self_value(context.locals,row.name)!=0 {self_error(p,row.token,"Duplicate catch variable "+row.name)}
+            protected=context.protected
+            protected.add(loops)
+            self_enter_scope(context.locals)
+            if row.final!=0 {row.limit_slot=self_slot(context,row.token,1)}
+            self_check_block(context,row.body,loops)
+            self_enter_scope(context.locals)
+            row.slot=self_slot(context,row.token,1)
+            self_bind(context.locals,row.name,-row.slot)
+            self_check_statements(context,row.otherwise,loops)
+            self_exit_scope(context.locals)
+            self_check_block(context,row.final,loops)
+            self_exit_scope(context.locals)
+            protected.remove_at(len(protected)-1)
+        } else if kind==15 {
+            self_require(p,row.token,self_check_expr(context,row.value,0),1)
+        }
+        id=row.next
+    }
+    return returns
+}
+
+func self_tail_returns(unit:SelfProgram,id:int)->int {
+    if id==0 {return 0}
+    row=self_stmt(unit,id)
+    while row.next!=0 {row=self_stmt(unit,row.next)}
+    if row.kind==11 {row.kind=5}
+    if row.kind==6 and row.body!=0 and row.otherwise!=0 {
+        self_tail_returns(unit,row.body)
+        self_tail_returns(unit,row.otherwise)
+    }
+    return 0
+}
+
+func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int)->int {
+    if fn.state==2 {return 0}
+    if depth>128 {self_error(unit.parser,fn.token,"Result type inference exceeds 128 dependent functions")}
+    fn.state=1
+    context=SelfAnalysis(unit,self_symbols(),fn.result,list(),0,depth,true)
+    params=fn.params
+    kinds=fn.types
+    for i in range(len(params)) {self_bind(context.locals,params[i],self_slot(context,fn.token,kinds[i]))}
+    if fn.result==0 {self_tail_returns(unit,fn.body)}
+    always_returns=self_check_statements(context,fn.body,0)
+    if (context.result!=0 or fn.result!=0) and not always_returns {
+        self_error(unit.parser,fn.token,"Function "+fn.name+" may finish without returning a value")
+    }
+    if fn.result==0 {
+        fn.result=context.result
+        if fn.result==0 {fn.result=4}
+    }
+    fn.frame=context.locals.high_water
+    fn.state=2
+    return 0
+}
+
+func self_check(unit:SelfProgram)->int {
+    imports=unit.imports
+    if len(imports)!=0 and unit.project.root=="" {
+        first=imports[0]
+        self_error(unit.parser,first.token,"Use the native file driver to resolve local imports")
+    }
+    rows=unit.project.functions
+    for i in range(len(rows)) {fn=rows[i];self_analyze_function(self_module(unit,fn.module),fn,0)}
+    context=SelfAnalysis(unit,self_symbols(),0,list())
+    self_check_statements(context,unit.main,0)
+    unit.frame=context.locals.high_water
+    return 0
+}

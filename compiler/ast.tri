@@ -1,120 +1,125 @@
-import "parser.tri"
-import tripol.validate
-// Typed expression AST. Row 0 holds the node count. Each subsequent
-// node is [kind, left/payload, right/payload]. Node 0 is the null link.
-// 1 literal, 2 variable token offset, 3 negate, 4..8 checked arithmetic,
-// 9 call, 10 argument, 11 bool literal, 12..17 comparisons,
-// 18 not, 19 and, 20 or.
-func ast_create(tokens:ints)->ints {
- return ints(1+3*min(1024,max(1,len(tokens)/3)))
-}
-func ast_node(tree:ints,kind:int,left:int,right:int)->int {
- id=tree[0]+1;assert id<=(len(tree)-1)/3,"Expression AST limit"
- pos=1+(id-1)*3
- tree[pos]=kind;tree[pos+1]=left;tree[pos+2]=right;tree[0]=id
- return id
-}
-func ast_field(tree:ints,id:int,field:int)->int {
- assert id>0 and id<=tree[0] and field>=0 and field<3,"Invalid AST node"
- return tree[1+(id-1)*3+field]
-}
-func ast_link(tree:ints,id:int,next:int)->int {
- assert ast_field(tree,id,0)==10 and ast_field(tree,next,0)==10,"Invalid argument chain"
- tree[1+(id-1)*3+2]=next;return 0
-}
-func ast_factor(src:string,tok:ints,c:ints,tree:ints,depth:int)->int {
- assert depth<=64 and c[0]<len(tok),"Expected operand"
- pos=c[0];word=boot_peek(src,tok,c);c[0]+=3
- if word=="(" {
-  id=ast_expr(src,tok,c,tree,depth+1)
-  assert boot_peek(src,tok,c)==")","Expected )";c[0]+=3;return id
- }
- if word=="+" {return ast_factor(src,tok,c,tree,depth+1)}
- if word=="-" {
-  id=ast_factor(src,tok,c,tree,depth+1)
-  return ast_node(tree,3,id,0)
- }
- if word=="true" {return ast_node(tree,11,1,0)}
- if word=="false" {return ast_node(tree,11,0,0)}
- if tok[pos]==2 {
-  assert validate.integer(word),"Expected integer"
-  return ast_node(tree,1,parse_int(word),0)
- }
- assert tok[pos]==1 and len(word)<=32,"Expected variable or function"
- if boot_peek(src,tok,c)!="(" {return ast_node(tree,2,pos,0)}
- c[0]+=3;head=0;tail=0;n=0
- if boot_peek(src,tok,c)!=")" {
-  more=true
-  while more {
-   assert n<8,"Argument limit"
-   val=ast_expr(src,tok,c,tree,depth+1)
-   link=ast_node(tree,10,val,0)
-   if head==0 {head=link} else {ast_link(tree,tail,link)}
-   tail=link;n+=1
-   more=boot_peek(src,tok,c)==","
-   if more {c[0]+=3}
-  }
- }
- assert boot_peek(src,tok,c)==")","Expected )";c[0]+=3
- return ast_node(tree,9,pos,head)
-}
-func ast_term(src:string,tok:ints,c:ints,tree:ints,depth:int)->int {
- left=ast_factor(src,tok,c,tree,depth)
- word=boot_peek(src,tok,c)
- while word=="*" or word=="/" or word=="%" {
-  c[0]+=3;right=ast_factor(src,tok,c,tree,depth);kind=6
-  if word=="/" {kind=7}
-  if word=="%" {kind=8}
-  left=ast_node(tree,kind,left,right);word=boot_peek(src,tok,c)
- }
- return left
-}
-func ast_add(src:string,tok:ints,c:ints,tree:ints,depth:int)->int {
- left=ast_term(src,tok,c,tree,depth)
- word=boot_peek(src,tok,c)
- while word=="+" or word=="-" {
-  c[0]+=3;right=ast_term(src,tok,c,tree,depth);kind=4
-  if word=="-" {kind=5}
-  left=ast_node(tree,kind,left,right);word=boot_peek(src,tok,c)
- }
- return left
+import "syntax.tri"
+
+// Node IDs are one-based. A zero link indicates an absent expression.
+// Rows store opcode, operands, source token and the bound type.
+func ast_create()->list {return list(128)}
+
+func ast_node(tree:list,kind:int,left:int,right:int,token:int)->int {
+    id=len(tree)/5+1
+    tree.add(kind)
+    tree.add(left)
+    tree.add(right)
+    tree.add(token)
+    tree.add(0)
+    return id
 }
 
-// Comparison binds more tightly than not/and/or; arithmetic is tighter.
-func ast_compare(src:string,tok:ints,c:ints,tree:ints,depth:int)->int {
- left=ast_add(src,tok,c,tree,depth);word=boot_peek(src,tok,c);kind=0
- if word=="==" {kind=12}
- if word=="!=" {kind=13}
- if word=="<" {kind=14}
- if word=="<=" {kind=15}
- if word==">" {kind=16}
- if word==">=" {kind=17}
- if kind==0 {return left}
- c[0]+=3;right=ast_add(src,tok,c,tree,depth)
- return ast_node(tree,kind,left,right)
+func ast_field(tree:list,id:int,field:int)->int {
+    return tree[(id-1)*5+field]
 }
-func ast_not(src:string,tok:ints,c:ints,tree:ints,depth:int)->int {
- assert depth<=64,"Boolean nesting limit"
- word=boot_peek(src,tok,c)
- if word=="not" or word=="!" {
-  c[0]+=3;child=ast_not(src,tok,c,tree,depth+1)
-  return ast_node(tree,18,child,0)
- }
- return ast_compare(src,tok,c,tree,depth)
+
+func ast_set(tree:list,id:int,field:int,value:int)->int {
+    tree[(id-1)*5+field]=value
+    return value
 }
-func ast_and(src:string,tok:ints,c:ints,tree:ints,depth:int)->int {
- left=ast_not(src,tok,c,tree,depth)
- while boot_peek(src,tok,c)=="and" or boot_peek(src,tok,c)=="&&" {
-  c[0]+=3;right=ast_not(src,tok,c,tree,depth)
-  left=ast_node(tree,19,left,right)
- }
- return left
+
+func ast_operator(word:string)->int {
+    if word=="+" {return 4}
+    if word=="-" {return 5}
+    if word=="*" {return 6}
+    if word=="/" {return 7}
+    if word=="%" {return 8}
+    if word=="==" {return 12}
+    if word=="!=" {return 13}
+    if word=="<" {return 14}
+    if word=="<=" {return 15}
+    if word==">" {return 16}
+    if word==">=" {return 17}
+    if word=="and" or word=="&&" {return 19}
+    if word=="or" or word=="||" {return 20}
+    return 0
 }
-func ast_expr(src:string,tok:ints,c:ints,tree:ints,depth:int)->int {
- left=ast_and(src,tok,c,tree,depth)
- while boot_peek(src,tok,c)=="or" or boot_peek(src,tok,c)=="||" {
-  c[0]+=3;right=ast_and(src,tok,c,tree,depth)
-  left=ast_node(tree,20,left,right)
- }
- return left
+
+func ast_precedence(kind:int)->int {
+    if kind==0 {return 0}
+    if kind==20 {return 1}
+    if kind==19 {return 2}
+    if kind<=5 {return 5}
+    if kind<=8 {return 6}
+    if kind<=13 {return 3}
+    return 4
+}
+
+func ast_arguments(p:SelfParser,tree:list,depth:int,closing=")")->int {
+    head=0
+    tail=0
+    count=0
+    if self_take(p,closing) {return 0}
+    while true {
+        token=p.cursor
+        if count>=256 {self_error(p,token,"Call exceeds 256 arguments")}
+        value=ast_expr(p,tree,1,depth)
+        item=ast_node(tree,10,value,0,token)
+        if head==0 {head=item} else {ast_set(tree,tail,2,item)}
+        tail=item
+        count+=1
+        if self_take(p,closing) {return head}
+        self_expect(p,",")
+    }
+    return head
+}
+
+func ast_factor(p:SelfParser,tree:list,depth:int)->int {
+    token=p.cursor
+    kind=self_kind(p)
+    word=self_word(p)
+    p.cursor+=1
+    if word=="(" {
+        value=ast_expr(p,tree,1,depth+1)
+        self_expect(p,")")
+        return value
+    }
+    if word=="-" {
+        value=ast_expr(p,tree,7,depth+1)
+        return ast_node(tree,3,value,0,token)
+    }
+    if word=="+" {return ast_expr(p,tree,7,depth+1)}
+    if word=="not" or word=="!" {
+        precedence=7
+        if word=="not" {precedence=3}
+        value=ast_expr(p,tree,precedence,depth+1)
+        return ast_node(tree,18,value,0,token)
+    }
+    if word=="true" {return ast_node(tree,11,1,0,token)}
+    if word=="false" {return ast_node(tree,11,0,0,token)}
+    if kind==2 {
+        if find_bytes(word,".")>=0 {return ast_node(tree,26,self_decimal(p,token,word),0,token)}
+        return ast_node(tree,1,self_unsigned(p,token,word),0,token)
+    }
+    if kind==3 {return ast_node(tree,21,0,0,token)}
+    if word=="[" {return ast_node(tree,23,ast_arguments(p,tree,depth+1,"]"),0,token)}
+    if kind!=1 {return self_error(p,token,"Expected an expression")}
+    if self_take(p,"(") {return ast_node(tree,9,token,ast_arguments(p,tree,depth+1),token)}
+    if self_take(p,"[") {
+        index=ast_expr(p,tree,1,depth+1)
+        self_expect(p,"]")
+        return ast_node(tree,22,token,index,token)
+    }
+    return ast_node(tree,2,token,0,token)
+}
+
+func ast_expr(p:SelfParser,tree:list,minimum:int,depth:int)->int {
+    if depth>256 {self_error(p,p.cursor,"Expression nesting exceeds 256 levels")}
+    left=ast_factor(p,tree,depth)
+    kind=ast_operator(self_word(p))
+    precedence=ast_precedence(kind)
+    while precedence>=minimum {
+        token=p.cursor
+        p.cursor+=1
+        right=ast_expr(p,tree,precedence+1,depth+1)
+        left=ast_node(tree,kind,left,right,token)
+        kind=ast_operator(self_word(p))
+        precedence=ast_precedence(kind)
+    }
+    return left
 }

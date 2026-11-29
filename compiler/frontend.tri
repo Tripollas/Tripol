@@ -1,0 +1,300 @@
+import "ast.tri"
+import "symbols.tri"
+
+// Statement kinds are assignment, let, const, show, return, if, while, range,
+// break, continue, expression and assert. The semantic pass assigns slots.
+struct SelfStatement {
+    kind:int
+    token:int
+    name:string=""
+    value:int=0
+    bound:int=0
+    declared:int=0
+    body:int=0
+    otherwise:int=0
+    final:int=0
+    next:int=0
+    slot:int=0
+    limit_slot:int=0
+    index:int=0
+    operation:int=0
+}
+
+struct SelfFunction {
+    token:int
+    name:string
+    params:string_list
+    types:list
+    result:int
+    body:int
+    module:int
+    frame:int=0
+    state:int=0
+}
+
+struct SelfImport {
+    token:int
+    relative:string
+}
+
+struct SelfProject {
+    modules:list[SelfProgram]
+    functions:list[SelfFunction]
+    names:SelfSymbols
+    visits:SelfSymbols
+    root:string=""
+    total:int=0
+}
+
+struct SelfProgram {
+    parser:SelfParser
+    expressions:list
+    statements:list[SelfStatement]
+    imports:list[SelfImport]
+    project:SelfProject
+    module:int
+    main:int=0
+    frame:int=0
+}
+
+func self_stmt(unit:SelfProgram,id:int)->SelfStatement {
+    rows=unit.statements
+    return rows[id-1]
+}
+
+func self_fn(unit:SelfProgram,id:int)->SelfFunction {
+    rows=unit.project.functions
+    return rows[id-1]
+}
+
+func self_module(unit:SelfProgram,id:int)->SelfProgram {
+    modules=unit.project.modules
+    return modules[id-1]
+}
+
+func self_project()->SelfProject {
+    let modules:list[SelfProgram]=list()
+    let functions:list[SelfFunction]=list()
+    return SelfProject(modules,functions,self_symbols(),self_symbols())
+}
+
+func self_assignment(word:string)->int {
+    if word=="=" {return 1}
+    if word=="+=" {return 4}
+    if word=="-=" {return 5}
+    if word=="*=" {return 6}
+    if word=="/=" {return 7}
+    if word=="%=" {return 8}
+    return 0
+}
+
+func self_statement(unit:SelfProgram,depth:int)->int {
+    p=unit.parser
+    if depth>128 {self_error(p,p.cursor,"Statement nesting exceeds 128 levels")}
+    tree=unit.expressions
+    token=p.cursor
+    word=self_word(p)
+    row=SelfStatement(11,token)
+    if word=="if" or word=="while" {
+        row.kind=6
+        if word=="while" {row.kind=7}
+        p.cursor+=1
+        row.value=ast_expr(p,tree,1,0)
+        row.body=self_block(unit,depth+1)
+        if word=="if" {
+            self_skip(p)
+            if self_take(p,"else") {
+                self_skip(p)
+                if self_word(p)=="if" {row.otherwise=self_statement(unit,depth+1)}
+                else {row.otherwise=self_block(unit,depth+1)}
+            }
+        }
+    } else if word=="repeat" or word=="for" {
+        row.kind=8
+        p.cursor+=1
+        row.value=ast_node(tree,1,0,0,token)
+        if word=="for" {
+            row.name=self_word_at(p,self_identifier(p))
+            self_expect(p,"in")
+            self_expect(p,"range")
+            self_expect(p,"(")
+        }
+        row.bound=ast_expr(p,tree,1,0)
+        if word=="for" {
+            if self_take(p,",") {
+                row.value=row.bound
+                row.bound=ast_expr(p,tree,1,0)
+            }
+            self_expect(p,")")
+        }
+        row.body=self_block(unit,depth+1)
+    } else if word=="try" {
+        row.kind=14
+        p.cursor+=1
+        row.body=self_block(unit,depth+1)
+        self_skip(p)
+        self_expect(p,"catch")
+        row.name=self_word_at(p,self_identifier(p))
+        row.otherwise=self_block(unit,depth+1)
+        self_skip(p)
+        if self_take(p,"finally") {row.final=self_block(unit,depth+1)}
+    } else if word=="show" or word=="return" or word=="assert" or word=="throw" {
+        if word=="show" {row.kind=4}
+        if word=="return" {row.kind=5}
+        if word=="assert" {row.kind=12}
+        if word=="throw" {row.kind=15}
+        p.cursor+=1
+        row.value=ast_expr(p,tree,1,0)
+        if word=="show" {
+            item=ast_node(tree,10,row.value,0,token)
+            row.value=item
+            tail=item
+            while self_take(p,",") {
+                position=p.cursor
+                value=ast_expr(p,tree,1,0)
+                item=ast_node(tree,10,value,0,position)
+                ast_set(tree,tail,2,item)
+                tail=item
+            }
+        }
+        if word=="assert" and self_take(p,",") {
+            if self_kind(p)!=3 {self_error(p,p.cursor,"Expected a string literal for the assertion message")}
+            row.name=self_text_literal(p,p.cursor)
+            p.cursor+=1
+        }
+        self_end(p)
+    } else if word=="break" or word=="continue" {
+        row.kind=9
+        if word=="continue" {row.kind=10}
+        p.cursor+=1
+        self_end(p)
+    } else if word=="let" or word=="const" {
+        row.kind=2
+        if word=="const" {row.kind=3}
+        p.cursor+=1
+        row.name=self_word_at(p,self_identifier(p))
+        if self_take(p,":") {row.declared=self_type(p)}
+        self_expect(p,"=")
+        row.value=ast_expr(p,tree,1,0)
+        self_end(p)
+    } else if self_kind(p)==1 and self_assignment(self_word_at(p,token+1))!=0 {
+        row.kind=1
+        row.name=self_word_at(p,self_identifier(p))
+        operation=self_assignment(self_word(p))
+        p.cursor+=1
+        row.value=ast_expr(p,tree,1,0)
+        if operation!=1 {
+            left=ast_node(tree,2,token,0,token)
+            row.value=ast_node(tree,operation,left,row.value,token+1)
+        }
+        self_end(p)
+    } else {
+        row.value=ast_expr(p,tree,1,0)
+        operation=self_assignment(self_word(p))
+        if operation!=0 and ast_field(tree,row.value,0)==22 {
+            row.kind=13
+            row.name=self_word_at(p,ast_field(tree,row.value,1))
+            row.index=ast_field(tree,row.value,2)
+            row.operation=operation
+            p.cursor+=1
+            row.value=ast_expr(p,tree,1,0)
+        }
+        self_end(p)
+    }
+    rows=unit.statements
+    rows.add(row)
+    return len(rows)
+}
+
+func self_block(unit:SelfProgram,depth:int)->int {
+    self_expect(unit.parser,"{")
+    head=self_statements(unit,depth)
+    self_expect(unit.parser,"}")
+    return head
+}
+
+func self_statements(unit:SelfProgram,depth:int)->int {
+    p=unit.parser
+    if depth>128 {self_error(p,p.cursor,"Statement nesting exceeds 128 levels")}
+    head=0
+    tail=0
+    self_skip(p)
+    while self_word(p)!="" and self_word(p)!="}" and self_word(p)!="func" and self_word(p)!="import" {
+        id=self_statement(unit,depth)
+        if head==0 {head=id} else {previous=self_stmt(unit,tail);previous.next=id}
+        tail=id
+        self_skip(p)
+    }
+    return head
+}
+
+func self_function(unit:SelfProgram)->int {
+    p=unit.parser
+    token=p.cursor
+    self_expect(p,"func")
+    name=self_word_at(p,self_identifier(p))
+    if self_value(unit.project.names,name)!=0 {self_error(p,token,"Duplicate function "+name)}
+    params=string_list()
+    kinds=list()
+    self_expect(p,"(")
+    if not self_take(p,")") {
+        while true {
+            at=p.cursor
+            param=self_word_at(p,self_identifier(p))
+            if params.contains(param) {self_error(p,at,"Duplicate parameter "+param)}
+            if len(params)>=256 {self_error(p,at,"Function exceeds 256 parameters")}
+            self_expect(p,":")
+            params.add(param)
+            kinds.add(self_type(p))
+            if self_take(p,")") {break}
+            self_expect(p,",")
+        }
+    }
+    result=0
+    if self_take(p,"->") {result=self_type(p)}
+    body=self_block(unit,1)
+    functions=unit.project.functions
+    functions.add(SelfFunction(token,name,params,kinds,result,body,unit.module))
+    self_set(unit.project.names,name,len(functions))
+    return 0
+}
+
+func self_parse(source:string,path:string)->SelfProgram {
+    return self_parse_unit(source,path,self_project())
+}
+
+func self_parse_unit(source:string,path:string,project:SelfProject)->SelfProgram {
+    p=self_parser(source,path)
+    let statements:list[SelfStatement]=list()
+    let imports:list[SelfImport]=list()
+    modules=project.modules
+    unit=SelfProgram(p,ast_create(),statements,imports,project,len(modules)+1)
+    modules.add(unit)
+    tail=0
+    header=true
+    self_skip(p)
+    while self_word(p)!="" {
+        word=self_word(p)
+        if word=="func" {
+            header=false
+            self_function(unit)
+        } else if word=="import" {
+            if not header {self_error(p,p.cursor,"Imports must appear before statements and functions")}
+            p.cursor+=1
+            if self_kind(p)!=3 {self_error(p,p.cursor,"self currently supports quoted local imports")}
+            relative=self_text_literal(p,p.cursor)
+            imports.add(SelfImport(p.cursor,relative))
+            p.cursor+=1
+            self_end(p)
+        } else {
+            header=false
+            part=self_statements(unit,0)
+            if part==0 {self_error(p,p.cursor,"Unexpected closing brace")}
+            if tail==0 {unit.main=part} else {previous=self_stmt(unit,tail);previous.next=part}
+            tail=part
+            while self_stmt(unit,tail).next!=0 {tail=self_stmt(unit,tail).next}
+        }
+        self_skip(p)
+    }
+    return unit
+}

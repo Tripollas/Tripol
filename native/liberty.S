@@ -382,27 +382,35 @@
 1: .ascii "TRIPOL runtime error: float outside printable range\n"
 2:
 .section .text.file_read,"ax"
+ mov ecx,65536
+ jmp file_read_limit
+.section .text.source_read,"ax"
+ mov ecx,1048577
+ jmp file_read_limit
+.section .text.file_read_limit,"ax"
  push rbp
  mov rbp,rsp
  sub rsp,32
+ mov [rbp-32],rcx
  xor edx,edx
  call file_open
  mov [rbp-8],rax
- mov eax,65536
+ mov rax,[rbp-32]
  call alloc
  mov [rbp-16],rax
  mov qword ptr [rbp-24],0
 1: mov rax,[rbp-8]
  mov rsi,[rbp-16]
  add rsi,[rbp-24]
- mov edx,65536
+ mov rdx,[rbp-32]
  sub rdx,[rbp-24]
  call file_chunk_read
  test rax,rax
  js file_error
  jz 2f
  add [rbp-24],rax
- cmp qword ptr [rbp-24],65536
+ mov rcx,[rbp-24]
+ cmp rcx,[rbp-32]
  jae file_error
  jmp 1b
 2: mov rax,[rbp-8]
@@ -419,7 +427,8 @@
  inc rdx
  jmp 3b
 4: # Return unused arena space; no allocation happened after the buffer.
- mov edx,65535
+ mov rdx,[rbp-32]
+ dec rdx
  sub rdx,rcx
  lea r8,[rip+arena_state]
  sub [r8],rdx
@@ -3187,7 +3196,12 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov [rbp-16],rcx
  mov [rbp-64],edx
  mov rdx,[rcx]
- cmp rdx,65536
+ mov eax,65536
+ cmp dword ptr [rbp-64],3
+ jne .bytes_write_limit
+ mov eax,1048576
+.bytes_write_limit:
+ cmp rdx,rax
  ja file_error
  mov [rbp-24],rdx
  xor r8d,r8d
@@ -3561,3 +3575,92 @@ discord_delete: .short 68,69,76,69,84,69,0
 .task_wait_error:
  mov rax,[rcx+32]
  jmp guard_raise
+
+.section .text.source_path_linux,"ax"
+ # Resolve an existing path using an O_PATH handle without reading file data.
+ push rbp
+ mov rbp,rsp
+ sub rsp,4112
+ mov rsi,rax
+ mov edi,-100
+ mov edx,0x280000 # O_PATH | O_CLOEXEC
+ mov eax,257 # openat
+ syscall
+ test rax,rax
+ js .source_path_missing_linux
+ mov [rbp-8],rax
+ call int_text
+ mov rcx,rax
+ lea rax,[rip+.source_path_proc]
+ call concat
+ mov rdi,rax
+ lea rsi,[rbp-4112]
+ mov edx,4096
+ mov eax,89 # readlink
+ syscall
+ mov [rbp-16],rax
+ mov rdi,[rbp-8]
+ mov eax,3 # close
+ syscall
+ mov rcx,[rbp-16]
+ test rcx,rcx
+ jle .source_path_missing_linux
+ cmp rcx,4096
+ jae .source_path_missing_linux
+ lea rax,[rcx+1]
+ call alloc
+ mov rdi,rax
+ lea rsi,[rbp-4112]
+ mov rcx,[rbp-16]
+ cld
+ rep movsb
+ mov byte ptr [rdi],0
+ leave
+ ret
+.source_path_missing_linux:
+ lea rax,[rip+.source_path_empty_linux]
+ leave
+ ret
+.source_path_proc: .asciz "/proc/self/fd/"
+.source_path_empty_linux: .byte 0
+
+.section .text.source_path_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,64
+ mov rcx,rax
+ mov edx,128 # FILE_READ_ATTRIBUTES
+ mov r8d,7 # Share reads, writes and deletion during resolution.
+ xor r9d,r9d
+ mov qword ptr [rsp+32],3 # OPEN_EXISTING
+ mov qword ptr [rsp+40],0x02000000 # FILE_FLAG_BACKUP_SEMANTICS
+ mov qword ptr [rsp+48],0
+ call qword ptr [rip+iat6]
+ cmp rax,-1
+ je .source_path_missing_windows
+ mov [rsp+48],rax
+ mov eax,4096
+ call alloc
+ mov [rsp+40],rax
+ mov rcx,[rsp+48]
+ mov rdx,rax
+ mov r8d,4096
+ xor r9d,r9d
+ call qword ptr [rip+iat93] # GetFinalPathNameByHandleA, normalized DOS path
+ mov [rsp+56],eax
+ mov rcx,[rsp+48]
+ call qword ptr [rip+iat7]
+ mov edx,[rsp+56]
+ test edx,edx
+ jz .source_path_missing_windows
+ cmp edx,4096
+ jae .source_path_missing_windows
+ mov rax,[rsp+40]
+ leave
+ ret
+.source_path_missing_windows:
+ lea rax,[rip+.source_path_empty_windows]
+ leave
+ ret
+.source_path_empty_windows: .byte 0

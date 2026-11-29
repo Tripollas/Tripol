@@ -1,0 +1,21 @@
+import "runtime.tri"
+import "modules.tri"
+
+// The native driver takes one operation and one path per input line.
+// For a build, the third line is the new destination.
+operation=input()
+path=input()
+if operation=="check" {
+    unit=self_load(path)
+    self_check(unit)
+    show "OK"
+} else if operation=="linux" or operation=="windows" {
+    destination=input()
+    unit=self_load(path)
+    self_check(unit)
+    image=gen_program(unit,operation)
+    show write_new_bytes(destination,image)
+} else {
+    show "Expected check, linux or windows"
+    throw 101
+}

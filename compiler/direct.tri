@@ -1,7 +1,8 @@
 import "runtime.tri"
 // Two input lines: source file path, then a new output path.
 // The complete ELF is emitted and written by TRIPOL, without a Go/Python transport.
-source=read_text(input())
+path=input()
+source=read_text(path)
 destination=input()
-image=gen_runtime(source)
+image=gen_runtime(source,"linux",path)
 show write_new_bytes(destination,image)

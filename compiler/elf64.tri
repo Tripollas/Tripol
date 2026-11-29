@@ -37,7 +37,7 @@ func genesis_elf(message:string)->ints {
 }
 
 func genesis_code_elf(code:ints)->ints {
- assert len(code)>0 and len(code)<=65536,"Code limit"
+ assert len(code)>0 and len(code)<=524288,"Code limit"
  image=ints(120+len(code))
  image[0]=127;image[1]=69;image[2]=76;image[3]=70
  image[4]=2;image[5]=1;image[6]=1

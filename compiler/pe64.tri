@@ -8,7 +8,7 @@ func genesis_string(data:ints,off:int,value:string)->int {
  data[off+len(value)]=0;return 0
 }
 func genesis_code_pe(code:ints)->ints {
- raw=genesis_align(len(code),512);assert raw>0 and raw<=64512,"PE code limit"
+ raw=genesis_align(len(code),512);assert raw>0 and raw<=524288,"PE code limit"
  idrva=genesis_align(4096+len(code),4096);id=512+raw
  b=ints(id+512)
  b[0]=77;b[1]=90;genesis_put_le(b,60,128,4)

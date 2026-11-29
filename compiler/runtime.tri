@@ -1,340 +1,513 @@
-import "parser.tri"
-import "ast.tri"
+import "semantic.tri"
 import "elf64.tri"
 import "pe64.tri"
-import tripol.buffer
-import tripol.dictionary
-import tripol.validate
-// GENESIS R3: checked integer statements, native functions and structured control flow.
-// Code uses a fixed 256-byte stack frame, 32 checked integer slots.
+// Direct x86-64 emission from the supported scalar language.
 func gen_nibble(b:int)->int {
  if b>=48 and b<=57 {return b-48}
  assert b>=97 and b<=102,"Invalid machine hex"
  return b-87
 }
-func gen_bytes(code:ints,bytes:string)->int {
+func gen_reserve(code:list,count:int)->int {
+ assert len(code)+count<=524288,"Native code and data exceed 512 KiB"
+ return 0
+}
+func gen_bytes(code:list,bytes:string)->int {
+ gen_reserve(code,len(bytes)/2)
  assert len(bytes)%2==0,"Invalid machine hex"
  for i in range(len(bytes)/2) {
-  assert buffer.size(code)<buffer.capacity(code),"Code limit"
-  buffer.push(code,gen_nibble(byte_at(bytes,i*2))*16+gen_nibble(byte_at(bytes,i*2+1)))
+  code.add(gen_nibble(byte_at(bytes,i*2))*16+gen_nibble(byte_at(bytes,i*2+1)))
  }
  return 0
 }
-func gen_imm(code:ints,value:int,width:int)->int {
- for i in range(width) {assert buffer.size(code)<buffer.capacity(code),"Code limit";buffer.push(code,value%256);value/=256}
+func gen_imm(code:list,value:int,width:int)->int {
+ gen_reserve(code,width)
+ for i in range(width) {
+  digit=value%256
+  if digit<0 {digit+=256}
+  code.add(digit)
+  value=(value-digit)/256
+ }
  return 0
 }
-func gen_trap(code:ints)->int {
- gen_bytes(code,"b80a000000")
- at=gen_jump(code,"e9");gen_patch(code,at,10);return 0
+func gen_trap(code:list,status=10)->int {
+ gen_bytes(code,"b8");gen_imm(code,status,4)
+ at=gen_jump(code,"e9");gen_patch(code,at,15);return 0
 }
-func gen_guard(code:ints)->int {
- ok=gen_jump(code,"0f81");gen_trap(code);gen_patch(code,ok,buffer.size(code));return 0
+func gen_guard(code:list)->int {
+ ok=gen_jump(code,"0f81");gen_trap(code);gen_patch(code,ok,len(code));return 0
 }
 // RAX holds RHS; left operand is on stack. Preserve checked signed semantics.
-func gen_binary(code:ints,kind:int)->int {
+func gen_binary(code:list,kind:int)->int {
  if kind==4 {gen_bytes(code,"594801c8");gen_guard(code);return 0}
  if kind==5 {gen_bytes(code,"594829c14889c8");gen_guard(code);return 0}
  if kind==6 {gen_bytes(code,"59480fafc1");gen_guard(code);return 0}
  assert kind==7 or kind==8,"Invalid binary AST"
  gen_bytes(code,"4889c1584885c9")
- nonzero=gen_jump(code,"0f85");gen_trap(code);gen_patch(code,nonzero,buffer.size(code))
+ nonzero=gen_jump(code,"0f85");gen_trap(code);gen_patch(code,nonzero,len(code))
  gen_bytes(code,"4883f9ff");normal=gen_jump(code,"0f85")
  gen_bytes(code,"48ba00000000000000804839d0");nonmin=gen_jump(code,"0f85")
- gen_trap(code);gen_patch(code,normal,buffer.size(code));gen_patch(code,nonmin,buffer.size(code))
+ gen_trap(code);gen_patch(code,normal,len(code));gen_patch(code,nonmin,len(code))
  gen_bytes(code,"489948f7f9")
  if kind==8 {gen_bytes(code,"4889d0")}
  return 0
 }
-// Separate AST traversal emits each expression once, in source order.
-func gen_ast_emit(src:string,tok:ints,tree:ints,id:int,code:ints,syms:ints,funcs:ints,depth:int)->int {
- assert depth<=1024,"AST emission nesting limit"
- kind=ast_field(tree,id,0);left=ast_field(tree,id,1);right=ast_field(tree,id,2)
- if kind==1 {gen_bytes(code,"48b8");gen_imm(code,left,8);return 1}
- if kind==11 {gen_bytes(code,"48b8");gen_imm(code,left,8);return 2}
- if kind==2 {
-  name=slice(src,tok[left+1],tok[left+2])
-  assert dictionary.contains(syms,name),"Unknown variable"
-  slot=dictionary.get(syms,name);gen_load(code,slot);return gen_slot_type(slot)
- }
- if kind==3 {
-  assert gen_ast_emit(src,tok,tree,left,code,syms,funcs,depth+1)==1,"Integer operand required"
-  gen_bytes(code,"48f7d8");gen_guard(code);return 1
- }
- if kind==9 {
-  name=slice(src,tok[left+1],tok[left+2])
-  assert dictionary.contains(funcs,name),"Unknown function"
-  signature=dictionary.get(funcs,name);n=0;link=right;mask=signature/32%256
-  while link!=0 {
-   assert ast_field(tree,link,0)==10 and n<8,"Invalid argument chain"
-   typ=gen_ast_emit(src,tok,tree,ast_field(tree,link,1),code,syms,funcs,depth+1)
-   assert typ==1+mask%2,"Argument type mismatch";mask/=2
-   gen_bytes(code,"50");n+=1;link=ast_field(tree,link,2)
-  }
-  assert n==signature%16,"Invalid arguments"
-  at=gen_jump(code,"e8");gen_patch(code,at,15+signature/8192*5)
-  if n>0 {gen_bytes(code,"4883c4");gen_imm(code,n*8,1)}
-  return 1+signature/16%2
- }
- if kind==18 {
-  assert gen_ast_emit(src,tok,tree,left,code,syms,funcs,depth+1)==2,"Boolean operand required"
-  gen_bytes(code,"83f001");return 2
- }
- if kind==19 or kind==20 {
-  assert gen_ast_emit(src,tok,tree,left,code,syms,funcs,depth+1)==2,"Boolean operand required"
-  gen_bytes(code,"4885c0");skip=0
-  if kind==19 {skip=gen_jump(code,"0f84")} else {skip=gen_jump(code,"0f85")}
-  assert gen_ast_emit(src,tok,tree,right,code,syms,funcs,depth+1)==2,"Boolean operand required"
-  gen_patch(code,skip,buffer.size(code));return 2
- }
- assert (kind>=4 and kind<=8) or (kind>=12 and kind<=17),"Invalid expression AST"
- lt=gen_ast_emit(src,tok,tree,left,code,syms,funcs,depth+1)
- gen_bytes(code,"50")
- rt=gen_ast_emit(src,tok,tree,right,code,syms,funcs,depth+1)
- if kind<=8 {
-  assert lt==1 and rt==1,"Integer operands required"
-  gen_binary(code,kind);return 1
- }
- assert lt==rt and (kind<=13 or lt==1),"Comparison type mismatch"
- gen_bytes(code,"4889c1584839c8")
- if kind==12 {gen_bytes(code,"0f94c0")}
- if kind==13 {gen_bytes(code,"0f95c0")}
- if kind==14 {gen_bytes(code,"0f9cc0")}
- if kind==15 {gen_bytes(code,"0f9ec0")}
- if kind==16 {gen_bytes(code,"0f9fc0")}
- if kind==17 {gen_bytes(code,"0f9dc0")}
- gen_bytes(code,"0fb6c0");return 2
+struct SelfImage {
+    code:list
+    output:int=0
+    output_text:int=0
+    output_raw:int=0
+    equal_text:int=0
+    text_length:int=0
+    output_decimal:int=0
 }
-func gen_expr(src:string,tok:ints,c:ints,code:ints,syms:ints,funcs:ints,depth:int)->int {
- tree=ast_create(tok)
- root=ast_expr(src,tok,c,tree,depth)
- return gen_ast_emit(src,tok,tree,root,code,syms,funcs,0)
+
+func gen_patch(code:list,at:int,target:int)->int {
+    delta=target-at-4
+    if delta<0 {delta+=4294967296}
+    return gen_place(code,at,delta)
 }
-// Branch offsets are relative to the instruction immediately after rel32.
-func gen_patch(code:ints,at:int,target:int)->int {
- delta=target-at-4
- if delta<0 {delta+=4294967296}
- for i in range(4) {buffer.set(code,at+i,delta%256);delta/=256}
- return 0
+
+func gen_place(code:list,at:int,value:int)->int {
+    for i in range(4) {code[at+i]=value%256;value/=256}
+    return 0
 }
-func gen_jump(code:ints,opcode:string)->int {
- gen_bytes(code,opcode);at=buffer.size(code);gen_imm(code,0,4);return at
+
+func gen_jump(code:list,opcode:string)->int {
+    gen_bytes(code,opcode)
+    at=len(code)
+    gen_imm(code,0,4)
+    return at
 }
-func gen_condition(src:string,tok:ints,c:ints,code:ints,syms:ints,funcs:ints)->int {
- assert gen_expr(src,tok,c,code,syms,funcs,0)==2,"Condition must be boolean"
- gen_bytes(code,"4885c0");return gen_jump(code,"0f84")
+
+func gen_call(code:list,target:int)->int {
+    fix=gen_jump(code,"e8")
+    return gen_patch(code,fix,target)
 }
-func gen_separators(src:string,tok:ints,c:ints)->int {
- while boot_peek(src,tok,c)==";" or boot_peek(src,tok,c)=="\n" {c[0]=c[0]+3}
- return 0
+
+func gen_value(code:list,value:int)->int {
+    gen_bytes(code,"48b8")
+    return gen_imm(code,value,8)
 }
-// Slots encode type in bit 6: 1..32 int, 65..96 bool; negative is immutable.
-func gen_slot_type(slot:int)->int {if abs(slot)>64 {return 2};return 1}
-func gen_load(code:ints,slot:int)->int {gen_bytes(code,"488b85");gen_imm(code,4294967296-(abs(slot)%64)*8,4);return 0}
-func gen_store(code:ints,slot:int)->int {gen_bytes(code,"488985");gen_imm(code,4294967296-(abs(slot)%64)*8,4);return 0}
-func gen_expect(src:string,tok:ints,c:ints,want:string)->int {
- assert boot_peek(src,tok,c)==want,"Unexpected token"
- c[0]+=3;return 0
+
+func gen_load(code:list,slot:int)->int {
+    gen_bytes(code,"488b85")
+    return gen_imm(code,-(abs(slot)/8)*8,4)
 }
-func gen_name(src:string,tok:ints,c:ints)->string {
- assert c[0]<len(tok) and tok[c[0]]==1,"Expected identifier"
- name=boot_peek(src,tok,c);assert len(name)<=32 and validate.identifier(name),"Invalid identifier"
- assert name!="if" and name!="else" and name!="while" and name!="for" and name!="return" and name!="show" and name!="func" and name!="range" and name!="in" and name!="true" and name!="false" and name!="not" and name!="and" and name!="or" and name!="int" and name!="bool" and name!="break" and name!="continue","Reserved identifier"
- c[0]+=3;return name
+
+func gen_store(code:list,slot:int)->int {
+    gen_bytes(code,"488985")
+    return gen_imm(code,-(abs(slot)/8)*8,4)
 }
-func gen_statements(src:string,tok:ints,c:ints,code:ints,syms:ints,funcs:ints,depth:int,result_type:int,stop=-1,next=-1)->int {
- assert depth<=16,"Statement nesting limit"
- gen_separators(src,tok,c)
- while c[0]<len(tok) and boot_peek(src,tok,c)!="}" {
-  name=boot_peek(src,tok,c)
-  if name=="show" {
-   c[0]+=3;assert gen_expr(src,tok,c,code,syms,funcs,0)==1,"Show requires integer in GENESIS R3"
-   at=gen_jump(code,"e8");gen_patch(code,at,5)
-  } else if name=="return" {
-   assert result_type>0,"Return outside function"
-   c[0]+=3;assert gen_expr(src,tok,c,code,syms,funcs,0)==result_type,"Return type mismatch";gen_bytes(code,"c9c3")
-   gen_separators(src,tok,c);assert boot_peek(src,tok,c)=="}","Expected closing brace after return"
-   return 1
-  } else if name=="break" or name=="continue" {
-   assert stop>=0 and next>=0,"Loop control outside loop"
-   c[0]+=3;at=gen_jump(code,"e9")
-   if name=="break" {gen_patch(code,at,stop)} else {gen_patch(code,at,next)}
-  } else if name=="if" {
-   gen_if(src,tok,c,code,syms,funcs,depth,result_type,stop,next)
-  } else if name=="while" {
-   c[0]+=3
-   enter=gen_jump(code,"e9");stop_label=buffer.size(code);stop_fix=gen_jump(code,"e9")
-   start=buffer.size(code);gen_patch(code,enter,start);skip=gen_condition(src,tok,c,code,syms,funcs)
-   gen_expect(src,tok,c,"{")
-   gen_statements(src,tok,c,code,syms,funcs,depth+1,result_type,stop_label,start)
-   gen_expect(src,tok,c,"}")
-   back=gen_jump(code,"e9");gen_patch(code,back,start)
-   gen_patch(code,skip,buffer.size(code));gen_patch(code,stop_fix,buffer.size(code))
-  } else if name=="for" {
-   c[0]+=3;counter=gen_name(src,tok,c)
-   assert not dictionary.contains(syms,counter),"Range variable already declared"
-   gen_expect(src,tok,c,"in");gen_expect(src,tok,c,"range");gen_expect(src,tok,c,"(")
-   assert gen_expr(src,tok,c,code,syms,funcs,0)==1,"Range requires integer"
-   slot=dictionary.size(syms)+1;assert slot<=31,"Variable limit"
-   if boot_peek(src,tok,c)=="," {
-    gen_store(code,slot);c[0]+=3;assert gen_expr(src,tok,c,code,syms,funcs,0)==1,"Range requires integer";gen_store(code,slot+1)
-   } else {gen_store(code,slot+1);gen_bytes(code,"31c0");gen_store(code,slot)}
-   gen_expect(src,tok,c,")");gen_expect(src,tok,c,"{")
-   hidden="@bound"+text(depth)
-   assert dictionary.set(syms,counter,-slot),"Variable limit"
-   assert dictionary.set(syms,hidden,slot+1),"Variable limit"
-   enter=gen_jump(code,"e9");stop_label=buffer.size(code);stop_fix=gen_jump(code,"e9")
-   next_label=buffer.size(code);next_fix=gen_jump(code,"e9")
-   start=buffer.size(code);gen_patch(code,enter,start)
-   gen_load(code,slot+1);gen_bytes(code,"50");gen_load(code,slot);gen_bytes(code,"594839c8")
-   skip=gen_jump(code,"0f8d")
-   gen_statements(src,tok,c,code,syms,funcs,depth+1,result_type,stop_label,next_label);gen_expect(src,tok,c,"}")
-   gen_patch(code,next_fix,buffer.size(code))
-   gen_load(code,slot);gen_bytes(code,"4883c001");gen_guard(code);gen_store(code,slot)
-   back=gen_jump(code,"e9");gen_patch(code,back,start);gen_patch(code,skip,buffer.size(code));gen_patch(code,stop_fix,buffer.size(code))
-   dictionary.remove(syms,counter);dictionary.remove(syms,hidden)
-  } else {
-   name=gen_name(src,tok,c);op=boot_peek(src,tok,c)
-   assert op=="=" or op=="+=" or op=="-=" or op=="*=" or op=="/=" or op=="%=","Expected assignment"
-   c[0]+=3
-   if op!="=" {
-    assert dictionary.contains(syms,name) and dictionary.get(syms,name)>0,"Compound assignment requires mutable variable"
-    assert gen_slot_type(dictionary.get(syms,name))==1,"Compound assignment requires integer"
-    gen_load(code,dictionary.get(syms,name));gen_bytes(code,"50")
-   }
-   typ=gen_expr(src,tok,c,code,syms,funcs,0)
-   if op!="=" {assert typ==1,"Compound assignment requires integer"}
-   if op=="+=" {gen_binary(code,4)}
-   if op=="-=" {gen_binary(code,5)}
-   if op=="*=" {gen_binary(code,6)}
-   if op=="/=" {gen_binary(code,7)}
-   if op=="%=" {gen_binary(code,8)}
-   if not dictionary.contains(syms,name) {
-    assert depth==0,"Declare variables before control flow"
-    slot=dictionary.size(syms)+1+64*(typ-1);assert dictionary.set(syms,name,slot),"Variable limit"
-   }
-   slot=dictionary.get(syms,name);assert slot>0,"Immutable range counter"
-   assert gen_slot_type(slot)==typ,"Assignment type mismatch"
-   gen_store(code,slot)
-  }
-  // Control blocks consume separators while looking for else; ordinary
-  // statements require a delimiter or end of block/file.
-  sep=boot_peek(src,tok,c)
-  if name!="if" and name!="while" and name!="for" {assert sep==";" or sep=="\n" or sep=="}" or sep=="","Expected separator"}
-  gen_separators(src,tok,c)
- }
- return 0
+
+// Access string data through a RIP-relative pointer. The branch skips the literal.
+func gen_text(code:list,value:string)->int {
+    gen_reserve(code,len(value)+13)
+    address=gen_jump(code,"488d05")
+    skip=gen_jump(code,"e9")
+    gen_patch(code,address,len(code))
+    for i in range(len(value)) {code.add(byte_at(value,i))}
+    code.add(0)
+    return gen_patch(code,skip,len(code))
 }
-func gen_if(src:string,tok:ints,c:ints,code:ints,syms:ints,funcs:ints,depth:int,result_type:int,stop:int,next:int)->int {
- assert depth<=16,"If nesting limit"
- gen_expect(src,tok,c,"if");skip=gen_condition(src,tok,c,code,syms,funcs)
- gen_expect(src,tok,c,"{")
- gen_statements(src,tok,c,code,syms,funcs,depth+1,result_type,stop,next)
- gen_expect(src,tok,c,"}");gen_separators(src,tok,c)
- if boot_peek(src,tok,c)=="else" {
-  done=gen_jump(code,"e9");gen_patch(code,skip,buffer.size(code));c[0]+=3
-  if boot_peek(src,tok,c)=="if" {gen_if(src,tok,c,code,syms,funcs,depth+1,result_type,stop,next)}
-  else {
-   gen_expect(src,tok,c,"{");gen_statements(src,tok,c,code,syms,funcs,depth+1,result_type,stop,next);gen_expect(src,tok,c,"}")
-  }
-  gen_patch(code,done,buffer.size(code))
- } else {gen_patch(code,skip,buffer.size(code))}
- return 0
+
+func gen_condition(image:SelfImage,unit:SelfProgram,id:int)->int {
+    gen_expression(image,unit,id)
+    gen_bytes(image.code,"4885c0")
+    return gen_jump(image.code,"0f84")
 }
-func gen_type(src:string,tok:ints,c:ints)->int {
- word=boot_peek(src,tok,c);c[0]+=3
- if word=="int" {return 1}
- assert word=="bool","Expected int or bool";return 2
+
+func gen_index_address(image:SelfImage,unit:SelfProgram,slot:int,index:int)->int {
+    code=image.code
+    gen_expression(image,unit,index)
+    gen_bytes(code,"483b85") // cmp rax, [rbp+length displacement]
+    gen_imm(code,-(abs(slot)/8)*8,4)
+    safe=gen_jump(code,"0f82") // unsigned comparison also rejects negative indices
+    gen_trap(code,11)
+    gen_patch(code,safe,len(code))
+    gen_bytes(code,"488d94c5") // lea rdx, [rbp+rax*8+element displacement]
+    return gen_imm(code,-(abs(slot)/8)*8+8,4)
 }
-// Declaration pass establishes signatures and trampoline indices before
-// emitting any bodies. Each call can reference its stable 5-byte jump stub.
-func gen_collect_functions(src:string,tok:ints,funcs:ints)->int {
- scan=ints(1);gen_separators(src,tok,scan)
- while boot_peek(src,tok,scan)=="func" {
-  scan[0]+=3;name=gen_name(src,tok,scan)
-  assert not dictionary.contains(funcs,name),"Duplicate function"
-  gen_expect(src,tok,scan,"(");n=0;mask=0;bit=1
-  if boot_peek(src,tok,scan)!=")" {
-   more=true
-   while more {
-    param=gen_name(src,tok,scan)
-    gen_expect(src,tok,scan,":");typ=gen_type(src,tok,scan)
-    mask+=(typ-1)*bit;bit*=2
-    n+=1;assert n<=8,"Argument limit"
-    more=boot_peek(src,tok,scan)==","
-    if more {scan[0]+=3}
-   }
-  }
-  gen_expect(src,tok,scan,")");gen_expect(src,tok,scan,"->");ret=gen_type(src,tok,scan)
-  gen_expect(src,tok,scan,"{")
-  slot=dictionary.size(funcs);assert dictionary.set(funcs,name,slot*8192+mask*32+(ret-1)*16+n),"Function limit"
-  depth=1
-  while depth>0 {
-   assert scan[0]<len(tok),"Unclosed function"
-   word=boot_peek(src,tok,scan);scan[0]+=3
-   if word=="{" {depth+=1}
-   if word=="}" {depth-=1}
-  }
-  gen_separators(src,tok,scan)
- }
- return dictionary.size(funcs)
+
+func gen_assignment(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
+    tree=unit.expressions
+    code=image.code
+    if ast_field(tree,row.value,0)==23 {
+        gen_value(code,row.limit_slot)
+        gen_store(code,row.slot)
+        link=ast_field(tree,row.value,1)
+        i=1
+        while link!=0 {
+            gen_expression(image,unit,ast_field(tree,link,1))
+            gen_store(code,abs(row.slot)-i*8)
+            i+=1
+            link=ast_field(tree,link,2)
+        }
+        return 0
+    }
+    gen_expression(image,unit,row.value)
+    return gen_store(code,row.slot)
 }
-func gen_function(src:string,tok:ints,c:ints,code:ints,funcs:ints)->int {
- gen_expect(src,tok,c,"func");name=gen_name(src,tok,c)
- assert dictionary.contains(funcs,name),"Missing function signature"
- signature=dictionary.get(funcs,name)
- syms=dictionary.create(32);n=0;mask=signature/32%256
- gen_expect(src,tok,c,"(")
- if boot_peek(src,tok,c)!=")" {
-  more=true
-  while more {
-   param=gen_name(src,tok,c);assert n<8 and not dictionary.contains(syms,param),"Invalid parameter"
-   gen_expect(src,tok,c,":");typ=gen_type(src,tok,c)
-   assert typ==1+mask%2,"Signature type mismatch";mask/=2
-   n+=1;assert dictionary.set(syms,param,n+64*(typ-1)),"Parameter limit"
-   more=boot_peek(src,tok,c)==","
-   if more {c[0]+=3}
-  }
- }
- gen_expect(src,tok,c,")");gen_expect(src,tok,c,"->");ret=gen_type(src,tok,c);gen_expect(src,tok,c,"{")
- assert n==signature%16 and ret==1+signature/16%2,"Function signature mismatch"
- gen_patch(code,16+signature/8192*5,buffer.size(code))
- // Separate frame; callers push arguments left-to-right.
- gen_bytes(code,"554889e54881ec00010000")
- for i in range(n) {
-  gen_bytes(code,"488b85");gen_imm(code,16+(n-i-1)*8,4);gen_store(code,i+1)
- }
- assert gen_statements(src,tok,c,code,syms,funcs,0,ret)==1,"Function requires final return"
- gen_expect(src,tok,c,"}");gen_separators(src,tok,c);return 0
+
+func gen_index_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
+    code=image.code
+    gen_index_address(image,unit,row.slot,row.index)
+    gen_bytes(code,"52")
+    if row.operation!=1 {gen_bytes(code,"ff32")}
+    gen_expression(image,unit,row.value)
+    if row.operation!=1 {gen_binary(code,row.operation)}
+    return gen_bytes(code,"5a488902")
 }
-func gen_runtime(source:string,target:string="linux")->ints {
- assert target=="linux" or target=="windows","Unsupported target"
- tok=boot_lex(source);c=ints(1);code=buffer.create(65536);syms=dictionary.create(32);funcs=dictionary.create(32)
- count=gen_collect_functions(source,tok,funcs)
- entry=gen_jump(code,"e9");print_jump=gen_jump(code,"e9");exit_jump=gen_jump(code,"e9")
- for i in range(count) {gen_jump(code,"e9")}
- gen_patch(code,print_jump,buffer.size(code));print_start=buffer.size(code)
- if target=="linux" {
-  gen_bytes(code,"4883ec20488d74241fc6060a4989f04989c14531d24885c0790948f7d841ba01000000b90a00000031d248f7f180c23048ffce88164885c075ee4585d2740648ffcec6062d4c89c24829f248ffc2b801000000bf010000000f054883c420c3")
- } else {
-  // Windows x64 ABI: aligned stack, shadow space, explicit WriteFile length.
-  gen_bytes(code,"554889e54883e4f04883ec60488d74245fc6060a4989f14531c04885c0790948f7d841b801000000b90a00000031d248f7f180c23048ffce88164885c075ee4585c0740648ffcec6062d4929f149ffc148897424304c894c2438b9f5ffffffff15000000004889c1488b5424304c8b4424384c8d4c242848c744242000000000ff1500000000c9c3")
- }
- gen_patch(code,exit_jump,buffer.size(code));exit_start=buffer.size(code)
- if target=="linux" {gen_bytes(code,"89c7b83c0000000f050f0b")}
- else {gen_bytes(code,"89c14883e4f04883ec20ff15000000000f0b")}
- gen_separators(source,tok,c)
- while boot_peek(source,tok,c)=="func" {gen_function(source,tok,c,code,funcs)}
- gen_patch(code,entry,buffer.size(code));gen_bytes(code,"4889e54881ec00010000")
- gen_statements(source,tok,c,code,syms,funcs,0,0)
- assert c[0]==len(tok),"Unexpected trailing token"
- gen_bytes(code,"31c0");last=gen_jump(code,"e9");gen_patch(code,last,10)
- if target=="windows" {
-  idrva=genesis_align(4096+buffer.size(code),4096)
-  gen_patch(code,print_start+97,idrva-4096+72)
-  gen_patch(code,print_start+130,idrva-4096+80)
-  gen_patch(code,exit_start+12,idrva-4096+88)
-  return genesis_code_pe(buffer.values(code))
- }
- return genesis_code_elf(buffer.values(code))
+
+func gen_decimal(code:list,kind:int)->int {
+    gen_bytes(code,"4889c15866480f6ec066480f6ec9")
+    if kind<=7 {
+        if kind==4 {gen_bytes(code,"f20f58c1")}
+        if kind==5 {gen_bytes(code,"f20f5cc1")}
+        if kind==6 {gen_bytes(code,"f20f59c1")}
+        if kind==7 {gen_bytes(code,"f20f5ec1")}
+        return gen_bytes(code,"66480f7ec0")
+    }
+    gen_bytes(code,"660f2ec1")
+    if kind==12 {gen_bytes(code,"0f94c0")}
+    if kind==13 {gen_bytes(code,"0f95c0")}
+    if kind==14 {gen_bytes(code,"0f92c0")}
+    if kind==15 {gen_bytes(code,"0f96c0")}
+    if kind==16 {gen_bytes(code,"0f97c0")}
+    if kind==17 {gen_bytes(code,"0f93c0")}
+    if kind==13 {gen_bytes(code,"0f9ac208d0")}
+    else {gen_bytes(code,"0f9bc220d0")}
+    return gen_bytes(code,"0fb6c0")
+}
+
+func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
+    code=image.code
+    tree=unit.expressions
+    kind=ast_field(tree,id,0)
+    left=ast_field(tree,id,1)
+    right=ast_field(tree,id,2)
+    if kind==1 or kind==11 or kind==26 {return gen_value(code,left)}
+    if kind==2 {return gen_load(code,left)}
+    if kind==21 {return gen_text(code,self_text_literal(unit.parser,ast_field(tree,id,3)))}
+    if kind==22 {gen_index_address(image,unit,left,right);return gen_bytes(code,"488b02")}
+    if kind==24 {return gen_load(code,left)}
+    if kind==25 {gen_expression(image,unit,left);return gen_call(code,image.text_length)}
+    if kind==27 {gen_expression(image,unit,left);return gen_bytes(code,"f2480f2ac066480f7ec0")}
+    if kind==3 {
+        gen_expression(image,unit,left)
+        if ast_field(tree,id,4)==5 {return gen_bytes(code,"480fbaf83f")}
+        gen_bytes(code,"48f7d8")
+        return gen_guard(code)
+    }
+    if kind==9 {
+        n=0
+        link=right
+        while link!=0 {
+            gen_expression(image,unit,ast_field(tree,link,1))
+            gen_bytes(code,"50")
+            n+=1
+            link=ast_field(tree,link,2)
+        }
+        gen_call(code,20+(left-1)*5)
+        if n!=0 {gen_bytes(code,"4881c4");gen_imm(code,n*8,4)}
+        return 0
+    }
+    if kind==18 {
+        gen_expression(image,unit,left)
+        return gen_bytes(code,"83f001")
+    }
+    if kind==19 or kind==20 {
+        gen_expression(image,unit,left)
+        gen_bytes(code,"4885c0")
+        conditional="0f84"
+        if kind==20 {conditional="0f85"}
+        skip=gen_jump(code,conditional)
+        gen_expression(image,unit,right)
+        return gen_patch(code,skip,len(code))
+    }
+    gen_expression(image,unit,left)
+    gen_bytes(code,"50")
+    gen_expression(image,unit,right)
+    if ast_field(tree,left,4)==5 {return gen_decimal(code,kind)}
+    if kind<=8 {return gen_binary(code,kind)}
+    if ast_field(tree,left,4)==3 {
+        gen_bytes(code,"59")
+        gen_call(code,image.equal_text)
+        if kind==13 {gen_bytes(code,"83f001")}
+        return 0
+    }
+    gen_bytes(code,"4889c1584839c8")
+    if kind==12 {gen_bytes(code,"0f94c0")}
+    if kind==13 {gen_bytes(code,"0f95c0")}
+    if kind==14 {gen_bytes(code,"0f9cc0")}
+    if kind==15 {gen_bytes(code,"0f9ec0")}
+    if kind==16 {gen_bytes(code,"0f9fc0")}
+    if kind==17 {gen_bytes(code,"0f9dc0")}
+    return gen_bytes(code,"0fb6c0")
+}
+
+func gen_show(image:SelfImage,unit:SelfProgram,id:int,delimiter:int)->int {
+    code=image.code
+    gen_expression(image,unit,id)
+    kind=ast_field(unit.expressions,id,4)
+    if kind==1 or kind==5 {
+        gen_bytes(code,"41b8");gen_imm(code,delimiter,4)
+        if kind==5 {return gen_call(code,image.output_decimal)}
+        return gen_call(code,image.output)
+    }
+    if kind==2 {
+        gen_bytes(code,"4885c0")
+        zero=gen_jump(code,"0f84")
+        gen_text(code,"true")
+        done=gen_jump(code,"e9")
+        gen_patch(code,zero,len(code))
+        gen_text(code,"false")
+        gen_patch(code,done,len(code))
+    }
+    gen_bytes(code,"41b80100000041b9");gen_imm(code,delimiter,4) // stdout
+    return gen_call(code,image.output_text)
+}
+
+func gen_assertion(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
+    code=image.code
+    gen_expression(image,unit,row.value)
+    gen_bytes(code,"4885c0")
+    pass=gen_jump(code,"0f85")
+    gen_bytes(code,"4d85ff")
+    caught=gen_jump(code,"0f85")
+    message="TRIPOL assertion failed"
+    if row.name!="" {message+=": "+row.name}
+    gen_text(code,message)
+    gen_bytes(code,"41b80200000041b90a000000") // stderr
+    gen_call(code,image.output_text)
+    gen_patch(code,caught,len(code))
+    gen_trap(code,12)
+    return gen_patch(code,pass,len(code))
+}
+
+func gen_loop(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
+    code=image.code
+    range_loop=row.kind==8
+    if range_loop {
+        gen_expression(image,unit,row.value)
+        gen_store(code,row.slot)
+        gen_expression(image,unit,row.bound)
+        gen_store(code,row.limit_slot)
+    }
+    enter=gen_jump(code,"e9")
+    stop=len(code);stop_fix=gen_jump(code,"e9")
+    next=len(code);next_fix=gen_jump(code,"e9")
+    start=len(code)
+    gen_patch(code,enter,start)
+    skip=0
+    if range_loop {
+        gen_load(code,row.limit_slot)
+        gen_bytes(code,"50")
+        gen_load(code,row.slot)
+        gen_bytes(code,"594839c8")
+        skip=gen_jump(code,"0f8d")
+    } else {skip=gen_condition(image,unit,row.value)}
+    gen_statements(image,unit,row.body,stop,next)
+    gen_patch(code,next_fix,len(code))
+    if range_loop {
+        gen_load(code,row.slot)
+        gen_bytes(code,"4883c001")
+        gen_guard(code)
+        gen_store(code,row.slot)
+    }
+    back=gen_jump(code,"e9")
+    gen_patch(code,back,start)
+    gen_patch(code,skip,len(code))
+    return gen_patch(code,stop_fix,len(code))
+}
+
+func gen_remove_handler(code:list)->int {
+    return gen_bytes(code,"4c8b7c24104883c418")
+}
+
+func gen_handler(code:list)->int {
+    // Save the previous handler, frame pointer and RIP-relative catch target.
+    gen_bytes(code,"415755")
+    handler=gen_jump(code,"488d05")
+    gen_bytes(code,"504989e7")
+    return handler
+}
+
+func gen_try(image:SelfImage,unit:SelfProgram,row:SelfStatement,stop:int,next:int)->int {
+    code=image.code
+    if row.final!=0 {gen_value(code,0);gen_store(code,row.limit_slot)}
+    handler=gen_handler(code)
+    gen_statements(image,unit,row.body,stop,next)
+    gen_remove_handler(code)
+    normal=gen_jump(code,"e9")
+    gen_patch(code,handler,len(code))
+    gen_store(code,row.slot)
+    if row.final==0 {
+        gen_statements(image,unit,row.otherwise,stop,next)
+        return gen_patch(code,normal,len(code))
+    }
+    catch_failure=gen_handler(code)
+    gen_statements(image,unit,row.otherwise,stop,next)
+    gen_remove_handler(code)
+    handled=gen_jump(code,"e9")
+    gen_patch(code,catch_failure,len(code))
+    gen_store(code,row.limit_slot)
+    gen_patch(code,normal,len(code))
+    gen_patch(code,handled,len(code))
+    gen_statements(image,unit,row.final,stop,next)
+    gen_load(code,row.limit_slot)
+    gen_bytes(code,"4885c0")
+    reraise=gen_jump(code,"0f85")
+    return gen_patch(code,reraise,15)
+}
+
+func gen_throw(image:SelfImage,unit:SelfProgram,id:int)->int {
+    code=image.code
+    gen_expression(image,unit,id)
+    gen_bytes(code,"4883f864")
+    small=gen_jump(code,"0f8c")
+    gen_bytes(code,"483dff000000")
+    valid=gen_jump(code,"0f8e")
+    gen_patch(code,small,len(code))
+    gen_bytes(code,"b864000000")
+    gen_patch(code,valid,len(code))
+    fix=gen_jump(code,"e9")
+    return gen_patch(code,fix,15)
+}
+
+func gen_statements(image:SelfImage,unit:SelfProgram,head:int,stop:int,next:int)->int {
+    code=image.code
+    id=head
+    while id!=0 {
+        row=self_stmt(unit,id)
+        kind=row.kind
+        if kind<=3 {gen_assignment(image,unit,row)}
+        else if kind==4 {
+            tree=unit.expressions
+            link=row.value
+            while link!=0 {
+                following=ast_field(tree,link,2)
+                delimiter=32
+                if following==0 {delimiter=10}
+                gen_show(image,unit,ast_field(tree,link,1),delimiter)
+                link=following
+            }
+        }
+        else if kind==5 {gen_expression(image,unit,row.value);gen_bytes(code,"c9c3")}
+        else if kind==6 {
+            skip=gen_condition(image,unit,row.value)
+            gen_statements(image,unit,row.body,stop,next)
+            if row.otherwise!=0 {
+                done=gen_jump(code,"e9")
+                gen_patch(code,skip,len(code))
+                gen_statements(image,unit,row.otherwise,stop,next)
+                gen_patch(code,done,len(code))
+            } else {gen_patch(code,skip,len(code))}
+        } else if kind==7 or kind==8 {gen_loop(image,unit,row)}
+        else if kind==9 or kind==10 {
+            fix=gen_jump(code,"e9")
+            if kind==9 {gen_patch(code,fix,stop)} else {gen_patch(code,fix,next)}
+        } else if kind==11 {gen_expression(image,unit,row.value)}
+        else if kind==12 {gen_assertion(image,unit,row)}
+        else if kind==13 {gen_index_store(image,unit,row)}
+        else if kind==14 {gen_try(image,unit,row,stop,next)}
+        else if kind==15 {gen_throw(image,unit,row.value)}
+        id=row.next
+    }
+    return 0
+}
+
+func gen_function(image:SelfImage,unit:SelfProgram,index:int)->int {
+    code=image.code
+    fn=self_fn(unit,index)
+    gen_patch(code,21+(index-1)*5,len(code))
+    gen_bytes(code,"554889e54881ec")
+    gen_imm(code,genesis_align(fn.frame*8,16),4)
+    params=fn.params
+    for i in range(len(params)) {
+        gen_bytes(code,"488b85")
+        gen_imm(code,16+(len(params)-i-1)*8,4)
+        gen_store(code,(i+1)*8)
+    }
+    gen_statements(image,unit,fn.body,-1,-1)
+    if fn.result==4 {gen_bytes(code,"31c0c9c3")}
+    return 0
+}
+
+func gen_runtime(source:string,target="linux",path="<source>")->ints {
+    assert target=="linux" or target=="windows","Unsupported native target"
+    unit=self_parse(source,path)
+    self_check(unit)
+    return gen_program(unit,target)
+}
+
+func gen_program(unit:SelfProgram,target:string)->ints {
+    code=list(512)
+    image=SelfImage(code)
+    entry=gen_jump(code,"e9");print_jump=gen_jump(code,"e9");exit_jump=gen_jump(code,"e9");raise_jump=gen_jump(code,"e9")
+    functions=unit.project.functions
+    for i in range(len(functions)) {gen_jump(code,"e9")}
+    gen_patch(code,print_jump,len(code))
+    image.output=len(code)
+    if target=="linux" {
+        gen_bytes(code,"4883ec20488d74241f4488064989f04989c14531d24885c0790948f7d841ba01000000b90a00000031d248f7f180c23048ffce88164885c075ee4585d2740648ffcec6062d4c89c24829f248ffc2b801000000bf010000000f054883c420c3")
+    } else {
+        // Windows x64 ABI uses aligned stack and explicit WriteFile length.
+        gen_bytes(code,"554889e54883e4f04883ec60488d74245f4488064989f14531c04885c0790948f7d841b801000000b90a00000031d248f7f180c23048ffce88164885c075ee4585c0740648ffcec6062d4929f149ffc148897424304c894c2438b9f5ffffffff15000000004889c1488b5424304c8b4424384c8d4c242848c744242000000000ff1500000000c9c3")
+    }
+    gen_patch(code,exit_jump,len(code));exit_start=len(code)
+    if target=="linux" {gen_bytes(code,"89c7b83c0000000f050f0b")}
+    else {gen_bytes(code,"89c14883e4f04883ec20ff15000000000f0b")}
+    gen_patch(code,raise_jump,len(code))
+    gen_bytes(code,"4d85ff")
+    fatal=gen_jump(code,"0f84");gen_patch(code,fatal,10)
+    gen_bytes(code,"4c89fc595d415fffe1")
+    image.output_raw=len(code)
+    if target=="linux" {
+        // RSI and RDX identify the remaining bytes. R8D is a file descriptor.
+        gen_bytes(code,"4489c7b8010000000f054883f8fc74f34885c07e084801c64829c275e6c3")
+    } else {
+        // Save ptr and length across GetStdHandle, then call WriteFile.
+        gen_bytes(code,"554889e54883e4f04883ec6048897424304889542438b9f6ffffff4429c1ff15000000004889c1488b5424304c8b4424384c8d4c242848c744242000000000ff1500000000c9c3")
+    }
+    image.output_text=len(code)
+    // Save the output descriptor and delimiter across the body write.
+    gen_bytes(code,"415041514889c631d2803c1600740548ffc2ebf5")
+    gen_call(code,image.output_raw)
+    gen_bytes(code,"4159415841514889e6ba01000000")
+    gen_call(code,image.output_raw)
+    gen_bytes(code,"4883c408c3")
+    image.text_length=len(code)
+    gen_bytes(code,"31d2803c1000740548ffc2ebf54889d0c3")
+    image.equal_text=len(code)
+    // Compare rcx/rax byte-wise until a difference or the terminating zero.
+    gen_bytes(code,"8a113a10750c84d2740b48ffc148ffc0ebee31c0c3b801000000c3")
+    image.output_decimal=len(code)
+    // The native decimal printer scales and rounds to six places, like tripc.
+    gen_bytes(code,"66480f6ec048ba0000000080842e4166480f6ecaf20f59c1f2480f2dc048ba00000000000000804839d00f8400000000554889e54883ec30488d75ff44880641b8010000004531c94885c0790641b10148f7d8b90a00000041ba0600000031d248f7f180c23048ffce881649ffc041ffca75eb48ffcec6062e49ffc031d248f7f180c23048ffce881649ffc04885c075eb4584c9740948ffcec6062d49ffc04c89c241b801000000e800000000c9c3")
+    gen_patch(code,image.output_decimal+169,image.output_raw)
+    gen_patch(code,image.output_decimal+44,len(code))
+    gen_text(code,"TRIPOL runtime error: float outside printable range")
+    gen_bytes(code,"41b80200000041b90a000000")
+    gen_call(code,image.output_text)
+    gen_bytes(code,"b810000000")
+    decimal_exit=gen_jump(code,"e9");gen_patch(code,decimal_exit,10)
+    for i in range(len(functions)) {fn=functions[i];gen_function(image,self_module(unit,fn.module),i+1)}
+    gen_patch(code,entry,len(code))
+    gen_bytes(code,"4531ff4889e54881ec")
+    gen_imm(code,genesis_align(unit.frame*8,16),4)
+    gen_statements(image,unit,unit.main,-1,-1)
+    gen_bytes(code,"31c0")
+    last=gen_jump(code,"e9");gen_patch(code,last,10)
+    if target=="windows" {
+        idrva=genesis_align(4096+len(code),4096)
+        gen_patch(code,image.output+97,idrva-4096+72)
+        gen_patch(code,image.output+130,idrva-4096+80)
+        gen_patch(code,exit_start+12,idrva-4096+88)
+        gen_patch(code,image.output_raw+32,idrva-4096+72)
+        gen_patch(code,image.output_raw+65,idrva-4096+80)
+    }
+    raw=ints(len(code))
+    for i in range(len(code)) {raw[i]=code[i]}
+    if target=="windows" {return genesis_code_pe(raw)}
+    return genesis_code_elf(raw)
 }
