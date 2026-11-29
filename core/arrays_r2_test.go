@@ -1,5 +1,5 @@
 package core
-import "testing"
+import ("testing";"fmt";"strings";"sort")
 
 func TestArraysR2Operations(t *testing.T) {
  source:=`import tripol.arrays
@@ -60,10 +60,66 @@ show a
  mustReject(t,func(){compile("import tripol.arrays\nconst a=[1,2,3]\narrays.fill(a,0)","linux")})
 }
 func TestArraysR2BenchmarkMillion(t *testing.T) {
- // Native workload, correct results required; times measured inside executable.
+ // Native million-element correctness workload.
  runCase(t,`import tripol.arrays
 a=arrays.make(1000000,7)
 b=arrays.copy(a)
 show arrays.equal(a,b),arrays.total(b),arrays.fill(b,3),arrays.total(b),arrays.index_of(b,3)
 `,"true 7000000 1000000 3000000 0\n",false)
+}
+
+func TestArraysR2BenchmarkBulkFill(t *testing.T) {
+ source:=`import tripol.arrays
+import tripol.time
+n=1000000
+a=arrays.zeros(n)
+b=arrays.zeros(n)
+arrays.fill(a,1)
+arrays.fill(b,1)
+for run in range(7) {
+ value=run+2
+ if run%2==0 {
+  start=time.now_ns()
+  for i in range(n) {a[i]=value}
+  scalar=time.elapsed_ns(start)
+  start=time.now_ns()
+  arrays.fill(b,value)
+  bulk=time.elapsed_ns(start)
+ } else {
+  start=time.now_ns()
+  arrays.fill(b,value)
+  bulk=time.elapsed_ns(start)
+  start=time.now_ns()
+  for i in range(n) {a[i]=value}
+  scalar=time.elapsed_ns(start)
+ }
+ assert arrays.equal(a,b) and arrays.total(b)==n*value
+ show scalar,bulk
+}
+`
+ // Match the two paths on warmed buffers; timing is advisory, never a pass threshold.
+ got,bad:=hyperRun(t,source,"nano")
+ if bad {t.Fatal(got)}
+ lines:=strings.Split(strings.TrimSpace(got),"\n")
+ if len(lines)!=7 {t.Fatal(got)}
+ scalar:=[]int64{};bulk:=[]int64{}
+ for _,line:=range lines{
+  var a,b int64
+  if _,err:=fmt.Sscan(line,&a,&b);err!=nil||a<0||b<0{t.Fatalf("%q %v",line,err)}
+  scalar=append(scalar,a);bulk=append(bulk,b)
+ }
+ sort.Slice(scalar,func(i,j int)bool{return scalar[i]<scalar[j]})
+ sort.Slice(bulk,func(i,j int)bool{return bulk[i]<bulk[j]})
+ t.Logf("ARRAYS_R2_BENCH n=1000000 samples=7 profile=nano scalar_median_ns=%d bulk_median_ns=%d",scalar[3],bulk[3])
+}
+func TestArraysR2RangeAndCallbacks(t *testing.T) {
+ runCase(t,`import tripol.arrays
+show arrays.range(9223372036854775806,9223372036854775807,2)
+show arrays.range(-9223372036854775807,-9223372036854775807-1,-2)
+a=arrays.range(1,6)
+threshold=3
+show arrays.filter(a,func(n) {return n>=threshold})
+show arrays.any(arrays.zeros(0),func(n) {return true}),arrays.all(arrays.zeros(0),func(n) {return false})
+show arrays.reduce(arrays.zeros(0),17,func(a,b) {return a+b})
+`,"[9223372036854775806]\n[-9223372036854775807]\n[3, 4, 5]\nfalse true\n17\n",false)
 }
