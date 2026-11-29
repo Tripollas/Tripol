@@ -9,6 +9,13 @@ function execute(binary,options={}){
  if(!Array.isArray(literals)||literals.some(v=>typeof v!=='string'))throw Error('Invalid string table');
  const strings=[],ids=new Map(),encoder=new TextEncoder();let allocated=0,output='',steps=0,cells=0;const collections=[];const lines=String(options.input||'').split(/\r?\n/);let cursor=0;const virtualFiles=new Map();let fileBytes=0,atomicExpected=null;let windowState=null,frames=[],frameBytes=0;const bits=new DataView(new ArrayBuffer(8));
  const limit=options.steps||100000,MIN=-(1n<<63n),MAX=(1n<<63n)-1n;
+ const rngGlobal=[0n,0n,0n,0n,0n,0n],U64=(1n<<64n)-1n;
+ function wrap64(x){return x&U64}
+ function rotl64(x,k){return wrap64((x<<k)|(x>>(64n-k)))}
+ function rngInit(s,seed){let x=wrap64(seed);for(let i=0;i<4;i++){x=wrap64(x+0x9e3779b97f4a7c15n);let z=x;z=wrap64((z^(z>>30n))*0xbf58476d1ce4e5b9n);z=wrap64((z^(z>>27n))*0x94d049bb133111ebn);s[i]=BigInt.asIntN(64,z^(z>>31n))}s[4]=1n;s[5]=seed;return seed}
+ function rngStep(s){let [a,b,c,d]=s.map(wrap64);const result=wrap64(rotl64(wrap64(a+d),23n)+a);const t=wrap64(b<<17n);c^=a;d^=b;b^=c;a^=d;c^=t;d=rotl64(d,45n);s[0]=BigInt.asIntN(64,a);s[1]=BigInt.asIntN(64,b);s[2]=BigInt.asIntN(64,c);s[3]=BigInt.asIntN(64,d);return result>>1n}
+ function autoSeed(){if(typeof globalThis.crypto?.getRandomValues==='function'){const a=new Uint32Array(2);globalThis.crypto.getRandomValues(a);return BigInt.asIntN(64,(BigInt(a[0])<<32n)|BigInt(a[1]))}return BigInt.asIntN(64,(BigInt(Date.now())<<21n)^BigInt(Math.floor(Math.random()*2097152)))}
+ function randomArray(id,line){const a=collection(id,line);if(a.kind!==4||a.items.length!==6)fail(line,'Invalid random generator state');return a.items}
  function bytes(s){let out='';for(const b of encoder.encode(s))out+=String.fromCharCode(b);return out}
  function decoded(s){return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}
  function intern(s){if(ids.has(s))return ids.get(s);const n=s.length;if(n>65535||allocated+n>4*1024*1024||strings.length>=50000)throw Error('String allocation limit reached');const id=BigInt(strings.length);allocated+=n;strings.push(s);ids.set(s,id);return id}
@@ -85,6 +92,12 @@ function execute(binary,options={}){
    }
    if(op>=60&&op<=63){if(a<0n||a>0xffffffffn||b<0n||b>(op>=62?31n:0xffffffffn))fail(line,'Invalid u32 argument');if(op===60)return a^b;if(op===61)return a&b;if(op===62)return ((a>>b)|(a<<(32n-b)))&0xffffffffn;return a>>b}
    if(op===120)return BigInt(Math.floor(Date.now()/1000));
+   if(op===121)return rngInit(rngGlobal,a);
+   if(op===122)return rngInit(rngGlobal,rngGlobal[4]===0n?autoSeed():rngGlobal[5]);
+   if(op===123){if(rngGlobal[4]===0n)rngInit(rngGlobal,autoSeed());return rngStep(rngGlobal)}
+   if(op===124)return rngInit(randomArray(a,line),b);
+   if(op===125)return rngStep(randomArray(a,line));
+   if(op===126){const s=randomArray(a,line);return rngInit(s,s[5])}
    if(op===58||op===59)return BigInt(Math.floor(performance.now()*(op===59?1000000:1)));
    if(op===30){const x=f64(a),y=f64(b);return numeric([()=>x+y,()=>x-y,()=>x*y,()=>x/y][Number(c)](),line)}
    if(op===31){const x=f64(a),y=f64(b);return [x===y,x!==y,x<y,x>y,x<=y,x>=y][Number(c)]?1n:0n}

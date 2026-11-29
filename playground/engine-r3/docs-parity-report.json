@@ -1,5 +1,5 @@
 {
-  "commit": "fcd8b3210ba323b15d0a7f2527af345c3b904568",
+  "commit": "dd466dd2ed8970c890be29d156805d1e3361e7f3",
   "pagesRef": "origin/gh-pages",
   "pages": 93,
   "total": 148,
@@ -668,7 +668,7 @@
       "index": 1,
       "source": "import tripol.datetime\n\nfecha = datetime.create(2024, 1, 31, hour:18)\nshow fecha.add_months(1).format(\"DD/MM/YYYY\")\nshow datetime.now(\"America/Bogota\").iso()",
       "status": "executed",
-      "output": "29/02/2024\n2026-11-28T18:51:27-05:00\n"
+      "output": "29/02/2024\n2026-11-28T19:10:56-05:00\n"
     },
     {
       "file": "docs/libraries/dictionary.html",
@@ -887,9 +887,9 @@
     {
       "file": "docs/libraries/random.html",
       "index": 1,
-      "source": "import tripol.random\n\nseed = random.next(123)\nshow random.bounded(seed, 10)",
+      "source": "import tripol.random\nrandom.seed(2026)\nshow random.int(1,100)\nshow random.choice(list([\"Carlos\",\"Pedro\",\"Alex\"]))\ng=random.generator(42)\nshow g.int(1,6)",
       "status": "executed",
-      "output": "1\n"
+      "output": "32\nCarlos\n4\n"
     },
     {
       "file": "docs/libraries/regex.html",
@@ -994,7 +994,7 @@
       "index": 1,
       "source": "import tripol.time\n\nstart = time.now_ns()\nshow time.elapsed_ns(start)",
       "status": "executed",
-      "output": "6029\n"
+      "output": "9133\n"
     },
     {
       "file": "docs/libraries/ui.html",

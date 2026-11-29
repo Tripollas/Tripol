@@ -1,10 +1,10 @@
 {
   "modules": 64,
-  "functions": 588,
-  "methods": 284,
+  "functions": 626,
+  "methods": 290,
   "summary": {
-    "native compiled": 872,
-    "web executed": 690,
+    "native compiled": 916,
+    "web executed": 734,
     "web native-only": 182
   },
   "rows": [
@@ -859,6 +859,234 @@
       "native": "compiled",
       "web": "executed",
       "output": "0\n"
+    },
+    {
+      "name": "random.seed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
+    },
+    {
+      "name": "random.reset",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.int",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.float",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.bool",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.range",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true true\n"
+    },
+    {
+      "name": "random.sign",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.digit",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.chance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false true\n"
+    },
+    {
+      "name": "random.bernoulli",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false true\n"
+    },
+    {
+      "name": "random.uniform",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.normal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.exponential",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.binomial",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.poisson",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "random.triangular",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.permutation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0, 1, 2, 3, 4]\n"
+    },
+    {
+      "name": "random.unique_ints",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[5, 6, 7]\n"
+    },
+    {
+      "name": "random.weighted_choice",
+      "native": "compiled",
+      "web": "executed",
+      "output": "b\n"
+    },
+    {
+      "name": "random.choice",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Ada\n"
+    },
+    {
+      "name": "random.choices",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[7, 7, 7]\n"
+    },
+    {
+      "name": "random.shuffle",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2, 3] [1, 2, 3]\n"
+    },
+    {
+      "name": "random.sample",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2, 3]\n"
+    },
+    {
+      "name": "random.letter",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "random.lowercase",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "random.uppercase",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "random.string",
+      "native": "compiled",
+      "web": "executed",
+      "output": "xxxx\n"
+    },
+    {
+      "name": "random.alphanumeric",
+      "native": "compiled",
+      "web": "executed",
+      "output": "8\n"
+    },
+    {
+      "name": "random.hex",
+      "native": "compiled",
+      "web": "executed",
+      "output": "8\n"
+    },
+    {
+      "name": "random.dice",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "random.coin",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.color",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.angle",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.point2d",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2 true true\n"
+    },
+    {
+      "name": "random.point3d",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3 true\n"
+    },
+    {
+      "name": "random.direction2d",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2 true\n"
+    },
+    {
+      "name": "random.direction3d",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3 true\n"
+    },
+    {
+      "name": "random.generator",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
     },
     {
       "name": "search.linear",
@@ -2093,7 +2321,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "16427\n"
+      "output": "19857\n"
     },
     {
       "name": "time.elapsed",
@@ -2116,7 +2344,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "16456752799\n"
+      "output": "19891694926\n"
     },
     {
       "name": "time.elapsed_ns",
@@ -3365,7 +3593,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n25378\n"
+      "output": "4950\n43088\n"
     },
     {
       "name": "simd.equal",
@@ -3576,6 +3804,42 @@
       "native": "compiled",
       "web": "executed",
       "output": "2024-02-29T07:00:00-05:00\n"
+    },
+    {
+      "name": "random.Generator.seed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7\n"
+    },
+    {
+      "name": "random.Generator.reset",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.Generator.int",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "random.Generator.unit",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.Generator.float",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "random.Generator.bool",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
     },
     {
       "name": "json.Object.set",

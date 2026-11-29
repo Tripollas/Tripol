@@ -1,8 +1,16 @@
 {
-  "total": 58,
-  "passed": 58,
+  "total": 60,
+  "passed": 60,
   "failed": 0,
   "rows": [
+    {
+      "name": "import tripol.random\nrandom.seed(42)\ng=random.generator(42)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nrandom.seed(0)\ng=random.generator(0)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nrandom.seed(-17)\ng=random.generator(-17)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\nshow random.int(0,4611686018427387903),g.int(0,4611686018427387903)\n",
+      "status": "pass"
+    },
+    {
+      "name": "import tripol.random\nrandom.seed(42)\ng=random.generator(42)\nshow random.int(1,100)==g.int(1,100)\nshow random.unit()==g.unit()\nrandom.reset()\ng.reset()\nshow random.int(1,100)==g.int(1,100)\nshow random.choice(list([\"x\"]))",
+      "status": "pass"
+    },
     {
       "name": "import tripol.math\nshow math.approximately(math.sin(math.pi()/6.0),0.5),math.approximately(math.exp(1.0),math.e())\nshow math.pow(2,10),math.factorial(5),math.fibonacci(20)\nshow math.is_nan(math.nan()),not math.is_finite(math.infinity())\nshow math.lerp(0.0,100.0,0.5),math.floor(-2.1)\nd=math.divisors(12)\nshow d",
       "status": "pass"
