@@ -265,9 +265,9 @@ func outliers(a:ints,factor=1.5)->list {
  return out
 }
 func __pairs(a:ints,b:ints)->PairMoments {
- assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";n=0;mx=0.0;my=0.0;xx=0.0;yy=0.0;xy=0.0
- for i in range(len(a)) {n+=1;x=float(a[i]);y=float(b[i]);dx=x-mx;dy=y-my;mx+=dx/float(n);my+=dy/float(n);xx+=dx*(x-mx);yy+=dy*(y-my);xy+=dx*(y-my)}
- return PairMoments(n,mx,my,xx,yy,xy)
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";n=0;mx=0.0;my=0.0;xx=0.0;yy=0.0;xy=0.0;ox=a[0];oy=b[0]
+ for i in range(len(a)) {n+=1;x=__int_delta(a[i],ox);y=__int_delta(b[i],oy);dx=x-mx;dy=y-my;mx+=dx/float(n);my+=dy/float(n);xx+=dx*(x-mx);yy+=dy*(y-my);xy+=dx*(y-my)}
+ return PairMoments(n,float(ox)+mx,float(oy)+my,xx,yy,xy)
 }
 func covariance(a:ints,b:ints)->float {
  p=__pairs(a,b);return p.xy/float(p.n)
