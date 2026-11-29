@@ -385,54 +385,69 @@
  mov ecx,65536
  jmp file_read_limit
 .section .text.source_read,"ax"
- mov ecx,1048577
+ mov ecx,4194305
  jmp file_read_limit
 .section .text.file_read_limit,"ax"
+ # rcx is the maximum capacity including the terminating NUL. Grow the
+ # contiguous arena tail while reading. Only the current chunk is committed.
  push rbp
  mov rbp,rsp
- sub rsp,32
+ sub rsp,40
  mov [rbp-32],rcx
  xor edx,edx
  call file_open
  mov [rbp-8],rax
- mov rax,[rbp-32]
+ mov eax,4096
+ cmp rax,[rbp-32]
+ cmova rax,[rbp-32]
+ mov [rbp-40],rax
  call alloc
  mov [rbp-16],rax
  mov qword ptr [rbp-24],0
-1: mov rax,[rbp-8]
+.read_text_more:
+ mov rdx,[rbp-40]
+ sub rdx,[rbp-24]
+ jnz .read_text_chunk
+ mov rcx,[rbp-32]
+ sub rcx,[rbp-40]
+ jz file_error
+ mov eax,65536
+ cmp rax,rcx
+ cmova rax,rcx
+ add [rbp-40],rax
+ call alloc
+ jmp .read_text_more
+.read_text_chunk:
+ mov rax,[rbp-8]
  mov rsi,[rbp-16]
  add rsi,[rbp-24]
- mov rdx,[rbp-32]
- sub rdx,[rbp-24]
  call file_chunk_read
  test rax,rax
  js file_error
- jz 2f
+ jz .read_text_end
  add [rbp-24],rax
- mov rcx,[rbp-24]
- cmp rcx,[rbp-32]
- jae file_error
- jmp 1b
-2: mov rax,[rbp-8]
+ jmp .read_text_more
+.read_text_end:
+ mov rax,[rbp-8]
  call file_close
- mov rax,[rbp-16]
  mov rcx,[rbp-24]
- mov byte ptr [rax+rcx],0
- # Reject embedded NUL; string API is NUL-terminated.
- xor edx,edx
-3: cmp rdx,rcx
- je 4f
- cmp byte ptr [rax+rdx],0
+ mov rdi,[rbp-16]
+ mov byte ptr [rdi+rcx],0
+ test rcx,rcx
+ jz .read_text_reclaim
+ xor eax,eax
+ cld
+ repne scasb
  je file_error
- inc rdx
- jmp 3b
-4: # Return unused arena space; no allocation happened after the buffer.
- mov rdx,[rbp-32]
+.read_text_reclaim:
+ # No intervening allocations occur while extending the buffer.
+ mov rdx,[rbp-40]
  dec rdx
- sub rdx,rcx
+ sub rdx,[rbp-24]
  lea r8,[rip+arena_state]
  sub [r8],rdx
  add [r8+8],rdx
+ mov rax,[rbp-16]
  leave
  ret
 .section .text.file_write,"ax"
@@ -3231,7 +3246,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov eax,65536
  cmp dword ptr [rbp-64],3
  jb .bytes_write_limit
- mov eax,1048576
+ mov eax,4194304
 .bytes_write_limit:
  cmp rdx,rax
  ja file_error
@@ -3346,7 +3361,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  push rbp
  mov rbp,rsp
  sub rsp,24
- cmp rax,1048576
+ cmp rax,4194304
  ja bounds
  mov [rbp-8],rax
  mov eax,16
@@ -3376,14 +3391,14 @@ discord_delete: .short 68,69,76,69,84,69,0
  jb 2f
  mov [rbp-32],rcx
  mov rax,[rax]
- cmp rax,1048576
+ cmp rax,4194304
  jae bounds
  add rax,rax
  jnz 1f
  inc rax
-1: cmp rax,1048576
+1: cmp rax,4194304
  jbe 3f
- mov eax,1048576
+ mov eax,4194304
 3: mov [rbp-40],rax
  call ints_alloc
  mov rcx,[rbp-32]
@@ -4246,3 +4261,45 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov rax,r8
  ret
 .include "desktop.S"
+
+
+.section .text.source_chunks,"ax"
+ # Split immutable source into 512-byte, NUL-terminated lexer windows.
+ # One scan of the original source determines the exact list capacity.
+ push rbp
+ mov rbp,rsp
+ sub rsp,32
+ mov [rbp-8],rax
+ call strlen
+ mov [rbp-16],rax
+ add rax,511
+ shr rax,9
+ call list_new
+ mov [rbp-24],rax
+.source_chunk_next:
+ mov rax,[rbp-16]
+ test rax,rax
+ jz .source_chunk_finished
+ mov ecx,512
+ cmp rax,rcx
+ cmova rax,rcx
+ mov [rbp-32],rax
+ inc rax
+ call alloc
+ mov rdi,rax
+ mov rsi,[rbp-8]
+ mov rcx,[rbp-32]
+ cld
+ rep movsb
+ mov byte ptr [rdi],0
+ mov [rbp-8],rsi
+ mov rdx,[rbp-32]
+ sub [rbp-16],rdx
+ mov rcx,rax
+ mov rax,[rbp-24]
+ call list_add
+ jmp .source_chunk_next
+.source_chunk_finished:
+ mov rax,[rbp-24]
+ leave
+ ret

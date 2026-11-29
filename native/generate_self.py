@@ -10,7 +10,7 @@ arena_used arena_committed array_fill array_fill_range array_equal array_copy ar
 clock_unix:linux clock_unix:windows clock_ms:linux clock_ms:windows clock_ns:linux clock_ns:windows sleep_ms:linux sleep_ms:windows
 alloc osalloc:linux osalloc:windows oscommit:linux oscommit:windows
 strlen concat text_slice input readbyte:linux readbyte:windows parseint self_ints_alloc
-append_hex list_new list_add list_remove list_sort int_text find_bytes has_prefix has_suffix utf8_char
+append_hex source_chunks list_new list_add list_remove list_sort int_text find_bytes has_prefix has_suffix utf8_char
 source_path:linux source_path:windows file_open:linux file_open:windows
 source_read file_read file_read_limit file_chunk_read:linux file_chunk_read:windows
 file_chunk_write:linux file_chunk_write:windows file_close:linux file_close:windows
@@ -25,6 +25,11 @@ net_recv:linux net_recv:windows net_shutdown:linux net_shutdown:windows net_clos
 net_error
 http_exchange gw_host_available discord_pipe discord_pipe_prepare:linux discord_pipe_prepare:windows
 discord_pipe_io:linux discord_pipe_io:windows discord_pipe_handle gw_abort
+discord_request:linux discord_request:windows discord_rest:linux discord_rest:windows
+discord_callback:linux discord_callback:windows discord_edit:linux discord_edit:windows discord_error
+bot_slot_set bot_slot_get gw_host_start gw_host_poll gw_host_stop gw_worker
+gw_open:linux gw_open:windows gw_receive:linux gw_receive:windows
+gw_send:linux gw_send:windows gw_close:linux gw_close:windows
 https_get:linux https_get:windows https_error audio_play_file:windows native_beep:windows
 thread_sum:windows thread_unavailable stdin_source stdin_handle:linux stdin_handle:windows self_executable:windows
 test_process_start:linux test_process_start:windows test_process_poll:linux test_process_poll:windows

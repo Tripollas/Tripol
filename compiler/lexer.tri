@@ -11,15 +11,7 @@ func boot_pair(a:int,b:int)->bool {
 }
 // Bounded windows avoid rescanning the complete NUL-terminated source for
 // every checked byte access. A token crossing a window uses the original text.
-func self_chunks(source:string)->string_list {
- chunks=string_list()
- size=len(source)
- for i in range((size+511)/512) {
-  start=i*512
-  chunks.add(slice(source,start,min(start+512,size)))
- }
- return chunks
-}
+func self_chunks(source:string)->string_list {return native_source_chunks(source)}
 
 func self_char(chunks:string_list,offset:int)->int {
  return byte_at(chunks[offset/512],offset%512)
@@ -49,7 +41,7 @@ func boot_lex(source:string,path="<source>")->list {
 
 func boot_tokens(source:string,chunks:string_list,path:string)->list {
  n=len(source)
- if n>1048576 {self_error_at(source,path,0,"Source exceeds 1 MiB")}
+ if n>4194304 {self_error_at(source,path,0,"Source exceeds 4 MiB")}
  out=list(min(16384,max(64,n/4)));i=0
  while i<n {
   b=self_char(chunks,i)

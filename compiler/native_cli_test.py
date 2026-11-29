@@ -157,6 +157,11 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
         'import tripol.math\n'
         'func unused()->string {return "unreachable routine"}\n'
         'func inc(n:int)->int {return n+1}\n'
+        'func different(n:int)->int {return n+2}\n'
+        'func capture(amount:int)->func(int)->int {return func(n) {return n+amount}}\n'
+        'first=capture(2)\nsecond=capture(2)\n'
+        'assert first==first and first!=second and first(2)==second(2)\n'
+        'assert &inc==&inc and &inc!=&different and &inc!=first\n'
         'assert 123*9==1107\n'
         'func object()->func(int)->int {return func(n) {inc(n)}}\n'
         'callback=object()\nshow "Answer",callback(math.square(6)),input()\n',

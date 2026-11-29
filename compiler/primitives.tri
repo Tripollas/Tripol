@@ -77,8 +77,8 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="native_write_image" {operation=145;first=3;second=7}
     else if name=="native_create_dir" {operation=146;first=3;result=2}
     else if name=="native_remove_dir" {operation=147;first=3;result=2}
-    else if name=="gw_host_available" and p.namespace=="http" {operation=148;result=2}
-    else if name=="http_exchange" and p.namespace=="http" {operation=149;first=3;second=3;result=3}
+    else if name=="gw_host_available" and (p.namespace=="http" or p.namespace=="discord") {operation=148;result=2}
+    else if name=="http_exchange" and (p.namespace=="http" or p.namespace=="discord") {operation=149;first=3;second=3;result=3}
     else if name=="https_get" {operation=150;first=3;second=3;result=3}
     else if name=="audio_play_file" {operation=151;first=3;result=2}
     else if name=="native_beep" {operation=152;first=1;second=1;result=2}
@@ -104,6 +104,22 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="pad_read" {operation=172;first=1;second=1}
     else if name=="ui_dialog" {operation=173;first=3;second=3;third=1}
     else if name=="ui_form" {operation=174;first=3;second=3;third=3;result=3}
+    else if name=="native_source_chunks" {operation=175;first=3;result=10}
+    else if name=="discord_request" {operation=176;first=3;second=3;third=3;result=3}
+    else if name=="discord_rest" {operation=177;first=1;second=3;third=3;fourth=3;result=3}
+    else if name=="discord_callback" {operation=178;first=3;second=3;result=3}
+    else if name=="discord_edit" {operation=179;first=3;second=3;result=3}
+    else if name=="bot_slot_set" {operation=180;first=1;second=3;result=2}
+    else if name=="bot_slot_get" {operation=181;first=1;result=3}
+    else if name=="gw_host_start" {operation=182;first=3;result=3}
+    else if name=="gw_host_poll" {operation=183;result=3}
+    else if name=="gw_host_stop" {operation=184;result=3}
+    else if name=="gw_open" {operation=185;result=2}
+    else if name=="gw_close" {operation=186;result=2}
+    else if name=="gw_send" {operation=187;first=3;result=2}
+    else if name=="gw_receive" {operation=188;first=1;result=3}
+    else if name=="gw_abort" {operation=189}
+    else if name=="discord_await_delivery" and p.namespace=="discord" {operation=190;first=3;result=2}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -323,6 +339,31 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     }
     if kind==173 {return self_native_call(image,"ui_dialog")}
     if kind==174 {return self_native_call(image,"ui_form")}
+    if kind==175 {return self_native_call(image,"source_chunks")}
+    if kind==176 {return self_native_call(image,"discord_request")}
+    if kind==177 {
+        // Rearrange the four language arguments into path, token, body, method.
+        gen_bytes(code,"4989c14889c84889d14c89c24d89c8")
+        return self_native_call(image,"discord_rest")
+    }
+    if kind==178 or kind==179 {
+        gen_bytes(code,"4889ca")
+        if kind==178 {return self_native_call(image,"discord_callback")}
+        return self_native_call(image,"discord_edit")
+    }
+    if kind==180 {return self_native_call(image,"bot_slot_set")}
+    if kind==181 {return self_native_call(image,"bot_slot_get")}
+    if kind==182 {return self_native_call(image,"gw_host_start")}
+    if kind==183 {return self_native_call(image,"gw_host_poll")}
+    if kind==184 {return self_native_call(image,"gw_host_stop")}
+    if kind==185 {return self_native_call(image,"gw_open")}
+    if kind==186 {return self_native_call(image,"gw_close")}
+    if kind==187 {return self_native_call(image,"gw_send")}
+    if kind==188 {return self_native_call(image,"gw_receive")}
+    if kind==189 {return self_native_call(image,"gw_abort")}
+    // No compiler-generated continuations can be registered by this frontend.
+    // An event with no registered handler returns false, as in the reference.
+    if kind==190 {return gen_value(code,0)}
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
     return 0

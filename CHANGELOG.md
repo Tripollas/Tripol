@@ -2,7 +2,7 @@
 
 - Rebuilt self around a separate lexer, program AST, semantic analysis and direct native emitter.
 - Added scalar types, checked fixed arrays, local imports, exceptions, static overloads, named arguments and inferred defaults. Added source diagnostics with file, line and column.
-- Replaced the old small compiler tables with growable buffers and hash indexes. The native file driver accepts projects up to 1 MiB of source and writes ELF64 and PE32+ directly.
+- Replaced the old small compiler tables with growable buffers and hash indexes. The native file driver writes ELF64 and PE32+ directly.
 - Verified strict bootstrap through Stage 3 on Windows and Linux with differential tests and matching Stage 2 and Stage 3 SHA-256 values.
 - Added typed aggregates, optionals, callbacks, scratch cleanup, stack probing and standard-library source loading to self.
 - Added the standalone native `tripc` command for building, checking, running, timing, formatting, browsing standard sources and creating basic projects. CI packages it with the standard-library sources for each host.
@@ -11,6 +11,11 @@
 - Added distinct native profiles for retaining all routines, eliminating unused routines, folding checked integer constants and emitting checked immediate instructions.
 - Added PE base relocations, ASLR and per-DLL imports. Added native support for selected process, environment, atomic, RNG, SHA-256, TCP, audio and Windows worker operations.
 - Verified raw HTTP against a loopback server and selected managed HTTP calls through the explicit reference launcher. The native runtime accepts its existing protocol and keeps the transport's TLS policy.
+- Linked the existing desktop runtime for `events`, `game` and `ui`. Windows tests exercise a GDI frame, a message box and a text form.
+- Added an experimental WebAssembly binary backend written in TRIPOL, a JavaScript host adapter and the `tripc ir` bound AST inspector.
+- Raised native source budgets to 4 MiB per file and 8 MiB per project, and the image budget to 4 MiB. CI exercises 24,000 functions across a multi-module project.
+- Added a native Discord bridge client checked over private local pipes. The full Discord module still needs compiler support for callback use inside `scratch`.
+- Added identity comparisons for callbacks of the same type. Named function references need no arena allocation.
 
 # v0.30.0 BIBLER (experimental)
 

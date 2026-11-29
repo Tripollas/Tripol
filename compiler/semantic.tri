@@ -312,7 +312,7 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
         rt=self_check_expr(context,right,depth+1)
         if kind<=13 {
             self_require(p,token,rt,lt)
-            if lt==4 or lt>=6 {self_error(p,token,"Equality requires comparable scalar values")}
+            if lt==4 or (lt>=6 and self_signature_id(p.types,lt)==0) {self_error(p,token,"Equality requires comparable scalar values or callbacks")}
         } else if kind<=17 {
             if lt!=1 and lt!=5 {self_error(p,token,"Ordering requires int or float operands")}
             self_require(p,token,rt,lt)

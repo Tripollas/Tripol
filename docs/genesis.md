@@ -17,6 +17,7 @@ The `self-bootstrap-Linux` or `self-bootstrap-Windows` Compiler CI artifact incl
 ./tripc run demo/main.tri
 ./tripc build demo/main.tri --target linux --profile fast -o demo-app
 ./tripc fmt demo/main.tri
+./tripc ir demo/main.tri
 ./tripc compile-report demo/main.tri --json
 ./tripc bench demo/main.tri --runs 5
 ./tripc libs
@@ -81,24 +82,36 @@ The script runs native compilers with an empty `PATH`. It tests local and standa
 | Runtime | Las rutinas nativas compartidas se mantienen en `native/liberty.S`. La representación generada contiene instrucciones y relocaciones para el linker de `self`. La ejecución de las etapas usa esas rutinas. La regeneración de plantillas es una tarea de mantenimiento externa al bootstrap. |
 | Biblioteca estándar | Se cargan archivos `.tri` reales bajo `tripol.*` y sus dependencias, con nombres calificados y comprobación de rutas. La auditoría compila todas las declaraciones del módulo importado, ejecuta la sonda y guarda el primer diagnóstico cuando un módulo falla. La sonda de importación cubre la capacidad de compilar el módulo. Las pruebas diferenciales ejercitan APIs seleccionadas. |
 
-La fuente sigue limitada a 1 MiB por proyecto para acotar las asignaciones del frontend. Las imágenes admiten casi 1 MiB de código y datos, con espacio reservado para las cabeceras. Los frames admiten 16.384 slots de ocho bytes con comprobaciones al cruzar páginas. El límite de reserva de la arena sigue siendo 256 MiB.
+El lector crece en bloques de hasta 64 KiB y devuelve a la arena el espacio que sobra. El lexer divide el texto en ventanas de 512 bytes con una sola pasada para medirlo. Los presupuestos son 4 MiB por archivo, 8 MiB por proyecto, 1.024 módulos y una imagen de hasta 4 MiB. Se mantienen los límites de profundidad de importación, 16.384 slots por frame y 256 MiB reservados para la arena. La prueba CI de escala compila 24.000 funciones en un proyecto de 4.497.975 bytes con un archivo superior al antiguo límite de 1 MiB y ejecuta la imagen de depuración.
 
-Project source remains bounded at 1 MiB to constrain frontend allocations. Images support nearly 1 MiB of code and data with room for headers. Frames allow 16,384 eight-byte slots and probe each crossed page. The arena reservation remains 256 MiB.
+The reader grows in blocks of up to 64 KiB and returns unused bytes to the arena. The lexer splits text into 512-byte windows after a single length scan. Budgets are 4 MiB per file, 8 MiB per project, 1,024 modules and up to 4 MiB per image. Import depth, 16,384 slots per frame and a 256 MiB arena reservation remain bounded. The CI scale test builds 24,000 functions in a 4,497,975-byte project containing a source file beyond the old 1 MiB limit and runs the resulting debug image. [Prueba / Test](../compiler/test_scale.py)
+
+## WebAssembly experimental / Experimental WebAssembly
+
+```sh
+./tripc build demo/main.tri --target wasm --profile compact -o demo.wasm
+./tripc ir demo/main.tri
+```
+
+El emisor escrito en TRIPOL genera binarios WASM directamente. El perfil `compact` admite funciones, recursión, control de flujo, arreglos comprobados, estructuras y escalares. El módulo exporta `_start` y `memory` e importa `tripol.print`. El adaptador JavaScript ofrece `runTripolWasm` para Node y el navegador. El arnés valida el módulo, compara la salida con la imagen nativa y verifica 11 errores de ejecución. Si falta una operación, como `input`, el compilador informa la ubicación de origen. El Playground sigue usando el motor Web R3 de Go. [Emisor WASM](../compiler/wasm.tri) · [Adaptador JavaScript](../compiler/wasm-host.js) · [Prueba diferencial](../compiler/test_wasm.cjs)
+
+The TRIPOL emitter writes WASM binaries directly. The `compact` profile supports functions, recursion, control flow, checked arrays, records and scalar types. A module exports `_start` and `memory` and imports `tripol.print`. The JavaScript adapter provides `runTripolWasm` for Node and browsers. The harness validates the module, compares output with the native image and checks 11 runtime traps. Unsupported operations such as `input` produce a source diagnostic. The Playground still uses the Go-based Web Engine R3. [WASM emitter](../compiler/wasm.tri) · [JavaScript adapter](../compiler/wasm-host.js) · [Differential test](../compiler/test_wasm.cjs)
 
 ## Sustitución del compilador Go / Replacing the Go compiler
 
 | Área / Area | Evidencia y alcance / Evidence and scope |
 | --- | --- |
-| Biblioteca estándar | 60 de 64 bibliotecas superan la sonda de importación y ejecución. El informe de bootstrap enumera por separado las 46 firmas seleccionadas que se ejecutan en Linux y 47 en Windows, incluida la reducción con un trabajador. Las demás firmas requieren cobertura individual. |
-| HTTP y HTTPS | `http.get_raw` se ejecuta directamente. El arnés comprueba solicitudes HTTP, encabezados y tareas contra un servidor local con el lanzador explícito `tripc-go net-run PROGRAMA`. Linux comprueba TLS con un certificado temporal aceptado solo por el proceso al que se le proporciona explícitamente. El GET HTTPS de dos argumentos conserva el comportamiento de WinHTTP en Windows. La API de URL conserva la política TLS del transporte administrado. |
-| Discord, gráficos y herramientas | Quedan pendientes las sondas de `discord`, `events`, `game` y `ui`. El compilador de referencia mantiene el transporte, el backend WebAssembly, tareas generales, el empaquetado final, VS Code y LSP. También mantiene `pkg`, `update` e `ir`. |
-| TIR | El frontend entrega el AST tipado al emisor. `optimizer.tri` concentra las decisiones verificadas sobre aritmética entera. El IR universal, CFG, SSA y demás análisis siguen pendientes. |
+| Biblioteca estándar / Standard library | 63 de 64 bibliotecas pasan la sonda de importación con `self`. Se ejecutan por separado 60 firmas seleccionadas en Linux y 68 en Windows. `game`, `events` y `ui` enlazan el runtime existente. Las ventanas, diálogos y el controlador de juegos conservan su alcance de plataforma. |
+| HTTP y HTTPS | `http.get_raw` trabaja por TCP directo. El arnés prueba encabezados, tareas y TLS con el lanzador explícito `tripc-go net-run`. En Linux, rechaza un certificado no confiable y acepta el certificado que se confía explícitamente para esa prueba. La paridad de HTTP administrado sin Go sigue pendiente. |
+| Discord | El cliente nativo intercambia siete tramas verificadas sobre tuberías privadas con un servidor local simulado. La importación de `tripol.discord` todavía queda bloqueada por las reglas de vida útil de callbacks en `scratch`. Las pruebas de red real requieren una aplicación y un servidor autorizados. |
+| CLI y editor | `tripc ir` lista módulos, aristas de importación, firmas y nodos enlazados del AST. `pkg`, `update`, `lsp` y la distribución de producción siguen en Go. |
+| ABI y optimización / ABI and optimization | Los binarios llaman al sistema operativo mediante el ABI de la plataforma. FFI de usuario, DLL/SO arbitrarias y enlace externo siguen pendientes. El emisor consume el AST con tipos. `optimizer.tri` reúne las reglas aritméticas verificadas. CFG, SSA y TIR universal siguen pendientes. |
 
-60 of 64 standard libraries pass the compile-and-run import probe. The bootstrap report lists API signatures exercised separately. Raw HTTP runs directly, while managed HTTP uses the explicitly requested Go launcher. The Go reference retains Discord, browser compilation, general tasks and the tools listed in the table. Phase 3 maintains the original stdin protocol for bootstrap compatibility.
+63 of 64 libraries pass the native import probe. Selected API coverage is tracked separately. Desktop Windows tests create a window, present a GDI frame, close a message box and submit a text form. Managed HTTP still uses the explicitly selected Go launcher. The Discord local bridge test checks framing without Discord credentials. The library import still requires sound callback lifetime analysis inside temporary regions. `tripc ir` prints the compiler's bound AST. Package management, update, LSP and production packaging still use Go. General async tasks and public FFI remain open. [Sondas / Probes](../compiler/native_api_test.py) · [Discord](../compiler/test_discord_adapter.py) · [AST](../compiler/inspect_ir.tri)
 
-La auditoría del catálogo compila un ejemplo por función o método público y ejecuta los ejemplos aptos para comparar con Go. En Linux, 735 de 1.076 ejemplos compilaron, 696 reprodujeron la salida de Go y 35 quedaron solo compilados por requerir ejecución nativa especializada. Los cuatro resultados distintos corresponden a lecturas de reloj, un cronómetro y el contador de bytes de la arena. El informe de CI conserva el diagnóstico de los 341 ejemplos que no compilaron. El número de sobrecargas declaradas se registra por entrada y cada ejemplo prueba las variantes que invoca.
+La auditoría del catálogo compiló 763 de 1.076 ejemplos en Linux. Reprodujo exactamente 702 salidas y verificó cuatro mediante propiedades de reloj, tiempo transcurrido y memoria. Otros 51 ejemplos quedaron compilados y seis no pudieron compararse porque la referencia falló al ejecutarlos en Linux. Entre los 313 rechazos quedan 305 importaciones de Discord, cuatro errores de análisis de cadenas interpoladas, tres sobrecargas HTTP con objetos y una inferencia de callback HTTP. Una sonda adicional de aleatoriedad comprueba el rango de los valores generados. El informe conserva el diagnóstico de cada rechazo y el número de sobrecargas de cada entrada.
 
-The catalog audit builds one example per public function or method and runs eligible examples against Go. On Linux, 735 of 1,076 examples compiled, 696 reproduced Go's output, and 35 were compile-only because they require specialized native execution. The four output differences come from clock readings, a profiler measurement and arena byte accounting. The CI report records diagnostics for the 341 examples that failed to compile and lists the declared overload count for each entry.
+The Linux catalog audit builds 763 of 1,076 examples. It matches 702 reference outputs exactly and checks four clock, elapsed-time and memory outputs by properties. Another 51 are build-only and six cannot be compared because the Linux reference run failed. The 313 rejects comprise 305 Discord imports, four interpolated string parsing errors, three HTTP object overloads and one HTTP callback inference error. A separate random test checks that draws remain in range. The report records each diagnostic and the declared overload count for each entry.
 
 ```sh
 node compiler/audit_examples.cjs ./dist/tripc ./tripc-go /path/to/gh-pages \
@@ -127,25 +140,34 @@ This design keeps exceptional edges and memory effects explicit before construct
 
 ## Rendimiento medido / Measured performance
 
-Medianas de 15 compilaciones alternadas en Linux x86-64, AMD EPYC 9V74 con cuota de dos CPU. El arnés mide arranque, compilación y escritura. Verifica la salida del programa fuera de la medición. En la fila de bootstrap cada generación usa sus propias fuentes. Las demás filas usan exactamente el mismo programa con todos los compiladores.
+Medianas de 15 compilaciones alternadas en Linux x86-64, AMD EPYC 9V74 con cuota de dos CPU. Incluyen arranque y escritura. Se comprueba la salida de cada ejecutable fuera de la medición. En bootstrap, el Stage 2 base y el actual compilan sus propias fuentes. Las demás cargas usan entradas idénticas. El RSS incluye el mínimo impuesto por el proceso de medición para cargas pequeñas.
 
-Medians of 15 rotated builds on x86-64 Linux, AMD EPYC 9V74 with a two-CPU quota. The harness measures startup, compilation and writing the image. Output is verified outside the timed interval. The bootstrap row uses the source tree from each revision. The other rows use identical inputs across compilers.
+Medians of 15 rotated builds on Linux x86-64, AMD EPYC 9V74 with a two-CPU quota. Timing includes startup and writing the image. Each executable is checked outside the timed interval. The baseline and current stage each build their own compiler tree for the bootstrap workload. Other workloads use identical inputs. RSS for small workloads can reach the measurement process's floor.
 
-| Carga / Workload | Go `fast` | Stage 2 `ad022a3` | Stage 2 Fase 3 | CLI nativa `compact` |
+| Carga / Workload | Go `fast` | Stage 2 `aa3c32b` | Stage 2 Fase 4 | CLI nativa `compact` |
 | --- | ---: | ---: | ---: | ---: |
-| 24 funciones | 3,573 ms | 1,023 ms | 0,987 ms | 0,913 ms |
-| 250 funciones | 8,269 ms | 5,166 ms | 4,868 ms | 4,707 ms |
-| 1.500 funciones | 34,853 ms | 29,072 ms | 27,919 ms | 27,287 ms |
-| Fuentes del compilador | 46,418 ms | 45,959 ms | 56,084 ms | 51,614 ms |
+| 24 funciones / functions | 7,622 ms | 1,155 ms | 1,168 ms | 1,103 ms |
+| 250 funciones / functions | 9,256 ms | 5,357 ms | 5,366 ms | 4,996 ms |
+| 1.500 funciones / functions | 34,686 ms | 28,437 ms | 28,425 ms | 27,251 ms |
+| Fuentes del compilador / Compiler source | 49,432 ms | 56,058 ms | 64,271 ms | 64,053 ms |
 
-En 1.500 funciones, Stage 2 usó 13.312 KiB de RSS pico mediano. `ad022a3` usó 13.312 KiB y Go usó 16.724 KiB. La imagen nativa ocupó 146.194 bytes y la de Go 111.290. El nuevo árbol tarda más en compilar sus propias fuentes. La CLI `compact` produjo una imagen del compilador de 240.462 bytes y Stage 2 una de 264.689.
+En 1.500 funciones, el Stage 2 actual usó 13.312 KiB de RSS mediano y produjo 146.194 bytes. Go usó 16.640 KiB y produjo 111.290 bytes. El Stage 2 actual tardó más en recompilar su propio árbol y generó 302.662 bytes, frente a 264.689 en `aa3c32b`. Las ejecuciones de los programas emitidos se midieron por separado, con `fast` y verificación diferencial de la salida.
 
-For 1,500 functions, Stage 2 used 13,312 KiB median peak RSS. The `ad022a3` build used 13,312 KiB and Go used 16,724 KiB. The native image measured 146,194 bytes and Go's measured 111,290. The new compiler takes longer to compile its own sources. The `compact` CLI produced a 240,462-byte compiler image and Stage 2 produced a 264,689-byte image.
+For 1,500 functions, current Stage 2 used 13,312 KiB median peak RSS and emitted 146,194 bytes. Go used 16,640 KiB and emitted 111,290 bytes. Current Stage 2 took longer to rebuild its own compiler tree and emitted 302,662 bytes, up from 264,689 at `aa3c32b`. Runtime was measured separately, with `fast` and differential output checks.
+
+| Ejecución / Runtime | Go `fast` | CLI `aa3c32b` | CLI Fase 4 |
+| --- | ---: | ---: | ---: |
+| 2 millones de iteraciones / 2 million iterations | 11,242 ms | 11,375 ms | 11,418 ms |
+| Arreglo de un millón de enteros / Million-element integer array | 6,752 ms | 7,992 ms | 7,943 ms |
+
+El arreglo registró 7.808 KiB de RSS pico mediano en los tres ejecutables. El pico del bucle quedó por debajo de la resolución de medición. The array measured 7,808 KiB median peak RSS for all three images. The loop fell below the measurement resolution.
 
 ```sh
 python3 compiler/benchmark.py ./tripc-go ./stage1 --stage2 ./stage2 \
-  --reference /path/to/ad022a3-stage2 --reference-source /path/to/ad022a3/compiler/self.tri \
+  --reference /path/to/aa3c32b-stage2 --reference-source /path/to/aa3c32b/compiler/self.tri \
   --native-cli ./dist/tripc --samples 15
+python3 compiler/benchmark_runtime.py ./tripc-go ./dist/tripc \
+  --base /path/to/aa3c32b-tripc --samples 15 --rss-tool /usr/bin/time
 ```
 
-[Datos de la Fase 3](../benchmarks/self-v0.31-phase3-linux.json) · [Datos históricos de la Fase 2](../benchmarks/self-v0.31-phase2-linux.json) · [Arnés](../compiler/benchmark.py)
+[Compilación Fase 4 / Phase 4 compilation](../benchmarks/self-v0.31-phase4-linux.json) · [Ejecución Fase 4 / Phase 4 runtime](../benchmarks/self-v0.31-phase4-runtime-linux.json) · [Datos históricos Fase 3 / Phase 3 history](../benchmarks/self-v0.31-phase3-linux.json)

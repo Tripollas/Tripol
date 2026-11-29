@@ -1,0 +1,138 @@
+{
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "samples": 15,
+  "cases": {
+    "small": {
+      "source_bytes": 1371,
+      "functions": 24,
+      "compilers": {
+        "tripc": {
+          "median_ms": 7.622,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 1715
+        },
+        "stage1": {
+          "median_ms": 1.119,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        },
+        "reference": {
+          "median_ms": 1.155,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        },
+        "stage2": {
+          "median_ms": 1.168,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        },
+        "native_cli_compact": {
+          "median_ms": 1.103,
+          "median_peak_rss_kib": 12928,
+          "image_bytes": 3022
+        }
+      }
+    },
+    "medium": {
+      "source_bytes": 15079,
+      "functions": 250,
+      "compilers": {
+        "tripc": {
+          "median_ms": 9.256,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 16290
+        },
+        "stage1": {
+          "median_ms": 4.684,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        },
+        "reference": {
+          "median_ms": 5.357,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        },
+        "stage2": {
+          "median_ms": 5.366,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        },
+        "native_cli_compact": {
+          "median_ms": 4.996,
+          "median_peak_rss_kib": 13056,
+          "image_bytes": 24944
+        }
+      }
+    },
+    "large": {
+      "source_bytes": 94579,
+      "functions": 1500,
+      "compilers": {
+        "tripc": {
+          "median_ms": 34.686,
+          "median_peak_rss_kib": 16640,
+          "image_bytes": 111290
+        },
+        "stage1": {
+          "median_ms": 24.327,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        },
+        "reference": {
+          "median_ms": 28.437,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        },
+        "stage2": {
+          "median_ms": 28.425,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        },
+        "native_cli_compact": {
+          "median_ms": 27.251,
+          "median_peak_rss_kib": 13312,
+          "image_bytes": 146194
+        }
+      }
+    },
+    "bootstrap": {
+      "source": "compiler/self.tri and imports",
+      "reference_source": "compiler/self.tri from the reference revision",
+      "compilers": {
+        "tripc": {
+          "median_ms": 49.432,
+          "median_peak_rss_kib": 20136,
+          "image_bytes": 227697
+        },
+        "stage1": {
+          "median_ms": 60.929,
+          "median_peak_rss_kib": 22400,
+          "image_bytes": 302662
+        },
+        "reference": {
+          "median_ms": 56.058,
+          "median_peak_rss_kib": 21508,
+          "image_bytes": 264689
+        },
+        "stage2": {
+          "median_ms": 64.271,
+          "median_peak_rss_kib": 22696,
+          "image_bytes": 302662
+        },
+        "native_cli_compact": {
+          "median_ms": 64.053,
+          "median_peak_rss_kib": 22296,
+          "image_bytes": 278435
+        }
+      }
+    }
+  },
+  "baseline_commit": "aa3c32ba61617425e418a1299c9b359611e764d8",
+  "cpu": "AMD EPYC 9V74",
+  "cpu_quota": 2,
+  "go": "go version go1.23.12 linux/amd64",
+  "python": "Python 3.12.14",
+  "stage2_sha256": "74c76e745d39ac3c458e789241bc2cd726f9a6439991c01608ef83eebfd905db",
+  "reference_stage2_sha256": "eac78db33b75ec821be2ef3fecbc7d72bcc38b1188a214e5186aea43ec87d4d9",
+  "rss_notes": "Linux wait4 can report the pre-exec launcher high-water mark for small workloads."
+}

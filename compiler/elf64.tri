@@ -36,9 +36,9 @@ func genesis_elf(message:string)->ints {
  return image
 }
 
-// The exclusive image writer accepts one MiB. Reserve four KiB for headers,
+// The exclusive image writer accepts four MiB. Reserve eight KiB for headers,
 // PE file alignment, imports and relocations.
-func self_code_limit()->int {return 1044480}
+func self_code_limit()->int {return 4186112}
 
 func self_elf_header(writable:bool)->int {
  if writable {return 232}

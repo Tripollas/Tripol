@@ -186,20 +186,28 @@ func gen_load_binding(image:SelfImage,slot:int)->int {
 func gen_callback(image:SelfImage,unit:SelfProgram,target:int)->int {
     code=image.code
     fn=self_fn(unit,target)
+    code_offset=20+(target-1)*5
+    gen_live_function(image,target)
+    if not fn.anonymous {
+        // An even reference encodes the entry address and needs no allocation.
+        address=gen_jump(code,"488d05")
+        gen_patch(code,address,code_offset)
+        return gen_bytes(code,"4801c0")
+    }
     slots=list(0)
     if fn.captures.has() {captures=fn.captures.unwrap();slots=captures.slots}
     for slot in slots {gen_load_binding(image,slot);gen_bytes(code,"50")}
     gen_value(code,(len(slots)+1)*8)
     self_native_call(image,"alloc")
-    gen_live_function(image,target)
     address=gen_jump(code,"488d15")
-    gen_patch(code,address,20+(target-1)*5)
+    gen_patch(code,address,code_offset)
     gen_bytes(code,"488910")
     for i in range(len(slots)) {
         gen_bytes(code,"59488988")
         gen_imm(code,(len(slots)-i)*8,4)
     }
-    return 0
+    // Odd references encode an arena record with the entry and captures.
+    return gen_bytes(code,"488d440001")
 }
 
 func gen_invocation(image:SelfImage,unit:SelfProgram,callee:int,head:int)->int {
@@ -217,7 +225,13 @@ func gen_invocation(image:SelfImage,unit:SelfProgram,callee:int,head:int)->int {
     }
     gen_bytes(code,"4c8b9424")
     gen_imm(code,count*8,4)
-    gen_bytes(code,"41ff12") // call [r10], which also carries the environment
+    gen_bytes(code,"41f6c201") // test reference tag before decoding
+    named=gen_jump(code,"0f84")
+    gen_bytes(code,"49d1ea41ff12") // decode record and call its entry
+    invoked=gen_jump(code,"e9")
+    gen_patch(code,named,len(code))
+    gen_bytes(code,"49d1ea41ffd2") // decode a named function's entry
+    gen_patch(code,invoked,len(code))
     gen_bytes(code,"4881c4")
     return gen_imm(code,(count+1)*8,4)
 }

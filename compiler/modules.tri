@@ -66,10 +66,10 @@ func self_visit(unit:SelfProgram,depth:int)->int {
         if state==1 {self_error(unit.parser,item.token,"Cyclic import: "+item.relative)}
         if state==2 {continue}
         modules=project.modules
-        if depth>=64 or len(modules)>=256 {self_error(unit.parser,item.token,"Project module limit exceeded")}
+        if depth>=64 or len(modules)>=1024 {self_error(unit.parser,item.token,"Project module limit exceeded")}
         source=native_read_source(path)
         project.total+=len(source)
-        if project.total>1048576 {self_error(unit.parser,item.token,"Project source exceeds 1 MiB")}
+        if project.total>8388608 {self_error(unit.parser,item.token,"Project source exceeds 8 MiB")}
         self_set(project.visits,tag,1)
         loaded=self_parse_unit(source,path,project,namespace)
         if loaded.main!=0 {

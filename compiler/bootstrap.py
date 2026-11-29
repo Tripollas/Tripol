@@ -228,6 +228,9 @@ def main():
             print("Standalone CLI passed with PATH empty", flush=True)
             from native_api_test import verify_apis
             report["native_apis"] = verify_apis(stage0, stage2, directory, extension, target, library)
+            from test_discord_adapter import verify_discord_adapter
+            report["discord_adapter"] = verify_discord_adapter(stage2, directory, extension, target, library)
+            print("Discord bridge adapter exchanged 7 local frames", flush=True)
             print(f"Verified {report['native_apis']['unique_signatures']} selected API signatures", flush=True)
             if options.native_cli:
                 from shutil import copy2
