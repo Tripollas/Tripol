@@ -32,8 +32,8 @@ func try_int(value:float)->int? {
  if value < -9223372036854775808.0 or value>=9223372036854775808.0 {return null}
  return some(convert_trunc_int(value))
 }
-func to_int(value:string)->int {r=try_int(value);assert r.has(),"Invalid integer";return r.unwrap()}
-func to_int(value:float)->int {r=try_int(value);assert r.has(),"Integer conversion overflow";return r.unwrap()}
+func to_int(value:string)->int {s=__trim(value);assert errors.is_int(s),"Invalid integer";return parse_int(s)}
+func to_int(value:float)->int {assert math.is_finite(value) and value>=-9223372036854775808.0 and value<9223372036854775808.0,"Integer conversion overflow";return convert_trunc_int(value)}
 func to_int(value:int)->int {return value}
 func to_int(value:bool)->int {if value {return 1};return 0}
 func __decimal(s:string)->string {
@@ -45,13 +45,13 @@ func __decimal(s:string)->string {
   if byte_at(s,0)==45 {prefix="-"}
   i=1
  }
- start=i
+ start=i;digit_start=i
  while i<n and byte_at(s,i)>=48 and byte_at(s,i)<=57 {i+=1}
  end=i
  while start<end and byte_at(s,start)==48 {start+=1}
  whole="0"
  if start<end {whole=slice(s,start,end)}
- digits=end
+ digits=end-digit_start
  frac=""
  if i<n and byte_at(s,i)==46 {
   i+=1;begin=i
@@ -60,7 +60,7 @@ func __decimal(s:string)->string {
   digits+=i-begin
  }
  // Sign alone, dot alone and signed dot alone are invalid.
- if digits==0 or (digits==1 and (byte_at(s,0)==43 or byte_at(s,0)==45)) {return ""}
+ if digits==0 {return ""}
  suffix=""
  if i<n {suffix=slice(s,i,n)}
  return prefix+whole+frac+suffix
@@ -75,7 +75,7 @@ func try_float(value:string)->float? {
 func try_float(value:float)->float? {if not math.is_finite(value) {return null};return some(value)}
 func try_float(value:int)->float? {return some(float(value))}
 func try_float(value:bool)->float? {if value {return some(1.0)};return some(0.0)}
-func to_float(value:string)->float {r=try_float(value);assert r.has(),"Invalid finite decimal";return r.unwrap()}
+func to_float(value:string)->float {s=__decimal(__trim(value));assert len(s)>0,"Invalid finite decimal";v=json.__parse_finite_decimal(s);assert math.is_finite(v),"Invalid finite decimal";return v}
 func to_float(value:int)->float {return float(value)}
 func to_float(value:float)->float {assert math.is_finite(value),"Finite value required";return value}
 func to_float(value:bool)->float {if value {return 1.0};return 0.0}

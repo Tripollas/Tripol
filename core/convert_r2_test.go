@@ -1,5 +1,5 @@
 package core
-import ("testing";"fmt";"math";"strconv";"strings")
+import ("testing";"fmt";"math";"math/big";"strconv";"strings";"sort")
 func TestConvertR2(t *testing.T) {
  source:=`import tripol.convert
 import tripol.math
@@ -34,14 +34,34 @@ func TestConvertR2BaseGrid(t *testing.T) {
 func TestConvertR2FloatGrid(t *testing.T) {
  var src strings.Builder;src.WriteString("import tripol.convert\n")
  count:=0
- for _,raw:=range []string{"0","-0","0.1","1.2345678901234567","2.2250738585072014e-308","4.9406564584124654e-324","1.7976931348623157e308","9007199254740993","1e-400","-1e-400"}{
+ for _,raw:=range []string{"0","-0","0.1","1.2345678901234567","2.2250738585072014e-308","4.9406564584124654e-324","1.7976931348623157e308","9007199254740993","1e-400","-1e-400","2.4703282292062327e-324","2.4703282292062328e-324","1.00000000000000011102230246251565404236316680908203125"}{
   v,e:=strconv.ParseFloat(raw,64);if e!=nil{t.Fatal(e)}
-  // Compare exact expansion to Go's shortest decimal re-parsed by TRIPOL;
-  // Go bitwise oracle separately validates encoded exact value via native output.
-  exact:=strconv.FormatFloat(v,'f',-1,64)
-  fmt.Fprintf(&src,"show convert.to_string(convert.to_float(%q))==convert.to_string(convert.to_float(%q))\n",raw,exact);count++
+  // Exact independent decimal expansion of the Go binary64 oracle.
+  exact:="0"
+  if v==0&&math.Signbit(v){exact="-0"}
+  if v!=0 {exact=new(big.Rat).SetFloat64(v).FloatString(1074);exact=strings.TrimRight(strings.TrimRight(exact,"0"),".")}
+  fmt.Fprintf(&src,"show convert.to_string(convert.to_float(%q))==%q\n",raw,exact);count++
  }
  runCase(t,src.String(),strings.Repeat("true\n",count),false)
+}
+func TestConvertR2Benchmark(t *testing.T) {
+ source:=`import tripol.convert
+import tripol.time
+for run in range(7) {
+ total=0
+ start=time.now_ns()
+ for i in range(1000000) {total+=convert.to_int(convert.to_float(i)+0.75)}
+ elapsed=time.elapsed_ns(start)
+ assert total==499999500000
+ show elapsed
+}
+`
+ got,bad:=hyperRun(t,source,"nano");if bad{t.Fatal(got)}
+ var samples []int64
+ for _,line:=range strings.Split(strings.TrimSpace(got),"\n"){var n int64;if _,err:=fmt.Sscan(line,&n);err!=nil||n<=0{t.Fatalf("%q %v",line,err)};samples=append(samples,n)}
+ if len(samples)!=7{t.Fatal(got)}
+ sort.Slice(samples,func(i,j int)bool{return samples[i]<samples[j]})
+ t.Logf("CONVERT_R2_BENCH pairs=1000000 samples=7 profile=nano median_ns=%d",samples[3])
 }
 func TestConvertR2Invalid(t *testing.T) {
  runCase(t,`import tripol.convert
