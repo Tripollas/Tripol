@@ -160,3 +160,22 @@ show stats.range(d)>18446744073709549568.0,stats.normalize(d),stats.histogram(d,
  for _,p:=range []string{"nano","balanced","turbo","debug"}{t.Run(p,func(t *testing.T){got,bad:=hyperRun(t,source,p);if bad||got!=want{t.Fatalf("%q %v",got,bad)}})}
  if _,err:=CompileWeb(source);err!=nil{t.Fatal(err)}
 }
+
+func TestStatsR2TranslationInvariance(t *testing.T) {
+ source:=`import tripol.stats
+import tripol.math
+a=[9007199254740992,9007199254740993,9007199254740994,9007199254740995,9007199254741092]
+b=[0,1,2,3,100]
+show math.approximately(stats.mean_absolute_deviation(a),stats.mean_absolute_deviation(b))
+show math.approximately(stats.median_absolute_deviation(a),stats.median_absolute_deviation(b))
+show stats.iqr(a),stats.outliers(a)
+show math.approximately(stats.skewness(a),stats.skewness(b)),math.approximately(stats.kurtosis(a),stats.kurtosis(b))
+show math.approximately(stats.z_score(a,9007199254740993),stats.z_score(b,1)),math.approximately(stats.z_scores(a)[1],stats.z_scores(b)[1])
+x=[9007199254740992,9007199254740993]
+y=[9007199254740993,9007199254740994]
+show stats.growth_rate(x)[0]>0.0,stats.mape(x,y)>0.0
+`
+ want:="true\ntrue\n2.000000 [9007199254741092]\ntrue true\ntrue true\ntrue true\n"
+ for _,p:=range []string{"nano","balanced","turbo","debug"}{t.Run(p,func(t *testing.T){got,bad:=hyperRun(t,source,p);if bad||got!=want{t.Fatalf("%q %v",got,bad)}})}
+ if _,err:=CompileWeb(source);err!=nil{t.Fatal(err)}
+}
