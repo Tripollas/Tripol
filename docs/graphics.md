@@ -1,4 +1,4 @@
-# QUANTUM 2D R2
+# gfx 2D R2
 
 `tripol.canvas` creates software RGB24 framebuffers using dynamic integer arrays (row-major, no alpha). Dimensions must be 1..2048 each, product <=4194304. For example, 320×180 is 57,600 pixels. Use `canvas.clear`, `canvas.rectangle` (clipped), `canvas.pixel`, and `canvas.get`. NOVA adds native checked horizontal span fills, `canvas.line`, `canvas.circle`, and `canvas.blend` (constant-opacity single pixel). Mutable operations accept dynamic arrays; do not mutate raw shape metadata or pass a const alias if immutability matters. `image.flip_x`, `flip_y`, `crop`, and `grayscale` produce copies. PPM export is limited to 256 pixels. These operations are available on Windows and Linux.
 

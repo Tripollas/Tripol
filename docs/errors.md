@@ -1,4 +1,4 @@
-# GUARD R2
+# diag
 
 `tripol check main.tri --lang=es` shows file, line and column where available, error code and hint. `--diagnostics=json` emits a structured diagnostic on stderr, including `suggestion` when an unknown variable/function has one close unambiguous spelling. Suggestions never rewrite files. Type diagnostics may only report statement lines. Reports first compilation failure, not all errors.
 

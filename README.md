@@ -28,6 +28,8 @@ TRIPOL combines readable syntax, static type checking and direct native x86-64 c
 
 ## Get started
 
+The official compiler is **`tripc`**. Build it from source with `go build -o tripc ./cmd/tripc` (use `tripc.exe` on Windows). Existing `tripol` installations and commands remain supported. See [component naming](docs/naming.md).
+
 Download the [experimental releases](https://github.com/Tripollas/Tripol/releases) or [build from source](docs/build.md).
 
 ```sh
@@ -40,9 +42,9 @@ tripol build
 
 Learn in Spanish with `tripol learn es`, or in English with `tripol learn en`.
 
-## BIBLER v0.30 — experimental
+## Standard library
 
-This version contains **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.
+The standard library contains **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.
 
 | Updated library | Functions |
 | --- | ---: |

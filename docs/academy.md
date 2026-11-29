@@ -1,4 +1,4 @@
-# TRIPOL Academy — SIMPLE R1
+# learn — syntax
 
 Offline beginner course. No account, payment or network required. The compiler includes nine lessons; their exact source examples run in the native regression suite. Start with `tripol learn es list` or `tripol learn en list`, then `tripol learn es 1`. Each lesson displays source, expected output and an exercise. Copy it into `main.tri` and run `tripol run`. The older `tripol learn es` and `tripol learn en` overview commands still work. The lessons do not save progress or automatically grade answers yet.
 

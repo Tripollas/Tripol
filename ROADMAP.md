@@ -9,6 +9,6 @@ QUANTUM X is a public-preview candidate, not stable v1.0. Goals, not promised ve
 - Graphics, audio, crypto via reviewed APIs, database and packaging.
 - Stable specification, compatibility policy, release candidates and reproducible builds before v1.0.
 
-## GENESIS self-hosting
+## self self-hosting
 
-R1 emitted native ELF from a constant integer statement. R2 added runtime integer assignments and expressions. R3 emits ELF64 and PE32+ directly for a bounded subset with typed integer and boolean functions, checked arithmetic and structured control flow. The Go compiler remains the bootstrap. Compiling GENESIS with GENESIS and verifying equivalent successive generations are future milestones.
+R1 emitted native ELF from a constant integer statement. R2 added runtime integer assignments and expressions. R3 emits ELF64 and PE32+ directly for a bounded subset with typed integer and boolean functions, checked arithmetic and structured control flow. The Go compiler remains the bootstrap. Compiling self with self and verifying equivalent successive generations are future milestones.

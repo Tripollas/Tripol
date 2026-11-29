@@ -1,4 +1,4 @@
-# APEX Benchmark Arena: TRIPOL vs Rust
+# bench — TRIPOL vs Rust
 
 Install TRIPOL 0.19 and a native Rust toolchain from https://rustup.rs/. Windows MSVC Rust also needs the MSVC C++ linker and Windows SDK (Visual Studio Build Tools if absent). Reopen CMD and confirm `rustc --version` and `tripol --version`.
 
@@ -19,17 +19,17 @@ The report prints median full build, internal calculation, end-to-end process ti
 
 Use `tripol arena --runs 20 --profile turbo --json arena-apex.json` to save all raw build/internal/process samples and verified outputs. The named JSON file is created or overwritten. The original three workload sources have not changed.
 
-## ECLIPSE
+## Version 0.21 benchmarks
 
 `--case copy` measures allocation and copy of one million int64 elements, with checksum after timing. `--case search` measures scanning one million integers for a missing value. `--case all` now includes six workloads. The original four workloads are unchanged. Rust uses checked i64 arithmetic; these tests are not a comprehensive language comparison.
 
-## ASCENSION
+## Version 0.24 benchmarks
 `--timeout 300` configures per-process timeouts (default 120 seconds; 1–900 allowed). Only the Rust version probe retries once on a timeout; failed timed trials abort instead of silently dropping samples. `--case copy-reuse` compares preallocated equal-sized buffers on both languages. JSON includes nearest-rank internal p95. It is a separate workload, not a direct speedup of the allocating `copy` test.
 
 OVERDRIVE retains the existing Arena workloads. Interactive update checks are disabled for Arena and benchmarks to avoid measurement interference. No new cross-language performance results claimed.
 
 QUANTUM X retains Arena's existing comparable workloads and JSON measurements. Capture v0.26 and v0.27 on the same host using `--runs 20 --profile turbo --tripol-only` with distinct `--json` paths. No new cross-language backends or measured improvements are claimed in this first implementation.
 
-## ARENA R8 companion benchmarks
+## bench companion benchmarks
 
 On Linux, `python benchmarks/compare_versions.py --old /path/to/v026 --new /path/to/v027 --runs 7 --out comparison.json` compares the same existing Arena workloads. `python benchmarks/quantum_x.py --compiler /path/to/v027 --runs 7 --out languages.json` measures checked Fibonacci(30) against available C, C++, Rust, Go, Zig and Python tools, verifies every result, records build/runtime medians and p95, native executable sizes, and a separate GNU time RSS probe when available. Missing or incompatible tools are explicitly recorded, not assigned synthetic results. The dedicated QUANTUM X benchmarks workflow uploads both reports. Hosted runners vary, so do not extrapolate to other hardware or workloads.

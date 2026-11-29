@@ -20,6 +20,17 @@ jobs:
       - run: go test -count=1 -v ./core ./tests ./internal/discordtransport ./internal/httptransport
       - run: go vet . ./core ./stdlib ./tests ./internal/discordtransport ./internal/httptransport
       - run: go build -trimpath .
+      - name: Build tripc command
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin=tripc
+          if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
+          go build -trimpath -o "$bin" ./cmd/tripc
+          "./$bin" --version
+          "./$bin" build examples/hello.tri --profile compact -o "compact-$bin"
+          "./$bin" build examples/hello.tri --profile fast -o "fast-$bin"
+          "./$bin" pkg list
       - if: runner.os == 'Linux'
         run: |
           ./tripol build examples/hello.tri --target linux -o hello

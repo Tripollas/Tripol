@@ -1,4 +1,4 @@
-# TRIPOL WEB ENGINE R3 — compatibility contract
+# web — compatibility contract
 
 The web backend reuses the native parser and x86 validation pass, then emits WebAssembly with an explicit browser host ABI. It is not yet a universal shared IR or a full replacement for the native backend. The existing educational interpreter remains available.
 
