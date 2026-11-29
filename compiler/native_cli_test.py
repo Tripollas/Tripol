@@ -158,6 +158,10 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
         'func unused()->string {return "unreachable routine"}\n'
         'func inc(n:int)->int {return n+1}\n'
         'func different(n:int)->int {return n+2}\n'
+        'func choose(value:int,callback:func(int)->int)->int {return callback(value)}\n'
+        'func choose(value:string,callback:func(string)->int)->int {return callback(value)}\n'
+        'assert choose(4,func(n) {n+2})==6\n'
+        'assert choose(callback:func(s) {len(s)},value:"TRIPOL")==6\n'
         'func capture(amount:int)->func(int)->int {return func(n) {return n+amount}}\n'
         'first=capture(2)\nsecond=capture(2)\n'
         'assert first==first and first!=second and first(2)==second(2)\n'
@@ -208,6 +212,13 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     program.write_text("func dead()->int {return false}\nshow 42\n", encoding="utf-8")
     outcome = invoke([compiler, "build"], cwd=sandbox, isolated=True)
     assert outcome.returncode == 101 and "main.tri:1:" in outcome.stdout
+    program.write_text(
+        'func choose(callback:func(int)->int)->int {return callback(1)}\n'
+        'func choose(callback:func(string)->int)->int {return callback("word")}\n'
+        'show choose(func(value) {1})\n', encoding="utf-8",
+    )
+    outcome = invoke([compiler, "check"], cwd=sandbox, isolated=True)
+    assert outcome.returncode == 101 and "Add explicit callback parameter types" in outcome.stdout
     verify_project_runner(compiler, sandbox, library, target)
     result = {
         "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt", "test", "ir (bound AST)"],

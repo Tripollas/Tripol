@@ -95,10 +95,16 @@ func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,
     links=list()
     kinds=list()
     labels=string_list()
+    contextual=false
     link=ast_field(tree,id,2)
     while link!=0 {
         links.add(link)
-        kinds.add(self_overload_argument_type(context,ast_field(tree,link,1),depth+1))
+        argument=ast_field(tree,link,1)
+        if ast_field(tree,argument,0)==79 and not self_parameters_resolved(self_fn(unit,ast_field(tree,argument,1))) {
+            // An anonymous function with omitted parameter types needs a viable signature.
+            kinds.add(0)
+            contextual=true
+        } else {kinds.add(self_overload_argument_type(context,argument,depth+1))}
         label=ast_field(tree,link,4)
         word=""
         if label>0 {word=self_word_at(p,label-1)}
@@ -113,7 +119,11 @@ func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,
         fn=self_fn(unit,current)
         binding=self_bind_arguments(context,fn,links,kinds,labels,token,single)
         if len(binding)!=0 {
-            if target!=0 {self_error(p,token,"Ambiguous overload for "+name)}
+            if target!=0 {
+                hint=""
+                if contextual {hint=". Add explicit callback parameter types"}
+                self_error(p,token,"Ambiguous overload for "+name+hint)
+            }
             target=current
             layout=binding
         }
@@ -124,6 +134,10 @@ func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,
     types=selected.types
     for i in range(len(links)) {
         parameter=layout[i]
+        if kinds[i]==0 {
+            argument=ast_field(tree,links[i],1)
+            self_require(p,ast_field(tree,argument,3),self_check_expr(context,argument,depth+1,types[parameter]),types[parameter])
+        }
         if types[parameter]==0 {types[parameter]=kinds[i]}
         ast_set(tree,links[i],4,parameter+1)
     }
@@ -216,7 +230,14 @@ func self_bind_arguments(context:SelfAnalysis,fn:SelfFunction,links:list,kinds:l
             if single {self_error(p,at,"Repeated argument "+params[position])}
             return ints(0)
         }
-        if kinds[i]==4 or types[position]!=0 and kinds[i]!=types[position] {
+        if kinds[i]==0 {
+            value=ast_field(tree,links[i],1)
+            body=self_fn(context.unit,ast_field(tree,value,1))
+            if self_signature_id(p.types,types[position])==0 or not self_callback_matches(body,self_signature(p.types,types[position])) {
+                if single {self_error(p,at,"Callback needs a compatible parameter signature")}
+                return ints(0)
+            }
+        } else if kinds[i]==4 or types[position]!=0 and kinds[i]!=types[position] {
             if single {self_require(p,at,kinds[i],types[position])}
             return ints(0)
         }

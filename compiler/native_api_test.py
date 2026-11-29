@@ -290,17 +290,24 @@ else {{
     assert response.header("X-Parity")=="verified"
     task=http.request("GET",url).start()
     assert task.id()>0 and task.await().text==response.text
+    download=http.download(url,"managed-download.bin",func(progress) {{
+        assert progress.percent>=-1 and progress.percent<=100,"Invalid download progress"
+        if progress.percent==100 {{show "managed download finished"}}
+    }})
+    assert download.ok(),"Managed download failed"
     secure=https.get(url)
     assert not secure.ok() and len(secure.error)>0
     show "managed HTTP and HTTPS scheme check"
 }}
 """, [
             "http.get", "http.Response.ok", "http.Response.header", "http.request",
-            "http.Request.start", "http.Task.id", "http.Task.await", "https.get(string)",
+            "http.Request.start", "http.Task.id", "http.Task.await",
+            "http.download(string,string,func(Progress)->void)", "https.get(string)",
         ])
         assert run([binary], cwd=directory, isolated=True).strip() == "launcher_required"
         assert run([stage0, "net-run", binary], cwd=directory,
-                   isolated=True).strip() == "managed HTTP and HTTPS scheme check"
+                   isolated=True).strip() == "managed download finished\nmanaged HTTP and HTTPS scheme check"
+        assert (directory / "managed-download.bin").read_bytes() == b"bridge and sockets"
 
     tls_verified = []
     if target == "linux":

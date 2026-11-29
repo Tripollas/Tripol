@@ -16,6 +16,7 @@
 - Raised native source budgets to 4 MiB per file and 8 MiB per project, and the image budget to 4 MiB. CI exercises 24,000 functions across a multi-module project.
 - Added a native Discord bridge client checked over private local pipes. The full Discord module still needs compiler support for callback use inside `scratch`.
 - Added identity comparisons for callbacks of the same type. Named function references need no arena allocation.
+- Resolve untyped callback parameters from a viable overload. A local HTTP download exercises the progress callback and verifies the written bytes.
 
 # v0.30.0 BIBLER (experimental)
 
