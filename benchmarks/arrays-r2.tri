@@ -1,0 +1,18 @@
+import tripol.arrays
+import tripol.time
+n=1000000
+a=ints(n)
+start=time.now_ns()
+for i in range(n) {a[i]=7}
+scalar=time.elapsed_ns(start)
+start=time.now_ns()
+arrays.fill(a,7)
+bulk=time.elapsed_ns(start)
+b=ints(n)
+start=time.now_ns()
+arrays.copy_into(b,a)
+copy_ns=time.elapsed_ns(start)
+assert arrays.equal(a,b) and arrays.total(b)==7000000
+show "scalar_fill_ns",scalar
+show "bulk_fill_ns",bulk
+show "copy_into_ns",copy_ns

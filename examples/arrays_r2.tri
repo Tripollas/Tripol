@@ -1,0 +1,6 @@
+import tripol.arrays
+numbers=[5,2,8,1,3]
+show arrays.sorted(numbers)
+show arrays.filter(numbers,func(n) {return n>=3})
+show arrays.map(numbers,func(n) {return n*2})
+show arrays.reduce(numbers,0,func(a,b) {return a+b})

@@ -106,7 +106,7 @@ func (p *parser) name() string {
 }
 // Scalar/type keywords are allowed as qualified members, but not variable names.
 func (p *parser) memberName() string {
- switch p.t().s {case "int","float","bool","string","range": return p.take().s}
+ switch p.t().s {case "int","float","bool","string","range","repeat": return p.take().s}
  return p.name()
 }
 func (p *parser) typ() string {

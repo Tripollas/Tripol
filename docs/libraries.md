@@ -5,7 +5,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | Module | Functions | Notes |
 |---|---:|---|
 | binary | 8 | Validated byte arrays and u16/u32 byte-order conversion |
-| arrays | 7 | Integer arrays, copying and reversing |
+| arrays | 50 | Checked int64 arrays, bulk fill/copy, search, sort, functional callbacks; [ARRAYS R2](arrays.md) |
 | console | 3 | Prompts and lines |
 | convert | 8 | Unit conversions |
 | discord | 34 | Experimental Windows Gateway and REST bot, discovery and protocol helpers; see Discord guide |

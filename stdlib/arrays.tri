@@ -1,6 +1,6 @@
 func make(n:int, value:int) -> ints {
     a=ints(n)
-    for i in range(n) { a[i]=value }
+    array_fill(a,value)
     return a
 }
 func total(a:ints) -> int { return sum(a) }
@@ -22,3 +22,231 @@ func length(a:ints) -> int { return len(a) }
 
 // Reuse an existing destination of the same length. False leaves it unchanged.
 func copy_into(destination:ints, source:ints) -> bool { return array_copy_into(destination,source) }
+
+// ARRAYS R2: int64 fixed-length arrays, independent results unless explicitly mutating.
+func zeros(n:int)->ints {return ints(n)}
+func ones(n:int)->ints {return make(n,1)}
+func __range_length(start:int,end:int,step:int)->int {
+ assert step!=0,"Range step cannot be zero"
+ n=0;v=start
+ while (step>0 and v<end) or (step<0 and v>end) {
+  assert n<4194304,"Range exceeds array limit"
+  n+=1
+  if step>0 {
+   if v>9223372036854775807-step {break}
+  } else {
+   if v<(-9223372036854775807-1)-step {break}
+  }
+  v+=step
+ }
+ return n
+}
+func range(start:int,end:int,step=1)->ints {
+ n=__range_length(start,end,step)
+ a=ints(n);v=start
+ for i in range(n) {a[i]=v;if i+1<n {v+=step}}
+ return a
+}
+func range(end:int)->ints {return range(0,end,1)}
+func repeat(a:ints,times:int)->ints {
+ assert times>=0,"Negative repetition"
+ if len(a)==0 or times==0 {return ints(0)}
+ assert times<=4194304/len(a),"Array repetition too large"
+ b=ints(len(a)*times)
+ for i in range(len(b)) {b[i]=a[i%len(a)]}
+ return b
+}
+func repeat(value:int,times:int)->ints {return make(times,value)}
+func concat(a:ints,b:ints)->ints {
+ assert len(a)<=4194304-len(b),"Array concat exceeds limit"
+ c=ints(len(a)+len(b))
+ for i in range(len(a)) {c[i]=a[i]}
+ for i in range(len(b)) {c[len(a)+i]=b[i]}
+ return c
+}
+func slice(a:ints,start:int,end:int)->ints {
+ assert start>=0 and end>=start and end<=len(a),"Invalid array slice"
+ b=ints(end-start)
+ for i in range(len(b)) {b[i]=a[start+i]}
+ return b
+}
+func from_list(a:list)->ints {
+ b=ints(len(a))
+ for i in range(len(a)) {b[i]=a[i]}
+ return b
+}
+func to_list(a:ints)->list {
+ b=list()
+ for v in a {b.add(v)}
+ return b
+}
+func index_of(a:ints,value:int)->int {return array_find(a,value)}
+func last_index_of(a:ints,value:int)->int {
+ i=len(a)
+ while i>0 {i-=1;if a[i]==value {return i}}
+ return -1
+}
+func find_all(a:ints,value:int)->ints {
+ b=ints(count(a,value));j=0
+ for i in range(len(a)) {if a[i]==value {b[j]=i;j+=1}}
+ return b
+}
+func first(a:ints)->int {assert len(a)>0,"Empty array";return a[0]}
+func last(a:ints)->int {assert len(a)>0,"Empty array";return a[len(a)-1]}
+func min(a:ints)->int {
+ assert len(a)>0,"Empty array"
+ v=a[0]
+ for i in range(1,len(a)) {if a[i]<v {v=a[i]}}
+ return v
+}
+func max(a:ints)->int {
+ assert len(a)>0,"Empty array"
+ v=a[0]
+ for i in range(1,len(a)) {if a[i]>v {v=a[i]}}
+ return v
+}
+func __lower(a:ints,value:int)->int {
+ lo=0;hi=len(a)
+ while lo<hi {
+  mid=lo+(hi-lo)/2
+  if a[mid]<value {lo=mid+1} else {hi=mid}
+ }
+ return lo
+}
+func binary_search(a:ints,value:int)->int {
+ i=__lower(a,value)
+ if i<len(a) and a[i]==value {return i}
+ return -1
+}
+func fill(a:ints,value:int)->int {return array_fill(a,value)}
+func fill_range(a:ints,start:int,end:int,value:int)->int {
+ assert start>=0 and end>=start and end<=len(a),"Invalid fill interval"
+ return array_fill_range(a,start,end-start,value)
+}
+func reverse_in_place(a:ints)->int {
+ n=len(a)
+ for i in range(n/2) {v=a[i];a[i]=a[n-1-i];a[n-1-i]=v}
+ return n
+}
+func swap(a:ints,i:int,j:int)->bool {
+ assert i>=0 and j>=0 and i<len(a) and j<len(a),"Invalid swap index"
+ v=a[i];a[i]=a[j];a[j]=v;return true
+}
+func replace(a:ints,old:int,value:int)->bool {
+ i=array_find(a,old)
+ if i<0 {return false}
+ a[i]=value;return true
+}
+func replace_all(a:ints,old:int,value:int)->int {
+ n=0
+ for i in range(len(a)) {if a[i]==old {a[i]=value;n+=1}}
+ return n
+}
+func rotate(a:ints,steps:int)->ints {
+ n=len(a);b=ints(n)
+ if n==0 {return b}
+ k=steps%n
+ if k<0 {k+=n}
+ for i in range(n) {b[(i+k)%n]=a[i]}
+ return b
+}
+func __sift(a:ints,root:int,size:int)->int {
+ while root*2+1<size {
+  child=root*2+1
+  if child+1<size and a[child]<a[child+1] {child+=1}
+  if a[root]>=a[child] {return 0}
+  v=a[root];a[root]=a[child];a[child]=v;root=child
+ }
+ return 0
+}
+func sort(a:ints)->int {
+ n=len(a)
+ if n<=32 {
+  for i in range(1,n) {
+   v=a[i];j=i
+   while j>0 and a[j-1]>v {a[j]=a[j-1];j-=1}
+   a[j]=v
+  }
+  return n
+ }
+ i=n/2
+ while i>0 {i-=1;__sift(a,i,n)}
+ k=n
+ while k>1 {k-=1;v=a[0];a[0]=a[k];a[k]=v;__sift(a,0,k)}
+ return n
+}
+func sorted(a:ints)->ints {b=copy(a);sort(b);return b}
+func is_sorted(a:ints)->bool {
+ for i in range(1,len(a)) {if a[i-1]>a[i] {return false}}
+ return true
+}
+func unique(a:ints)->ints {
+ ordered=sorted(a)
+ seen=ints(len(a))
+ tmp=ints(len(a));n=0
+ for v in a {
+  i=__lower(ordered,v)
+  if seen[i]==0 {seen[i]=1;tmp[n]=v;n+=1}
+ }
+ return slice(tmp,0,n)
+}
+func equal(a:ints,b:ints)->bool {return array_equal(a,b)}
+func add(a:ints,b:ints)->ints {
+ assert len(a)==len(b),"Array lengths differ"
+ c=ints(len(a));for i in range(len(a)) {c[i]=a[i]+b[i]};return c
+}
+func subtract(a:ints,b:ints)->ints {
+ assert len(a)==len(b),"Array lengths differ"
+ c=ints(len(a));for i in range(len(a)) {c[i]=a[i]-b[i]};return c
+}
+func multiply(a:ints,b:ints)->ints {
+ assert len(a)==len(b),"Array lengths differ"
+ c=ints(len(a));for i in range(len(a)) {c[i]=a[i]*b[i]};return c
+}
+func dot(a:ints,b:ints)->int {
+ assert len(a)==len(b),"Array lengths differ"
+ v=0;for i in range(len(a)) {v+=a[i]*b[i]};return v
+}
+func map(a:ints,transform:func(int)->int)->ints {
+ b=ints(len(a))
+ for i in range(len(a)) {b[i]=transform(a[i])}
+ return b
+}
+func filter(a:ints,predicate:func(int)->bool)->ints {
+ b=ints(len(a));n=0
+ for v in a {if predicate(v) {b[n]=v;n+=1}}
+ if n==len(a) {return b}
+ return slice(b,0,n)
+}
+func reduce(a:ints,initial:int,combine:func(int,int)->int)->int {
+ v=initial
+ for item in a {v=combine(v,item)}
+ return v
+}
+func any(a:ints,predicate:func(int)->bool)->bool {
+ for v in a {if predicate(v) {return true}}
+ return false
+}
+func all(a:ints,predicate:func(int)->bool)->bool {
+ for v in a {if not predicate(v) {return false}}
+ return true
+}
+func take(a:ints,count:int)->ints {
+ assert count>=0 and count<=len(a),"Invalid take count"
+ return slice(a,0,count)
+}
+func drop(a:ints,count:int)->ints {
+ assert count>=0 and count<=len(a),"Invalid drop count"
+ return slice(a,count,len(a))
+}
+func prefix_sum(a:ints)->ints {
+ b=ints(len(a));v=0
+ for i in range(len(a)) {v+=a[i];b[i]=v}
+ return b
+}
+func cumulative_product(a:ints)->ints {
+ b=ints(len(a));v=1
+ for i in range(len(a)) {v*=a[i];b[i]=v}
+ return b
+}
+func is_empty(a:ints)->bool {return len(a)==0}
