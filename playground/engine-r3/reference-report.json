@@ -1,10 +1,10 @@
 {
   "modules": 64,
-  "functions": 626,
+  "functions": 668,
   "methods": 290,
   "summary": {
-    "native compiled": 916,
-    "web executed": 734,
+    "native compiled": 958,
+    "web executed": 776,
     "web native-only": 182
   },
   "rows": [
@@ -55,6 +55,258 @@
       "native": "compiled",
       "web": "executed",
       "output": "true\n[4, 7]\n"
+    },
+    {
+      "name": "arrays.zeros",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0, 0, 0]\n"
+    },
+    {
+      "name": "arrays.ones",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 1, 1]\n"
+    },
+    {
+      "name": "arrays.range",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0, 1, 2, 3, 4] [5, 3, 1]\n"
+    },
+    {
+      "name": "arrays.repeat",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2, 1, 2] [7, 7, 7]\n"
+    },
+    {
+      "name": "arrays.concat",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2, 3, 4]\n"
+    },
+    {
+      "name": "arrays.slice",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 3]\n"
+    },
+    {
+      "name": "arrays.from_list",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2, 3]\n"
+    },
+    {
+      "name": "arrays.to_list",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2, 3, 4]\n"
+    },
+    {
+      "name": "arrays.index_of",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "arrays.last_index_of",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "arrays.find_all",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0, 2]\n"
+    },
+    {
+      "name": "arrays.first",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "arrays.last",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "arrays.min",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "arrays.max",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "arrays.binary_search",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "arrays.fill",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3 [7, 7, 7]\n"
+    },
+    {
+      "name": "arrays.fill_range",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2 [0, 7, 7, 0]\n"
+    },
+    {
+      "name": "arrays.reverse_in_place",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3 [3, 2, 1]\n"
+    },
+    {
+      "name": "arrays.swap",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true [3, 2, 1]\n"
+    },
+    {
+      "name": "arrays.replace",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true [9, 1, 1]\n"
+    },
+    {
+      "name": "arrays.replace_all",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3 [9, 9, 9]\n"
+    },
+    {
+      "name": "arrays.rotate",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[3, 1, 2]\n"
+    },
+    {
+      "name": "arrays.unique",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[3, 1, 2]\n"
+    },
+    {
+      "name": "arrays.sort",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3 [1, 2, 3]\n"
+    },
+    {
+      "name": "arrays.sorted",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2, 3] [3, 1, 2]\n"
+    },
+    {
+      "name": "arrays.is_sorted",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "arrays.equal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "arrays.add",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[4, 6]\n"
+    },
+    {
+      "name": "arrays.subtract",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[-2, -2]\n"
+    },
+    {
+      "name": "arrays.multiply",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[3, 8]\n"
+    },
+    {
+      "name": "arrays.dot",
+      "native": "compiled",
+      "web": "executed",
+      "output": "11\n"
+    },
+    {
+      "name": "arrays.map",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 4, 6]\n"
+    },
+    {
+      "name": "arrays.filter",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[3, 4]\n"
+    },
+    {
+      "name": "arrays.reduce",
+      "native": "compiled",
+      "web": "executed",
+      "output": "6\n"
+    },
+    {
+      "name": "arrays.any",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "arrays.all",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "arrays.take",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2]\n"
+    },
+    {
+      "name": "arrays.drop",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 3]\n"
+    },
+    {
+      "name": "arrays.prefix_sum",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 3, 6]\n"
+    },
+    {
+      "name": "arrays.cumulative_product",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 6, 24]\n"
+    },
+    {
+      "name": "arrays.is_empty",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
     },
     {
       "name": "cli.option_name",
@@ -2321,7 +2573,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "19857\n"
+      "output": "23981\n"
     },
     {
       "name": "time.elapsed",
@@ -2344,7 +2596,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "19891694926\n"
+      "output": "24027877052\n"
     },
     {
       "name": "time.elapsed_ns",
@@ -3593,7 +3845,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n43088\n"
+      "output": "4950\n47019\n"
     },
     {
       "name": "simd.equal",
