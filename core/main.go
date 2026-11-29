@@ -104,6 +104,11 @@ func (p *parser) name() string {
 	}
 	return p.take().s
 }
+// Scalar/type keywords are allowed as qualified members, but not variable names.
+func (p *parser) memberName() string {
+ switch p.t().s {case "int","float","bool","string","range": return p.take().s}
+ return p.name()
+}
 func (p *parser) typ() string {
 	var t string
 	if p.eat("list") {
@@ -382,7 +387,7 @@ func (p *parser) expression(min int) *expr {
 		e.op = "function-ref"
 		e.s = p.name()
 		if p.eat(".") {
-			e.s += "." + p.name()
+			e.s += "." + p.memberName()
 		}
 	case t.s == "(":
 		e = p.expression(1)
@@ -443,7 +448,7 @@ func (p *parser) expression(min int) *expr {
 		}
 		if !p.eat(".") {break}
 		memberToken := p.t()
-		member := p.name()
+		member := p.memberName()
 		if p.eat("(") {
 			if e.op == "var" {
 				e = &expr{op: "call", s: e.s + "." + member, line: memberToken.line, col: memberToken.col}
@@ -593,7 +598,7 @@ func parseUnit(s string) ([]string, []fn, []stmt) {
 			receiver := ""
 			if p.eat(".") {
 				receiver = f.name
-				f.name = methodName(receiver, p.name())
+				f.name = methodName(receiver, p.memberName())
 			}
 			f=p.functionBody(f,receiver)
 			if asynchronous {
@@ -1415,6 +1420,7 @@ func (a *asm) rt() {
 	a.visionRuntime()
 	a.graphicsRuntime()
 	if a.needed("task_await")||a.needed("task_step") {a.taskInvoke()}
+	a.randomRuntime()
 	a.libertyRuntime()
 	a.quantumNativeRuntime()
 	if !a.opt || a.needed("streq") {
@@ -1557,7 +1563,7 @@ func elf(a *asm) []byte {
 		a.rel("linux_env", 0x48, 0x89, 0x05)
 		a.jmp("fn:@main")
 	}
-	arena := a.needed("arena_state") || a.needed("guard_state") || bot || environment || a.needed("task_state")
+	arena := a.needed("arena_state") || a.needed("guard_state") || bot || environment || a.needed("task_state") || a.needed("rng_state")
 	arenaOff := align(off+len(a.b), 0x1000)
 	memsz := 48
 	if bot { memsz += botStateSize }
@@ -1575,6 +1581,7 @@ func elf(a *asm) []byte {
 			a.labels["task_state"] = arenaOff - off + memsz
 			memsz += 48
 		}
+		if a.needed("rng_state") {a.labels["rng_state"]=arenaOff-off+memsz;memsz+=48}
 	}
 	a.finish()
 	b := make([]byte, off+len(a.b))
@@ -1717,6 +1724,7 @@ func pe(a *asm) []byte {
 		a.labels["task_state"] = idRVA - textRVA + virtualIDSize
 		virtualIDSize += 48
 	}
+	if a.needed("rng_state") {a.labels["rng_state"]=idRVA-textRVA+virtualIDSize;virtualIDSize+=48}
 	a.finish()
 	b := make([]byte, header+raw+len(id))
 	copy(b, "MZ")

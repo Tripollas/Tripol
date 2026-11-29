@@ -1,0 +1,8 @@
+import tripol.random
+random.seed(2026)
+show random.int(1,100)
+show random.choice(list(["Carlos","Pedro","Alex"]))
+g=random.generator(42)
+show g.int(1,6)
+g.reset()
+show g.int(1,6)

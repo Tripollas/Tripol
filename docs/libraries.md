@@ -19,7 +19,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | json | 15 | Serialization, syntax validation and raw top-level value extraction |
 | math | 70 | Checked integer math, Float64, trigonometry, logarithms, geometry; [MATH R2](math.md) |
 | network | 3 | Blocking TCP IPv4 text exchange |
-| random | 3 | Seeded pseudo-random, not crypto |
+| random | 41 | Xoshiro256++ / SplitMix64, selection, distributions, procedural values, independent generators; [RANDOM R2](random.md) |
 | search | 4 | Linear and binary search |
 | sort | 4 | Integer heapsort, returns copies |
 | stats | 6 | Mean, population variance, deviation, etc. |

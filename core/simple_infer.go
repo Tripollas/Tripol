@@ -696,11 +696,11 @@ func (r *simpleResolver) call(e *expr, want string, scope simpleScope) string {
 	switch name {
 	case "input", "text", "slice", "utf8_char", "json_quote", "platform_name", "compiler_version", "env_get":
 		return "string"
-	case "len", "abs", "min", "max", "input_int", "parse_int", "sum", "@array_len", "byte_at", "monotonic_ms", "monotonic_ns", "unix_seconds":
+	case "len", "abs", "min", "max", "input_int", "parse_int", "sum", "@array_len", "byte_at", "monotonic_ms", "monotonic_ns", "unix_seconds", "rng_seed_global", "rng_reset_global", "rng_draw_global", "rng_init_array", "rng_draw_array", "rng_reset_array":
 		return "int"
 	case "has_prefix", "has_suffix", "task_step", "task_limit":
 		return "bool"
-	case "float", "sqrt":
+	case "float", "sqrt", "rng_to_float":
 		return "float"
 	case "ints":
 		return "ints"

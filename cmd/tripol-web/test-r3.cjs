@@ -4,6 +4,15 @@ require('./wasm_exec.js');const host=require('./host-r3.js');
 (async()=>{
  const go=new Go();const {instance}=await WebAssembly.instantiate(fs.readFileSync(path.join(__dirname,'tripol-compiler.wasm')),go.importObject);go.run(instance);
  const cases=[
+ [`import tripol.random
+random.seed(42)
+g=random.generator(42)
+show random.int(1,100)==g.int(1,100)
+show random.unit()==g.unit()
+random.reset()
+g.reset()
+show random.int(1,100)==g.int(1,100)
+show random.choice(list(["x"]))`,'true\ntrue\ntrue\nx\n'],
  [`import tripol.math
 show math.approximately(math.sin(math.pi()/6.0),0.5),math.approximately(math.exp(1.0),math.e())
 show math.pow(2,10),math.factorial(5),math.fibonacci(20)

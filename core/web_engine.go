@@ -208,6 +208,13 @@ func (e *webEmitter) expression(x *expr)string{
   if name=="u32_xor"||name=="u32_and"||name=="u32_rotr"||name=="u32_shr"{
    if len(x.args)!=2{webReject("wrong argument count")};a,t:=e.save(x.args[0]);b,u:=e.save(x.args[1]);if t!="int"||u!="int"{webReject("u32 requires integer operands")};e.val(map[string]int64{"u32_xor":60,"u32_and":61,"u32_rotr":62,"u32_shr":63}[name],a,b,e.constant(0));return "int"
   }
+  if op,ok:=map[string]int64{"rng_seed_global":121,"rng_reset_global":122,"rng_draw_global":123,"rng_init_array":124,"rng_draw_array":125,"rng_reset_array":126}[name];ok{
+   expected:=map[int64]int{121:1,122:0,123:0,124:2,125:1,126:1}[op];if len(x.args)!=expected{webReject("Invalid random intrinsic arity")}
+   a,b,z:=e.constant(0),e.constant(0),e.constant(0)
+   if expected>0{var t string;a,t=e.save(x.args[0]);if (op==121&&t!="int")||(op>=124&&t!="ints"){webReject("Invalid random intrinsic argument")}}
+   if expected==2{var t string;b,t=e.save(x.args[1]);if t!="int"{webReject("Invalid random seed")}}
+   e.val(op,a,b,z);return "int"
+  }
   if name=="unix_seconds"{if len(x.args)!=0{webReject("clock takes no arguments")};z:=e.constant(0);e.val(120,z,z,z);return "int"}
   if name=="monotonic_ms"||name=="monotonic_ns"{if len(x.args)!=0{webReject("clock takes no arguments")};z:=e.constant(0);op:=int64(58);if name=="monotonic_ns"{op=59};e.val(op,z,z,z);return "int"}
   if name=="array_equal"||name=="array_fill"||name=="array_fill_range"{
@@ -232,7 +239,7 @@ func (e *webEmitter) expression(x *expr)string{
   }
   if name=="float_bits"{e.expression(x.args[0]);return "int"}
   if name=="float_from_bits"{e.expression(x.args[0]);return "float"}
-  if name=="float"&&len(x.args)==1{v,t:=e.save(x.args[0]);if t!="int"{webReject("float requires int")};z:=e.constant(0);e.val(32,v,z,z);return "float"}
+  if (name=="float"||name=="rng_to_float")&&len(x.args)==1{v,t:=e.save(x.args[0]);if t!="int"{webReject("float requires int")};z:=e.constant(0);e.val(32,v,z,z);return "float"}
   if name=="sqrt"&&len(x.args)==1{v,t:=e.save(x.args[0]);if t!="float"{webReject("sqrt requires float")};z:=e.constant(0);e.val(34,v,z,z);return "float"}
   if name=="abs"||name=="min"||name=="max"{if len(x.args)<1||len(x.args)>2{webReject("invalid intrinsic args")};a,t:=e.save(x.args[0]);if t!="int"{webReject("expected int")};b:=e.constant(0);if len(x.args)==2{var bt string;b,bt=e.save(x.args[1]);if bt!="int"{webReject("expected int")}};e.val(map[string]int64{"abs":35,"min":36,"max":37}[name],a,b,e.constant(0));return "int"}
   if name=="ints"||isList(name){

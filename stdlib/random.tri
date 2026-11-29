@@ -1,10 +1,274 @@
+import tripol.math
+
 // Deterministic Park-Miller sequence; explicit seed, not cryptographically secure.
 func next(seed:int) -> int {
     assert seed>0 and seed<2147483647, "Seed must be 1..2147483646"
     return seed*48271%2147483647
 }
-func unit(seed:int) -> float {return float(next(seed))/2147483647.0}
+func unit(seed:int) -> float {return rng_to_float(next(seed))/2147483647.0}
 func bounded(seed:int,limit:int) -> int {
     assert limit>0 and limit<=2147483646, "Invalid random limit"
     return (next(seed)-1)%limit
 }
+
+ // RANDOM R2: Xoshiro256++ (SplitMix64 seeded), non-cryptographic.
+func seed(value:int)->int {return rng_seed_global(value)}
+func reset()->int {return rng_reset_global()}
+func __raw()->int {return rng_draw_global()}
+func __width(low:int,high:int)->int {
+ assert low<=high,"Invalid random interval"
+ if low<0 and high>=0 {assert high<=9223372036854775806+low,"Random interval too wide"}
+ else {assert high-low<9223372036854775807,"Random interval too wide"}
+ return high-low+1
+}
+func int(low:int,high:int)->int {
+ width=__width(low,high)
+ cutoff=(9223372036854775807%width+1)%width
+ r=__raw()
+ while r<cutoff {r=__raw()}
+ return low+r%width
+}
+func unit()->float {return rng_to_float(__raw()/1024)/9007199254740992.0}
+func float(low:float,high:float)->float {
+ assert math.is_finite(low) and math.is_finite(high) and low<=high,"Invalid random float interval"
+ return math.lerp(low,high,unit())
+}
+func bool()->bool {return int(0,1)==1}
+func range(low:int,high:int)->int {return int(low,high)}
+func range(low:float,high:float)->float {return float(low,high)}
+func sign()->int {if bool() {return 1};return -1}
+func digit()->int {return int(0,9)}
+func chance(percent:float)->bool {
+ assert percent>=0.0 and percent<=100.0,"Chance must be 0..100"
+ return unit()<percent/100.0
+}
+func chance(percent:int)->bool {return chance(rng_to_float(percent))}
+func bernoulli(p:float)->bool {
+ assert p>=0.0 and p<=1.0,"Probability must be 0..1"
+ return unit()<p
+}
+func uniform(low:float,high:float)->float {return float(low,high)}
+func normal(mean=0.0,deviation=1.0)->float {
+ assert math.is_finite(mean) and math.is_finite(deviation) and deviation>=0.0,"Invalid normal parameters"
+ return mean+deviation*sqrt(-2.0*math.ln(1.0-unit()))*math.cos(math.tau()*unit())
+}
+func exponential(rate:float)->float {
+ assert math.is_finite(rate) and rate>0.0,"Positive rate required"
+ return -math.ln(1.0-unit())/rate
+}
+func binomial(trials:int,p:float)->int {
+ assert trials>=0 and trials<=100000 and p>=0.0 and p<=1.0,"Invalid binomial parameters"
+ total=0
+ for i in range(trials) {if bernoulli(p) {total+=1}}
+ return total
+}
+func poisson(lambda:float)->int {
+ assert lambda>=0.0 and lambda<=30.0,"Poisson lambda must be 0..30"
+ limit=math.exp(-lambda)
+ product=1.0
+ k=0
+ while product>limit {product*=1.0-unit();k+=1}
+ if k==0 {return 0}
+ return k-1
+}
+func triangular(low:float,high:float,mode:float)->float {
+ assert math.is_finite(low) and math.is_finite(high) and math.is_finite(mode) and low<=mode and mode<=high,"Invalid triangular parameters"
+ if low==high {return low}
+ width=high-low
+ u=unit()
+ ratio=(mode-low)/width
+ if u<ratio {return low+width*sqrt(u*ratio)}
+ return high-width*sqrt((1.0-u)*(1.0-ratio))
+}
+func permutation(n:int)->list {
+ assert n>=0 and n<=100000,"Permutation length 0..100000"
+ a=list()
+ for i in range(n) {a.add(i)}
+ i=n-1
+ while i>0 {j=int(0,i);v=a[i];a[i]=a[j];a[j]=v;i-=1}
+ return a
+}
+func unique_ints(low:int,high:int,count:int)->list {
+ width=__width(low,high)
+ assert width<=100000 and count>=0 and count<=width,"Invalid unique integer sample"
+ p=permutation(width)
+ out=list()
+ for i in range(count) {out.add(low+p[i])}
+ return out
+}
+func __weighted(weights:float_list)->int {
+ assert len(weights)>0,"Empty weights"
+ total=0.0
+ last=-1
+ for i in range(len(weights)) {
+  w=weights[i]
+  assert math.is_finite(w) and w>=0.0,"Weights must be finite and nonnegative"
+  if w>0.0 {last=i}
+  total+=w
+ }
+ assert total>0.0,"All weights are zero"
+ target=unit()*total
+ running=0.0
+ for i in range(len(weights)) {running+=weights[i];if target<running {return i}}
+ return last
+}
+func weighted_choice(weights:float_list)->int {return __weighted(weights)}
+
+func choice(items:list)->int {assert len(items)>0,"Empty choice";return items[int(0,len(items)-1)]}
+func choices(items:list,count:int)->list {
+ assert len(items)>0 and count>=0 and count<=100000,"Invalid choice count"
+ out=list()
+ for i in range(count) {out.add(items[int(0,len(items)-1)])}
+ return out
+}
+func shuffle(items:list)->list {
+ out=list()
+ for i in range(len(items)) {out.add(items[i])}
+ i=len(out)-1
+ while i>0 {j=int(0,i);v=out[i];out[i]=out[j];out[j]=v;i-=1}
+ return out
+}
+func sample(items:list,count:int)->list {
+ assert count>=0 and count<=len(items),"Invalid sample count"
+ p=permutation(len(items))
+ out=list()
+ for i in range(count) {out.add(items[p[i]])}
+ return out
+}
+func weighted_choice(items:list,weights:float_list)->int {
+ assert len(items)==len(weights),"Items and weights length mismatch"
+ return items[__weighted(weights)]
+}
+
+func choice(items:string_list)->string {assert len(items)>0,"Empty choice";return items[int(0,len(items)-1)]}
+func choices(items:string_list,count:int)->string_list {
+ assert len(items)>0 and count>=0 and count<=100000,"Invalid choice count"
+ out=string_list()
+ for i in range(count) {out.add(items[int(0,len(items)-1)])}
+ return out
+}
+func shuffle(items:string_list)->string_list {
+ out=string_list()
+ for i in range(len(items)) {out.add(items[i])}
+ i=len(out)-1
+ while i>0 {j=int(0,i);v=out[i];out[i]=out[j];out[j]=v;i-=1}
+ return out
+}
+func sample(items:string_list,count:int)->string_list {
+ assert count>=0 and count<=len(items),"Invalid sample count"
+ p=permutation(len(items))
+ out=string_list()
+ for i in range(count) {out.add(items[p[i]])}
+ return out
+}
+func weighted_choice(items:string_list,weights:float_list)->string {
+ assert len(items)==len(weights),"Items and weights length mismatch"
+ return items[__weighted(weights)]
+}
+
+func choice(items:float_list)->float {assert len(items)>0,"Empty choice";return items[int(0,len(items)-1)]}
+func choices(items:float_list,count:int)->float_list {
+ assert len(items)>0 and count>=0 and count<=100000,"Invalid choice count"
+ out=float_list()
+ for i in range(count) {out.add(items[int(0,len(items)-1)])}
+ return out
+}
+func shuffle(items:float_list)->float_list {
+ out=float_list()
+ for i in range(len(items)) {out.add(items[i])}
+ i=len(out)-1
+ while i>0 {j=int(0,i);v=out[i];out[i]=out[j];out[j]=v;i-=1}
+ return out
+}
+func sample(items:float_list,count:int)->float_list {
+ assert count>=0 and count<=len(items),"Invalid sample count"
+ p=permutation(len(items))
+ out=float_list()
+ for i in range(count) {out.add(items[p[i]])}
+ return out
+}
+func weighted_choice(items:float_list,weights:float_list)->float {
+ assert len(items)==len(weights),"Items and weights length mismatch"
+ return items[__weighted(weights)]
+}
+
+func choice(items:bool_list)->bool {assert len(items)>0,"Empty choice";return items[int(0,len(items)-1)]}
+func choices(items:bool_list,count:int)->bool_list {
+ assert len(items)>0 and count>=0 and count<=100000,"Invalid choice count"
+ out=bool_list()
+ for i in range(count) {out.add(items[int(0,len(items)-1)])}
+ return out
+}
+func shuffle(items:bool_list)->bool_list {
+ out=bool_list()
+ for i in range(len(items)) {out.add(items[i])}
+ i=len(out)-1
+ while i>0 {j=int(0,i);v=out[i];out[i]=out[j];out[j]=v;i-=1}
+ return out
+}
+func sample(items:bool_list,count:int)->bool_list {
+ assert count>=0 and count<=len(items),"Invalid sample count"
+ p=permutation(len(items))
+ out=bool_list()
+ for i in range(count) {out.add(items[p[i]])}
+ return out
+}
+func weighted_choice(items:bool_list,weights:float_list)->bool {
+ assert len(items)==len(weights),"Items and weights length mismatch"
+ return items[__weighted(weights)]
+}
+
+func letter()->string {return string(1,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")}
+func lowercase()->string {return string(1,"abcdefghijklmnopqrstuvwxyz")}
+func uppercase()->string {return string(1,"ABCDEFGHIJKLMNOPQRSTUVWXYZ")}
+func string(length:int,alphabet="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")->string {
+ assert length>=0 and length<=2048 and len(alphabet)>0,"Invalid random string length/alphabet"
+ for i in range(len(alphabet)) {assert byte_at(alphabet,i)<128,"Random alphabet must be ASCII"}
+ out=""
+ for i in range(length) {j=int(0,len(alphabet)-1);out+=slice(alphabet,j,j+1)}
+ return out
+}
+func alphanumeric(length:int)->string {return string(length,"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")}
+func hex(length:int)->string {return string(length,"0123456789abcdef")}
+func dice(sides=6)->int {assert sides>=1,"Invalid die";return int(1,sides)}
+func coin()->string {if bool() {return "heads"};return "tails"}
+func color()->int {return int(0,16777215)}
+func angle()->float {return unit()*math.tau()}
+func point2d(low:float,high:float)->float_list {
+ p=float_list()
+ p.add(float(low,high));p.add(float(low,high))
+ return p
+}
+func point3d(low:float,high:float)->float_list {
+ p=point2d(low,high);p.add(float(low,high));return p
+}
+func direction2d()->float_list {
+ a=angle();p=float_list();p.add(math.cos(a));p.add(math.sin(a));return p
+}
+func direction3d()->float_list {
+ z=float(-1.0,1.0);a=angle();r=sqrt((1.0-z)*(1.0+z))
+ p=float_list();p.add(r*math.cos(a));p.add(r*math.sin(a));p.add(z);return p
+}
+struct Generator {
+ __state:ints
+}
+func generator(value:int)->Generator {
+ state=ints(6)
+ rng_init_array(state,value)
+ return Generator(state)
+}
+func Generator.seed(self:Generator,value:int)->int {return rng_init_array(self.__state,value)}
+func Generator.reset(self:Generator)->int {return rng_reset_array(self.__state)}
+func Generator.int(self:Generator,low:int,high:int)->int {
+ width=__width(low,high)
+ cutoff=(9223372036854775807%width+1)%width
+ r=rng_draw_array(self.__state)
+ while r<cutoff {r=rng_draw_array(self.__state)}
+ return low+r%width
+}
+func Generator.unit(self:Generator)->float {return rng_to_float(rng_draw_array(self.__state)/1024)/9007199254740992.0}
+func Generator.float(self:Generator,low:float,high:float)->float {
+ assert math.is_finite(low) and math.is_finite(high) and low<=high,"Invalid random float interval"
+ return math.lerp(low,high,self.unit())
+}
+func Generator.bool(self:Generator)->bool {return self.int(0,1)==1}
