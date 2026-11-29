@@ -2,6 +2,7 @@ import "runtime.tri"
 import "modules.tri"
 import "catalog.tri"
 import "format.tri"
+import "project_tests.tri"
 
 func cli_error(message:string)->int {
     self_error_at("","tripc",0,message)
@@ -18,6 +19,7 @@ func cli_help()->int {
     show "tripc new DIRECTORY [--template basic]"
     show "tripc libs | tripc docs LIBRARY [--stdlib DIR]"
     show "tripc fmt [FILE.tri|--stdin]"
+    show "tripc test [FILE.tri|DIRECTORY]"
     return 0
 }
 
@@ -35,7 +37,7 @@ func cli_library()->string {
 }
 
 func cli_subpath(dir:string,name:string)->string {
-    if has_suffix(dir,"/") or has_suffix(dir,"\\") {return dir+name}
+    if has_suffix(dir,"/") or (platform_name()=="windows" and has_suffix(dir,"\\")) {return dir+name}
     if platform_name()=="windows" {return dir+"\\"+name}
     return dir+"/"+name
 }
@@ -215,6 +217,7 @@ func cli_main(total:int)->int {
     if total==1 and command=="libs" {show cli_catalog();return 0}
     if command=="docs" {return cli_docs(total)}
     if command=="fmt" {return cli_format(total)}
+    if command=="test" {return cli_project_test(total)}
     if command=="new" {return cli_new(total)}
     if command=="build" or command=="check" or command=="run" or command=="compile-report" or command=="bench" {
         return cli_compile(command,total)

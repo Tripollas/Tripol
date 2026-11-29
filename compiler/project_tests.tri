@@ -1,0 +1,165 @@
+// Trusted project tests use a separate native process. Each run has a private
+// working directory, closed stdin, and bounded capture of stdout and stderr.
+func cli_directory(path:string)->string_list {
+    if platform_name()=="windows" {return native_directory_entries(cli_subpath(path,"*"))}
+    return native_directory_entries(path)
+}
+
+func cli_remove_test_tree(path:string)->bool {
+    entries=cli_directory(path)
+    success=true
+    for name in entries {
+        child=cli_subpath(path,name)
+        kind=native_file_kind(child)
+        if kind==1 {
+            if not cli_remove_test_tree(child) {success=false}
+        } else if kind==4 {
+            if not native_remove_dir(child) {success=false}
+        } else if kind!=0 {
+            if not native_delete_file(child) {success=false}
+        }
+    }
+    removed=native_remove_dir(path)
+    return success and removed
+}
+
+func cli_path_before(left:string,right:string)->bool {
+    for i in range(min(len(left),len(right))) {
+        a=byte_at(left,i)
+        b=byte_at(right,i)
+        if a!=b {return a<b}
+    }
+    return len(left)<len(right)
+}
+
+func cli_test_files(path:string)->string_list {
+    kind=native_file_kind(path)
+    files=string_list()
+    if kind==2 and has_suffix(path,".tri") {
+        files.add(path)
+        return files
+    }
+    if kind!=1 {cli_error("Expected a regular .tri file or directory: "+path)}
+    entries=cli_directory(path)
+    for entry in entries {
+        if not has_suffix(entry,".test.tri") {continue}
+        file=cli_subpath(path,entry)
+        if native_file_kind(file)!=2 {continue}
+        if len(files)==64 {cli_error("Select at most 64 tests per run")}
+        at=len(files)
+        files.add(file)
+        while at>0 and cli_path_before(file,files[at-1]) {
+            files[at]=files[at-1]
+            at-=1
+        }
+        files[at]=file
+    }
+    if len(files)==0 {cli_error("No *.test.tri files found in "+path)}
+    return files
+}
+
+struct CliTestOutput {
+    text:string=""
+    truncated:bool=false
+}
+
+func cli_capture_test_output(output:CliTestOutput)->bool {
+    available=65535-len(output.text)
+    if available==0 {
+        if native_test_discard()==0 {return false}
+        output.truncated=true
+        return true
+    }
+    chunk=native_test_read()
+    if chunk=="" {return false}
+    if len(chunk)>available {
+        output.text+=slice(chunk,0,available)
+        output.truncated=true
+    } else {
+        output.text+=chunk
+    }
+    return true
+}
+
+func cli_test_process(executable:string,directory:string,deadline:int,output:CliTestOutput)->int {
+    if not native_test_start(executable,directory) {return -3}
+    status=-2
+    while status==-2 {
+        status=native_test_poll()
+        if status!=-2 {break}
+        if monotonic_ms()>=deadline {status=-1;break}
+        if not cli_capture_test_output(output) {sleep_ms(1)}
+    }
+    while len(output.text)<65535 and monotonic_ms()<deadline {
+        if not cli_capture_test_output(output) {break}
+    }
+    if len(output.text)==65535 and not output.truncated {
+        output.truncated=native_test_discard()>0
+    }
+    native_test_close()
+    return status
+}
+
+func cli_test_file(source:string,library:string,suite_deadline:int)->int {
+    unit=self_load(source,library)
+    self_check(unit)
+    target=platform_name()
+    image=gen_program(unit,target,"balanced")
+    if monotonic_ms()>=suite_deadline {
+        show "FAIL "+source+": test suite timed out"
+        return 1
+    }
+    directory=cli_execution_dir()
+    executable=cli_subpath(directory,"test")
+    if target=="windows" {executable+=".exe"}
+    native_write_image(executable,image)
+    output=CliTestOutput()
+    status=cli_test_process(executable,directory,min(suite_deadline,monotonic_ms()+10000),output)
+    cleaned=cli_remove_test_tree(directory)
+    if status==0 and cleaned {show "PASS "+source;return 0}
+    label="exit status "+text(status)
+    if status==-1 {label="test timed out"}
+    else if status==-3 {label="could not start or wait for test"}
+    if not cleaned {label+=". Could not clean "+directory}
+    show "FAIL "+source+": "+label
+    if output.text!="" {
+        native_write_stdout(output.text)
+        if not has_suffix(output.text,"\n") {show ""}
+    }
+    if output.truncated {show "[output truncated]"}
+    return 1
+}
+
+func cli_project_test(total:int)->int {
+    if total>2 {return cli_error("Usage: tripc test [FILE.tri|DIRECTORY]")}
+    path="."
+    if total==2 {path=native_arg_at(2)}
+    minimum=1
+    windows=platform_name()=="windows"
+    if windows and find_bytes(path,":")==1 {minimum=3}
+    while len(path)>minimum and (has_suffix(path,"/") or (windows and has_suffix(path,"\\"))) {
+        path=slice(path,0,len(path)-1)
+    }
+    files=cli_test_files(path)
+    library=cli_library()
+    passed=0
+    failed=0
+    deadline=monotonic_ms()+120000
+    for source in files {
+        if monotonic_ms()>=deadline {
+            show "FAIL "+source+": test suite timed out"
+            failed+=1
+            continue
+        }
+        status=1
+        try {
+            scratch {status=cli_test_file(source,library,deadline)}
+        } catch code {
+            show "FAIL "+source+": compilation failed ("+text(code)+")"
+        }
+        if status==0 {passed+=1} else {failed+=1}
+    }
+    show text(passed)+" passed, "+text(failed)+" failed"
+    if failed!=0 {return process_exit(1)}
+    return 0
+}

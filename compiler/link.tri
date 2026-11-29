@@ -56,6 +56,7 @@ func self_state_offset(name:string)->int {
     if name=="linux_env" or name=="args_vector" {return 56}
     if name=="rng_state" {return 64}
     if name=="pe_image_base" {return 120}
+    if name=="test_process_state" {return 128}
     return -1
 }
 
@@ -150,5 +151,11 @@ func self_link_pe(image:SelfImage,raw:ints)->ints {
     self_apply_fixes(image,idata+imports.state)
     code=image.code
     for i in range(len(code)) {raw[i]=code[i]}
-    return genesis_code_pe(raw,imports)
+    return genesis_code_pe(raw,imports,self_state_size(link))
+}
+
+func self_state_size(link:SelfLink)->int {
+    names=link.pending_names
+    if names.contains("test_process_state") {return 4256}
+    return 128
 }

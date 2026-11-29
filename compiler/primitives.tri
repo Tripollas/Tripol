@@ -87,6 +87,13 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="native_read_stdin" {operation=155;result=3}
     else if name=="native_write_stdout" {operation=156;first=3}
     else if name=="native_executable_path" {operation=157;result=3}
+    else if name=="native_test_start" {operation=158;first=3;second=3;result=2}
+    else if name=="native_test_poll" {operation=159}
+    else if name=="native_test_read" {operation=160;result=3}
+    else if name=="native_test_close" {operation=161}
+    else if name=="native_test_discard" {operation=162}
+    else if name=="native_file_kind" {operation=163;first=3}
+    else if name=="native_directory_entries" {operation=164;first=3;result=self_list_type(p.types,3)}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -274,6 +281,24 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         gen_text(code,"/proc/self/exe")
         return self_native_call(image,"source_path")
     }
+    if kind==158 {
+        self_fix(image.link,gen_jump(code,"488d15"),"test_process_state")
+        gen_bytes(code,"48837a0800")
+        self_fix(image.link,gen_jump(code,"0f85"),"bounds")
+        return self_native_call(image,"test_process_start")
+    }
+    if kind>=159 and kind<=162 {
+        self_fix(image.link,gen_jump(code,"488d05"),"test_process_state")
+        gen_bytes(code,"4883780800")
+        self_fix(image.link,gen_jump(code,"0f84"),"bounds")
+        if kind==159 {return self_native_call(image,"test_process_poll")}
+        if kind==161 {return self_native_call(image,"test_process_close")}
+        self_native_call(image,"test_process_read")
+        if kind==162 {return gen_bytes(code,"89c8")}
+        return self_native_call(image,"test_process_copy")
+    }
+    if kind==163 {return self_native_call(image,"file_kind")}
+    if kind==164 {return self_native_call(image,"directory_entries")}
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
     return 0

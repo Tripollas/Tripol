@@ -4194,3 +4194,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov rax,rdx
  leave
  ret
+
+.include "test_process.S"
+
+.include "directory.S"

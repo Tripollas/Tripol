@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 import struct
 import subprocess
+from unittest.mock import patch
 
 from bootstrap import invoke, native_build, run
 
@@ -44,6 +45,49 @@ def verify_pe_relocation(compiler, directory, library):
     actual = int(run([output], cwd=directory, isolated=True))
     assert actual > 0 and actual != occupied and actual % 65536 == 0
     return {"occupied_preferred_base": hex(occupied), "loaded_base": hex(actual)}
+
+
+def verify_project_runner(compiler, sandbox, library, target):
+    projects = sandbox / "Project tests"
+    projects.mkdir()
+    temp = sandbox / "Test scratch"
+    temp.mkdir()
+    cases = {
+        "a.test.tri": (
+            'import tripol.files\nassert input()==""\n'
+            'assert files.write("child-only.txt","written")==7\nshow "successful output"\n'
+        ),
+        "b.test.tri": (
+            'import tripol.process\nshow "failure detail"\n'
+            'repeat 4000 {show "flood0123456789abcdefghijklmnopqrstuvwxyz"}\n'
+            'process.exit(19)\n'
+        ),
+        "c.test.tri": 'func broken()->int {return false}\n',
+        "d.test.tri": 'show "waiting"\nwhile true {}\n',
+        "e.test.tri": 'assert 6*7==42\n',
+        "ignored.tri": 'this is not a project test\n',
+    }
+    for name, fixture in cases.items():
+        (projects / name).write_text(fixture, encoding="utf-8")
+    if target == "linux":
+        (projects / "symlink.test.tri").symlink_to(projects / "ignored.tri")
+    with patch.dict(os.environ, TRIPOL_STDLIB=str(library), TMPDIR=str(temp), TEMP=str(temp)):
+        single = run([compiler, "test", projects / "a.test.tri"], data="parent stdin\n",
+                     cwd=sandbox, isolated=True)
+        assert "1 passed, 0 failed" in single and "successful output" not in single
+        result = invoke([compiler, "test", projects], data="parent stdin\n",
+                        cwd=sandbox, isolated=True)
+        assert result.returncode == 1 and "2 passed, 3 failed" in result.stdout
+        assert "successful output" not in result.stdout
+        assert result.stdout.index("a.test.tri") < result.stdout.index("b.test.tri")
+        assert "exit status 19" in result.stdout and "failure detail" in result.stdout
+        assert "[output truncated]" in result.stdout
+        assert "c.test.tri:1:" in result.stdout and "compilation failed" in result.stdout
+        assert "test timed out" in result.stdout and "waiting" in result.stdout
+        assert "PASS" in result.stdout.split("test timed out", 1)[1]
+        assert "ignored.tri" not in result.stdout and "symlink.test.tri" not in result.stdout
+    assert not (projects / "child-only.txt").exists()
+    assert not any(temp.iterdir())
 
 
 def verify_cli(stage0, stage2, directory, extension, target, library):
@@ -138,8 +182,9 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     program.write_text("func dead()->int {return false}\nshow 42\n", encoding="utf-8")
     outcome = invoke([compiler, "build"], cwd=sandbox, isolated=True)
     assert outcome.returncode == 101 and "main.tri:1:" in outcome.stdout
+    verify_project_runner(compiler, sandbox, library, target)
     result = {
-        "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt"],
+        "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt", "test"],
         "profiles": {name: len(data) for name, data in images.items()},
         "bytes": compiler.stat().st_size,
     }

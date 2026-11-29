@@ -45,7 +45,7 @@ func self_elf_header(writable:bool)->int {
  return 120
 }
 
-func genesis_code_elf(code:ints,writable=false)->ints {
+func genesis_code_elf(code:ints,writable=false,state_size=128)->ints {
  assert len(code)>0 and len(code)<=self_code_limit(),"Code limit"
  header=self_elf_header(writable)
  image=ints(header+len(code))
@@ -69,7 +69,7 @@ func genesis_code_elf(code:ints,writable=false)->ints {
   genesis_put_le(image,184,off,8)
   genesis_put_le(image,192,4194304+off,8)
   genesis_put_le(image,200,4194304+off,8)
-  genesis_put_le(image,216,128,8)
+  genesis_put_le(image,216,state_size,8)
   genesis_put_le(image,224,4096,8)
  }
  for i in range(len(code)) {image[header+i]=code[i]}

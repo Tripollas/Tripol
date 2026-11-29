@@ -13,6 +13,7 @@ The `self-bootstrap-Linux` or `self-bootstrap-Windows` Compiler CI artifact incl
 ```sh
 ./tripc new demo
 ./tripc check demo/main.tri
+./tripc test demo/main.tri
 ./tripc run demo/main.tri
 ./tripc build demo/main.tri --target linux --profile fast -o demo-app
 ./tripc fmt demo/main.tri
@@ -22,9 +23,9 @@ The `self-bootstrap-Linux` or `self-bootstrap-Windows` Compiler CI artifact incl
 ./tripc docs math
 ```
 
-`new` ofrece la plantilla básica. `build` crea una salida nueva de forma exclusiva. `fmt` acepta un archivo o `--stdin` y escribe en stdout. `bench` mide el tiempo de pared de cada ejecución e incluye el arranque del proceso. `compile-report` informa carga y análisis, validación, generación y enlazado, y tamaño de imagen. Su esquema JSON tiene menos campos que el de Go. En Windows las rutas usan la página de códigos del sistema.
+`new` ofrece la plantilla básica. `build` crea una salida nueva de forma exclusiva. `fmt` acepta un archivo o `--stdin` y escribe en stdout. `bench` mide el tiempo de pared de cada ejecución e incluye el arranque del proceso. `compile-report` informa carga y análisis, validación, generación y enlazado, y tamaño de imagen. Su esquema JSON tiene menos campos que el de Go. `test` ejecuta un archivo o los `*.test.tri` inmediatos de un directorio en orden, con un directorio temporal por caso, stdin cerrado y stdout/stderr acotados. Aplica 10 segundos por ejecutable y 2 minutos para la suite. Ejecuta código de confianza. En Windows las rutas usan la página de códigos del sistema.
 
-`new` provides the basic template. `build` creates its output exclusively. `fmt` accepts a file or `--stdin` and writes to stdout. `bench` measures wall time per run, including process startup. `compile-report` reports loading and parsing, validation, emission and linking, and image size. Its JSON schema has fewer fields than the Go implementation. Windows paths use the system code page.
+`new` provides the basic template. `build` creates its output exclusively. `fmt` accepts a file or `--stdin` and writes to stdout. `bench` measures wall time per run, including process startup. `compile-report` reports loading and parsing, validation, emission and linking, and image size. Its JSON schema has fewer fields than the Go implementation. `test` runs one file or immediate `*.test.tri` entries in order, with a per-test temporary directory, closed stdin, and bounded stdout/stderr. It allows 10 seconds per executable and two minutes for the suite. It runs trusted code. Windows paths use the system code page.
 
 | Perfil / Profile | Emisión nativa / Native emission |
 | --- | --- |
@@ -90,12 +91,28 @@ Project source remains bounded at 1 MiB to constrain frontend allocations. Image
 | --- | --- |
 | Biblioteca estándar | 60 de 64 bibliotecas superan la sonda de importación y ejecución. El informe de bootstrap enumera por separado las 46 firmas seleccionadas que se ejecutan en Linux y 47 en Windows, incluida la reducción con un trabajador. Las demás firmas requieren cobertura individual. |
 | HTTP y HTTPS | `http.get_raw` se ejecuta directamente. El arnés comprueba solicitudes HTTP, encabezados y tareas contra un servidor local con el lanzador explícito `tripc-go net-run PROGRAMA`. Linux comprueba TLS con un certificado temporal aceptado solo por el proceso al que se le proporciona explícitamente. El GET HTTPS de dos argumentos conserva el comportamiento de WinHTTP en Windows. La API de URL conserva la política TLS del transporte administrado. |
-| Discord, gráficos y herramientas | Quedan pendientes las sondas de `discord`, `events`, `game` y `ui`. El compilador de referencia mantiene el transporte, el backend WebAssembly, tareas generales, el empaquetado final, VS Code y LSP. También mantiene `test`, `pkg`, `update` e `ir`. |
+| Discord, gráficos y herramientas | Quedan pendientes las sondas de `discord`, `events`, `game` y `ui`. El compilador de referencia mantiene el transporte, el backend WebAssembly, tareas generales, el empaquetado final, VS Code y LSP. También mantiene `pkg`, `update` e `ir`. |
 | TIR | El frontend entrega el AST tipado al emisor. `optimizer.tri` concentra las decisiones verificadas sobre aritmética entera. El IR universal, CFG, SSA y demás análisis siguen pendientes. |
 
 60 of 64 standard libraries pass the compile-and-run import probe. The bootstrap report lists API signatures exercised separately. Raw HTTP runs directly, while managed HTTP uses the explicitly requested Go launcher. The Go reference retains Discord, browser compilation, general tasks and the tools listed in the table. Phase 3 maintains the original stdin protocol for bootstrap compatibility.
 
 [Frontend](../compiler/frontend.tri) · [Tipos](../compiler/semantic.tri) · [Optimizador](../compiler/optimizer.tri) · [Linker](../compiler/link.tri) · [Auditoría](../compiler/library_audit.py) · [Pruebas de API](../compiler/native_api_test.py)
+
+## Integración futura del TIR / Future TIR integration
+
+El límite inicial está entre el AST tipado y la selección de instrucciones. `self_check` resuelve símbolos, tipos y sobrecargas. El emisor consume ese resultado y `optimizer.tri` concentra las decisiones aritméticas que ya ejecutan los perfiles. La emisión directa sigue siendo la ruta de verificación durante la incorporación gradual del TIR.
+
+The initial boundary lies between the typed AST and instruction selection. `self_check` resolves symbols, types and overloads. The emitter consumes that result and `optimizer.tri` holds the arithmetic rules already used by the build profiles. Direct emission provides the reference path during gradual TIR integration.
+
+| Etapa / Stage | Contrato / Contract |
+| --- | --- |
+| Bajada del AST | Cada función conserva tipos, ubicaciones de origen y orden de evaluación. Las operaciones comprobadas mantienen su salida excepcional. Los saltos registran la limpieza de `scratch` y la propagación de excepciones. |
+| Flujo y SSA | Los bloques tienen un terminador y sucesores explícitos. CFG y dominadores permiten comprobar usos, definiciones y valores por predecesor antes de promover temporales a registros SSA. |
+| Memoria y llamadas | Las referencias a agregados, las capturas y las llamadas tienen efectos registrados. SROA, alias analysis y MemorySSA necesitan esos efectos para preservar objetos compartidos y vida útil. Una llamada desconocida conserva efectos conservadores. |
+| Optimizaciones | Los análisis interprocedurales y de bucles consumen el CFG verificado. SCCP, GVN, LICM y vectorización preservan los efectos, las excepciones y la semántica numérica. Las transformaciones se validan con el verificador y pruebas diferenciales. |
+| Backend | La selección de instrucciones y el enlazado reciben el TIR verificado. La ubicación de argumentos, la alineación de la pila y las relocaciones se resuelven por destino y por convención de llamada. |
+
+This design keeps exceptional edges and memory effects explicit before constructing SSA. Dominance and predecessor coverage belong to the verifier. Integer traps, floating-point ordering and the lifetime of captured or temporary objects remain part of differential validation before any optimizing pass replaces the direct path.
 
 ## Rendimiento medido / Measured performance
 
@@ -105,14 +122,14 @@ Medians of 15 rotated builds on x86-64 Linux, AMD EPYC 9V74 with a two-CPU quota
 
 | Carga / Workload | Go `fast` | Stage 2 `ad022a3` | Stage 2 Fase 3 | CLI nativa `compact` |
 | --- | ---: | ---: | ---: | ---: |
-| 24 funciones | 3,331 ms | 0,996 ms | 1,004 ms | 0,904 ms |
-| 250 funciones | 7,127 ms | 5,212 ms | 4,828 ms | 4,674 ms |
-| 1.500 funciones | 37,019 ms | 29,967 ms | 28,033 ms | 28,173 ms |
-| Fuentes del compilador | 43,341 ms | 43,028 ms | 49,846 ms | 47,483 ms |
+| 24 funciones | 4,293 ms | 1,540 ms | 1,505 ms | 1,518 ms |
+| 250 funciones | 9,383 ms | 5,904 ms | 5,485 ms | 5,655 ms |
+| 1.500 funciones | 39,928 ms | 33,855 ms | 31,292 ms | 31,301 ms |
+| Fuentes del compilador | 43,416 ms | 43,646 ms | 58,575 ms | 54,301 ms |
 
-En 1.500 funciones, Stage 2 usó 13.312 KiB de RSS pico mediano, frente a 13.312 KiB en `ad022a3` y 16.756 KiB en Go. La imagen nativa ocupó 146.194 bytes frente a 111.290 con Go. El nuevo árbol tarda más en compilar sus propias fuentes. La CLI `compact` produjo una imagen del compilador de 228.609 bytes y Stage 2 una de 252.836.
+En 1.500 funciones, Stage 2 usó 13.180 KiB de RSS pico mediano. `ad022a3` usó 13.180 KiB y Go usó 17.092 KiB. La imagen nativa ocupó 146.194 bytes y la de Go 111.290. El nuevo árbol tarda más en compilar sus propias fuentes. La CLI `compact` produjo una imagen del compilador de 239.104 bytes y Stage 2 una de 263.331.
 
-For 1,500 functions, Stage 2 used 13,312 KiB median peak RSS, compared with 13,312 KiB for `ad022a3` and 16,756 KiB for Go. The native image measured 146,194 bytes and Go's measured 111,290. The new compiler takes longer to compile its own sources. The `compact` CLI produced a 228,609-byte compiler image and Stage 2 produced a 252,836-byte image.
+For 1,500 functions, Stage 2 used 13,180 KiB median peak RSS. The `ad022a3` build used 13,180 KiB and Go used 17,092 KiB. The native image measured 146,194 bytes and Go's measured 111,290. The new compiler takes longer to compile its own sources. The `compact` CLI produced a 239,104-byte compiler image and Stage 2 produced a 263,331-byte image.
 
 ```sh
 python3 compiler/benchmark.py ./tripc-go ./stage1 --stage2 ./stage2 \

@@ -27,6 +27,9 @@ http_exchange gw_host_available discord_pipe discord_pipe_prepare:linux discord_
 discord_pipe_io:linux discord_pipe_io:windows discord_pipe_handle gw_abort
 https_get:linux https_get:windows https_error audio_play_file:windows native_beep:windows
 thread_sum:windows thread_unavailable stdin_source stdin_handle:linux stdin_handle:windows self_executable:windows
+test_process_start:linux test_process_start:windows test_process_poll:linux test_process_poll:windows
+test_process_read:linux test_process_read:windows test_process_close:linux test_process_close:windows test_process_text test_process_copy
+file_kind:linux file_kind:windows directory_entries:linux directory_entries:windows directory_add
 """.split()
 
 def main():
