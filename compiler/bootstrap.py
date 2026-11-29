@@ -127,11 +127,11 @@ try {
     wide.write_text(slots + "\nshow local_0+local_999\n"
                      + "repeat 500 {scratch {temp=ints(100000);temp[0]=1;assert temp[0]==1}}\n"
                      + "show 42\n", encoding="utf-8")
-    return [smoke, project, randomized, wide], invalid
+    return [smoke, project, randomized], invalid, {wide: "999\n42\n"}
 
 
-def verify(compiler, fixtures, expected, invalid, directory, extension, target, library, name):
-    for source in fixtures:
+def verify(compiler, expected, invalid, differential_count, directory, extension, target, library, name):
+    for source in expected:
         image = directory / (name + "-" + source.stem + extension)
         native_build(compiler, source, image, target, library)
         result = run([image], cwd=directory, isolated=True)
@@ -142,7 +142,9 @@ def verify(compiler, fixtures, expected, invalid, directory, extension, target, 
                          cwd=directory, isolated=True)
         if outcome.returncode != 101 or source.name not in outcome.stdout:
             raise SystemExit(f"{name} did not give a source diagnostic for {source.name}: {outcome.stdout}")
-    print(f"{name} passed {len(fixtures)} differential programs and {len(invalid)} rejection cases", flush=True)
+    print(f"{name} passed {differential_count} differential programs, "
+          f"{len(expected) - differential_count} native stress case and "
+          f"{len(invalid)} rejection cases", flush=True)
 
 
 def main():
@@ -167,9 +169,10 @@ def main():
         print("Stage 0", report["stage0"]["version"], flush=True)
         run([stage0, "build", source, "--target", target, "--profile", "fast", "-o", stage1])
 
-        fixtures, invalid = build_fixtures(directory)
+        fixtures, invalid, stress = build_fixtures(directory)
         expected = {fixture: run([stage0, "run", fixture, "--profile", "fast"])
                     for fixture in fixtures}
+        expected.update(stress)
         for fixture in invalid:
             if invoke([stage0, "check", fixture]).returncode == 0:
                 raise SystemExit(f"Stage 0 accepted invalid fixture {fixture.name}")
@@ -178,10 +181,11 @@ def main():
             name = f"Stage {number}"
             digest = sha256(compiler)
             print(f"{name} SHA-256 {digest}", flush=True)
-            verify(compiler, fixtures, expected, invalid, directory, extension, target, library, name)
+            verify(compiler, expected, invalid, len(fixtures), directory, extension, target, library, name)
             report[f"stage{number}"] = {
                 "sha256": digest, "bytes": compiler.stat().st_size,
                 "differential_programs": len(fixtures), "invalid_programs": len(invalid),
+                "native_stress_programs": len(stress),
             }
 
         validate(stage1, 1)
