@@ -26,6 +26,10 @@ show "Total:", sum(numbers)
 
 TRIPOL combines readable syntax, static type checking and direct native x86-64 compilation. Generated executables do not require a virtual machine or the Go runtime.
 
+## TRIPOL v0.31.0 development
+
+The `compiler-v0.31` branch develops `self`, the next native compiler written in TRIPOL. Stage 1 compiles its supported subset into ELF64 and PE32+. The current Go compiler still builds Stage 1 and supplies full language and WebAssembly support. [Current coverage and bootstrap](docs/genesis.md)
+
 ## Get started
 
 The official compiler is **`tripc`**. Build it from source with `go build -o tripc ./cmd/tripc` (use `tripc.exe` on Windows). Previously published installers are unchanged; current source uses the new command names. See [component naming](docs/naming.md).

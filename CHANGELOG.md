@@ -1,3 +1,10 @@
+# TRIPOL v0.31.0 (development)
+
+- Rebuilt self around a separate lexer, program AST, semantic analysis and direct native emitter.
+- Added scalar types, checked fixed arrays, local imports, exceptions, static overloads, named arguments and inferred defaults. Added source diagnostics with file, line and column.
+- Replaced the old small compiler tables with growable buffers and hash indexes. The native file driver accepts projects up to 1 MiB of source and writes ELF64 and PE32+ directly.
+- Added bootstrap and differential validation for self. Stage 2 and Stage 3 remain unavailable pending the language features used by the compiler sources.
+
 # v0.30.0 BIBLER (experimental)
 
 - Expanded eight standard libraries: time (17 functions), datetime (18), text (50), math (70), random (41), arrays (50), convert (60) and stats (61).

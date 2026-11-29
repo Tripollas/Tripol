@@ -45,6 +45,6 @@ go build -o tripc ./cmd/tripc
 ./tripc bench --compare --tripol-only
 ```
 
-On Windows use `go build -o tripc.exe ./cmd/tripc`. The current CLI accepts only `self`, `pkg` and `bench --compare` for these operations. The former commands `genesis`, `arena`, `add`, `remove`, `packages` and `verify` are rejected. Select `compact`, `balanced`, `fast` or `debug`; the former public profile names `nano` and `turbo` are rejected. Internal report and cache IDs remain stable. The root build and existing installer executable filename are unchanged until new packaging is released. The self-hosting compiler is experimental; the name change does not expand its supported language subset.
+On Windows use `go build -o tripc.exe ./cmd/tripc`. The current CLI accepts only `self`, `pkg` and `bench --compare` for these operations. The former commands `genesis`, `arena`, `add`, `remove`, `packages` and `verify` are rejected. Select `compact`, `balanced`, `fast` or `debug`; the former public profile names `nano` and `turbo` are rejected. Internal report and cache IDs remain stable. The root build and existing installer executable filename are unchanged until new packaging is released. See the current bootstrap guide for the native subset covered by self. [Self-hosting guide](genesis.md)
 
 Published release assets and their historical names are not rewritten. New distribution packaging can adopt the compiler name without breaking existing updates.

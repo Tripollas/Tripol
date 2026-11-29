@@ -1,0 +1,43 @@
+{
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "samples": 7,
+  "cases": {
+    "small": {
+      "source_bytes": 1371,
+      "functions": 24,
+      "compilers": {
+        "tripc": {
+          "median_ms": 3.553,
+          "median_peak_rss_kib": 12800,
+          "image_bytes": 1715
+        },
+        "self": {
+          "median_ms": 1.019,
+          "median_peak_rss_kib": 12800,
+          "image_bytes": 3022
+        },
+        "legacy": {
+          "median_ms": 1.835,
+          "median_peak_rss_kib": 12800,
+          "image_bytes": 3287
+        }
+      }
+    },
+    "large": {
+      "source_bytes": 94579,
+      "functions": 1500,
+      "compilers": {
+        "tripc": {
+          "median_ms": 32.206,
+          "median_peak_rss_kib": 16896,
+          "image_bytes": 111290
+        },
+        "self": {
+          "median_ms": 47.364,
+          "median_peak_rss_kib": 13184,
+          "image_bytes": 146194
+        }
+      }
+    }
+  }
+}
