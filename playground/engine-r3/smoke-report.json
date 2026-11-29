@@ -1,8 +1,12 @@
 {
-  "total": 65,
-  "passed": 65,
+  "total": 66,
+  "passed": 66,
   "failed": 0,
   "rows": [
+    {
+      "name": "import tripol.stats\nimport tripol.math\na=[9007199254740992,9007199254740993,9007199254740994,9007199254740995,9007199254741092]\nb=[0,1,2,3,100]\nshow math.approximately(stats.mean_absolute_deviation(a),stats.mean_absolute_deviation(b))\nshow math.approximately(stats.median_absolute_deviation(a),stats.median_absolute_deviation(b))\nshow stats.iqr(a),stats.outliers(a)\nshow math.approximately(stats.skewness(a),stats.skewness(b)),math.approximately(stats.kurtosis(a),stats.kurtosis(b))\nshow math.approximately(stats.z_score(a,9007199254740993),stats.z_score(b,1)),math.approximately(stats.z_scores(a)[1],stats.z_scores(b)[1])\nx=[9007199254740992,9007199254740993]\ny=[9007199254740993,9007199254740994]\nshow stats.growth_rate(x)[0]>0.0,stats.mape(x,y)>0.0\n",
+      "status": "pass"
+    },
     {
       "name": "import tripol.stats\nimport tripol.math\na=[9007199254740992,9007199254740993,9007199254740994]\nb=[9007199254740993,9007199254740994,9007199254740995]\nshow math.approximately(stats.variance(a),0.6666666666666666)\nshow stats.sample_variance(a),stats.range(a)\nshow stats.difference(a),stats.normalize(a),stats.histogram(a,2)\nshow stats.mae(a,b),stats.mse(a,b)\nshow math.approximately(stats.covariance(a,b),0.6666666666666666),math.approximately(stats.correlation(a,b),1.0),stats.slope(a,b)\nc=[-9007199254740994,-9007199254740993,-9007199254740992]\nshow math.approximately(stats.variance(c),0.6666666666666666),stats.range(c)\nd=[-9223372036854775807-1,9223372036854775807]\nshow stats.range(d)>18446744073709549568.0,stats.normalize(d),stats.histogram(d,2)\n",
       "status": "pass"
