@@ -1,4 +1,4 @@
-# TIME R2 — BIBLER v0.30 development
+# time — 0.30 v0.30 development
 
 TIME measures durations and deadlines using a monotonic clock. It is not a Unix timestamp or wall clock. Existing six functions and their signatures remain available. New units: ms, s, min, h, d (24 hours). Integer input to to_ms, deadline and countdown must be nonnegative and fit signed int64. Invalid units and overflow raise an assertion. Formatting truncates fractional seconds and does not wrap hours at 24. Sleep blocks the calling thread; it is not an asynchronous delay.
 

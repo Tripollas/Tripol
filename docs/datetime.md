@@ -1,4 +1,4 @@
-# DATETIME R2 — BIBLER v0.30 development
+# datetime — 0.30 v0.30 development
 
 18 module functions and 20 DateTime methods. Gregorian years 1–9999; seconds precision; fixed UTC offsets in minutes, from -840 to +840. Default offset is UTC (0), not the system timezone. Wall clock and a limited named-zone transition snapshot are supported. No leap seconds. Methods return new objects, not changes to the original; fields are readable and should not be mutated directly.
 

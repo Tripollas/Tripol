@@ -1,4 +1,4 @@
-# ARRAYS R2 — BIBLER 0.30 development
+# arrays — 0.30
 
 50 unique functions, preserving the eight original functions. Integer arrays use signed checked int64 elements and a maximum of 4,194,304 elements per native allocation; the web engine has a smaller execution/allocation budget. Array length is fixed; use lists for growable collections.
 

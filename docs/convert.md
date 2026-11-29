@@ -1,4 +1,4 @@
-# CONVERT R2 — BIBLER 0.30
+# convert — 0.30
 
 60 unique public functions. The eight legacy unit conversions remain unchanged. Scalar overloads cover int, float, bool, string; type_of additionally recognizes fixed/dynamic integer arrays and scalar lists. Type introspection is overload-based, not reflection over arbitrary records.
 

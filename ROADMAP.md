@@ -1,6 +1,6 @@
 # Roadmap
 
-QUANTUM X is a public-preview candidate, not stable v1.0. Goals, not promised versions or dates.
+compiler is a public-preview candidate, not stable v1.0. Goals, not promised versions or dates.
 
 - Public release gate: sync complete source, audit history and credentials, review Apache-2.0 boundaries, Windows/Linux CI, verify downloadable assets.
 - Gateway reliability: reconnect/resume, rate limits, slash interactions, Unicode and bounded queue; preserve simple API.

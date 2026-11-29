@@ -33,14 +33,14 @@ The official compiler is **`tripc`**. Build it from source with `go build -o tri
 Download the [experimental releases](https://github.com/Tripollas/Tripol/releases) or [build from source](docs/build.md).
 
 ```sh
-tripol --version
-tripol new Hello
+tripc --version
+tripc new Hello
 cd Hello
-tripol run
-tripol build
+tripc run
+tripc build
 ```
 
-Learn in Spanish with `tripol learn es`, or in English with `tripol learn en`.
+Learn in Spanish with `tripc learn es`, or in English with `tripc learn en`.
 
 ## Standard library
 

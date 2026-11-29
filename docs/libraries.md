@@ -1,13 +1,13 @@
 # Standard library — 55 modules
 
-Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../stdlib). Counts include seven JSON scanner helper functions; use the documented high-level APIs for stable behavior. Modules are embedded and offline. In nano mode unused routines are eliminated; imports do not imply runtime dependencies.
+Exact source and signatures: `tripc docs NAME`, `tripc libs`, or [stdlib](../stdlib). Counts include seven JSON scanner helper functions; use the documented high-level APIs for stable behavior. Modules are embedded and offline. In nano mode unused routines are eliminated; imports do not imply runtime dependencies.
 
 | Module | Functions | Notes |
 |---|---:|---|
 | binary | 8 | Validated byte arrays and u16/u32 byte-order conversion |
-| arrays | 50 | Checked int64 arrays, bulk fill/copy, search, sort, functional callbacks; [ARRAYS R2](arrays.md) |
+| arrays | 50 | Checked int64 arrays, bulk fill/copy, search, sort, functional callbacks; [arrays](arrays.md) |
 | console | 3 | Prompts and lines |
-| convert | 60 | Checked scalar and numeric-base conversion, optional results, universal units; [CONVERT R2](convert.md) |
+| convert | 60 | Checked scalar and numeric-base conversion, optional results, universal units; [convert](convert.md) |
 | discord | 34 | Experimental Windows Gateway and REST bot, discovery and protocol helpers; see Discord guide |
 | env | 1 | Windows environment access |
 | simd | 1 | SSE2 exact int64 array equality |
@@ -17,15 +17,15 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | http | 3 | Basic HTTP/1.0 GET, raw status and body |
 | https | 1 | Windows WinHTTP GET, public endpoint only |
 | json | 15 | Serialization, syntax validation and raw top-level value extraction |
-| math | 70 | Checked integer math, Float64, trigonometry, logarithms, geometry; [MATH R2](math.md) |
+| math | 70 | Checked integer math, Float64, trigonometry, logarithms, geometry; [math](math.md) |
 | network | 3 | Blocking TCP IPv4 text exchange |
-| random | 41 | Xoshiro256++ / SplitMix64, selection, distributions, procedural values, independent generators; [RANDOM R2](random.md) |
+| random | 41 | Xoshiro256++ / SplitMix64, selection, distributions, procedural values, independent generators; [random](random.md) |
 | search | 4 | Linear and binary search |
 | sort | 4 | Integer heapsort, returns copies |
-| stats | 61 | Descriptive statistics, regression, streaming and model metrics; [STATS R2](stats.md) |
+| stats | 61 | Descriptive statistics, regression, streaming and model metrics; [stats](stats.md) |
 | system | 5 | Compiled target metadata |
-| text | 50 | UTF-8 text utilities, case, search, split/join, formatting; [TEXT R2](text.md) |
-| time | 17 + 10 methods | Monotonic clock, durations, timers and countdowns; [TIME R2](time.md) |
+| text | 50 | UTF-8 text utilities, case, search, split/join, formatting; [text](text.md) |
+| time | 17 + 10 methods | Monotonic clock, durations, timers and countdowns; [time](time.md) |
 | ui | 7 | Windows modal dialogs and text form |
 | validate | 6 | ASCII validation |
 
@@ -46,7 +46,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | collections | 6 | Append, concatenate, insert, remove, slice, equality; return copies, fixed length |
 | colors | 8 | Packed RGB24, channels 0..255, no alpha |
 | compression | 3 | Integer-array run-length encoding; not general file compression |
-| datetime | 18 + 20 methods | Gregorian calendar, date/time objects, ISO parsing and formatting, wall clock, fixed offsets and limited named zones; [DATETIME R2](datetime.md) |
+| datetime | 18 + 20 methods | Gregorian calendar, date/time objects, ISO parsing and formatting, wall clock, fixed offsets and limited named zones; [datetime](datetime.md) |
 | geometry | 6 | Float64 shapes, distance and interpolation |
 | matrix | 6 | Flat row-major integer matrices; explicit shapes, checked math |
 | sequences | 4 | Integer sequences, Fibonacci, factorial and triangular numbers |
@@ -88,15 +88,15 @@ ECLIPSE adds the stateful Discord REST API (see [Discord guide](discord.md)) and
 
 NEXUS: `search.linear` / `arrays.contains` use AVX2 for large arrays when supported by CPU and OS, scalar otherwise. `discord.run` uses experimental Gateway; `run_rest` preserves old behavior.
 
-## stack / queue (EVOLUTION)
+## stack / queue (0.25)
 
 Both modules expose `create(limit=32)`, `capacity`, `size`, `push`, `peek`, `pop`, `clear`. They use bounded integer backing arrays. `push` returns false when full; `peek`/`pop` assert on empty. `clear` resets logical size without freeing arena storage. Do not mutate the internal headers. See `examples/projects/collections.tri`.
 
-## bitset / profiler (OVERDRIVE)
+## bitset / profiler (0.26)
 
 `bitset.create(count)` allocates a compact bounded bitset (63 bits per word, at most 1,048,576 bits). `capacity`, `contains`, `add`, `remove`, `count` expose checked operations. `add` and `remove` report whether membership changed. `profiler.start()` and `profiler.elapsed(started)` measure elapsed monotonic nanoseconds, not CPU sampling.
 
-## QUANTUM X modules
+## compiler modules
 
 - `heap`: bounded signed integer min-heap, create/capacity/size/push/peek/pop. No allocation after creation during valid operations. Full push returns false; empty peek/pop assert.
 - `utf8`: continuation, width_at, valid, count, scalar_at. Byte offsets, strict scalar validation (overlong encodings, surrogates and out-of-range code points rejected). NUL is not representable in current strings. No normalization or grapheme segmentation.
@@ -112,7 +112,7 @@ See `examples/projects/quantum_x_libraries.tri` and `memory_stress.tri`.
 
 - `atomic`: `load(data,index)`, `exchange(data,index,value)` returns old value, `compare_exchange(data,index,expected,value)` returns bool, `add(data,index,delta)` returns new value. Aligned x86-64 loads and locked RMW instructions; checked index/arithmetic. No general thread API or claim of thread-safe runtime allocation yet.
 
-## QUANTUM X standard-library expansion
+## compiler standard-library expansion
 
 - `crypto`: `sha256_bytes(data)` (32 digest bytes), `sha256(data)` and `sha256_text(text)` (lowercase hex). Standard SHA-256, bounded input 65536 bytes, tested against Go's standard implementation. No encryption, KDF or independent security audit.
 - `audio`: `wav_mono(samples,rate=22050)`, `square_wave(hz,milliseconds,rate=22050,amplitude=5000)`, `save_wav(path,samples,rate=22050)`, `playback_supported()`, `play_file(path)`. Signed 16-bit mono PCM, 8–48 kHz, at most 32746 samples. Windows synchronous WAV playback via WinMM; other targets return false for playback. Device availability is not guaranteed. No mixer or streaming audio.

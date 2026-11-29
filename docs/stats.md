@@ -1,4 +1,4 @@
-# STATS R2 — BIBLER 0.30 development
+# stats — 0.30
 
 61 unique functions (54 planned additions plus accumulator), 10 StatsAccumulator methods and one LinearModel method. Integer arrays and scalar float_list overloads for numerical functions; classification accepts integer 0/1 arrays or bool_list. Population variance/deviation retain existing semantics; sample variants use n-1. Integer total retains checked int64 semantics; floating aggregates use Float64. Integer differences use same-sign checked-range subtraction before conversion, and opposite-sign operands are converted separately to avoid int64 overflow. Centered integer variance, covariance, correlation, relative quantiles, deviations, standardized moments, histograms, normalization and relative error calculations preserve small integer gaps above 2^53. Absolute Float64 results (mean, quantiles, model intercept and predictions, for example) still round to representable values; very wide data ranges can also lose small relative differences. Finite observations only, intermediate overflow can fail. Native max array length 4,194,304; browser resource budget is smaller.
 
