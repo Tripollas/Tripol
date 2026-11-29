@@ -43,7 +43,8 @@ func TestGenesisWindowsNative(t *testing.T){
    }
    image:=emit(out);if !bytes.Equal(image,emit(filepath.Join(dir,"second.exe"))){t.Fatal("non-deterministic PE")}
    file,e:=pecheck.NewFile(bytes.NewReader(image));if e!=nil{t.Fatal(e)};defer file.Close()
-   header,ok:=file.OptionalHeader.(*pecheck.OptionalHeader64);if !ok||file.Machine!=pecheck.IMAGE_FILE_MACHINE_AMD64||header.AddressOfEntryPoint!=4096||len(file.Sections)!=2{t.Fatal("invalid PE")}
+   header,ok:=file.OptionalHeader.(*pecheck.OptionalHeader64);if !ok||file.Machine!=pecheck.IMAGE_FILE_MACHINE_AMD64||header.AddressOfEntryPoint!=4096||len(file.Sections)!=3{t.Fatal("invalid PE")}
+   if header.DllCharacteristics&0x160!=0x160||header.DataDirectory[5].Size!=12||file.Section(".reloc")==nil{t.Fatal("missing relocatable PE layout")}
    symbols,e:=file.ImportedSymbols();if e!=nil{t.Fatal(e)}
    for _,name:=range []string{"GetStdHandle","WriteFile","ExitProcess"}{found:=false;for _,x:=range symbols{if strings.HasPrefix(x,name+":"){found=true}};if !found{t.Fatal("missing import",name,symbols)}}
    if runtime.GOOS=="windows"{

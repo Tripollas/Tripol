@@ -1,84 +1,129 @@
 import "elf64.tri"
-// Minimal deterministic PE32+ console image, RX code and RW import table.
-// Only RIP-relative addresses; fixed image base, no relocation directory.
+// Deterministic PE32+ with RX code, RW imports and runtime state, and ASLR.
 func genesis_align(n:int,a:int)->int {return (n+a-1)/a*a}
 func genesis_string(data:ints,off:int,value:string)->int {
  assert off>=0 and off+len(value)<len(data),"PE string offset"
  for i in range(len(value)) {data[off+i]=byte_at(value,i)}
  data[off+len(value)]=0;return 0
 }
-func self_pe_import_ids(link:SelfLink)->list {
- all=[0,1,2,3,4,5,6,7,8,9,63,64,91,93]
- ids=list()
- labels=link.pending_names
- for id in all {
-  if labels.contains("iat:"+text(id)) {ids.add(id)}
- }
- return ids
+struct SelfPEGroup {
+    name:string
+    first:int
+    count:int
 }
-func self_pe_import_name(id:int)->string {
- if id==0 {return "GetStdHandle"}
- if id==1 {return "WriteFile"}
- if id==2 {return "ExitProcess"}
- if id==3 {return "ReadFile"}
- if id==4 {return "VirtualAlloc"}
- if id==5 {return "GetLastError"}
- if id==6 {return "CreateFileA"}
- if id==7 {return "CloseHandle"}
- if id==8 {return "GetTickCount64"}
- if id==9 {return "Sleep"}
- if id==63 {return "QueryPerformanceCounter"}
- if id==64 {return "QueryPerformanceFrequency"}
- if id==91 {return "GetSystemTimeAsFileTime"}
- if id==93 {return "GetFinalPathNameByHandleA"}
- assert false,"Unknown Windows import"
- return ""
-}
-func self_pe_iat(count:int)->int {return 40+8*(count+1)}
-func self_pe_arena(count:int)->int {if count>9 {return 960};return 448}
 
-func genesis_code_pe(code:ints,imports:list)->ints {
- raw=genesis_align(len(code),512);assert raw>0 and raw<=self_code_limit(),"PE code limit"
- idrva=genesis_align(4096+len(code),4096);id=512+raw
- count=len(imports)
- arena=self_pe_arena(count)
- size=arena+64
- b=ints(id+size)
- b[0]=77;b[1]=90;genesis_put_le(b,60,128,4)
- b[128]=80;b[129]=69
- co=132;o=152
- genesis_put_le(b,co,34404,2);genesis_put_le(b,co+2,2,2);genesis_put_le(b,co+16,240,2);genesis_put_le(b,co+18,35,2)
- genesis_put_le(b,o,523,2);genesis_put_le(b,o+4,raw,4);genesis_put_le(b,o+8,size,4)
- genesis_put_le(b,o+16,4096,4);genesis_put_le(b,o+20,4096,4);genesis_put_le(b,o+24,5368709120,8)
- genesis_put_le(b,o+32,4096,4);genesis_put_le(b,o+36,512,4)
- genesis_put_le(b,o+40,6,2);genesis_put_le(b,o+48,6,2)
- genesis_put_le(b,o+56,idrva+4096,4);genesis_put_le(b,o+60,512,4)
- genesis_put_le(b,o+68,3,2);genesis_put_le(b,o+70,256,2)
- genesis_put_le(b,o+72,1048576,8);genesis_put_le(b,o+80,4096,8)
- genesis_put_le(b,o+88,1048576,8);genesis_put_le(b,o+96,4096,8)
- genesis_put_le(b,o+108,16,4);genesis_put_le(b,o+120,idrva,4);genesis_put_le(b,o+124,40,4)
- iat=self_pe_iat(count)
- genesis_put_le(b,o+208,idrva+iat,4);genesis_put_le(b,o+212,8*(count+1),4)
- sec=o+240
- genesis_string(b,sec,".text");genesis_put_le(b,sec+8,len(code),4);genesis_put_le(b,sec+12,4096,4)
- genesis_put_le(b,sec+16,raw,4);genesis_put_le(b,sec+20,512,4);genesis_put_le(b,sec+36,1610612768,4)
- sec+=40
- genesis_string(b,sec,".idata");genesis_put_le(b,sec+8,size,4);genesis_put_le(b,sec+12,idrva,4)
- genesis_put_le(b,sec+16,size,4);genesis_put_le(b,sec+20,id,4);genesis_put_le(b,sec+36,3221225536,4)
- for i in range(len(code)) {b[512+i]=code[i]}
- dll=iat+8*(count+1)
- cursor=genesis_align(dll+13,2)
- genesis_put_le(b,id,idrva+40,4)
- genesis_put_le(b,id+12,idrva+dll,4)
- genesis_put_le(b,id+16,idrva+iat,4)
- genesis_string(b,id+dll,"KERNEL32.dll")
- for i in range(count) {
-  key=self_pe_import_name(imports[i])
-  assert cursor+len(key)+3<=arena,"PE import table overlaps arena state"
-  genesis_put_le(b,id+40+8*i,idrva+cursor,8)
-  genesis_put_le(b,id+iat+8*i,idrva+cursor,8)
-  genesis_string(b,id+cursor+2,key)
-  cursor=genesis_align(cursor+len(key)+3,2)
- }
- return b
+struct SelfPEImports {
+    groups:list[SelfPEGroup]
+    ids:list
+    names:string_list
+    iat:int
+    state:int
+}
+
+func self_pe_group(layout:SelfPEImports,link:SelfLink,dll:string,ids:list,names:string_list)->int {
+    all=layout.ids
+    keys=layout.names
+    groups=layout.groups
+    pending=link.pending_names
+    first=len(all)
+    for i in range(len(ids)) {
+        if pending.contains("iat:"+text(ids[i])) {
+            all.add(ids[i])
+            keys.add(names[i])
+        }
+    }
+    count=len(all)-first
+    if count!=0 {groups.add(SelfPEGroup(dll,first,count))}
+    return 0
+}
+
+func self_pe_imports(link:SelfLink)->SelfPEImports {
+    layout=SelfPEImports(list(),list(),string_list(),0,0)
+    self_pe_group(layout,link,"KERNEL32.dll",list([0,1,2,3,4,5,6,7,8,9,63,64,65,71,72,90,91,93,94,95,97,98,99,100,101,102]),string_list(["GetStdHandle","WriteFile","ExitProcess","ReadFile","VirtualAlloc","GetLastError","CreateFileA",    "CloseHandle","GetTickCount64","Sleep","QueryPerformanceCounter","QueryPerformanceFrequency",    "GetEnvironmentVariableA","WaitForSingleObject","GetCurrentProcessId","Beep","GetSystemTimeAsFileTime",    "GetFinalPathNameByHandleA","GetCommandLineW","WideCharToMultiByte","CreateProcessA",    "GetExitCodeProcess","DeleteFileA","GetACP","CreateDirectoryA","RemoveDirectoryA"]))
+    self_pe_group(layout,link,"WS2_32.dll",list([10,11,12,13,14,15,16,17,18]),string_list(["WSAStartup","socket","connect","setsockopt","send","shutdown","recv","closesocket","WSACleanup"]))
+    self_pe_group(layout,link,"WINHTTP.dll",list([30,31,32,33,34,35,36,37,38,39]),string_list(["WinHttpOpen","WinHttpConnect","WinHttpOpenRequest","WinHttpSendRequest","WinHttpReceiveResponse","WinHttpReadData","WinHttpCloseHandle","WinHttpSetTimeouts","WinHttpSetOption","WinHttpQueryHeaders"]))
+    self_pe_group(layout,link,"WINMM.dll",list([74]),string_list(["PlaySoundA"]))
+    self_pe_group(layout,link,"SHELL32.dll",list([96]),string_list(["CommandLineToArgvW"]))
+    groups=layout.groups
+    names=layout.names
+    entries=len(layout.ids)+len(groups)
+    layout.iat=genesis_align(20*(len(groups)+1),8)+entries*8
+    cursor=layout.iat+entries*8
+    for group in groups {
+        cursor=genesis_align(cursor+len(group.name)+1,2)
+        for i in range(group.first,group.first+group.count) {
+            cursor=genesis_align(cursor+len(names[i])+3,2)
+        }
+    }
+    layout.state=genesis_align(cursor,16)
+    return layout
+}
+
+func genesis_code_pe(code:ints,imports:SelfPEImports)->ints {
+    raw=genesis_align(len(code),512)
+    assert raw>0 and raw<=self_code_limit(),"PE code limit"
+    idrva=genesis_align(4096+len(code),4096)
+    id=512+raw
+    groups=imports.groups
+    names=imports.names
+    idraw=genesis_align(imports.state+128,512)
+    rel=id+idraw
+    relrva=genesis_align(idrva+idraw,4096)
+    b=ints(rel+512)
+    b[0]=77;b[1]=90;genesis_put_le(b,60,128,4)
+    b[128]=80;b[129]=69
+    co=132;o=152
+    genesis_put_le(b,co,34404,2);genesis_put_le(b,co+2,3,2)
+    genesis_put_le(b,co+16,240,2);genesis_put_le(b,co+18,34,2)
+    genesis_put_le(b,o,523,2);genesis_put_le(b,o+4,raw,4);genesis_put_le(b,o+8,idraw+512,4)
+    genesis_put_le(b,o+16,4096,4);genesis_put_le(b,o+20,4096,4);genesis_put_le(b,o+24,5368709120,8)
+    genesis_put_le(b,o+32,4096,4);genesis_put_le(b,o+36,512,4)
+    genesis_put_le(b,o+40,6,2);genesis_put_le(b,o+48,6,2)
+    genesis_put_le(b,o+56,relrva+4096,4);genesis_put_le(b,o+60,512,4)
+    genesis_put_le(b,o+68,3,2);genesis_put_le(b,o+70,352,2)
+    genesis_put_le(b,o+72,1048576,8);genesis_put_le(b,o+80,4096,8)
+    genesis_put_le(b,o+88,1048576,8);genesis_put_le(b,o+96,4096,8)
+    genesis_put_le(b,o+108,16,4);genesis_put_le(b,o+120,idrva,4);genesis_put_le(b,o+124,20*(len(groups)+1),4)
+    genesis_put_le(b,o+152,relrva,4);genesis_put_le(b,o+156,12,4)
+    entries=len(names)+len(groups)
+    iat=imports.iat
+    genesis_put_le(b,o+208,idrva+iat,4);genesis_put_le(b,o+212,entries*8,4)
+    sec=o+240
+    genesis_string(b,sec,".text");genesis_put_le(b,sec+8,len(code),4);genesis_put_le(b,sec+12,4096,4)
+    genesis_put_le(b,sec+16,raw,4);genesis_put_le(b,sec+20,512,4);genesis_put_le(b,sec+36,1610612768,4)
+    sec+=40
+    genesis_string(b,sec,".idata");genesis_put_le(b,sec+8,idraw,4);genesis_put_le(b,sec+12,idrva,4)
+    genesis_put_le(b,sec+16,idraw,4);genesis_put_le(b,sec+20,id,4);genesis_put_le(b,sec+36,3221225536,4)
+    sec+=40
+    genesis_string(b,sec,".reloc");genesis_put_le(b,sec+8,12,4);genesis_put_le(b,sec+12,relrva,4)
+    genesis_put_le(b,sec+16,512,4);genesis_put_le(b,sec+20,rel,4);genesis_put_le(b,sec+36,1107296320,4)
+    for i in range(len(code)) {b[512+i]=code[i]}
+    cursor=iat+entries*8
+    ilt=iat-entries*8
+    for group_index in range(len(groups)) {
+        group=groups[group_index]
+        entry=group.first+group_index
+        desc=id+20*group_index
+        genesis_put_le(b,desc,idrva+ilt+8*entry,4)
+        genesis_put_le(b,desc+12,idrva+cursor,4)
+        genesis_put_le(b,desc+16,idrva+iat+8*entry,4)
+        genesis_string(b,id+cursor,group.name)
+        cursor=genesis_align(cursor+len(group.name)+1,2)
+        for i in range(group.first,group.first+group.count) {
+            key=names[i]
+            position=8*(i+group_index)
+            genesis_put_le(b,id+ilt+position,idrva+cursor,8)
+            genesis_put_le(b,id+iat+position,idrva+cursor,8)
+            genesis_string(b,id+cursor+2,key)
+            cursor=genesis_align(cursor+len(key)+3,2)
+        }
+    }
+    // Relocate the stored image-base address with IMAGE_REL_BASED_DIR64.
+    anchor=imports.state+120
+    page=anchor/4096*4096
+    genesis_put_le(b,id+anchor,5368709120,8)
+    genesis_put_le(b,rel,idrva+page,4)
+    genesis_put_le(b,rel+4,12,4)
+    genesis_put_le(b,rel+8,40960+anchor-page,2)
+    return b
 }

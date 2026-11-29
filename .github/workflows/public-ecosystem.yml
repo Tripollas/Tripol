@@ -40,21 +40,22 @@ jobs:
           go vet . ./core ./stdlib ./tests ./internal/discordtransport ./internal/httptransport
           mkdir -p dist
           CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o tripol .
-          ./tripol --version
+          version=$(./tripol --version | cut -d" " -f2)
+          echo "TRIPOL_VERSION=$version" >> "$GITHUB_ENV"
           ./tripol build examples/projects/expense_report.tri --target linux -o expense
           ./expense | tee /tmp/expense.txt
           grep -q '46000' /tmp/expense.txt
           ./tripol build examples/projects/notes.tri --target linux -o /tmp/tripol-notes
           scratch=$(mktemp -d)
           (cd "$scratch"; printf 'Test note\n' | /tmp/tripol-notes; grep -q 'Test note' notes.txt)
-          tar -czf dist/TRIPOL-v0.30-Linux-x64.tar.gz tripol LICENSE -C core discord-websocket-LICENSE.txt http-dependencies-LICENSE.txt
+          tar -czf "dist/TRIPOL-v${version%.*}-Linux-x64.tar.gz" tripol LICENSE -C core discord-websocket-LICENSE.txt http-dependencies-LICENSE.txt
       - name: Package editor extension
         run: |
           cp LICENSE vscode/LICENSE
           cd vscode
           node generate-catalog.js
           node --check extension.js
-          npx --yes @vscode/vsce@3 package --no-dependencies --out ../dist/tripol-language-0.30.0.vsix
+          npx --yes @vscode/vsce@3 package --no-dependencies --out "../dist/tripol-language-$TRIPOL_VERSION.vsix"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-and-editor
@@ -83,10 +84,14 @@ jobs:
           $env:GOARCH = 'amd64'
           go build -trimpath -ldflags '-s -w' -o installer/payload/tripol.exe .
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Copy-Item installer/payload/tripol.exe dist/TRIPOL-v0.30-Windows-x64.exe
-          go build -trimpath -ldflags '-s -w' -o dist/TRIPOL-v0.30-Setup-x64.exe ./installer
+          $version = (& ./installer/payload/tripol.exe --version) -replace '^TRIPOL ', ''
+          if ($LASTEXITCODE -or $version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid compiler version' }
+          $series = $version -replace '\.\d+$', ''
+          $setup = "dist/TRIPOL-v$series-Setup-x64.exe"
+          Copy-Item installer/payload/tripol.exe "dist/TRIPOL-v$series-Windows-x64.exe"
+          go build -trimpath -ldflags '-s -w' -o $setup ./installer
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & ./dist/TRIPOL-v0.30-Setup-x64.exe --quiet
+          & $setup --quiet
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $compiler = Join-Path $env:LOCALAPPDATA 'Programs/TRIPOL/tripol.exe'
           & $compiler --version
@@ -103,11 +108,11 @@ jobs:
           if ($LASTEXITCODE -or $preview.Count -ne 2) { throw 'Discord offline example failed' }
           $payload = $preview[1] | ConvertFrom-Json
           if ($payload.embeds[0].color -ne 41215 -or $payload.embeds[0].fields[0].value -ne '0.28.0') { throw 'Discord embed payload mismatch' }
-          & ./tests/manual/test-v027.ps1 -Compiler $compiler -ExpectedVersion 0.30.0
+          & ./tests/manual/test-v027.ps1 -Compiler $compiler -ExpectedVersion $version
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & ./dist/TRIPOL-v0.30-Setup-x64.exe --quiet --uninstall
+          & $setup --quiet --uninstall
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Compress-Archive -Path dist/TRIPOL-v0.30-Setup-x64.exe, LICENSE, core/discord-websocket-LICENSE.txt, core/http-dependencies-LICENSE.txt -DestinationPath dist/TRIPOL-v0.30-Installer.zip
+          Compress-Archive -Path $setup, LICENSE, core/discord-websocket-LICENSE.txt, core/http-dependencies-LICENSE.txt -DestinationPath "dist/TRIPOL-v$series-Installer.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -131,6 +136,7 @@ jobs:
         working-directory: dist
         run: |
           artifacts=(TRIPOL-v0.30-Windows-x64.exe TRIPOL-v0.30-Setup-x64.exe TRIPOL-v0.30-Installer.zip TRIPOL-v0.30-Linux-x64.tar.gz tripol-language-0.30.0.vsix)
+          if [ ! -f "${artifacts[0]}" ]; then echo "The dispatch option is reserved for v0.30.0"; exit 1; fi
           sha256sum "${artifacts[@]}" > SHA256SUMS.txt
           if gh release view v0.30.0 >/dev/null 2>&1; then echo 'Release or draft already exists'; exit 0; fi
           gh release create v0.30.0 --target "$GITHUB_SHA" --draft --prerelease --title "TRIPOL v0.30.0 — BIBLER" --notes "Experimental preview. Review the validation evidence and SHA256SUMS.txt before publishing. The Windows installer is unsigned." "${artifacts[@]}" SHA256SUMS.txt

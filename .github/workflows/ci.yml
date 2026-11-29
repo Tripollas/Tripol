@@ -42,13 +42,18 @@ jobs:
           set -euo pipefail
           bin=tripc
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
-          python compiler/bootstrap.py "./$bin" --require-self-hosting --report "self-bootstrap-${{ runner.os }}.json" --library-report "self-libraries-${{ runner.os }}.json"
+          mkdir -p native-dist
+          python compiler/bootstrap.py "./$bin" --require-self-hosting --report "self-bootstrap-${{ runner.os }}.json" --library-report "self-libraries-${{ runner.os }}.json" --native-cli "native-dist/$bin"
+          cp -r stdlib native-dist/
+          cp LICENSE docs/genesis.md native-dist/
+          tar -czf "tripc-native-${{ runner.os }}-x64.tar.gz" -C native-dist .
       - uses: actions/upload-artifact@v4
         with:
           name: self-bootstrap-${{ runner.os }}
           path: |
             self-bootstrap-${{ runner.os }}.json
             self-libraries-${{ runner.os }}.json
+            tripc-native-${{ runner.os }}-x64.tar.gz
       - if: runner.os == 'Linux'
         run: |
           ./tripol build examples/hello.tri --target linux -o hello

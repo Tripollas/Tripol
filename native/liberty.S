@@ -480,8 +480,11 @@
  cmp edx,2
  je 1f
  mov esi,193 # O_WRONLY|O_CREAT|O_EXCL
-1: mov edx,438 # 0666, filtered by umask
- mov eax,2
+1: cmp edx,4
+ mov edx,438 # 0666, filtered by umask; images use 0755.
+ jne 2f
+ mov edx,493
+2: mov eax,2
  syscall
  test rax,rax
  js file_error
@@ -522,7 +525,7 @@
  cmp edx,1
  je 2f
  cmp edx,3
- je 4f
+ jae 4f
  mov edx,4 # FILE_APPEND_DATA
  mov qword ptr [rsp+32],4 # OPEN_ALWAYS
  jmp 3f
@@ -666,6 +669,29 @@
  mov [rbp-8],rax
  lea rax,[rax*8+8]
  call alloc
+ mov rdx,rax
+ mov rcx,[rbp-8]
+ mov [rax],rcx
+ lea rdi,[rax+8]
+ xor eax,eax
+ cld
+ rep stosq
+ mov rax,rdx
+ leave
+ ret
+
+.section .text.self_ints_alloc,"ax"
+ # Independent, naturally aligned blocks for the self runtime (including atomics).
+ cmp rax,4194304
+ ja text_error
+ push rbp
+ mov rbp,rsp
+ sub rsp,8
+ mov [rbp-8],rax
+ lea rax,[rax*8+15]
+ call alloc
+ add rax,7
+ and rax,-8
  mov rdx,rax
  mov rcx,[rbp-8]
  mov [rax],rcx
@@ -3198,7 +3224,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov rdx,[rcx]
  mov eax,65536
  cmp dword ptr [rbp-64],3
- jne .bytes_write_limit
+ jb .bytes_write_limit
  mov eax,1048576
 .bytes_write_limit:
  cmp rdx,rax
@@ -3664,3 +3690,313 @@ discord_delete: .short 68,69,76,69,84,69,0
  leave
  ret
 .source_path_empty_windows: .byte 0
+
+.include "random.S"
+
+# Linux preserves the entry stack only when a program needs argv or envp.
+.section .text.arg_count_linux,"ax"
+ mov rax,[rip+linux_argv]
+ mov rax,[rax]
+ dec rax
+ ret
+
+.section .text.arg_at_linux,"ax"
+ mov rcx,[rip+linux_argv]
+ cmp rax,[rcx]
+ jae bounds
+ mov rax,[rcx+rax*8+8]
+ ret
+
+.section .text.arg_count_windows,"ax"
+ call args_init
+ mov eax,[rip+args_count]
+ dec rax
+ ret
+
+.section .text.arg_at_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,96
+ mov [rsp+64],rax
+ call args_init
+ mov rax,[rsp+64]
+ mov ecx,[rip+args_count]
+ cmp rax,rcx
+ jae bounds_frame
+ mov rcx,[rip+args_vector]
+ mov rcx,[rcx+rax*8]
+ mov [rsp+64],rcx
+ # The reference runtime uses narrow Windows filesystem APIs.
+ # Convert to the system ANSI code page and reject lossy conversions.
+ call qword ptr [rip+iat100]
+ mov [rsp+92],eax
+ mov ecx,eax
+ mov edx,0x400
+ cmp ecx,65001
+ jne 1f
+ mov edx,0x80
+1:
+ mov r8,[rsp+64]
+ mov r9d,-1
+ mov qword ptr [rsp+32],0
+ mov qword ptr [rsp+40],0
+ mov qword ptr [rsp+48],0
+ mov qword ptr [rsp+56],0
+ call qword ptr [rip+iat95]
+ test eax,eax
+ jz args_error
+ mov [rsp+72],eax
+ call alloc
+ mov [rsp+80],rax
+ mov dword ptr [rsp+88],0
+ mov ecx,[rsp+92]
+ mov edx,0x400
+ mov r8,[rsp+64]
+ mov r9d,-1
+ mov [rsp+32],rax
+ mov eax,[rsp+72]
+ mov [rsp+40],rax
+ mov qword ptr [rsp+48],0
+ lea rax,[rsp+88]
+ cmp ecx,65001
+ jne 2f
+ mov edx,0x80
+ xor eax,eax
+2: mov [rsp+56],rax
+ call qword ptr [rip+iat95]
+ cmp eax,[rsp+72]
+ jne args_error
+ cmp dword ptr [rsp+88],0
+ jne args_error
+ mov rax,[rsp+80]
+ leave
+ ret
+
+.section .text.bounds_frame,"ax"
+ leave
+ jmp bounds
+
+.section .text.args_init_windows,"ax"
+ mov rax,[rip+args_vector]
+ test rax,rax
+ jne 1f
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ call qword ptr [rip+iat94]
+ mov rcx,rax
+ lea rdx,[rip+args_count]
+ call qword ptr [rip+iat96]
+ test rax,rax
+ jz args_error
+ mov [rip+args_vector],rax
+ leave
+1: ret
+
+.section .text.process_id_linux,"ax"
+ mov eax,39
+ syscall
+ ret
+
+.section .text.process_id_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ call qword ptr [rip+iat72]
+ leave
+ ret
+
+# The input convention is RAX=path. No shell and no arguments are inserted.
+.section .text.process_run_linux,"ax"
+ push rbp
+ mov rbp,rsp
+ sub rsp,32
+ mov [rbp-8],rax
+ mov qword ptr [rbp-16],0
+ mov eax,57                 # fork
+ syscall
+ test rax,rax
+ js 3f
+ jnz 1f
+ mov rdi,[rbp-8]
+ # argv is a two-entry vector containing argv[0] and a null pointer.
+ mov [rbp-32],rdi
+ mov qword ptr [rbp-24],0
+ lea rsi,[rbp-32]
+ mov rdx,[rip+linux_env]
+ mov eax,59                 # execve
+ syscall
+ mov edi,126
+ mov eax,60
+ syscall
+ ud2
+1: mov [rbp-8],rax
+2: mov rdi,[rbp-8]
+ lea rsi,[rbp-16]
+ xor edx,edx
+ xor r10d,r10d
+ mov eax,61                 # wait4
+ syscall
+ cmp rax,-4
+ je 2b
+ test rax,rax
+ js 3f
+ mov eax,[rbp-16]
+ mov ecx,eax
+ and ecx,0x7f
+ jz 4f
+ lea eax,[rcx+128]
+ leave
+ ret
+3: mov eax,125
+ leave
+ ret
+4: shr eax,8
+ and eax,255
+ leave
+ ret
+
+.section .text.process_run_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,224
+ mov [rsp+208],rax
+ xor eax,eax
+ lea rdi,[rsp+32]
+ mov ecx,22
+ rep stosq
+ mov dword ptr [rsp+80],104
+ mov rcx,[rsp+208]          # lpApplicationName, never interpreted by a shell
+ xor edx,edx
+ xor r8d,r8d
+ xor r9d,r9d
+ mov qword ptr [rsp+32],1   # inherit standard handles
+ lea rax,[rsp+80]
+ mov [rsp+64],rax
+ lea rax,[rsp+184]
+ mov [rsp+72],rax
+ call qword ptr [rip+iat97]
+ test eax,eax
+ jz 2f
+ mov rcx,[rsp+192]
+ call qword ptr [rip+iat7]
+ mov rcx,[rsp+184]
+ mov edx,-1
+ call qword ptr [rip+iat71]
+ test eax,eax
+ jnz 1f
+ mov rcx,[rsp+184]
+ lea rdx,[rsp+208]
+ call qword ptr [rip+iat98]
+ test eax,eax
+ jnz 3f
+1: mov dword ptr [rsp+208],125
+3: mov rcx,[rsp+184]
+ call qword ptr [rip+iat7]
+ mov eax,[rsp+208]
+ leave
+ ret
+2: mov eax,126
+ leave
+ ret
+
+.section .text.delete_file_linux,"ax"
+ mov rdi,rax
+ mov eax,87
+ syscall
+ test rax,rax
+ sete al
+ movzx eax,al
+ ret
+
+.section .text.delete_file_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ mov rcx,rax
+ call qword ptr [rip+iat99]
+ test eax,eax
+ setne al
+ movzx eax,al
+ leave
+ ret
+
+.section .text.create_dir_linux,"ax"
+ mov rdi,rax
+ mov esi,448                # 0700
+ mov eax,83
+ syscall
+ test rax,rax
+ sete al
+ movzx eax,al
+ ret
+
+.section .text.remove_dir_linux,"ax"
+ mov rdi,rax
+ mov eax,84
+ syscall
+ test rax,rax
+ sete al
+ movzx eax,al
+ ret
+
+.section .text.create_dir_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ mov rcx,rax
+ xor edx,edx
+ call qword ptr [rip+iat101]
+ test eax,eax
+ setne al
+ movzx eax,al
+ leave
+ ret
+
+.section .text.remove_dir_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ mov rcx,rax
+ call qword ptr [rip+iat102]
+ test eax,eax
+ setne al
+ movzx eax,al
+ leave
+ ret
+
+.section .text.audio_play_file_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ mov rcx,rax
+ xor edx,edx
+ mov r8d,0x20002            # SND_FILENAME | SND_NODEFAULT
+ call qword ptr [rip+iat74]
+ test eax,eax
+ setne al
+ movzx eax,al
+ leave
+ ret
+
+.section .text.native_beep_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ mov edx,ecx
+ mov ecx,eax
+ call qword ptr [rip+iat90]
+ test eax,eax
+ setne al
+ movzx eax,al
+ leave
+ ret

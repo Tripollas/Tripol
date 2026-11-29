@@ -191,6 +191,7 @@ func gen_callback(image:SelfImage,unit:SelfProgram,target:int)->int {
     for slot in slots {gen_load_binding(image,slot);gen_bytes(code,"50")}
     gen_value(code,(len(slots)+1)*8)
     self_native_call(image,"alloc")
+    gen_live_function(image,target)
     address=gen_jump(code,"488d15")
     gen_patch(code,address,20+(target-1)*5)
     gen_bytes(code,"488910")

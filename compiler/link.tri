@@ -49,6 +49,32 @@ func self_native_trap(image:SelfImage,name:string,status:int,fatal:bool)->int {
     return gen_patch(code,gen_jump(code,"e9"),destination)
 }
 
+// Keep the native runtime's writable cells together while preserving RX code.
+func self_state_offset(name:string)->int {
+    if name=="arena_state" {return 0}
+    if name=="linux_argv" or name=="args_count" {return 48}
+    if name=="linux_env" or name=="args_vector" {return 56}
+    if name=="rng_state" {return 64}
+    if name=="pe_image_base" {return 120}
+    return -1
+}
+
+func self_start_linux(image:SelfImage,entry:int,start:int)->int {
+    code=image.code
+    names=image.link.pending_names
+    if not names.contains("linux_argv") and not names.contains("linux_env") {return 0}
+    gen_patch(code,entry,len(code))
+    if names.contains("linux_argv") {
+        self_fix(image.link,gen_jump(code,"488925"),"linux_argv")
+    }
+    if names.contains("linux_env") {
+        // Initial stack is argc, argv, NULL, envp, NULL, auxv.
+        gen_bytes(code,"488b0424488d44c410")
+        self_fix(image.link,gen_jump(code,"488905"),"linux_env")
+    }
+    return gen_patch(code,gen_jump(code,"e9"),start)
+}
+
 func self_materialize(image:SelfImage)->bool {
     code=image.code
     link=image.link
@@ -59,11 +85,27 @@ func self_materialize(image:SelfImage)->bool {
     while i<len(names) {
         name=names[i]
         i+=1
-        if name=="arena_state" {arena=true;continue}
+        if self_state_offset(name)>=0 {arena=true;continue}
         if has_prefix(name,"iat:") or self_value(link.offsets,name)!=0 {continue}
         if name=="bounds" {self_native_trap(image,name,11,false);continue}
         if name=="text_error" {self_native_trap(image,name,13,true);continue}
         if name=="file_error" {self_native_trap(image,name,14,true);continue}
+        if name=="writeerr" {
+            self_label(link,name,len(code))
+            gen_bytes(code,"41b802000000")
+            gen_patch(code,gen_jump(code,"e9"),image.output_raw)
+            continue
+        }
+        if name=="exit" {self_label(link,name,10);continue}
+        if name=="args_error" {
+            self_label(link,name,len(code))
+            gen_text(code,"Unable to read Windows command-line arguments")
+            gen_bytes(code,"41b80200000041b90a000000")
+            gen_call(code,image.output_text)
+            gen_bytes(code,"b865000000")
+            gen_patch(code,gen_jump(code,"e9"),10)
+            continue
+        }
         section=self_native_template(name,link.target)
         assert section.code!="","Unknown native runtime dependency"
         start=len(code)
@@ -76,26 +118,36 @@ func self_materialize(image:SelfImage)->bool {
     return arena
 }
 
-func self_apply_fixes(image:SelfImage,arena:bool,imports:list)->int {
+func self_apply_fixes(image:SelfImage,state:int)->int {
     code=image.code
     link=image.link
     names=link.pending_names
     offsets=link.pending_offsets
-    if link.target=="windows" {
-        idata=genesis_align(4096+len(code),4096)-4096
-        // Both tables are laid out by genesis_code_pe in the same fixed order.
-        positions=imports
-        for i in range(len(positions)) {
-            self_label(link,"iat:"+text(positions[i]),idata+self_pe_iat(len(positions))+i*8)
-        }
-        if arena {self_label(link,"arena_state",idata+self_pe_arena(len(imports)))}
-    } else if arena {
-        self_label(link,"arena_state",genesis_align(self_elf_header(true)+len(code),4096)-self_elf_header(true))
-    }
     for i in range(len(names)) {
-        target=self_value(link.offsets,names[i])-1
-        assert target>=0,"Unresolved native symbol"
+        name=names[i]
+        target=self_value(link.offsets,name)-1
+        offset=self_state_offset(name)
+        if offset>=0 {target=state+offset}
+        if target<0 {self_error_at("","<linker>",0,"Unresolved native symbol "+name)}
         gen_patch(code,offsets[i],target)
     }
     return 0
+}
+
+func self_link_pe(image:SelfImage,raw:ints)->ints {
+    link=image.link
+    imports=self_pe_imports(link)
+    idata=genesis_align(4096+len(raw),4096)-4096
+    groups=imports.groups
+    ids=imports.ids
+    for j in range(len(groups)) {
+        group=groups[j]
+        for i in range(group.first,group.first+group.count) {
+            self_label(link,"iat:"+text(ids[i]),idata+imports.iat+(i+j)*8)
+        }
+    }
+    self_apply_fixes(image,idata+imports.state)
+    code=image.code
+    for i in range(len(code)) {raw[i]=code[i]}
+    return genesis_code_pe(raw,imports)
 }

@@ -50,6 +50,38 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="read_text" {operation=67;first=3;result=3}
     else if name=="float_bits" and (p.namespace=="json" or p.namespace=="math") {operation=68;first=5}
     else if name=="float_from_bits" and (p.namespace=="json" or p.namespace=="math") {operation=69;first=1;result=5}
+    else if name=="env_get" {operation=121;first=3;result=3}
+    else if name=="process_id" {operation=122}
+    else if name=="process_exit" {operation=123;first=1}
+    else if name=="atomic_load" {operation=124;first=7;second=1}
+    else if name=="atomic_exchange" {operation=125;first=7;second=1;third=1}
+    else if name=="atomic_compare_exchange" {operation=126;first=7;second=1;third=1;fourth=1;result=2}
+    else if name=="atomic_add" {operation=127;first=7;second=1;third=1}
+    else if name=="u32_xor" {operation=128;first=1;second=1}
+    else if name=="u32_and" {operation=129;first=1;second=1}
+    else if name=="u32_rotr" {operation=130;first=1;second=1}
+    else if name=="u32_shr" {operation=131;first=1;second=1}
+    else if name=="rng_to_float" and p.namespace=="random" {operation=132;first=1;result=5}
+    else if name=="rng_seed_global" and p.namespace=="random" {operation=133;first=1}
+    else if name=="rng_reset_global" and p.namespace=="random" {operation=134}
+    else if name=="rng_draw_global" and p.namespace=="random" {operation=135}
+    else if name=="rng_init_array" and p.namespace=="random" {operation=136;first=7;second=1}
+    else if name=="rng_draw_array" and p.namespace=="random" {operation=137;first=7}
+    else if name=="rng_reset_array" and p.namespace=="random" {operation=138;first=7}
+    else if name=="tcp_exchange" {operation=139;first=1;second=1;third=3;result=3}
+    else if name=="native_arg_count" {operation=140}
+    else if name=="native_arg_at" {operation=141;first=1;result=3}
+    else if name=="native_process_run" {operation=142;first=3}
+    else if name=="native_delete_file" {operation=143;first=3;result=2}
+    else if name=="native_image_base" {operation=144}
+    else if name=="native_write_image" {operation=145;first=3;second=7}
+    else if name=="native_create_dir" {operation=146;first=3;result=2}
+    else if name=="native_remove_dir" {operation=147;first=3;result=2}
+    else if name=="gw_host_available" and p.namespace=="http" {operation=148;result=2}
+    else if name=="http_exchange" and p.namespace=="http" {operation=149;first=3;second=3;result=3}
+    else if name=="https_get" {operation=150;first=3;second=3;result=3}
+    else if name=="audio_play_file" {operation=151;first=3;result=2}
+    else if name=="native_beep" {operation=152;first=1;second=1;result=2}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -149,6 +181,70 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     }
     if kind==118 {return self_native_call(image,"file_write")}
     if kind==119 {return self_native_call(image,"file_append")}
+    if kind==121 {return self_native_call(image,"env_get")}
+    if kind==122 {return self_native_call(image,"process_id")}
+    if kind==123 {
+        gen_bytes(code,"483dff000000")
+        self_fix(image.link,gen_jump(code,"0f87"),"bounds")
+        return gen_patch(code,gen_jump(code,"e9"),10)
+    }
+    if kind>=124 and kind<=127 {
+        // RAX is the array; RCX is the signed index. An unsigned test
+        // rejects both negative and out-of-range values.
+        gen_bytes(code,"483b08")
+        self_fix(image.link,gen_jump(code,"0f83"),"bounds")
+        if kind==124 {return gen_bytes(code,"488b44c808")}
+        if kind==125 {return gen_bytes(code,"488754c8084889d0")}
+        if kind==126 {return gen_bytes(code,"4989c14889d0f04d0fb144c9080f94c00fb6c0")}
+        gen_bytes(code,"4989c1488b44c808")
+        retry=len(code)
+        gen_bytes(code,"4989c24901d2")
+        gen_guard(code)
+        gen_bytes(code,"f04d0fb154c908")
+        gen_patch(code,gen_jump(code,"0f85"),retry)
+        return gen_bytes(code,"4c89d0")
+    }
+    if kind==128 {return gen_bytes(code,"31c8")}
+    if kind==129 {return gen_bytes(code,"21c8")}
+    if kind==130 or kind==131 {
+        gen_bytes(code,"4883f91f")
+        self_fix(image.link,gen_jump(code,"0f87"),"bounds")
+        if kind==130 {return gen_bytes(code,"d3c8")}
+        return gen_bytes(code,"d3e8")
+    }
+    if kind==132 {return gen_bytes(code,"f2480f2ac066480f7ec0")}
+    if kind==133 {return self_native_call(image,"rng_seed_global")}
+    if kind==134 {return self_native_call(image,"rng_reset_global")}
+    if kind==135 {return self_native_call(image,"rng_draw_global")}
+    if kind==136 {return self_native_call(image,"rng_init_array")}
+    if kind==137 {return self_native_call(image,"rng_draw_array")}
+    if kind==138 {return self_native_call(image,"rng_reset_array")}
+    if kind==139 {return self_native_call(image,"tcp_exchange")}
+    if kind==140 {return self_native_call(image,"arg_count")}
+    if kind==141 {return self_native_call(image,"arg_at")}
+    if kind==142 {return self_native_call(image,"process_run")}
+    if kind==143 {return self_native_call(image,"delete_file")}
+    if kind==144 {
+        if image.link.target=="linux" {return gen_value(code,4194304)}
+        return self_fix(image.link,gen_jump(code,"488b05"),"pe_image_base")
+    }
+    if kind==145 {
+        gen_bytes(code,"ba04000000")
+        return self_native_call(image,"bytes_write")
+    }
+    if kind==146 {return self_native_call(image,"create_dir")}
+    if kind==147 {return self_native_call(image,"remove_dir")}
+    if kind==148 {return self_native_call(image,"gw_host_available")}
+    if kind==149 {
+        gen_bytes(code,"4889ca")
+        return self_native_call(image,"http_exchange")
+    }
+    if kind==150 {return self_native_call(image,"https_get")}
+    if kind==151 or kind==152 {
+        if image.link.target!="windows" {return gen_bytes(code,"31c0")}
+        if kind==151 {return self_native_call(image,"audio_play_file")}
+        return self_native_call(image,"native_beep")
+    }
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
     return 0

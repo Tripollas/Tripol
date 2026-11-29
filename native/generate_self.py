@@ -9,12 +9,23 @@ SECTIONS = """
 arena_used arena_committed array_fill array_fill_range array_equal array_copy array_copy_into array_find cpu_has_avx2
 clock_unix:linux clock_unix:windows clock_ms:linux clock_ms:windows clock_ns:linux clock_ns:windows sleep_ms:linux sleep_ms:windows
 alloc osalloc:linux osalloc:windows oscommit:linux oscommit:windows
-strlen concat text_slice input readbyte:linux readbyte:windows parseint ints_alloc
+strlen concat text_slice input readbyte:linux readbyte:windows parseint self_ints_alloc
 list_new list_add list_remove int_text find_bytes has_prefix has_suffix utf8_char
 source_path:linux source_path:windows file_open:linux file_open:windows
 source_read file_read file_read_limit file_chunk_read:linux file_chunk_read:windows
 file_chunk_write:linux file_chunk_write:windows file_close:linux file_close:windows
 bytes_write bytes_read file_write file_append file_write_common json_quote
+env_get:linux env_get:windows process_id:linux process_id:windows
+arg_count:linux arg_count:windows arg_at:linux arg_at:windows args_init:windows bounds_frame
+process_run:linux process_run:windows delete_file:linux delete_file:windows
+create_dir:linux create_dir:windows remove_dir:linux remove_dir:windows
+rng_init rng_step rng_seed_global rng_reset_global rng_draw_global rng_init_array rng_draw_array rng_reset_array
+tcp_exchange net_connect:linux net_connect:windows net_send:linux net_send:windows
+net_recv:linux net_recv:windows net_shutdown:linux net_shutdown:windows net_close:linux net_close:windows
+net_error
+http_exchange gw_host_available discord_pipe discord_pipe_prepare:linux discord_pipe_prepare:windows
+discord_pipe_io:linux discord_pipe_io:windows discord_pipe_handle gw_abort
+https_get:linux https_get:windows https_error audio_play_file:windows native_beep:windows
 """.split()
 
 def main():
@@ -39,6 +50,8 @@ func self_native_template(name:string,target:string)->SelfTemplate {"""]
         positions = "list([" + ",".join(offset for offset, _ in fixes) + "])" if fixes else "list(0)"
         labels = "string_list([" + ",".join(f'"{label}"' for _, label in fixes) + "])" if fixes else "string_list(0)"
         name, sep, platform = key.partition(":")
+        if name == "self_ints_alloc":
+            name = "ints_alloc"
         condition = f'name=="{name}"'
         if sep:
             condition += f' and target=="{platform}"'

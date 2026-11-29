@@ -1,0 +1,17 @@
+// Standard modules from the reference catalog. Bootstrap tests compare both outputs.
+func cli_catalog()->string {
+    catalog="TRIPOL Core — built-in standard libraries\ntripol.animation (6 functions)\ntripol.arrays (50 functions)\ntripol.atomic (4 functions)\ntripol.audio (6 functions)\ntripol.binary (8 functions)\ntripol.bits (6 functions)\ntripol.bitset (6 functions)\n"
+    catalog+="tripol.buffer (8 functions)\ntripol.camera (4 functions)\ntripol.canvas (10 functions)\ntripol.checksum (3 functions)\ntripol.cli (5 functions)\ntripol.collections (6 functions)\ntripol.colors (8 functions)\ntripol.compression (3 functions)\n"
+    catalog+="tripol.console (3 functions)\ntripol.convert (60 functions)\ntripol.crypto (3 functions)\ntripol.csv (3 functions)\ntripol.datetime (18 functions)\ntripol.dictionary (8 functions)\ntripol.discord (99 functions)\ntripol.encoding (4 functions)\n"
+    catalog+="tripol.env (1 functions)\ntripol.errors (7 functions)\ntripol.events (14 functions)\ntripol.files (5 functions)\ntripol.game (7 functions)\ntripol.geometry (6 functions)\ntripol.heap (6 functions)\ntripol.http (17 functions)\n"
+    catalog+="tripol.https (3 functions)\ntripol.image (6 functions)\ntripol.io (2 functions)\ntripol.json (18 functions)\ntripol.math (70 functions)\ntripol.matrix (6 functions)\ntripol.memory (4 functions)\ntripol.network (3 functions)\n"
+    catalog+="tripol.particles (6 functions)\ntripol.path (6 functions)\ntripol.physics (5 functions)\ntripol.process (3 functions)\ntripol.profiler (2 functions)\ntripol.queue (7 functions)\ntripol.random (41 functions)\ntripol.regex (2 functions)\n"
+    catalog+="tripol.search (4 functions)\ntripol.sequences (4 functions)\ntripol.simd (1 functions)\ntripol.sort (4 functions)\ntripol.sprite (6 functions)\ntripol.stack (7 functions)\ntripol.stats (61 functions)\ntripol.stream (6 functions)\n"
+    catalog+="tripol.system (5 functions)\ntripol.testing (4 functions)\ntripol.text (50 functions)\ntripol.thread (3 functions)\ntripol.time (17 functions)\ntripol.ui (7 functions)\ntripol.utf8 (5 functions)\ntripol.validate (6 functions)\n"
+    catalog+="tripol.vector (7 functions)\nExample: import tripol.math\n         show math.square(7)\nDetails: tripol docs math"
+    return catalog
+}
+
+func cli_has_library(name:string)->bool {
+    return find_bytes(cli_catalog(),"\ntripol."+name+" (")>=0
+}

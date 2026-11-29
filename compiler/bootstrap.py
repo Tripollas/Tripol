@@ -172,10 +172,11 @@ def main():
     parser.add_argument("tripc", type=Path, help="path to the Stage 0 executable")
     parser.add_argument("--require-self-hosting", action="store_true")
     parser.add_argument("--report", type=Path, help="write verified hashes and fixture counts as JSON")
+    parser.add_argument("--native-cli", type=Path, help="export the verified standalone CLI")
     parser.add_argument("--library-report", type=Path, help="audit standard modules with Stage 2")
     options = parser.parse_args()
-    if options.library_report and not options.require_self_hosting:
-        parser.error("--library-report requires --require-self-hosting")
+    if (options.library_report or options.native_cli) and not options.require_self_hosting:
+        parser.error("--library-report and --native-cli require --require-self-hosting")
     target = platform.system().lower()
     if target not in {"linux", "windows"} or platform.machine().lower() not in {"x86_64", "amd64"}:
         parser.error("requires a Linux or Windows x86-64 host")
@@ -222,6 +223,16 @@ def main():
             validate(stage3, 3)
             if report["stage2"]["sha256"] != report["stage3"]["sha256"]:
                 raise SystemExit("Stage 2 and Stage 3 are not byte-for-byte identical")
+            from native_cli_test import verify_cli
+            report["native_cli"], executable = verify_cli(stage0, stage2, directory, extension, target, library)
+            print("Standalone CLI passed with PATH empty", flush=True)
+            from native_api_test import verify_apis
+            report["native_apis"] = verify_apis(stage0, stage2, directory, extension, target, library)
+            print(f"Verified {report['native_apis']['unique_signatures']} selected API signatures", flush=True)
+            if options.native_cli:
+                from shutil import copy2
+                options.native_cli.parent.mkdir(parents=True, exist_ok=True)
+                copy2(executable, options.native_cli)
             if options.library_report:
                 from library_audit import audit
                 audited = audit(stage2, library)

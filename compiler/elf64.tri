@@ -36,9 +36,9 @@ func genesis_elf(message:string)->ints {
  return image
 }
 
-// The exclusive image writer accepts one MiB. Reserve two KiB for headers,
-// raw PE page alignment and the import section.
-func self_code_limit()->int {return 1046528}
+// The exclusive image writer accepts one MiB. Reserve four KiB for headers,
+// PE file alignment, imports and relocations.
+func self_code_limit()->int {return 1044480}
 
 func self_elf_header(writable:bool)->int {
  if writable {return 232}
@@ -69,7 +69,7 @@ func genesis_code_elf(code:ints,writable=false)->ints {
   genesis_put_le(image,184,off,8)
   genesis_put_le(image,192,4194304+off,8)
   genesis_put_le(image,200,4194304+off,8)
-  genesis_put_le(image,216,48,8)
+  genesis_put_le(image,216,128,8)
   genesis_put_le(image,224,4096,8)
  }
  for i in range(len(code)) {image[header+i]=code[i]}

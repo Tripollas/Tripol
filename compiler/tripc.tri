@@ -1,0 +1,212 @@
+import "runtime.tri"
+import "modules.tri"
+import "catalog.tri"
+
+func cli_error(message:string)->int {
+    self_error_at("","tripc",0,message)
+    return 0
+}
+
+func cli_help()->int {
+    show "tripc — TRIPOL "+compiler_version()+" (native)"
+    show "tripc check [FILE.tri] [--stdlib DIR]"
+    show "tripc build [FILE.tri] [-o OUTPUT] [--target linux|windows] [--profile compact|debug] [--stdlib DIR]"
+    show "tripc run [FILE.tri] [--profile compact|debug] [--stdlib DIR]"
+    show "tripc compile-report [FILE.tri] [--target linux|windows] [--profile compact|debug] [--json]"
+    show "tripc bench [FILE.tri] [--runs COUNT] [--profile compact|debug] [--stdlib DIR]"
+    show "tripc new DIRECTORY [--template basic]"
+    show "tripc libs | tripc docs LIBRARY [--stdlib DIR]"
+    return 0
+}
+
+func cli_library()->string {
+    root=env_get("TRIPOL_STDLIB")
+    if root!="" {return root}
+    local=native_source_path("stdlib")
+    if local!="" {return local}
+    executable=native_source_path(native_arg_at(0))
+    if executable!="" {
+        sibling=native_source_path(self_join_import(self_dir(executable),"stdlib"))
+        if sibling!="" {return sibling}
+    }
+    return ""
+}
+
+func cli_subpath(dir:string,name:string)->string {
+    if has_suffix(dir,"/") or has_suffix(dir,"\\") {return dir+name}
+    if platform_name()=="windows" {return dir+"\\"+name}
+    return dir+"/"+name
+}
+
+func cli_docs(total:int)->int {
+    if total!=2 and total!=4 {return cli_error("Usage: tripc docs LIBRARY [--stdlib DIR]")}
+    name=native_arg_at(2)
+    if has_prefix(name,"tripol.") {name=slice(name,7,len(name))}
+    if not cli_has_library(name) {return cli_error("Unknown standard library "+name)}
+    root=cli_library()
+    if total==4 {
+        if native_arg_at(3)!="--stdlib" {return cli_error("Expected --stdlib DIR")}
+        root=native_arg_at(4)
+    }
+    if root=="" {return cli_error("Set TRIPOL_STDLIB or pass --stdlib DIR")}
+    path=native_source_path(cli_subpath(root,name+".tri"))
+    if path=="" {return cli_error("Library source is missing: "+name)}
+    source=native_read_source(path)
+    if has_suffix(source,"\n") {source=slice(source,0,len(source)-1)}
+    show "import tripol."+name+"\n"
+    show source
+    return 0
+}
+
+func cli_new(total:int)->int {
+    if total!=2 and total!=4 {return cli_error("Usage: tripc new DIRECTORY [--template basic]")}
+    if total==4 and (native_arg_at(3)!="--template" or native_arg_at(4)!="basic") {
+        return cli_error("Only the basic template is available in the native CLI")
+    }
+    directory=native_arg_at(2)
+    if not native_create_dir(directory) {return cli_error("Cannot create project directory "+directory)}
+    write_text(cli_subpath(directory,"main.tri"),"show \"Hello, TRIPOL!\"\n")
+    show "Created "+directory
+    return 0
+}
+
+func cli_execution_dir()->string {
+    parent=env_get("TMPDIR")
+    if platform_name()=="windows" {parent=env_get("TEMP")}
+    else if parent=="" {parent="/tmp"}
+    if parent=="" {cli_error("Set TEMP to a writable temporary directory")}
+    root=native_source_path(parent)
+    if root=="" {cli_error("Could not find the temporary directory "+parent)}
+    prefix=cli_subpath(root,"tripol-"+text(process_id())+"-"+text(monotonic_ns())+"-")
+    for i in range(8) {
+        candidate=prefix+text(i)
+        if native_create_dir(candidate) {return candidate}
+    }
+    cli_error("Could not create a temporary directory")
+    return ""
+}
+
+func cli_execute(image:ints,command:string,runs:int)->int {
+    directory=cli_execution_dir()
+    name="program"
+    if platform_name()=="windows" {name+=".exe"}
+    path=cli_subpath(directory,name)
+    native_write_image(path,image)
+    shortest=9223372036854775807
+    total_ns=0
+    status=0
+    for i in range(runs) {
+        started=monotonic_ns()
+        status=native_process_run(path)
+        duration=monotonic_ns()-started
+        if status!=0 {break}
+        shortest=min(shortest,duration)
+        total_ns+=duration
+    }
+    deleted=native_delete_file(path)
+    removed=native_remove_dir(directory)
+    if not deleted or not removed {cli_error("Could not remove the temporary program in "+directory)}
+    if status!=0 {return process_exit(status%256)}
+    if command=="bench" {
+        show "Runs: "+text(runs)
+        show "Minimum: "+text(shortest)+" ns"
+        show "Mean: "+text(total_ns/runs)+" ns"
+    }
+    return 0
+}
+
+func cli_report(target:string,profile:string,load_ns:int,validation_ns:int,emit_ns:int,files:int,size:int,as_json:bool)->int {
+    if as_json {
+        show "{\"version\":"+json_quote(compiler_version())+",\"target\":"+json_quote(target)+",\"profile\":"+json_quote(profile)+",\"load_ns\":"+text(load_ns)+",\"validation_ns\":"+text(validation_ns)+",\"code_and_link_ns\":"+text(emit_ns)+",\"source_files\":"+text(files)+",\"image_bytes\":"+text(size)+"}"
+    } else {
+        show "TRIPOL "+compiler_version()+" | "+target+" | "+profile
+        show "Load and parse: "+text(load_ns)+" ns"
+        show "Validation: "+text(validation_ns)+" ns"
+        show "Code and link: "+text(emit_ns)+" ns"
+        show "Image: "+text(size)+" bytes"
+    }
+    return 0
+}
+
+func cli_compile(command:string,total:int)->int {
+    host=platform_name()
+    target=host
+    source="main.tri"
+    seen_source=false
+    output=""
+    profile="compact"
+    library=cli_library()
+    runs=5
+    as_json=false
+    i=2
+    while i<=total {
+        argument=native_arg_at(i)
+        i+=1
+        if argument=="--json" and command=="compile-report" {as_json=true;continue}
+        if not has_prefix(argument,"-") {
+            if seen_source or argument=="" {return cli_error("Expected one source file")}
+            source=argument
+            seen_source=true
+            continue
+        }
+        if i>total {return cli_error("Missing value for "+argument)}
+        value=native_arg_at(i)
+        i+=1
+        if value=="" {return cli_error("Missing value for "+argument)}
+        if argument=="--stdlib" {library=value}
+        else if (argument=="-o" or argument=="--output") and command=="build" {output=value}
+        else if argument=="--target" {target=value}
+        else if argument=="--profile" {profile=value}
+        else if argument=="--runs" and command=="bench" {
+            if len(value)>3 {return cli_error("Expected 1 to 100 runs")}
+            for j in range(len(value)) {
+                b=byte_at(value,j)
+                if b<48 or b>57 {return cli_error("Expected 1 to 100 runs")}
+            }
+            runs=parse_int(value)
+            if runs<1 or runs>100 {return cli_error("Expected 1 to 100 runs")}
+        } else {return cli_error("Unsupported option "+argument+"; see tripc --help")}
+    }
+    if target!="linux" and target!="windows" {return cli_error("Unsupported native target "+target)}
+    if profile!="compact" and profile!="debug" {return cli_error("Native profiles available: compact and debug")}
+    if (command=="run" or command=="bench") and target!=host {return cli_error("Execution requires the host target")}
+    started=monotonic_ns()
+    unit=self_load(source,library)
+    parsed=monotonic_ns()
+    self_check(unit)
+    checked=monotonic_ns()
+    if command=="check" {show "OK";return 0}
+    image=gen_program(unit,target,profile)
+    if command=="compile-report" {
+        return cli_report(target,profile,parsed-started,checked-parsed,monotonic_ns()-checked,len(unit.project.modules),len(image),as_json)
+    }
+    if command=="run" {return cli_execute(image,command,1)}
+    if command=="bench" {return cli_execute(image,command,runs)}
+    if output=="" {
+        output=source
+        leaf=slice(source,len(self_dir(source)),len(source))
+        end=len(leaf)-1
+        while end>=0 and byte_at(leaf,end)!=46 {end-=1}
+        if end>=0 {output=slice(source,0,len(source)-len(leaf)+end)}
+        if target=="windows" {output+=".exe"}
+    }
+    size=native_write_image(output,image)
+    show "Built "+output+" ("+text(size)+" bytes)"
+    return 0
+}
+
+func cli_main(total:int)->int {
+    if total==0 {return cli_help()}
+    command=native_arg_at(1)
+    if total==1 and (command=="--help" or command=="-h") {return cli_help()}
+    if total==1 and (command=="--version" or command=="version") {show "TRIPOL "+compiler_version();return 0}
+    if total==1 and command=="libs" {show cli_catalog();return 0}
+    if command=="docs" {return cli_docs(total)}
+    if command=="new" {return cli_new(total)}
+    if command=="build" or command=="check" or command=="run" or command=="compile-report" or command=="bench" {
+        return cli_compile(command,total)
+    }
+    return cli_error("Unsupported command "+command+"; see tripc --help")
+}
+
+cli_main(native_arg_count())
