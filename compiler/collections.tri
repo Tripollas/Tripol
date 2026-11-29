@@ -1,0 +1,244 @@
+// Bound AST instructions for arrays and lists. All growable references point
+// to a stable arena handle, while fixed local arrays retain their stack layout.
+func self_collection_length(context:SelfAnalysis,id:int,child:int,token:int,depth:int)->int {
+    tree=context.unit.expressions
+    p=context.unit.parser
+    receiver=self_check_receiver(context,child,depth+1)
+    if receiver==3 {
+        ast_set(tree,id,0,25)
+    } else if receiver==6 or receiver==7 or self_element(p.types,receiver)!=0 {
+        ast_set(tree,id,0,31)
+    } else {self_error(p,token,"len requires text or a collection")}
+    ast_set(tree,id,1,child)
+    return 1
+}
+
+func self_check_receiver(context:SelfAnalysis,id:int,depth:int)->int {
+    tree=context.unit.expressions
+    p=context.unit.parser
+    if ast_field(tree,id,0)==2 {
+        name=self_word_at(p,ast_field(tree,id,1))
+        slot=self_value(context.locals,name)
+        if ast_field(tree,id,4)==6 {return 6}
+        if self_slot_type(slot)==6 {
+            ast_set(tree,id,1,slot)
+            ast_set(tree,id,4,6)
+            return 6
+        }
+    }
+    return self_check_expr(context,id,depth)
+}
+
+func self_check_list(context:SelfAnalysis,id:int,kind:int,expected:int,depth:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    types=p.types
+    token=ast_field(tree,id,3)
+    argument=ast_field(tree,id,2)
+    item=0
+    if argument!=0 {
+        if ast_field(tree,argument,2)!=0 or ast_field(tree,argument,4)!=0 {self_error(p,token,"Expected one positional capacity or initializer")}
+        item=ast_field(tree,argument,1)
+    }
+    if kind==7 {
+        if item==0 {self_error(p,token,"ints needs a length")}
+        self_require(p,token,self_check_expr(context,item,depth+1),1)
+        ast_set(tree,id,0,30)
+        ast_set(tree,id,1,item)
+        ast_set(tree,id,2,0)
+        return 7
+    }
+
+    chosen=kind
+    if kind==8 and self_element(types,expected)!=0 {chosen=expected}
+    if item!=0 and ast_field(tree,item,0)==23 {
+        head=ast_field(tree,item,1)
+        link=head
+        position=0
+        while link!=0 {
+            elem=ast_field(tree,link,1)
+            wanted=self_element(types,chosen)
+            if kind==8 and expected==0 and position==0 {wanted=0}
+            typ=self_check_expr(context,elem,depth+1,wanted)
+            if typ==4 or typ==6 {self_error(p,ast_field(tree,elem,3),"A list requires a storable element type")}
+            if wanted==0 {chosen=self_list_type(types,typ)}
+            else {self_require(p,ast_field(tree,elem,3),typ,wanted)}
+            position+=1
+            link=ast_field(tree,link,2)
+        }
+        ast_set(tree,id,0,30)
+        ast_set(tree,id,1,head)
+        ast_set(tree,id,2,2)
+        return chosen
+    }
+    if item!=0 {self_require(p,token,self_check_expr(context,item,depth+1),1)}
+    ast_set(tree,id,0,30)
+    ast_set(tree,id,1,item)
+    ast_set(tree,id,2,1)
+    return chosen
+}
+
+func self_mutable_collection(context:SelfAnalysis,receiver:int,token:int)->int {
+    // The receiver expression has already been bound. Only a named mutable
+    // binding may mutate a list, as in the reference compiler.
+    tree=context.unit.expressions
+    if ast_field(tree,receiver,0)!=2 or ast_field(tree,receiver,1)<=0 {
+        self_error(context.unit.parser,token,"Bind the collection to a mutable variable before modifying it")
+    }
+    return 0
+}
+
+func self_list_method(context:SelfAnalysis,id:int,element:int,token:int,depth:int)->int {
+    tree=context.unit.expressions
+    p=context.unit.parser
+    member=self_word_at(p,token)
+    receiver=ast_field(tree,id,1)
+    operation=0
+    count=0
+    result=1
+    mutable=false
+    if member=="size" {operation=40}
+    else if member=="capacity" {operation=41}
+    else if member=="get" {operation=42;count=1;result=element}
+    else if member=="add" {operation=43;count=1;mutable=true}
+    else if member=="set" {operation=44;count=2;result=element;mutable=true}
+    else if member=="remove_at" {operation=45;count=1;result=element;mutable=true}
+    else if member=="clear" {operation=46;mutable=true}
+    else if member=="contains" {
+        if element!=1 and element!=2 and element!=3 {self_error(p,token,"contains requires comparable scalar elements")}
+        operation=47;count=1;result=2
+    } else {return self_error(p,token,"Unknown list method "+member)}
+    if mutable {self_mutable_collection(context,receiver,token)}
+    link=ast_field(tree,id,2)
+    for i in range(count) {
+        if link==0 {self_error(p,token,"Wrong argument count for "+member)}
+        at=ast_field(tree,link,3)
+        if ast_field(tree,link,4)!=0 {self_error(p,at,"List methods require positional arguments")}
+        want=1
+        if operation==43 or operation==47 or i==1 {want=element}
+        value=ast_field(tree,link,1)
+        self_require(p,at,self_check_expr(context,value,depth+1,want),want)
+        link=ast_field(tree,link,2)
+    }
+    if link!=0 {self_error(p,token,"Wrong argument count for "+member)}
+    ast_set(tree,id,0,operation)
+    return result
+}
+
+func gen_collection(image:SelfImage,unit:SelfProgram,id:int)->int {
+    code=image.code
+    tree=unit.expressions
+    init=ast_field(tree,id,1)
+    mode=ast_field(tree,id,2)
+    if mode==0 {gen_expression(image,unit,init);return self_native_call(image,"ints_alloc")}
+    if mode==1 {
+        if init==0 {gen_value(code,4)} else {gen_expression(image,unit,init)}
+        return self_native_call(image,"list_new")
+    }
+    link=init
+    count=0
+    while link!=0 {count+=1;link=ast_field(tree,link,2)}
+    gen_value(code,count)
+    self_native_call(image,"list_new")
+    link=init
+    while link!=0 {
+        gen_bytes(code,"50")
+        gen_expression(image,unit,ast_field(tree,link,1))
+        gen_bytes(code,"4889c15850")
+        self_native_call(image,"list_add")
+        gen_bytes(code,"58")
+        link=ast_field(tree,link,2)
+    }
+    return 0
+}
+
+func gen_collection_length(image:SelfImage,unit:SelfProgram,receiver:int)->int {
+    tree=unit.expressions
+    typ=ast_field(tree,receiver,4)
+    if typ==6 {return gen_load(image.code,ast_field(tree,receiver,1))}
+    gen_expression(image,unit,receiver)
+    if typ!=7 {gen_bytes(image.code,"488b4008")}
+    return gen_bytes(image.code,"488b00")
+}
+
+// RAX is the index, RCX the array backing store. Returns an address in RDX.
+func gen_backing_address(image:SelfImage)->int {
+    code=image.code
+    gen_bytes(code,"483b01")
+    safe=gen_jump(code,"0f82")
+    gen_trap(code,11)
+    gen_patch(code,safe,len(code))
+    return gen_bytes(code,"488d54c108")
+}
+
+func gen_access(image:SelfImage,unit:SelfProgram,id:int)->int {
+    code=image.code
+    tree=unit.expressions
+    receiver=ast_field(tree,id,1)
+    index=ast_field(tree,id,2)
+    typ=ast_field(tree,receiver,4)
+    if typ==6 {return gen_index_address(image,unit,ast_field(tree,receiver,1),index)}
+    gen_expression(image,unit,receiver)
+    gen_bytes(code,"50")
+    gen_expression(image,unit,index)
+    gen_bytes(code,"59")
+    if typ!=7 {gen_bytes(code,"488b4908")}
+    return gen_backing_address(image)
+}
+
+func gen_contains(image:SelfImage,argument_type:int)->int {
+    code=image.code
+    // RAX is the needle. The caller pushed a stable list handle.
+    gen_bytes(code,"4989c241594d8b49084531c0")
+    start=len(code)
+    gen_bytes(code,"4d3b01")
+    missing=gen_jump(code,"0f83")
+    gen_bytes(code,"4b8b44c108")
+    if argument_type==3 {
+        gen_bytes(code,"4c89d1")
+        gen_call(code,image.equal_text)
+        gen_bytes(code,"4885c0")
+    } else {gen_bytes(code,"4c39d0")}
+    match="0f84"
+    if argument_type==3 {match="0f85"}
+    present=gen_jump(code,match)
+    gen_bytes(code,"49ffc0")
+    gen_patch(code,gen_jump(code,"e9"),start)
+    gen_patch(code,missing,len(code))
+    gen_value(code,0)
+    done=gen_jump(code,"e9")
+    gen_patch(code,present,len(code))
+    gen_value(code,1)
+    return gen_patch(code,done,len(code))
+}
+
+func gen_list_method(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
+    code=image.code
+    tree=unit.expressions
+    receiver=ast_field(tree,id,1)
+    if kind==40 {return gen_collection_length(image,unit,receiver)}
+    gen_expression(image,unit,receiver)
+    if kind==41 {return gen_bytes(code,"488b00")}
+    if kind==46 {return gen_bytes(code,"488b400848c7000000000031c0")}
+    gen_bytes(code,"50")
+    link=ast_field(tree,id,2)
+    first=ast_field(tree,link,1)
+    gen_expression(image,unit,first)
+    if kind==47 {return gen_contains(image,ast_field(tree,first,4))}
+    if kind==44 {
+        gen_bytes(code,"50")
+        gen_expression(image,unit,ast_field(tree,ast_field(tree,link,2),1))
+        gen_bytes(code,"4989c05859488b4908")
+        gen_backing_address(image)
+        return gen_bytes(code,"4c89024c89c0")
+    }
+    if kind==42 {
+        gen_bytes(code,"59488b4908")
+        gen_backing_address(image)
+        return gen_bytes(code,"488b02")
+    }
+    gen_bytes(code,"4889c158")
+    if kind==43 {return self_native_call(image,"list_add")}
+    return self_native_call(image,"list_remove")
+}

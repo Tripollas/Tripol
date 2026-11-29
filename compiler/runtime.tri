@@ -1,6 +1,10 @@
 import "semantic.tri"
 import "elf64.tri"
 import "pe64.tri"
+import "link.tri"
+import "collections.tri"
+import "records.tri"
+import "primitives.tri"
 // Direct x86-64 emission from the supported scalar language.
 func gen_nibble(b:int)->int {
  if b>=48 and b<=57 {return b-48}
@@ -53,6 +57,7 @@ func gen_binary(code:list,kind:int)->int {
 }
 struct SelfImage {
     code:list
+    link:SelfLink
     output:int=0
     output_text:int=0
     output_raw:int=0
@@ -104,11 +109,11 @@ func gen_frame_load(code:list,offset:int)->int {
 }
 
 func gen_load(code:list,slot:int)->int {
-    return gen_frame_load(code,-(abs(slot)/8)*8)
+    return gen_frame_load(code,-self_slot_index(slot)*8)
 }
 
 func gen_store(code:list,slot:int)->int {
-    offset=-(abs(slot)/8)*8
+    offset=-self_slot_index(slot)*8
     if offset>=-128 {gen_bytes(code,"488945");return gen_imm(code,offset,1)}
     gen_bytes(code,"488985")
     return gen_imm(code,offset,4)
@@ -143,12 +148,12 @@ func gen_index_address(image:SelfImage,unit:SelfProgram,slot:int,index:int)->int
     code=image.code
     gen_expression(image,unit,index)
     gen_bytes(code,"483b85") // cmp rax, [rbp+length displacement]
-    gen_imm(code,-(abs(slot)/8)*8,4)
+    gen_imm(code,-self_slot_index(slot)*8,4)
     safe=gen_jump(code,"0f82") // unsigned comparison also rejects negative indices
     gen_trap(code,11)
     gen_patch(code,safe,len(code))
     gen_bytes(code,"488d94c5") // lea rdx, [rbp+rax*8+element displacement]
-    return gen_imm(code,-(abs(slot)/8)*8+8,4)
+    return gen_imm(code,-self_slot_index(slot)*8+8,4)
 }
 
 func gen_assignment(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
@@ -161,7 +166,7 @@ func gen_assignment(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
         i=1
         while link!=0 {
             gen_expression(image,unit,ast_field(tree,link,1))
-            gen_store(code,abs(row.slot)-i*8)
+            gen_store(code,self_slot_id(self_slot_index(row.slot)-i,1))
             i+=1
             link=ast_field(tree,link,2)
         }
@@ -173,12 +178,26 @@ func gen_assignment(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
 
 func gen_index_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
     code=image.code
-    gen_index_address(image,unit,row.slot,row.index)
-    gen_bytes(code,"52")
+    tree=unit.expressions
+    gen_access(image,unit,row.index)
+    typ=self_slot_type(row.slot)
+    fixed=typ==6
+    if fixed {gen_bytes(code,"52")} else {gen_bytes(code,"50")}
     if row.operation!=1 {gen_bytes(code,"ff32")}
     gen_expression(image,unit,row.value)
     if row.operation!=1 {gen_binary(code,row.operation)}
-    return gen_bytes(code,"5a488902")
+    if fixed {return gen_bytes(code,"5a488902")}
+    // Reload the backing after evaluating a RHS that may shrink an alias.
+    gen_bytes(code,"4989c058")
+    gen_frame_load_rcx(code,-self_slot_index(row.slot)*8)
+    if typ!=7 {gen_bytes(code,"488b4908")}
+    gen_backing_address(image)
+    return gen_bytes(code,"4c8902")
+}
+
+func gen_frame_load_rcx(code:list,offset:int)->int {
+    gen_bytes(code,"488b8d")
+    return gen_imm(code,offset,4)
 }
 
 func gen_decimal(code:list,kind:int)->int {
@@ -261,10 +280,15 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==1 or kind==11 or kind==26 {return gen_value(code,left)}
     if kind==2 {return gen_load(code,left)}
     if kind==21 {return gen_text(code,self_text_literal(unit.parser,ast_field(tree,id,3)))}
-    if kind==22 {gen_index_address(image,unit,left,right);return gen_bytes(code,"488b02")}
+    if kind==22 {gen_access(image,unit,id);return gen_bytes(code,"488b02")}
     if kind==24 {return gen_load(code,left)}
     if kind==25 {gen_expression(image,unit,left);return gen_call(code,image.text_length)}
     if kind==27 {gen_expression(image,unit,left);return gen_bytes(code,"f2480f2ac066480f7ec0")}
+    if kind==28 {gen_expression(image,unit,left);gen_bytes(code,"488b80");return gen_imm(code,right*8,4)}
+    if kind==30 {return gen_collection(image,unit,id)}
+    if kind==31 {return gen_collection_length(image,unit,left)}
+    if kind>=40 and kind<=47 {return gen_list_method(image,unit,id,kind)}
+    if kind>=50 and kind<=69 {return gen_primitive(image,unit,id,kind)}
     if kind==3 {
         gen_expression(image,unit,left)
         if ast_field(tree,id,4)==5 {return gen_bytes(code,"480fbaf83f")}
@@ -289,6 +313,10 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     gen_bytes(code,"50")
     gen_expression(image,unit,right)
     if ast_field(tree,left,4)==5 {return gen_decimal(code,kind)}
+    if kind==4 and ast_field(tree,left,4)==3 {
+        gen_bytes(code,"4889c158")
+        return self_native_call(image,"concat")
+    }
     if kind<=8 {return gen_binary(code,kind)}
     if ast_field(tree,left,4)==3 {
         gen_bytes(code,"59")
@@ -472,6 +500,7 @@ func gen_statements(image:SelfImage,unit:SelfProgram,head:int,stop:int,next:int)
         else if kind==13 {gen_index_store(image,unit,row)}
         else if kind==14 {gen_try(image,unit,row,stop,next)}
         else if kind==15 {gen_throw(image,unit,row.value)}
+        else if kind==16 {gen_field_store(image,unit,row)}
         id=row.next
     }
     return 0
@@ -481,12 +510,13 @@ func gen_function(image:SelfImage,unit:SelfProgram,index:int)->int {
     code=image.code
     fn=self_fn(unit,index)
     gen_patch(code,21+(index-1)*5,len(code))
+    if fn.record {return gen_record(image,fn)}
     gen_bytes(code,"554889e5")
     gen_frame(code,fn.frame)
     params=fn.params
     for i in range(len(params)) {
         gen_frame_load(code,16+(len(params)-i-1)*8)
-        gen_store(code,(i+1)*8)
+        gen_store(code,self_slot_id(i+1,1))
     }
     gen_statements(image,unit,fn.body,-1,-1)
     if fn.result==4 {gen_bytes(code,"31c0c9c3")}
@@ -502,7 +532,7 @@ func gen_runtime(source:string,target="linux",path="<source>")->ints {
 
 func gen_program(unit:SelfProgram,target:string)->ints {
     code=list(512)
-    image=SelfImage(code)
+    image=SelfImage(code,self_link(target))
     entry=gen_jump(code,"e9");print_jump=gen_jump(code,"e9");exit_jump=gen_jump(code,"e9");raise_jump=gen_jump(code,"e9")
     functions=unit.project.functions
     for i in range(len(functions)) {gen_jump(code,"e9")}
@@ -558,16 +588,11 @@ func gen_program(unit:SelfProgram,target:string)->ints {
     gen_statements(image,unit,unit.main,-1,-1)
     gen_bytes(code,"31c0")
     last=gen_jump(code,"e9");gen_patch(code,last,10)
-    if target=="windows" {
-        idrva=genesis_align(4096+len(code),4096)
-        gen_patch(code,image.output+97,idrva-4096+72)
-        gen_patch(code,image.output+130,idrva-4096+80)
-        gen_patch(code,exit_start+12,idrva-4096+88)
-        gen_patch(code,image.output_raw+32,idrva-4096+72)
-        gen_patch(code,image.output_raw+65,idrva-4096+80)
-    }
+    if target=="windows" {self_patch_imports(image,image.output,exit_start)}
+    arena=self_materialize(image)
+    self_apply_fixes(image,arena)
     raw=ints(len(code))
     for i in range(len(code)) {raw[i]=code[i]}
-    if target=="windows" {return genesis_code_pe(raw)}
-    return genesis_code_elf(raw)
+    if target=="windows" {return genesis_code_pe(raw,arena)}
+    return genesis_code_elf(raw,arena)
 }

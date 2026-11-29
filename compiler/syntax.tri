@@ -1,4 +1,5 @@
 import "lexer.tri"
+import "types.tri"
 import tripol.json
 import tripol.validate
 
@@ -8,10 +9,13 @@ struct SelfParser {
     path:string
     tokens:list
     words:string_list
+    types:SelfTypes
+    namespace:string
+    synthetic:string_list
     cursor:int=0
 }
 
-func self_parser(source:string,path:string)->SelfParser {
+func self_parser(source:string,path:string,types:SelfTypes,namespace:string)->SelfParser {
     chunks=self_chunks(source)
     tokens=boot_tokens(source,chunks,path)
     words=string_list(len(tokens)/3)
@@ -19,7 +23,7 @@ func self_parser(source:string,path:string)->SelfParser {
         offset=i*3
         words.add(self_source_slice(source,chunks,tokens[offset+1],tokens[offset+2]))
     }
-    return SelfParser(source,path,tokens,words)
+    return SelfParser(source,path,tokens,words,types,namespace,string_list())
 }
 
 func self_error(p:SelfParser,token:int,message:string)->int {
@@ -35,7 +39,14 @@ func self_kind(p:SelfParser)->int {
     return tokens[p.cursor*3]
 }
 
+func self_synthetic(p:SelfParser,name:string)->int {
+    items=p.synthetic
+    items.add(name)
+    return -len(items)
+}
+
 func self_word_at(p:SelfParser,token:int)->string {
+    if token<0 {items=p.synthetic;return items[-token-1]}
     words=p.words
     if token>=len(words) {return ""}
     return words[token]
@@ -87,15 +98,23 @@ func self_text_literal(p:SelfParser,token:int)->string {
     return value
 }
 
-func self_type(p:SelfParser)->int {
+func self_type(p:SelfParser,depth=0)->int {
+    token=p.cursor
+    if depth>=64 or self_kind(p)!=1 {return self_error(p,token,"Expected a type name")}
     word=self_word(p)
     p.cursor+=1
-    if word=="int" {return 1}
-    if word=="bool" {return 2}
-    if word=="string" {return 3}
-    if word=="float" {return 5}
-    if word=="void" {return 4}
-    return self_error(p,p.cursor-1,"Expected int, bool, string, float or void")
+    types=p.types
+    if word=="list" and self_take(p,"[") {
+        element=self_type(p,depth+1)
+        if element==4 {self_error(p,token,"A list cannot contain void")}
+        self_expect(p,"]")
+        return self_list_type(types,element)
+    }
+    known=self_value(types.lookup,word)
+    if known>0 and known<=11 {return known}
+    if self_take(p,".") {word+="."+self_word_at(p,self_identifier(p))}
+    else if p.namespace!="" {word=p.namespace+"."+word}
+    return self_intern(types,word)
 }
 
 func self_unsigned(p:SelfParser,token:int,raw:string)->int {

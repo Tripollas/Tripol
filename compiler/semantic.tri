@@ -10,17 +10,10 @@ struct SelfAnalysis {
     function_body:bool=false
 }
 
-func self_type_name(kind:int)->string {
-    if kind==1 {return "int"}
-    if kind==2 {return "bool"}
-    if kind==3 {return "string"}
-    if kind==5 {return "float"}
-    if kind==6 {return "fixed array"}
-    return "void"
-}
-
 func self_require(p:SelfParser,token:int,found:int,want:int)->int {
-    if found!=want {self_error(p,token,"Expected "+self_type_name(want)+", found "+self_type_name(found))}
+    if found!=want {
+        self_error(p,token,"Expected "+self_type_label(p.types,want)+", found "+self_type_label(p.types,found))
+    }
     return want
 }
 
@@ -28,10 +21,10 @@ func self_slot(context:SelfAnalysis,token:int,kind:int)->int {
     if context.locals.frame>=480 {
         self_error(context.unit.parser,token,"Function uses more than 480 simultaneous slots")
     }
-    return self_allocate_slot(context.locals)*8+kind
+    return self_slot_id(self_allocate_slot(context.locals),kind)
 }
 
-func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int)->int {
+func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,expected:int)->int {
     unit=context.unit
     p=unit.parser
     name=self_word_at(p,ast_field(tree,id,1))
@@ -47,22 +40,25 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int)->
     if name=="len" {
         link=ast_field(tree,id,2)
         if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {self_error(p,token,"len needs one argument")}
-        child=ast_field(tree,link,1)
-        if ast_field(tree,child,0)==2 {
-            key=self_word_at(p,ast_field(tree,child,1))
-            slot=self_value(context.locals,key)
-            if abs(slot)%8==6 {
-                ast_set(tree,id,0,24)
-                ast_set(tree,id,1,slot)
-                return 1
-            }
-        }
-        self_require(p,token,self_check_expr(context,child,depth+1),3)
-        ast_set(tree,id,0,25)
-        ast_set(tree,id,1,child)
-        return 1
+        return self_collection_length(context,id,ast_field(tree,link,1),token,depth)
     }
+    initial=0
+    if name=="ints" {initial=7}
+    if name=="list" {initial=8}
+    if name=="bool_list" {initial=9}
+    if name=="string_list" {initial=10}
+    if name=="float_list" {initial=11}
+    if initial!=0 {return self_check_list(context,id,initial,expected,depth)}
+    builtin=self_primitive(context,id,name,token,depth)
+    if builtin!=0 {return builtin}
     if self_value(context.locals,name)!=0 {self_error(p,token,"Variable "+name+" is not callable")}
+    if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {name=p.namespace+"."+name}
+    return self_bind_call(context,tree,id,name,token,depth)
+}
+
+func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,depth:int)->int {
+    unit=context.unit
+    p=unit.parser
     first=self_value(unit.project.names,name)
     if first==0 {return self_error(p,token,"Unknown function "+name)}
     candidate=self_fn(unit,first)
@@ -121,7 +117,7 @@ func self_bind_positional(context:SelfAnalysis,fn:SelfFunction,tree:list,id:int,
     while link!=0 {
         if i>=len(types) {self_error(p,token,"Wrong number of arguments for "+fn.name)}
         value=ast_field(tree,link,1)
-        typ=self_check_expr(context,value,depth+1)
+        typ=self_check_expr(context,value,depth+1,types[i])
         self_require(p,ast_field(tree,link,3),typ,types[i])
         i+=1
         ast_set(tree,link,4,i)
@@ -187,10 +183,12 @@ func self_bind_arguments(context:SelfAnalysis,fn:SelfFunction,links:list,kinds:l
     return mapping
 }
 
-func self_check_expr(context:SelfAnalysis,id:int,depth:int)->int {
+func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
     unit=context.unit
     tree=unit.expressions
     p=unit.parser
+    bound=ast_field(tree,id,4)
+    if bound!=0 {return bound}
     token=ast_field(tree,id,3)
     if depth>1024 {self_error(p,token,"Expression tree exceeds 1,024 nested operations")}
     kind=ast_field(tree,id,0)
@@ -201,7 +199,7 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int)->int {
         name=self_word_at(p,left)
         slot=self_value(context.locals,name)
         if slot==0 {self_error(p,token,"Unknown variable "+name)}
-        typ=abs(slot)%8
+        typ=self_slot_type(slot)
         if typ==6 {self_error(p,token,"Use an index or len() with a local fixed array")}
         ast_set(tree,id,1,slot)
     } else if kind==3 or kind==18 {
@@ -209,7 +207,7 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int)->int {
         if kind==18 {self_require(p,token,typ,2)}
         else if typ!=1 and typ!=5 {self_error(p,token,"Negation requires an int or float")}
     } else if kind==9 {
-        typ=self_call_type(context,tree,id,token,depth)
+        typ=self_call_type(context,tree,id,token,depth,expected)
     } else if kind==11 {
         typ=2
     } else if kind==21 {
@@ -218,23 +216,31 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int)->int {
     } else if kind==26 {
         typ=5
     } else if kind==22 {
-        name=self_word_at(p,left)
-        slot=self_value(context.locals,name)
-        if abs(slot)%8!=6 {self_error(p,token,"Expected a local fixed array named "+name)}
+        receiver=self_check_receiver(context,left,depth+1)
+        if receiver!=6 and receiver!=7 {
+            typ=self_element(p.types,receiver)
+            if typ==0 {self_error(p,token,"Indexing requires an array or list")}
+        }
         self_require(p,token,self_check_expr(context,right,depth+1),1)
-        ast_set(tree,id,1,slot)
+    } else if kind==29 {
+        typ=self_check_method(context,id,token,depth)
+    } else if kind==28 {
+        typ=self_check_field(context,id,token,depth)
+    } else if kind==31 {
+        typ=self_collection_length(context,id,left,token,depth)
+        if ast_field(tree,id,0)!=31 {self_error(p,token,"Collection loop requires an array or list")}
     } else if kind==23 {
         self_error(p,token,"A fixed array literal must initialize a local variable")
     } else if kind>=4 and kind<=8 {
         typ=self_check_expr(context,left,depth+1)
-        if typ!=1 and (typ!=5 or kind==8) {self_error(p,token,"Unsupported arithmetic operands")}
+        if typ!=1 and (typ!=5 or kind==8) and (typ!=3 or kind!=4) {self_error(p,token,"Unsupported arithmetic operands")}
         self_require(p,token,self_check_expr(context,right,depth+1),typ)
     } else if kind>=12 and kind<=20 {
         lt=self_check_expr(context,left,depth+1)
         rt=self_check_expr(context,right,depth+1)
         if kind<=13 {
             self_require(p,token,rt,lt)
-            if lt==4 {self_error(p,token,"Cannot compare void results")}
+            if lt==4 or lt>=6 {self_error(p,token,"Equality requires comparable scalar values")}
         } else if kind<=17 {
             if lt!=1 and lt!=5 {self_error(p,token,"Ordering requires int or float operands")}
             self_require(p,token,rt,lt)
@@ -272,7 +278,9 @@ func self_check_assignment(context:SelfAnalysis,row:SelfStatement)->int {
         self_bind(table,row.name,slot)
         return 0
     }
-    typ=self_check_expr(context,row.value,0)
+    want=row.declared
+    if want==0 and row.kind==1 {want=self_slot_type(self_value(table,row.name))}
+    typ=self_check_expr(context,row.value,0,want)
     if typ==4 {self_error(p,row.token,"Cannot assign a void result")}
     if row.declared!=0 {self_require(p,row.token,typ,row.declared)}
     slot=self_value(table,row.name)
@@ -286,7 +294,7 @@ func self_check_assignment(context:SelfAnalysis,row:SelfStatement)->int {
         self_bind(table,row.name,slot)
     } else {
         if slot<0 {self_error(p,row.token,"Cannot assign to immutable "+row.name)}
-        self_require(p,row.token,typ,slot%8)
+        self_require(p,row.token,typ,self_slot_type(slot))
     }
     row.slot=slot
     return 0
@@ -318,16 +326,16 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
             link=row.value
             while link!=0 {
                 typ=self_check_expr(context,ast_field(tree,link,1),0)
-                if typ==4 {self_error(p,ast_field(tree,link,3),"Cannot show a void result")}
+                if typ==4 or typ>=6 {self_error(p,ast_field(tree,link,3),"show expects a scalar value")}
                 link=ast_field(tree,link,2)
             }
         } else if kind==11 {self_check_expr(context,row.value,0)
         } else if kind==5 {
             if len(context.protected)!=0 {self_error(p,row.token,"Return is not allowed inside try/catch/finally")}
             if not context.function_body {self_error(p,row.token,"Return is outside a function")}
-            typ=self_check_expr(context,row.value,0)
-            if typ==4 {self_error(p,row.token,"Expected a value to return")}
             known=max(context.declared,context.result)
+            typ=self_check_expr(context,row.value,0,known)
+            if typ==4 {self_error(p,row.token,"Expected a value to return")}
             if known!=0 {self_require(p,row.token,typ,known)}
             context.result=typ
             returns=true
@@ -360,9 +368,10 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
             self_check_condition(context,row)
         } else if kind==13 {
             slot=self_value(context.locals,row.name)
-            if slot<=0 or slot%8!=6 {self_error(p,row.token,"Expected a mutable fixed array named "+row.name)}
-            self_require(p,row.token,self_check_expr(context,row.index,0),1)
-            self_require(p,row.token,self_check_expr(context,row.value,0),1)
+            if slot<=0 {self_error(p,row.token,"Expected a mutable fixed array or list named "+row.name)}
+            element=self_check_expr(context,row.index,0)
+            if row.operation!=1 {self_require(p,row.token,element,1)}
+            self_require(p,row.token,self_check_expr(context,row.value,0,element),element)
             row.slot=slot
         } else if kind==14 {
             if self_value(context.locals,row.name)!=0 {self_error(p,row.token,"Duplicate catch variable "+row.name)}
@@ -381,6 +390,12 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
             protected.remove_at(len(protected)-1)
         } else if kind==15 {
             self_require(p,row.token,self_check_expr(context,row.value,0),1)
+        } else if kind==16 {
+            slot=self_value(context.locals,row.name)
+            if slot<=0 {self_error(p,row.token,"Expected a mutable struct named "+row.name)}
+            wanted=self_check_expr(context,row.index,0)
+            self_require(p,row.token,self_check_expr(context,row.value,0,wanted),wanted)
+            row.slot=slot
         }
         id=row.next
     }
@@ -400,7 +415,7 @@ func self_tail_returns(unit:SelfProgram,id:int)->int {
 }
 
 func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int)->int {
-    if fn.state==2 {return 0}
+    if fn.state==2 or fn.record {return 0}
     if depth>128 {self_error(unit.parser,fn.token,"Result type inference exceeds 128 dependent functions")}
     fn.state=1
     context=SelfAnalysis(unit,self_symbols(),fn.result,list(),0,depth,true)
@@ -440,11 +455,22 @@ func self_check_signatures(unit:SelfProgram)->int {
         owner=self_module(unit,fn.module)
         context.unit=owner
         for i in range(len(defaults)) {
-            if defaults[i]==0 {continue}
-            kind=self_default_type(owner,context,defaults[i])
-            if types[i]==0 {types[i]=kind}
-            else {self_require(owner.parser,ast_field(owner.expressions,defaults[i],3),kind,types[i])}
+            if defaults[i]!=0 {
+                kind=self_default_type(owner,context,defaults[i])
+                if types[i]==0 {types[i]=kind}
+                else {self_require(owner.parser,ast_field(owner.expressions,defaults[i],3),kind,types[i])}
+            }
+            if not self_type_exists(owner.parser.types,types[i]) {
+                self_error(owner.parser,fn.token,"Unknown type "+self_type_label(owner.parser.types,types[i]))
+            }
         }
+        if fn.receiver!=0 and (len(types)==0 or types[0]!=fn.receiver or self_record_id(owner.parser.types,fn.receiver)==0) {
+            self_error(owner.parser,fn.token,"Method receiver must be a matching struct")
+        }
+        if fn.result!=0 and not self_type_exists(owner.parser.types,fn.result) {
+            self_error(owner.parser,fn.token,"Unknown result type "+self_type_label(owner.parser.types,fn.result))
+        }
+        if fn.record {self_check_record(owner,fn,0)}
         candidate=fn.overload
         while candidate!=0 {
             earlier=self_fn(unit,candidate)

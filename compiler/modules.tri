@@ -46,9 +46,23 @@ func self_visit(unit:SelfProgram,depth:int)->int {
     project=unit.project
     imports=unit.imports
     for item in imports {
-        path=self_import_path(unit.parser,item)
-        if not has_prefix(path,project.root) {self_error(unit.parser,item.token,"Module resolves outside the project directory")}
-        state=self_value(project.visits,path)
+        path=""
+        tag=""
+        namespace=""
+        if item.standard {
+            if project.library=="" {self_error(unit.parser,item.token,"Set the standard library directory for self")}
+            namespace=item.relative
+            path=native_source_path(self_join_import(project.library,namespace+".tri"))
+            if path=="" {self_error(unit.parser,item.token,"Unknown standard library "+namespace)}
+            if not has_prefix(path,project.library) {self_error(unit.parser,item.token,"Standard library resolves outside its directory")}
+            tag="standard:"+path
+            self_set(project.standard,namespace,1)
+        } else {
+            path=self_import_path(unit.parser,item)
+            if not has_prefix(path,project.root) {self_error(unit.parser,item.token,"Module resolves outside the project directory")}
+            tag=path
+        }
+        state=self_value(project.visits,tag)
         if state==1 {self_error(unit.parser,item.token,"Cyclic import: "+item.relative)}
         if state==2 {continue}
         modules=project.modules
@@ -56,24 +70,35 @@ func self_visit(unit:SelfProgram,depth:int)->int {
         source=native_read_source(path)
         project.total+=len(source)
         if project.total>1048576 {self_error(unit.parser,item.token,"Project source exceeds 1 MiB")}
-        self_set(project.visits,path,1)
-        loaded=self_parse_unit(source,path,project)
+        self_set(project.visits,tag,1)
+        loaded=self_parse_unit(source,path,project,namespace)
         if loaded.main!=0 {
             first=self_stmt(loaded,loaded.main)
             self_error(loaded.parser,first.token,"Imported modules may contain functions only")
         }
         self_visit(loaded,depth+1)
-        self_set(project.visits,path,2)
+        self_set(project.visits,tag,2)
     }
     return 0
 }
 
-func self_load(path:string)->SelfProgram {
+func self_load(path:string,library_path="")->SelfProgram {
     canonical=native_source_path(path)
     if canonical=="" {self_error_at("",path,0,"Unable to resolve the source file")}
     source=native_read_source(canonical)
     project=self_project()
     project.root=self_dir(canonical)
+    candidate=library_path
+    if candidate=="" {candidate=self_join_import(project.root,"../stdlib")}
+    library=native_source_path(candidate)
+    if library!="" {
+        divider="/"
+        if platform_name()=="windows" {divider="\\"}
+        if not has_suffix(library,divider) {library+=divider}
+        project.library=library
+    } else if library_path!="" {
+        self_error_at("",library_path,0,"Unable to resolve the standard library directory")
+    }
     project.total=len(source)
     self_set(project.visits,canonical,1)
     unit=self_parse_unit(source,canonical,project)

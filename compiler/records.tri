@@ -1,0 +1,145 @@
+func self_declare_record(unit:SelfProgram)->int {
+    p=unit.parser
+    token=p.cursor
+    self_expect(p,"struct")
+    name=self_word_at(p,self_identifier(p))
+    if p.namespace!="" {name=p.namespace+"."+name}
+    if self_value(unit.project.names,name)!=0 {self_error(p,token,"Duplicate declaration "+name)}
+    typ=self_intern(p.types,name)
+    fields=string_list()
+    kinds=list()
+    defaults=list()
+    optional=false
+    self_skip(p)
+    self_expect(p,"{")
+    self_skip(p)
+    while not self_take(p,"}") {
+        at=p.cursor
+        field=self_word_at(p,self_identifier(p))
+        if fields.contains(field) {self_error(p,at,"Duplicate field "+field)}
+        if len(fields)>=64 {self_error(p,at,"A struct can have at most 64 fields")}
+        self_expect(p,":")
+        kind=self_type(p)
+        if kind==4 {self_error(p,at,"A field cannot have type void")}
+        value=0
+        if self_take(p,"=") {
+            value=ast_expr(p,unit.expressions,1,0)
+            optional=true
+        } else if optional {self_error(p,at,"A required field cannot follow a default")}
+        fields.add(field)
+        kinds.add(kind)
+        defaults.add(value)
+        if not self_take(p,",") {self_end(p)}
+        self_skip(p)
+    }
+    if len(fields)==0 {self_error(p,token,"A struct must declare at least one field")}
+    fn=SelfFunction(token,name,fields,kinds,defaults,typ,0,unit.module)
+    fn.record=true
+    functions=unit.project.functions
+    functions.add(fn)
+    id=len(functions)
+    self_set(unit.project.names,name,id)
+    records=p.types.records
+    records[typ-1]=id
+    return 0
+}
+
+func self_type_exists(types:SelfTypes,id:int)->bool {
+    if id>=1 and id<=11 {return id!=6}
+    if id==0 {return false}
+    if self_record_id(types,id)!=0 {return true}
+    element=self_element(types,id)
+    if element!=0 {return self_type_exists(types,element)}
+    return false
+}
+
+func self_check_record(unit:SelfProgram,fn:SelfFunction,depth:int)->int {
+    if fn.state==2 {return 0}
+    if fn.state==1 or depth>256 {
+        self_error(unit.parser,fn.token,"Recursive struct requires a nullable reference: "+fn.name)
+    }
+    fn.state=1
+    fields=fn.types
+    for kind in fields {
+        child=self_record_id(unit.parser.types,kind)
+        if child!=0 {
+            record=self_fn(unit,child)
+            self_check_record(self_module(unit,record.module),record,depth+1)
+        }
+    }
+    fn.state=2
+    return 0
+}
+
+func self_check_field(context:SelfAnalysis,id:int,token:int,depth:int)->int {
+    unit=context.unit
+    p=unit.parser
+    tree=unit.expressions
+    receiver=ast_field(tree,id,1)
+    parent=self_check_expr(context,receiver,depth+1)
+    record=self_record_id(p.types,parent)
+    if record==0 {return self_error(p,token,"Field access requires a record")}
+    name=self_word_at(p,token)
+    struct_type=self_fn(unit,record)
+    fields=struct_type.params
+    kinds=struct_type.types
+    for i in range(len(fields)) {
+        if fields[i]==name {
+            owner=self_module(unit,struct_type.module)
+            if owner.parser.namespace!="" and p.namespace!=owner.parser.namespace and has_prefix(name,"__") {
+                self_error(p,token,"Private field "+name)
+            }
+            ast_set(tree,id,2,i)
+            return kinds[i]
+        }
+    }
+    return self_error(p,token,"Unknown field "+struct_type.name+"."+name)
+}
+
+func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    receiver=ast_field(tree,id,1)
+    if ast_field(tree,receiver,0)==2 and ast_field(tree,receiver,4)==0 {
+        prefix=self_word_at(p,ast_field(tree,receiver,1))
+        if self_value(context.locals,prefix)==0 and self_value(unit.project.standard,prefix)!=0 {
+            name=prefix+"."+self_word_at(p,token)
+            ast_set(tree,id,0,9)
+            return self_bind_call(context,tree,id,name,token,depth)
+        }
+    }
+    parent=self_check_expr(context,receiver,depth+1)
+    element=self_element(p.types,parent)
+    if element!=0 {return self_list_method(context,id,element,token,depth)}
+    if self_record_id(p.types,parent)==0 {return self_error(p,token,"Method requires a list or record")}
+    name=self_type_label(p.types,parent)+"."+self_word_at(p,token)
+    head=ast_node(tree,10,receiver,ast_field(tree,id,2),token)
+    ast_set(tree,id,0,9)
+    ast_set(tree,id,2,head)
+    return self_bind_call(context,tree,id,name,token,depth)
+}
+
+func gen_record(image:SelfImage,fn:SelfFunction)->int {
+    code=image.code
+    gen_bytes(code,"554889e5")
+    fields=fn.params
+    gen_value(code,len(fields)*8)
+    self_native_call(image,"alloc")
+    gen_bytes(code,"4889c2")
+    for i in range(len(fields)) {
+        gen_frame_load(code,16+(len(fields)-i-1)*8)
+        gen_bytes(code,"488982")
+        gen_imm(code,i*8,4)
+    }
+    return gen_bytes(code,"4889d0c9c3")
+}
+
+func gen_field_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
+    code=image.code
+    tree=unit.expressions
+    gen_expression(image,unit,row.value)
+    gen_frame_load_rcx(code,-self_slot_index(row.slot)*8)
+    gen_bytes(code,"488981")
+    return gen_imm(code,ast_field(tree,row.index,2)*8,4)
+}

@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           bin=tripc
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
-          python compiler/bootstrap.py "./$bin"
+          python compiler/bootstrap.py "./$bin" --require-self-hosting
       - if: runner.os == 'Linux'
         run: |
           ./tripol build examples/hello.tri --target linux -o hello

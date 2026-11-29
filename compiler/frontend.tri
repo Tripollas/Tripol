@@ -32,11 +32,14 @@ struct SelfFunction {
     overload:int=0
     frame:int=0
     state:int=0
+    record:bool=false
+    receiver:int=0
 }
 
 struct SelfImport {
     token:int
     relative:string
+    standard:bool=false
 }
 
 struct SelfProject {
@@ -44,7 +47,10 @@ struct SelfProject {
     functions:list[SelfFunction]
     names:SelfSymbols
     visits:SelfSymbols
+    types:SelfTypes
+    standard:SelfSymbols
     root:string=""
+    library:string=""
     total:int=0
 }
 
@@ -77,7 +83,7 @@ func self_module(unit:SelfProgram,id:int)->SelfProgram {
 func self_project()->SelfProject {
     let modules:list[SelfProgram]=list()
     let functions:list[SelfFunction]=list()
-    return SelfProject(modules,functions,self_symbols(),self_symbols())
+    return SelfProject(modules,functions,self_symbols(),self_symbols(),self_types(),self_symbols())
 }
 
 func self_assignment(word:string)->int {
@@ -115,21 +121,42 @@ func self_statement(unit:SelfProgram,depth:int)->int {
         row.kind=8
         p.cursor+=1
         row.value=ast_node(tree,1,0,0,token)
-        if word=="for" {
-            row.name=self_word_at(p,self_identifier(p))
+        if word=="repeat" {
+            row.bound=ast_expr(p,tree,1,0)
+            row.body=self_block(unit,depth+1)
+        } else {
+            first=self_identifier(p)
+            item=0
+            if self_take(p,",") {item=self_identifier(p)+1}
             self_expect(p,"in")
-            self_expect(p,"range")
-            self_expect(p,"(")
-        }
-        row.bound=ast_expr(p,tree,1,0)
-        if word=="for" {
-            if self_take(p,",") {
-                row.value=row.bound
+            if self_take(p,"range") {
+                if item!=0 {self_error(p,first,"Two bindings require a collection")}
+                row.name=self_word_at(p,first)
+                self_expect(p,"(")
                 row.bound=ast_expr(p,tree,1,0)
+                if self_take(p,",") {row.value=row.bound;row.bound=ast_expr(p,tree,1,0)}
+                self_expect(p,")")
+                row.body=self_block(unit,depth+1)
+            } else {
+                collection=self_identifier(p)
+                index=first
+                if item==0 {
+                    item=first+1
+                    index=self_synthetic(p,"@iteration"+text(token))
+                }
+                row.name=self_word_at(p,index)
+                receiver=ast_node(tree,2,collection,0,collection)
+                row.bound=ast_node(tree,31,receiver,0,collection)
+                child=self_block(unit,depth+1)
+                offset=ast_node(tree,2,index,0,token)
+                element=ast_node(tree,22,receiver,offset,collection)
+                binding=SelfStatement(3,token,self_word_at(p,item-1),element)
+                binding.next=child
+                rows=unit.statements
+                rows.add(binding)
+                row.body=len(rows)
             }
-            self_expect(p,")")
         }
-        row.body=self_block(unit,depth+1)
     } else if word=="try" {
         row.kind=14
         p.cursor+=1
@@ -193,13 +220,18 @@ func self_statement(unit:SelfProgram,depth:int)->int {
     } else {
         row.value=ast_expr(p,tree,1,0)
         operation=self_assignment(self_word(p))
-        if operation!=0 and ast_field(tree,row.value,0)==22 {
+        target=ast_field(tree,row.value,0)
+        if operation!=0 and (target==22 or target==28) {
             row.kind=13
-            row.name=self_word_at(p,ast_field(tree,row.value,1))
-            row.index=ast_field(tree,row.value,2)
+            if target==28 {row.kind=16}
+            receiver=ast_field(tree,row.value,1)
+            if ast_field(tree,receiver,0)!=2 {self_error(p,token,"Assignment requires a named collection or record")}
+            row.name=self_word_at(p,ast_field(tree,receiver,1))
+            row.index=row.value
             row.operation=operation
             p.cursor+=1
             row.value=ast_expr(p,tree,1,0)
+            if target==28 and operation!=1 {row.value=ast_node(tree,operation,row.index,row.value,token)}
         }
         self_end(p)
     }
@@ -221,7 +253,7 @@ func self_statements(unit:SelfProgram,depth:int)->int {
     head=0
     tail=0
     self_skip(p)
-    while self_word(p)!="" and self_word(p)!="}" and self_word(p)!="func" and self_word(p)!="import" {
+    while self_word(p)!="" and self_word(p)!="}" and self_word(p)!="func" and self_word(p)!="import" and self_word(p)!="struct" {
         id=self_statement(unit,depth)
         if head==0 {head=id} else {previous=self_stmt(unit,tail);previous.next=id}
         tail=id
@@ -235,6 +267,12 @@ func self_function(unit:SelfProgram)->int {
     token=p.cursor
     self_expect(p,"func")
     name=self_word_at(p,self_identifier(p))
+    if p.namespace!="" {name=p.namespace+"."+name}
+    receiver=0
+    if self_take(p,".") {
+        receiver=self_intern(p.types,name)
+        name+="."+self_word_at(p,self_identifier(p))
+    }
     params=string_list()
     kinds=list()
     defaults=list()
@@ -269,7 +307,10 @@ func self_function(unit:SelfProgram)->int {
     body=self_block(unit,1)
     functions=unit.project.functions
     prior=self_value(unit.project.names,name)
-    functions.add(SelfFunction(token,name,params,kinds,defaults,result,body,unit.module,prior))
+    if prior!=0 and self_fn(unit,prior).record {self_error(p,token,"Function conflicts with struct "+name)}
+    fn=SelfFunction(token,name,params,kinds,defaults,result,body,unit.module,prior)
+    fn.receiver=receiver
+    functions.add(fn)
     self_set(unit.project.names,name,len(functions))
     return 0
 }
@@ -278,8 +319,8 @@ func self_parse(source:string,path:string)->SelfProgram {
     return self_parse_unit(source,path,self_project())
 }
 
-func self_parse_unit(source:string,path:string,project:SelfProject)->SelfProgram {
-    p=self_parser(source,path)
+func self_parse_unit(source:string,path:string,project:SelfProject,namespace="")->SelfProgram {
+    p=self_parser(source,path,project.types,namespace)
     let statements:list[SelfStatement]=list()
     let imports:list[SelfImport]=list()
     modules=project.modules
@@ -293,13 +334,24 @@ func self_parse_unit(source:string,path:string,project:SelfProject)->SelfProgram
         if word=="func" {
             header=false
             self_function(unit)
+        } else if word=="struct" {
+            header=false
+            self_declare_record(unit)
         } else if word=="import" {
             if not header {self_error(p,p.cursor,"Imports must appear before statements and functions")}
             p.cursor+=1
-            if self_kind(p)!=3 {self_error(p,p.cursor,"self currently supports quoted local imports")}
-            relative=self_text_literal(p,p.cursor)
-            imports.add(SelfImport(p.cursor,relative))
-            p.cursor+=1
+            token=p.cursor
+            if self_kind(p)==3 {
+                if namespace!="" {self_error(p,token,"Standard libraries can only import standard libraries")}
+                relative=self_text_literal(p,token)
+                imports.add(SelfImport(token,relative))
+                p.cursor+=1
+            } else {
+                self_expect(p,"tripol")
+                self_expect(p,".")
+                name=self_word_at(p,self_identifier(p))
+                imports.add(SelfImport(token,name,true))
+            }
             self_end(p)
         } else {
             header=false

@@ -108,17 +108,31 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
     if word=="[" {return ast_node(tree,23,ast_arguments(p,tree,depth+1,"]"),0,token)}
     if kind!=1 {return self_error(p,token,"Expected an expression")}
     if self_take(p,"(") {return ast_node(tree,9,token,ast_arguments(p,tree,depth+1),token)}
-    if self_take(p,"[") {
-        index=ast_expr(p,tree,1,depth+1)
-        self_expect(p,"]")
-        return ast_node(tree,22,token,index,token)
-    }
     return ast_node(tree,2,token,0,token)
+}
+
+func ast_postfix(p:SelfParser,tree:list,value:int,depth:int)->int {
+    left=value
+    while true {
+        token=p.cursor
+        if self_take(p,"[") {
+            index=ast_expr(p,tree,1,depth+1)
+            self_expect(p,"]")
+            left=ast_node(tree,22,left,index,token)
+        } else if self_take(p,".") {
+            member=p.cursor
+            if self_kind(p)!=1 {self_error(p,member,"Expected a field or method name")}
+            p.cursor+=1
+            if self_take(p,"(") {left=ast_node(tree,29,left,ast_arguments(p,tree,depth+1),member)}
+            else {left=ast_node(tree,28,left,0,member)}
+        } else {return left}
+    }
+    return left
 }
 
 func ast_expr(p:SelfParser,tree:list,minimum:int,depth:int)->int {
     if depth>256 {self_error(p,p.cursor,"Expression nesting exceeds 256 levels")}
-    left=ast_factor(p,tree,depth)
+    left=ast_postfix(p,tree,ast_factor(p,tree,depth),depth)
     kind=ast_operator(self_word(p))
     precedence=ast_precedence(kind)
     while precedence>=minimum {

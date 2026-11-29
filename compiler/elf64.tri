@@ -36,17 +36,38 @@ func genesis_elf(message:string)->ints {
  return image
 }
 
-func genesis_code_elf(code:ints)->ints {
+func self_elf_header(writable:bool)->int {
+ if writable {return 232}
+ return 120
+}
+
+func genesis_code_elf(code:ints,writable=false)->ints {
  assert len(code)>0 and len(code)<=524288,"Code limit"
- image=ints(120+len(code))
+ header=self_elf_header(writable)
+ image=ints(header+len(code))
  image[0]=127;image[1]=69;image[2]=76;image[3]=70
  image[4]=2;image[5]=1;image[6]=1
  genesis_put_le(image,16,2,2);genesis_put_le(image,18,62,2);genesis_put_le(image,20,1,4)
- genesis_put_le(image,24,4194424,8);genesis_put_le(image,32,64,8)
+ genesis_put_le(image,24,4194304+header,8);genesis_put_le(image,32,64,8)
  genesis_put_le(image,52,64,2);genesis_put_le(image,54,56,2);genesis_put_le(image,56,1,2)
  genesis_put_le(image,64,1,4);genesis_put_le(image,68,5,4)
  genesis_put_le(image,80,4194304,8);genesis_put_le(image,88,4194304,8)
  genesis_put_le(image,96,len(image),8);genesis_put_le(image,104,len(image),8);genesis_put_le(image,112,4096,8)
- for i in range(len(code)) {image[120+i]=code[i]}
+ if writable {
+  // An RX load segment and an independent zero-filled RW arena descriptor.
+  genesis_put_le(image,56,3,2)
+  genesis_put_le(image,120,1685382481,4)
+  genesis_put_le(image,124,6,4)
+  genesis_put_le(image,168,16,8)
+  off=(len(image)+4095)/4096*4096
+  genesis_put_le(image,176,1,4)
+  genesis_put_le(image,180,6,4)
+  genesis_put_le(image,184,off,8)
+  genesis_put_le(image,192,4194304+off,8)
+  genesis_put_le(image,200,4194304+off,8)
+  genesis_put_le(image,216,48,8)
+  genesis_put_le(image,224,4096,8)
+ }
+ for i in range(len(code)) {image[header+i]=code[i]}
  return image
 }
