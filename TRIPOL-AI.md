@@ -1,24 +1,24 @@
-# TRIPOL AI Reference — v0.30.0 BIBLER (development)
+# AI Reference — v0.30.0
 
 **Referencia oficial para asistentes de IA / Official reference for AI assistants**
 
-Experimental v0.29 development branch · Apache-2.0 · Windows and Linux x86-64. Browser support is a separate subset. [Release and downloads](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0) · [Documentation](https://tripollas.github.io/Tripol/docs/)
+Experimental v0.30 reference (includes historical material) · Apache-2.0 · Windows and Linux x86-64. Browser support is a separate subset. [Release and downloads](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0) · [Documentation](https://tripollas.github.io/Tripol/docs/)
 
 ## Cómo usar este archivo / How to use this file
 
-Usa TRIPOL v0.29.0 de desarrollo. Prioriza SIMPLE R3, la guía de Discord de esta versión y las firmas del catálogo actual frente a explicaciones de versiones anteriores. No inventes módulos, sintaxis, métodos, sobrecargas ni capacidades. Escribe ejemplos sencillos y legibles, con tipos explícitos cuando el compilador los necesite. Indica qué requiere el compilador nativo, qué funciona sin conexión y qué necesita una aplicación y un servidor de Discord autorizados.
+Usa TRIPOL v0.29.0 de desarrollo. Prioriza syntax, la guía de Discord de esta versión y las firmas del catálogo actual frente a explicaciones de versiones anteriores. No inventes módulos, sintaxis, métodos, sobrecargas ni capacidades. Escribe ejemplos sencillos y legibles, con tipos explícitos cuando el compilador los necesite. Indica qué requiere el compilador nativo, qué funciona sin conexión y qué necesita una aplicación y un servidor de Discord autorizados.
 
-Use development TRIPOL v0.29.0. Prefer the SIMPLE R3 section, the current Discord guide and exact catalog signatures over historical descriptions. Do not invent modules, syntax, methods, overloads or capabilities. Prefer readable code; add annotations when inference is insufficient. Distinguish native, browser and offline execution from connected validation. Test with the actual compiler before claiming that a program works.
+Use development TRIPOL v0.29.0. Prefer the syntax section, the current Discord guide and exact catalog signatures over historical descriptions. Do not invent modules, syntax, methods, overloads or capabilities. Prefer readable code; add annotations when inference is insufficient. Distinguish native, browser and offline execution from connected validation. Test with the actual compiler before claiming that a program works.
 
 **Current catalog / Catálogo actual:** 64 libraries, 478 functions and 264 methods (742 entries).
 
-**Version precedence / Prioridad de versión:** SIMPLE R2 extends older SIMPLE R1, Infinity and Quantum rules: contextual monomorphic inference, implicit final-expression returns, named and inline callbacks, scalar literal constant captures and static overloads are supported in their documented scope. SIMPLE R3 Final Polish adds named arguments and immutable snapshots of dynamic scalar captures. Final Completion adds shared captures of structs and lists, cooperative native tasks and one HTTP suspension point in supported Discord callbacks. General polymorphism and parallel execution of arbitrary TRIPOL callbacks remain pending. Earlier limitations in historical sections describe earlier versions.
+**Version precedence / Prioridad de versión:** syntax extends older syntax, Infinity and Quantum rules: contextual monomorphic inference, implicit final-expression returns, named and inline callbacks, scalar literal constant captures and static overloads are supported in their documented scope. syntax Final Polish adds named arguments and immutable snapshots of dynamic scalar captures. Final Completion adds shared captures of structs and lists, cooperative native tasks and one HTTP suspension point in supported Discord callbacks. General polymorphism and parallel execution of arbitrary TRIPOL callbacks remain pending. Earlier limitations in historical sections describe earlier versions.
 
 **Discord:** A returned interaction payload or an explicit `ctx.respond(payload)` sends the initial response; a discarded `ctx.reply(...)` expression does not send it. Use the shared launcher on Windows and Linux for advanced networking; directly executed Windows PE uses the older WinHTTP path. Keep DISCORD_TOKEN in the process environment, never in source, logs or shared binaries. Long live validation, connected-bot comparisons and channel lock recovery after launcher restart remain pending. No production-readiness claim follows from local tests.
 
 Sources: release source `e635e7d26e6b347cb216e1476bffc193179c6236` (language, library and Discord guides); public README `9390b7f360bbff820878fb1836a6216595a452a1`; web catalog and categories `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. Remaining guide excerpts and 14 lessons retain their earlier snapshot from `ad41ca60704675fb68a100dfa79e2a2e8210c5be` and `279b0e2b4c4e5ab7c002a3ef79f21c082031a8d4`. Older version-specific instructions are historical, not current release requirements.
 
-## SIMPLE R3 collections and typed decoding / Colecciones y decodificación
+## syntax collections and typed decoding / Colecciones y decodificación
 
 
 Use `list([Point(1), Point(2)])` to infer a homogeneous list of records. Declare an empty typed list with `let points:list[Point]=list()`. A nested type such as `list[list[Point]]` keeps the element type at each level. Use `rows.get(0).get(1)` to read a nested element and bind the inner list to a local variable before mutating it. Lists share a checked handle when assigned to another variable. They are allocated in the program arena. A `scratch` scope cannot extract an aggregate element from an outer list since it could let temporary storage escape. Search and sorting on object lists require an explicit field selection.
@@ -30,7 +30,7 @@ Usa `list([Point(1), Point(2)])` para inferir una lista homogénea de estructura
 `json.decode(Report, raw)` usa la estructura en tiempo de compilación. Admite estructuras anidadas, listas tipadas, cadenas, booleanos y enteros de 64 bits. Genera un error de aserción ante JSON inválido, campos requeridos ausentes, claves duplicadas o valores incompatibles. Admite campos adicionales. Final Polish añade decimales, valores predeterminados y campos opcionales. Las referencias a funciones quedan fuera del esquema JSON. [Ejemplo ejecutable](../examples/simple_r3_objects.tri)
 
 
-## SIMPLE R3 Final Polish / Acabado final de SIMPLE R3
+## syntax Final Polish / Acabado final de syntax
 
 Use named arguments after positional arguments. A call such as `Player(speed: 2.75, name: "Lina")` fills omitted parameters or fields that have defaults. Expressions run once in the order written, even when the names appear out of declaration order. In an overloaded call, the names and types both participate in selecting the signature.
 
@@ -48,7 +48,7 @@ Un closure captura una copia de enteros, booleanos, decimales y texto al crearse
 
 `json.decode(Player, texto)` usa los valores predeterminados cuando faltan campos y valida los que están presentes. Los opcionales aceptan `null`. `json.encode(Player, player)` serializa los campos en orden de declaración y conserva el valor exacto de los decimales binarios finitos. Una incompatibilidad de tipo identifica la estructura y el campo cuando el lector puede reconocerlo. La serialización limita la profundidad y rechaza los ciclos. [Ejemplo / Example](../examples/simple_r3_polish.tri)
 
-## Async Core R1 / Tareas nativas
+## async / Tareas nativas
 
 ```tripol
 async func double(value:int) { value*2 }
@@ -106,7 +106,7 @@ Usa este patrón en callbacks registrados mediante `slash`, `slash_with_options`
 ## Index / Índice
 
 - Project overview and downloads
-- Native language and toolchain guides (including SIMPLE R2)
+- Native language and toolchain guides (including syntax)
 - Discord Revolution guide
 - Complete standard library catalog (742 entries)
 - Additional official guides and 14 lessons
@@ -131,9 +131,9 @@ A free, experimental programming language that turns readable code directly into
 
 </div>
 
-## DISCORD REVOLUTION — v0.28.0 experimental release
+## Discord — v0.28.0 experimental release
 
-**0.28.0 — DISCORD REVOLUTION** introduces SIMPLE R2 contextual inference, inline callbacks and static overloads, alongside slash commands, context menus, modals, embeds, Components V2, emojis, cooldowns, permissions and server administration. Windows and Linux support experimental Discord networking through the shared launcher, including Resume, compression, rate limits and multipart. Prolonged live validation remains pending. [Release and downloads](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0). See the bilingual guide and validation matrix for supported features and open work. [Discord guide](docs/discord.md) · [Status and evidence](docs/discord-status.md)
+**0.28.0 — Discord** introduces syntax contextual inference, inline callbacks and static overloads, alongside slash commands, context menus, modals, embeds, Components V2, emojis, cooldowns, permissions and server administration. Windows and Linux support experimental Discord networking through the shared launcher, including Resume, compression, rate limits and multipart. Prolonged live validation remains pending. [Release and downloads](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0). See the bilingual guide and validation matrix for supported features and open work. [Discord guide](docs/discord.md) · [Status and evidence](docs/discord-status.md)
 
 ## AI-ready reference / Referencia para IA
 
@@ -145,15 +145,15 @@ TRIPOL aims to combine approachable syntax, static type checking, fast compilati
 
 | Current release | Built-in modules | Callable library functions* | Hello world (Windows / Linux) |
 |---|---:|---:|---:|
-| **0.28.0 — DISCORD REVOLUTION (experimental release)** | 64 | 449 functions + 196 methods (645 catalog entries) | see v0.24 baseline |
+| **0.28.0 — Discord (experimental release)** | 64 | 449 functions + 196 methods (645 catalog entries) | see v0.24 baseline |
 
 *Includes JSON scanner helpers. Sizes are measured for `examples/hello.tri` in nano mode, not a promise for arbitrary programs. TRIPOL is pre-1.0 and is not yet a replacement for mature production languages.*
 
-## QUANTUM X — 0.27.1
+## compiler — 0.27.1
 
-- SIMPLE R1: scalar function inference, typed scalar lists, fixed-schema mixed-scalar dictionary literals and the native teaching shell (`tripol shell`).
+- syntax: scalar function inference, typed scalar lists, fixed-schema mixed-scalar dictionary literals and the native teaching shell (`tripol shell`).
 
-- SIMPLE R1: expression interpolation, integer list initializers, readable error descriptions and nine offline bilingual [Academy lessons](docs/academy.md) (`tripol learn es list`).
+- syntax: expression interpolation, integer list initializers, readable error descriptions and nine offline bilingual [Academy lessons](docs/academy.md) (`tripol learn es list`).
 
 - Experimental native WGL/OpenGL triangles, GDI fallback, XInput and focused mouse input, clipped tile maps, sprite transforms and particle bursts. The expanded pixel-art demo includes a menu, scrolling camera and optional audio. Actual hardware acceleration requires a compatible driver and local validation.
 
@@ -166,39 +166,39 @@ TRIPOL aims to combine approachable syntax, static type checking, fast compilati
 - TIR R7: turbo emits multi-block native SSA for eligible call-free integer and boolean functions, with phi edges, liveness and register allocation. The checked emitter handles the remaining language.
 - INCREMENTAL R1 reuses parsed local and embedded modules in cached builds. VECTOR R2 dispatches long constant integer array fills to OS-enabled AVX2, with SSE2 and scalar-tail handling.
 - Native checked x86-64 atomics (load, exchange, compare-and-swap, add); no general user thread API yet.
-- UPDATE R2: transactional per-user installation with confirmation, rollback backups and a Windows helper; portable/system installs remain manual.
+- update: transactional per-user installation with confirmation, rollback backups and a Windows helper; portable/system installs remain manual.
 
 - Native byte I/O (`tripol.io`), bounded binary cursor (`tripol.stream`) and bounded literal/dot/star matching (`tripol.regex`).
 - Growable integer lists: `list()`, `add`, `get`, `set`, `remove_at`, `clear`, `size`, `capacity`; stable reference semantics across growth.
-- GENESIS R3 extends the experimental Linux ELF subset with typed integer functions, forward calls, mutual recursion, short-circuit boolean conditions, else-if, `for`/range, `break`, `continue`, repeated `show`, and direct binary output in `compiler/direct.tri`. Experimental PE32+ console backend also emits Windows executables; not self-hosting yet.
+- self extends the experimental Linux ELF subset with typed integer functions, forward calls, mutual recursion, short-circuit boolean conditions, else-if, `for`/range, `break`, `continue`, repeated `show`, and direct binary output in `compiler/direct.tri`. Experimental PE32+ console backend also emits Windows executables; not self-hosting yet.
 
 ### 0.27.0 foundation
 
-- GENESIS R3 experimental multiline ELF generation: checked runtime division/remainder, comparisons, `if`/`else`, `while`, and a file driver. `tripol genesis` removes the Python transport dependency but the host Go CLI still writes the output; no PE emission or self-hosting yet. [GENESIS](docs/genesis.md).
+- self experimental multiline ELF generation: checked runtime division/remainder, comparisons, `if`/`else`, `while`, and a file driver. `tripc self` removes the Python transport dependency but the host Go CLI still writes the output; no PE emission or self-hosting yet. [self](docs/genesis.md).
 - SYNTAX R2: checked indexed compound assignments `+=`, `-=`, `*=`, `/=`, `%=`; index evaluated once.
 - Three new standard modules: bounded `heap`, strict UTF-8 scalar helpers and single-record `csv` helpers. [Libraries](docs/libraries.md).
-- UPDATE R2 first stage: verified download progress, `--download-only` and receipt history; installation remains manual.
-- TIR R6 first stage: statement-level CFG inspection; existing checked optimizer remains the production backend. No full SSA/register allocation.
+- update first stage: verified download progress, `--download-only` and receipt history; installation remains manual.
+- TIR first stage: statement-level CFG inspection; existing checked optimizer remains the production backend. No full SSA/register allocation.
 - VS Code completion, hover, local definition lookup and explicit compiler commands; Windows software-rendered game demo and [Validation Center](docs/testing-v0.27.md).
 
-## OVERDRIVE (v0.26)
+##  (v0.26)
 
-- UPDATE R1: interactive update notices, 24-hour cache, `tripol update --check` and verified official release downloads with `tripol update`. No automatic installation. [Update guide](docs/update.md).
-- GENESIS R2: integer assignments and runtime x86-64 arithmetic with overflow checks, emitting Linux ELF. Still not self-hosting or a full compiler. [GENESIS guide](docs/genesis.md).
+- update: interactive update notices, 24-hour cache, `tripol update --check` and verified official release downloads with `tripol update`. No automatic installation. [Update guide](docs/update.md).
+- self: integer assignments and runtime x86-64 arithmetic with overflow checks, emitting Linux ELF. Still not self-hosting or a full compiler. [self guide](docs/genesis.md).
 - `tripol.bitset` and `tripol.profiler`: compact integer bitsets and monotonic timers.
 
-## EVOLUTION (v0.25)
+##  (v0.25)
 
-GENESIS R1 is the first experimental native executable generator written in TRIPOL: it parses a constant integer `show` expression and emits Linux x86-64 ELF bytes. It is not self-hosting yet. See [GENESIS](docs/genesis.md). New bounded reusable `stack` and `queue` modules, plus checked scalar TIR identity simplification. The Go compiler remains the production implementation. Performance gains and binary sizes must be remeasured before release.
+self is the first experimental native executable generator written in TRIPOL: it parses a constant integer `show` expression and emits Linux x86-64 ELF bytes. It is not self-hosting yet. See [self](docs/genesis.md). New bounded reusable `stack` and `queue` modules, plus checked scalar TIR identity simplification. The Go compiler remains the production implementation. Performance gains and binary sizes must be remeasured before release.
 
-## ASCENSION (v0.24)
+##  (v0.24)
 
 New: `arrays.copy_into(destination, source)` reuses equal-sized storage and returns false without modifying the destination on a size mismatch. Arena now supports `--timeout SECONDS`, `copy-reuse`, and p95 in JSON. The static bilingual website is maintained separately on the [`gh-pages` branch](https://github.com/Tripollas/Tripol/tree/gh-pages); see [website documentation](docs/website.md).
 
 ## Repository layout
 
 - `core/`: production Go compiler and white-box regression tests.
-- `compiler/`: GENESIS compiler and demos written in TRIPOL.
+- `compiler/`: self compiler and demos written in TRIPOL.
 - `stdlib/`: the 64 standard-library modules, embedded at build time.
 - `native/`: assembly source and code generator.
 - `tests/`: CLI integration tests and archived test evidence.
@@ -293,16 +293,16 @@ show json.get_raw("{\"score\":42}", "score")
 - Checked integer arithmetic and array bounds; structured diagnostics, optional language-frame traces and recoverable exceptions for selected traps.
 - Explicit temporary memory regions (`scratch`) with conservative escape restrictions. Ordinary allocations use a 256 MiB virtual reservation with demand-enabled pages; general reclamation remains pending.
 - Direct native compilation, unused-code elimination, constant folding, direct self-tail recursion and SSE2 text scanning.
-- Offline embedded standard library and a local package manager, Vault.
+- Offline embedded standard library and a local package manager, pkg.
 
-### QUANTUM 2D (experimental)
+### gfx 2D (experimental)
 
 ```tripol
 import tripol.game
 import tripol.canvas
 
 pixels = canvas.create(320, 180)
-game.window("QUANTUM", 960, 540)
+game.window("graphics", 960, 540)
 while game.running() {
     if game.key(27) { break }
     canvas.clear(pixels, 1052688)
@@ -338,32 +338,32 @@ This is a modal form with a text field and submit/cancel buttons, not a general 
 
 Use `import tripol.math`, then `math.square(7)`. Run `tripol libs` or `tripol docs json` to inspect exact available functions offline. See [library guide](docs/libraries.md) for supported operations and restrictions. Discord Gateway and REST support Windows and Linux through the experimental shared launcher; see [Discord setup](docs/discord.md). General HTTPS support is platform-dependent.
 
-### Vault — local packages
+### pkg — local packages
 
 ```cmd
-tripol add mylib mylib.tri --version 1.0.0
-tripol packages
-tripol verify
+tripc pkg add mylib mylib.tri --version 1.0.0
+tripc pkg list
+tripc pkg verify
 ```
 
-Import `vault.mylib`. The lockfile pins the source hash and version. Vault does not yet have a public online registry. Only install trusted code.
+Import `vault.mylib`. The lockfile pins the source hash and version. pkg does not yet have a public online registry. Only install trusted code.
 
 ## Performance
 
-OMEGA 0.20 specializes checked zero-based dynamic integer array reductions using four sequential checked additions per iteration and a bounded pointer traversal. The same Arena array workload improved from 1.452 to 0.273 ms internally (5.32x, Linux x64, 21 alternating samples). Other workloads were essentially unchanged; see [raw measurements](benchmarks/omega-linux.json). `simd.equal` implements SSE2 exact equality, not AVX2 or general auto-vectorization.
+ 0.20 specializes checked zero-based dynamic integer array reductions using four sequential checked additions per iteration and a bounded pointer traversal. The same Arena array workload improved from 1.452 to 0.273 ms internally (5.32x, Linux x64, 21 alternating samples). Other workloads were essentially unchanged; see [raw measurements](benchmarks/omega-linux.json). `simd.equal` implements SSE2 exact equality, not AVX2 or general auto-vectorization.
 
 
-APEX 0.19 adds a private register ABI for structurally verified binary integer recurrences, loop-invariant power-of-two arithmetic hoisting, nonnegative-index specialization, direct modulo-zero branches and paired quotient/remainder lowering with separate checked accumulator updates. In 21 interleaved Linux Turbo samples the division, registers and recursive workloads fell from 17.025 to 10.178 ms, 11.733 to 7.948 ms and 4.862 to 3.798 ms respectively. The array workload was essentially unchanged. [Raw samples](benchmarks/apex-linux.json). Arena adds a checked array-sum workload and `--json FILE` for raw samples. Full SSA, general register allocation, AVX2 and memory reclamation are still pending.
+ 0.19 adds a private register ABI for structurally verified binary integer recurrences, loop-invariant power-of-two arithmetic hoisting, nonnegative-index specialization, direct modulo-zero branches and paired quotient/remainder lowering with separate checked accumulator updates. In 21 interleaved Linux Turbo samples the division, registers and recursive workloads fell from 17.025 to 10.178 ms, 11.733 to 7.948 ms and 4.862 to 3.798 ms respectively. The array workload was essentially unchanged. [Raw samples](benchmarks/apex-linux.json). Arena adds a checked array-sum workload and `--json FILE` for raw samples. Full SSA, general register allocation, AVX2 and memory reclamation are still pending.
 
-TITAN 0.18 extends RegisterFlow to four outer integer accumulators and call-free conditional branches with break/continue. It saves/restores added registers and falls back when branches declare locals, calls, nested loops, guards or tracing require the generic backend. Signed power-of-two division/remainder now uses a shorter CQO-based lowering; overflow checks are retained. In Linux Turbo tests, internal division time was 17.435 → 15.096 ms, and four-accumulator time 22.882 → 12.435 ms. Compilation showed no consistent improvement. [Raw samples](benchmarks/titan-linux.json).
+ 0.18 extends reg to four outer integer accumulators and call-free conditional branches with break/continue. It saves/restores added registers and falls back when branches declare locals, calls, nested loops, guards or tracing require the generic backend. Signed power-of-two division/remainder now uses a shorter CQO-based lowering; overflow checks are retained. In Linux Turbo tests, internal division time was 17.435 → 15.096 ms, and four-accumulator time 22.882 → 12.435 ms. Compilation showed no consistent improvement. [Raw samples](benchmarks/titan-linux.json).
 
-**TRIPOL vs Rust:** install Rust with [rustup](https://rustup.rs/), make sure `rustc --version` works (and the native linker is available), and run `tripol arena --runs 10`. It compiles four equivalent i64 programs, uses runtime inputs, enables Rust overflow checks, validates each output, interleaves runs, and reports full compile, internal compute, process and executable size. `--case division|registers|fibonacci|arrays` selects a workload; `--tripol-only` works without Rust. Rust was not installed in the release test environment, so no cross-language results are claimed. See [Arena guide](docs/arena.md).
+**TRIPOL vs Rust:** install Rust with [rustup](https://rustup.rs/), make sure `rustc --version` works (and the native linker is available), and run `tripc bench --compare --runs 10`. It compiles four equivalent i64 programs, uses runtime inputs, enables Rust overflow checks, validates each output, interleaves runs, and reports full compile, internal compute, process and executable size. `--case division|registers|fibonacci|arrays` selects a workload; `--tripol-only` works without Rust. Rust was not installed in the release test environment, so no cross-language results are claimed. See [Arena guide](docs/arena.md).
 
-HYPER 0.17 introduces register-backed straight-line integer loops and a private register calling convention for eligible pure scalar leaf functions. `balanced` enables register loops and register leaf calls; `turbo` also inlines up to four scalar arguments using expression registers. `nano` remains the default compact profile. `tripol bench-build` batches small builds and supports profile selection; `tripol bench --internal` reads one explicit `TRIPOL_NS: N` marker produced with `time.now_ns()` / `time.elapsed_ns()`. [HYPER benchmark data](benchmarks/hyper-linux.json) and [reproduction script](benchmarks/hyper.py) compare identical outputs; improvements are specific to the workloads.
+ 0.17 introduces register-backed straight-line integer loops and a private register calling convention for eligible pure scalar leaf functions. `balanced` enables register loops and register leaf calls; `turbo` also inlines up to four scalar arguments using expression registers. `nano` remains the default compact profile. `tripol bench-build` batches small builds and supports profile selection; `tripol bench --internal` reads one explicit `TRIPOL_NS: N` marker produced with `time.now_ns()` / `time.elapsed_ns()`. [ benchmark data](benchmarks/hyper-linux.json) and [reproduction script](benchmarks/hyper.py) compare identical outputs; improvements are specific to the workloads.
 
 CORE 0.16 replaces the regex lexer with a single-pass byte scanner, indexes native relocations, caches scalar TIR per function and avoids linking a discarded validation executable. It preserves full source validation before optimization. Checked direct memory arithmetic, signed constant power-of-two division/remainder, and immutable range-counter lowering improve generated code. In the Linux comparison with 0.15, a 5,000-call program compiled in 17.737 ms versus 46.225 ms, and the game example in 1.139 ms versus 2.959 ms (Windows x64 output, nano, source loading included; compiler startup and executable writes excluded). Signed division/remainder runtime improved from 49.481 to 23.159 ms; recursive Fibonacci remained effectively unchanged. [Reproduction script](benchmarks/core.py) · [Raw measurements](benchmarks/core-linux.json). These results are workload-specific.
 
-QUANTUM framebuffer fill benchmark (Linux, 1,000 fills of 57,600 RGB pixels): manual loop 104.712 ms; native `canvas.clear` 10.552 ms (9.92x in this workload). Both return the same sum. The new [Benchmark Arena](benchmarks/arena.py) compares naive Fibonacci(30) against available compilers/interpreters; C, C++ and Go were faster in this run, while TRIPOL emitted the smallest native binary. [Raw results](benchmarks/quantum-linux.json).
+graphics framebuffer fill benchmark (Linux, 1,000 fills of 57,600 RGB pixels): manual loop 104.712 ms; native `canvas.clear` 10.552 ms (9.92x in this workload). Both return the same sum. The new [Benchmark Arena](benchmarks/arena.py) compares naive Fibonacci(30) against available compilers/interpreters; C, C++ and Go were faster in this run, while TRIPOL emitted the smallest native binary. [Raw results](benchmarks/quantum-linux.json).
 
 
 | Workload (Linux) | v0.12 | v0.13 |
@@ -387,10 +387,10 @@ The length benchmark compares identical source and output on the same Linux envi
 
 ```text
 .tri → lexer → parser → static checks → TIR subset / native code generator → PE / ELF
-             modules / Vault ─────────────┘
+             modules / pkg ─────────────┘
 ```
 
-Go is the compiler's implementation language, not an intermediate language for user programs. The maintained assembly templates and generated Go tables encode the native helpers. TIR R4 with CORE caching lowers small pure int64 return expressions to a typed tree; eligible zero/one-parameter functions inline in nano, and up to four parameters in the experimental turbo profile using registers; balanced uses a private register ABI for eligible multi-argument leaves, with overflow checks. All other code uses the existing backend. `tripol ir FILE.tri` inspects this subset. General control-flow TIR and full self-hosting remain future work; `compiler/demo.tri` exercises an experimental ASCII lexer written in TRIPOL; `compiler/parser_demo.tri` exercises its checked integer expression parser.
+Go is the compiler's implementation language, not an intermediate language for user programs. The maintained assembly templates and generated Go tables encode the native helpers. TIR with CORE caching lowers small pure int64 return expressions to a typed tree; eligible zero/one-parameter functions inline in nano, and up to four parameters in the experimental turbo profile using registers; balanced uses a private register ABI for eligible multi-argument leaves, with overflow checks. All other code uses the existing backend. `tripol ir FILE.tri` inspects this subset. General control-flow TIR and full self-hosting remain future work; `compiler/demo.tri` exercises an experimental ASCII lexer written in TRIPOL; `compiler/parser_demo.tri` exercises its checked integer expression parser.
 
 ## Documentation
 
@@ -413,9 +413,9 @@ Go is the compiler's implementation language, not an intermediate language for u
 
 TRIPOL is free and open-source under the [Apache License 2.0](LICENSE). Contributions are welcome subject to repository access. The project intends to keep the language, compiler and official libraries free.
 
-ECLIPSE 0.21 adds native checked independent array copy and bounded linear search. Linux interleaved 21-sample medians: copy 4.299 → 2.865 ms; search 1.021 → 0.581 ms, one million int64 values. Arena adds `copy` and `search`. These are workload-specific improvements; Rust was not installed on the release host.
+ 0.21 adds native checked independent array copy and bounded linear search. Linux interleaved 21-sample medians: copy 4.299 → 2.865 ms; search 1.021 → 0.581 ms, one million int64 values. Arena adds `copy` and `search`. These are workload-specific improvements; Rust was not installed on the release host.
 
-NEXUS 0.22 adds CPU/OS-gated AVX2 first-match search with a scalar fallback. Linux 21-sample medians: 0.575 → 0.156 ms (one million int64 values, no match). See [raw samples](benchmarks/nexus-linux.json). No general compiler speedup claimed.
+ 0.22 adds CPU/OS-gated AVX2 first-match search with a scalar fallback. Linux 21-sample medians: 0.575 → 0.156 ms (one million int64 values, no match). See [raw samples](benchmarks/nexus-linux.json). No general compiler speedup claimed.
 
 ## Open ecosystem
 
@@ -428,9 +428,9 @@ The complete buildable compiler, standard library, examples and tests in this re
 
 ## Source: docs/language.md
 
-# Language reference — QUANTUM X 0.27.1
+# Language reference — compiler 0.27.1
 
-## DISCORD REVOLUTION 0.28 development
+## Discord 0.28 development
 
 A named function can be stored as a typed callback. `&format_name` takes a reference to the function. Declare the corresponding parameter or field as `func(string)->string` and call a local callback as a regular function.
 
@@ -450,7 +450,7 @@ Callback signatures must match the argument and result types. Pass all arguments
 
 Use `list([&callback_a, &callback_b])` to create a list with a single callback signature. Annotate fields and parameters with `list[func(string)->string]` when they store or receive such a list. A scratch block can call `get`, `size` and `capacity` on a surrounding list. These operations expose immutable values and measurements. Mutations of surrounding lists remain outside scratch blocks.
 
-## QUANTUM X 0.27.1 reference
+## compiler 0.27.1 reference
 
 Source files are `.tri`. Imports must precede declarations and statements; use `import tripol.math`, `import vault.name`, or a quoted project-local `.tri` path. `//` and `#` start comments; newline or semicolon separates statements. Blocks use braces. Strings use JSON-style quoting and escape sequences (no embedded NUL). Identifiers are ASCII; text is byte-oriented. `let` declares mutable bindings, `const` immutable bindings; bare assignment creates or updates a mutable local. No shadowing. Types: signed checked int64 (`int`), `bool`, IEEE binary64 (`float`), immutable `string`, runtime-length `ints`, named `struct`. Integer and float operations require matching types. `float(n)` converts integers; `show` prints floats with six decimals. Struct fields support scalar, string and `ints` types, not nested records. Struct and dynamic array assignments alias references, and const is not deep immutability.
 
@@ -504,15 +504,15 @@ show buffer.values(b)
 
 CORE preserves the 0.15 syntax and signed integer division semantics (truncation toward zero, remainder sign follows dividend). Positive literal powers of two can compile to shifts and bias correction. Arithmetic overflow checks remain active for potentially overflowing operations. No new public syntax or memory ownership model in this release.
 
-HYPER adds no new syntax. `balanced` and `turbo` preserve checked integer semantics, argument evaluation order and all source validation. Register lowering is limited to pure scalar leaves and call-free straight-line integer range loops; guards and tracing disable loop register promotion.
+ adds no new syntax. `balanced` and `turbo` preserve checked integer semantics, argument evaluation order and all source validation. Register lowering is limited to pure scalar leaves and call-free straight-line integer range loops; guards and tracing disable loop register promotion.
 
-TITAN adds no new syntax. Eligible call-free integer range loops may have up to four promoted outer accumulators and conditional branches with break/continue. All checked arithmetic and validation remain.
+ adds no new syntax. Eligible call-free integer range loops may have up to four promoted outer accumulators and conditional branches with break/continue. All checked arithmetic and validation remain.
 
-APEX adds no syntax. The optimizer may reuse a total invariant expression and specialize restricted binary recurrences; integer arithmetic remains checked.
+ adds no syntax. The optimizer may reuse a total invariant expression and specialize restricted binary recurrences; integer arithmetic remains checked.
 
-OMEGA adds no grammar changes. ArrayCore specializes eligible dynamic integer array reduction loops without changing checked arithmetic or bounds semantics.
+ adds no grammar changes. array specializes eligible dynamic integer array reduction loops without changing checked arithmetic or bounds semantics.
 
-ECLIPSE adds the stateful Discord REST API (see [Discord guide](discord.md)) and native array copy/search; no new grammar.
+ adds the stateful Discord REST API (see [Discord guide](discord.md)) and native array copy/search; no new grammar.
 
 Direct self tail calls with full argument lists reuse the frame in all profiles unless tracing. Other recursion remains subject to the OS stack limit.
 
@@ -537,7 +537,7 @@ for i,value in numbers {show i,value}
 ```
 Default fields must be trailing scalar constants of the declared type. Constructors may omit those fields. Iteration supports fixed arrays, dynamic integer arrays and lists; the bound is captured once on entry and each access remains checked. List indexing and checked compound indexed assignment are now supported. A list index is evaluated once; assignment rechecks the current backing array after the RHS (which may mutate an alias). A shrinking list may cause a bounds trap during iteration rather than an invalid memory access.
 
-## SIMPLE R1
+## syntax
 
 `numbers=list([10,20,30])` initializes a growable integer list. Unlike `numbers=[10,20,30]` (fixed stack array), it can grow with `numbers.add(40)`. The initializer is evaluated left to right once, with up to 400 integer expressions. `list([])` creates an empty list. Existing list(capacity) and fixed arrays retain their behavior. Lists now also infer homogeneous string, bool and float elements from a nonempty initializer. Use `string_list()`, `bool_list()` or `float_list()` for an empty typed list. Mixed lists are rejected. Methods, iteration, display and checked indexing work for these scalar lists. Numeric `sum` and compound indexed assignment remain integer-only.
 
@@ -568,10 +568,10 @@ A function with a single return expression and no explicit return annotation can
 
 Integer, boolean and string lists support `contains(value)`, `remove(value)` (first match, returns bool) and `sort()` (in-place, stable, returns size; maximum 4096 items). Strings sort lexicographically by UTF-8 bytes, not locale collation. Float lists retain indexed access, add/remove_at and iteration; value-search and sorting are not included for floats in R1.
 
-Compatibility note: a single-return function with no explicit `->int` can now infer a non-integer return type. Write `->int` if an integer return contract is required, including for exported Vault functions. Explicit mismatches remain compile errors even in unused functions.
+Compatibility note: a single-return function with no explicit `->int` can now infer a non-integer return type. Write `->int` if an integer return contract is required, including for exported pkg functions. Explicit mismatches remain compile errors even in unused functions.
 
 
-## SIMPLE R2
+## syntax
 
 TRIPOL infers a single signature for each function across a project. Calls and typed callback parameters supply context. For example, `apply(twice)` gives `twice` the signature required by `apply`. A function name is a function reference when a local variable does not shadow it. `&twice` remains valid.
 
@@ -642,7 +642,7 @@ Usa WASD o las flechas y Esc para salir. El motor dibuja en un arreglo RGB y pre
 
 ## Source: docs/academy.md
 
-# TRIPOL Academy — SIMPLE R1
+# TRIPOL Academy — syntax
 
 Offline beginner course. No account, payment or network required. The compiler includes nine lessons; their exact source examples run in the native regression suite. Start with `tripol learn es list` or `tripol learn en list`, then `tripol learn es 1`. Each lesson displays source, expected output and an exercise. Copy it into `main.tri` and run `tripol run`. The older `tripol learn es` and `tripol learn en` overview commands still work. The lessons do not save progress or automatically grade answers yet.
 
@@ -835,7 +835,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 
 `ui.form(title,label,button)` displays a fixed modal form with one edit field, submit and cancel. Empty return on cancellation/empty input; text uses Windows ANSI encoding (ASCII labels required), up to 4096 bytes, may truncate longer input. The existing `ui.message` and `ui.confirm` are also Windows-only. No custom layout/events or arbitrary windows. The project owner demonstrated the form on Windows; the new message-box variants are PE-verified and still need Windows execution testing.
 
-`https.get(host,path)` uses Windows WinHTTP with OS certificate verification, DNS, port 443, 5-second per-operation timeouts, no redirects, only successful 2xx responses, ASCII host/path, body <=65535 bytes without NUL. Not an HTTP general-purpose client: no custom headers, auth, POST, async, total deadline or Linux support; certificate/network errors are fatal. The new path is PE-verified, not executed on Windows in the development environment. `discord.gateway()` requests the public discovery endpoint. OMEGA adds Discord-specific authenticated REST requests and a test bot, not general authenticated HTTPS or Gateway support. See [Discord guide](discord.md).
+`https.get(host,path)` uses Windows WinHTTP with OS certificate verification, DNS, port 443, 5-second per-operation timeouts, no redirects, only successful 2xx responses, ASCII host/path, body <=65535 bytes without NUL. Not an HTTP general-purpose client: no custom headers, auth, POST, async, total deadline or Linux support; certificate/network errors are fatal. The new path is PE-verified, not executed on Windows in the development environment. `discord.gateway()` requests the public discovery endpoint.  adds Discord-specific authenticated REST requests and a test bot, not general authenticated HTTPS or Gateway support. See [Discord guide](discord.md).
 
 `network.exchange` is a blocking IPv4 TCP text exchange (half-close, read until EOF, <=65535 bytes); no DNS/UDP/IPv6/TLS here. `http.get_raw` is plaintext, no chunk decoding or redirects; use trusted test services, never send secrets. File operations can overwrite arbitrary accessible paths, are not atomic and do not create directories. Windows file paths are ANSI. No sandbox. For full signatures and examples consult the source directly.
 
@@ -886,19 +886,19 @@ Sprite source and destination must not alias; copy first if needed. The map is n
 
 `time.now_ns()` and `time.elapsed_ns(start)` expose a monotonic timer in nanoseconds, with platform-dependent precision. The origin is unspecified; only differences should be used.
 
-ECLIPSE adds the stateful Discord REST API (see [Discord guide](discord.md)) and native array copy/search; no new grammar.
+ adds the stateful Discord REST API (see [Discord guide](discord.md)) and native array copy/search; no new grammar.
 
-NEXUS: `search.linear` / `arrays.contains` use AVX2 for large arrays when supported by CPU and OS, scalar otherwise. `discord.run` uses experimental Gateway; `run_rest` preserves old behavior.
+: `search.linear` / `arrays.contains` use AVX2 for large arrays when supported by CPU and OS, scalar otherwise. `discord.run` uses experimental Gateway; `run_rest` preserves old behavior.
 
-## stack / queue (EVOLUTION)
+## stack / queue ()
 
 Both modules expose `create(limit=32)`, `capacity`, `size`, `push`, `peek`, `pop`, `clear`. They use bounded integer backing arrays. `push` returns false when full; `peek`/`pop` assert on empty. `clear` resets logical size without freeing arena storage. Do not mutate the internal headers. See `examples/projects/collections.tri`.
 
-## bitset / profiler (OVERDRIVE)
+## bitset / profiler ()
 
 `bitset.create(count)` allocates a compact bounded bitset (63 bits per word, at most 1,048,576 bits). `capacity`, `contains`, `add`, `remove`, `count` expose checked operations. `add` and `remove` report whether membership changed. `profiler.start()` and `profiler.elapsed(started)` measure elapsed monotonic nanoseconds, not CPU sampling.
 
-## QUANTUM X modules
+## compiler modules
 
 - `heap`: bounded signed integer min-heap, create/capacity/size/push/peek/pop. No allocation after creation during valid operations. Full push returns false; empty peek/pop assert.
 - `utf8`: continuation, width_at, valid, count, scalar_at. Byte offsets, strict scalar validation (overlong encodings, surrogates and out-of-range code points rejected). NUL is not representable in current strings. No normalization or grapheme segmentation.
@@ -914,7 +914,7 @@ See `examples/projects/quantum_x_libraries.tri` and `memory_stress.tri`.
 
 - `atomic`: `load(data,index)`, `exchange(data,index,value)` returns old value, `compare_exchange(data,index,expected,value)` returns bool, `add(data,index,delta)` returns new value. Aligned x86-64 loads and locked RMW instructions; checked index/arithmetic. No general thread API or claim of thread-safe runtime allocation yet.
 
-## QUANTUM X standard-library expansion
+## compiler standard-library expansion
 
 - `crypto`: `sha256_bytes(data)` (32 digest bytes), `sha256(data)` and `sha256_text(text)` (lowercase hex). Standard SHA-256, bounded input 65536 bytes, tested against Go's standard implementation. No encryption, KDF or independent security audit.
 - `audio`: `wav_mono(samples,rate=22050)`, `square_wave(hz,milliseconds,rate=22050,amplitude=5000)`, `save_wav(path,samples,rate=22050)`, `playback_supported()`, `play_file(path)`. Signed 16-bit mono PCM, 8–48 kHz, at most 32746 samples. Windows synchronous WAV playback via WinMM; other targets return false for playback. Device availability is not guaranteed. No mixer or streaming audio.
@@ -922,14 +922,14 @@ See `examples/projects/quantum_x_libraries.tri` and `memory_stress.tri`.
 - `process`: `id()`, `platform()`, `exit(code=0)`. Current process ID and explicit termination, checked exit code 0–255. No child spawning.
 - `thread`: `supported()`, `sum(data)`, `sleep(milliseconds)`. Windows starts and joins an OS thread for an ordered checked integer reduction; caller waits, callback cannot allocate or mutate the input. Linux reports unsupported for the worker. No general thread callbacks or claims of parallel speedup.
 
-QUANTUM R3 additionally extends game/events/canvas/sprite/particles/audio with OpenGL triangles, XInput, focused mouse coordinates, software tile maps and transformations, reusable particle bursts and drawing, and optional system tones. See [graphics](graphics-r3.md) for contracts and platform limits.
+gfx additionally extends game/events/canvas/sprite/particles/audio with OpenGL triangles, XInput, focused mouse coordinates, software tile maps and transformations, reusable particle bursts and drawing, and optional system tones. See [graphics](graphics-r3.md) for contracts and platform limits.
 
 
 ---
 
 ## Source: docs/errors.md
 
-# GUARD R2
+# diag
 
 `tripol check main.tri --lang=es` shows file, line and column where available, error code and hint. `--diagnostics=json` emits a structured diagnostic on stderr, including `suggestion` when an unknown variable/function has one close unambiguous spelling. Suggestions never rewrite files. Type diagnostics may only report statement lines. Reports first compilation failure, not all errors.
 
@@ -973,71 +973,71 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o T
 
 The installer is unsigned, installs under `%LOCALAPPDATA%\Programs\TRIPOL`, uses PowerShell to update user PATH, and supports `--quiet` and `--uninstall`. Close and reopen CMD. Linux x86-64 ELF uses direct syscalls; Windows PE32+ uses OS DLLs for selected functionality. There is no external language runtime in generated executables.
 
-`core/main.go` owns parser, checking and x86 emitter; feature files implement language/runtime helpers; `native/liberty.S` is maintained assembly; `core/liberty_code.go` contains checked-in generated byte templates. Maintainers can regenerate with `python native/generate.py` (requires GNU as/objdump/objcopy); not needed for regular compiler builds. `stdlib` is embedded; `installer` produces Windows setup. `vscode` provides syntax highlighting, not a full debugger. `core/tir.go` implements a typed scalar expression subset used for experimental inlining and `tripol ir` inspection. The experimental turbo profile can inline up to four int64 arguments; general TIR is still pending. `compiler/` contains GENESIS and its lexer/parser demos, not the production compiler. The root `main.go` delegates to `core.Run()`. Go white-box tests stay under `core/`; CLI integration tests live in `tests/`.
+`core/main.go` owns parser, checking and x86 emitter; feature files implement language/runtime helpers; `native/liberty.S` is maintained assembly; `core/liberty_code.go` contains checked-in generated byte templates. Maintainers can regenerate with `python native/generate.py` (requires GNU as/objdump/objcopy); not needed for regular compiler builds. `stdlib` is embedded; `installer` produces Windows setup. `vscode` provides syntax highlighting, not a full debugger. `core/tir.go` implements a typed scalar expression subset used for experimental inlining and `tripol ir` inspection. The experimental turbo profile can inline up to four int64 arguments; general TIR is still pending. `compiler/` contains self and its lexer/parser demos, not the production compiler. The root `main.go` delegates to `core.Run()`. Go white-box tests stay under `core/`; CLI integration tests live in `tests/`.
 
-CLI: `tripol build FILE.tri --target windows|linux -o OUTPUT --profile nano|balanced|turbo|debug`, `tripol check`, `tripol run`, `tripol bench FILE.tri --runs N`, `tripol bench-build FILE.tri --runs N`. Default source main.tri, default nano; debug disables optional optimizations, not a native debugger; explicit self tail calls reuse their frame unless tracing. Turbo enables additional scalar inlining, not guaranteed speed improvement. `tripol fix FILE.tri` previews a unique spelling replacement without editing. Bench measures process startup and execution, one warm-up excluded, stdout discarded, stdin closed; use noninteractive programs. Bench-build measures source load and compilation excluding startup/write, checks deterministic output. No built-in timeout.
+CLI: `tripol build FILE.tri --target windows|linux -o OUTPUT --profile compact|balanced|fast|debug`, `tripol check`, `tripol run`, `tripol bench FILE.tri --runs N`, `tripol bench-build FILE.tri --runs N`. Default source main.tri, default nano; debug disables optional optimizations, not a native debugger; explicit self tail calls reuse their frame unless tracing. Turbo enables additional scalar inlining, not guaranteed speed improvement. `tripol fix FILE.tri` previews a unique spelling replacement without editing. Bench measures process startup and execution, one warm-up excluded, stdout discarded, stdin closed; use noninteractive programs. Bench-build measures source load and compilation excluding startup/write, checks deterministic output. No built-in timeout.
 
-Vault: `tripol add NAME FILE.tri --version X.Y.Z`, `tripol packages`, `tripol verify`, `tripol remove NAME`. Lockfile pins version and SHA-256, cache `.tripol/packages/`; copy both for offline builds. No remote registry, scripts or semver solver; trust package code. See `core/vault.go` and tests for exact constraints.
+pkg: `tripc pkg add NAME FILE.tri --version X.Y.Z`, `tripc pkg list`, `tripc pkg verify`, `tripc pkg remove NAME`. Lockfile pins version and SHA-256, cache `.tripol/packages/`; copy both for offline builds. No remote registry, scripts or semver solver; trust package code. See `core/vault.go` and tests for exact constraints.
 
 CORE: `core/core.go` implements the byte scanner and selected checked native instruction lowering. The validation pass still checks every source body before reachability optimization; only the final pass links runtime helpers and serializes the executable. `core/tir.go` caches each scalar lowering for the duration of the optimized build. The optimized range induction increment cannot overflow because the immutable index is strictly below its signed bound.
 
-## HYPER profiles and measurement
+##  profiles and measurement
 
 `nano` retains the existing compact backend. `balanced` promotes selected call-free integer loops and uses a register ABI for small scalar leaves. `turbo` also performs register-based multi-argument scalar inlining. General control-flow allocation remains pending. All profiles retain source validation and checked arithmetic.
 
-`tripol bench-build FILE.tri --runs 20 --profile turbo` reports per-build averages within calibrated batches, includes deterministic output checking, and excludes CLI startup and disk writes. `tripol bench examples/bench_hyper_internal.tri --profile turbo --runs 20 --internal` reports both user-instrumented region time and process time. The benchmark program must emit exactly one `TRIPOL_NS: N` line with a nonnegative integer. Use noninteractive programs with small output. `time.now_ns()` uses CLOCK_MONOTONIC on Linux and QPC on Windows; units are nanoseconds, not a guarantee of one-nanosecond clock resolution.
+`tripol bench-build FILE.tri --runs 20 --profile fast` reports per-build averages within calibrated batches, includes deterministic output checking, and excludes CLI startup and disk writes. `tripol bench examples/bench_hyper_internal.tri --profile fast --runs 20 --internal` reports both user-instrumented region time and process time. The benchmark program must emit exactly one `TRIPOL_NS: N` line with a nonnegative integer. Use noninteractive programs with small output. `time.now_ns()` uses CLOCK_MONOTONIC on Linux and QPC on Windows; units are nanoseconds, not a guarantee of one-nanosecond clock resolution.
 
-TITAN extends register loops with multiple outer bindings and restricted conditionals. `tripol arena --runs 10` uses locally installed Rust, not an embedded or downloaded compiler; see [arena.md](arena.md).
+ extends register loops with multiple outer bindings and restricted conditionals. `tripc bench --compare --runs 10` uses locally installed Rust, not an embedded or downloaded compiler; see [arena.md](arena.md).
 
-APEX adds a restricted recursive register ABI and proof-driven loop optimizations; `tripol arena --json arena.json` exports raw samples.
+ adds a restricted recursive register ABI and proof-driven loop optimizations; `tripc bench --compare --json arena.json` exports raw samples.
 
-OMEGA adds `tripol new MiBot --template discord`, native Windows REST polling and `tripol.simd`. See [Discord guide](discord.md) for security and limitations.
+ adds `tripol new MiBot --template discord`, native Windows REST polling and `tripol.simd`. See [Discord guide](discord.md) for security and limitations.
 
-ECLIPSE adds the stateful Discord REST API (see [Discord guide](discord.md)) and native array copy/search; no new grammar.
+ adds the stateful Discord REST API (see [Discord guide](discord.md)) and native array copy/search; no new grammar.
 
 Direct self tail calls with full argument lists reuse the frame in all profiles unless tracing. Other recursion remains subject to the OS stack limit.
 
-NEXUS adds experimental native WinHTTP WebSocket Gateway and AVX2 search. Gateway requires Windows; offline tests and PE imports validated on Linux. See [Discord guide](discord.md).
+ adds experimental native WinHTTP WebSocket Gateway and AVX2 search. Gateway requires Windows; offline tests and PE imports validated on Linux. See [Discord guide](discord.md).
 
-ORIGIN adds optional Discord channel filtering, validated binary byte-array codecs and two-vector AVX2 search. See the CI workflow for proposed Windows and Linux checks.
+ adds optional Discord channel filtering, validated binary byte-array codecs and two-vector AVX2 search. See the CI workflow for proposed Windows and Linux checks.
 
-GENESIS R2: [experimental compiler written in TRIPOL](genesis.md). The Go compiler remains required to bootstrap it. It emits Linux ELF from constant expressions or bounded integer assignments and runtime arithmetic.
+self: [experimental compiler written in TRIPOL](genesis.md). The Go compiler remains required to bootstrap it. It emits Linux ELF from constant expressions or bounded integer assignments and runtime arithmetic.
 
-See [UPDATE R1](update.md) for explicit update checks and downloads.
+See [update](update.md) for explicit update checks and downloads.
 
-TIR R6 adds experimental statement-level CFG inspection to `tripol ir`; protected control flow is skipped. The production optimizer remains the existing scalar/register backend. See [GENESIS R3](genesis.md), [UPDATE R2](update.md), and [Windows validation](testing-v0.27.md).
+TIR adds experimental statement-level CFG inspection to `tripol ir`; protected control flow is skipped. The production optimizer remains the existing scalar/register backend. See [self](genesis.md), [update](update.md), and [Windows validation](testing-v0.27.md).
 
-### MEMORY R2 and TIR R6
+### mem and TIR
 
 The compiler proves a narrow subset of straight-line loop bodies cannot retain references beyond the iteration: local integer arrays, scalar arithmetic, local indexing and selected pure builtins. It inserts a scratch region with exception cleanup in every profile. Unproven bodies retain the previous arena behavior. General ownership/GC, string reclamation and arbitrary escape analysis remain pending. `examples/projects/auto_memory.tri` checks reuse. Constant pure conditions can eliminate unreachable branches only after complete source validation. `tripol ir` shows CFG and typed single-block SSA def/use inspection for eligible int64 functions; checked operations are retained even if unused. CFG phi nodes and a general SSA code generator remain pending.
 
-## INTELLISENSE R1 editor commands
+## editor editor commands
 
 `tripol fmt main.tri` prints formatted source without modifying the file. `tripol fmt --stdin` reads source from standard input. Formatting adjusts indentation and verifies unchanged tokens, comments are preserved, and CRLF is retained. VS Code Format Document invokes this command in a trusted workspace.
 
-`tripol lsp` starts a standalone JSON-RPC Language Server Protocol server over standard input/output (no sockets). It accepts full-buffer synchronization and provides syntax/type diagnostics for self-contained or standard-library programs, completion, library signature hover, same-document definitions, document symbols and formatting. Relative local imports can be resolved from currently open file buffers, with project-wide revalidation and cross-file definition/hover/completion. Missing open buffers and Vault imports produce an incomplete-validation warning. No filesystem access or subprocess execution by the LSP server. This is an initial LSP implementation, not full workspace indexing or incremental type analysis.
+`tripol lsp` starts a standalone JSON-RPC Language Server Protocol server over standard input/output (no sockets). It accepts full-buffer synchronization and provides syntax/type diagnostics for self-contained or standard-library programs, completion, library signature hover, same-document definitions, document symbols and formatting. Relative local imports can be resolved from currently open file buffers, with project-wide revalidation and cross-file definition/hover/completion. Missing open buffers and pkg imports produce an incomplete-validation warning. No filesystem access or subprocess execution by the LSP server. This is an initial LSP implementation, not full workspace indexing or incremental type analysis.
 
-TIR R6 now lowers eligible multi-statement, call-free checked int64 functions in balanced/turbo to straight-line SSA machine code. Linear scan allocates six volatile value registers and spills excess live values into frame slots; the backend preserves checked dead computations and source evaluation order. Division/remainder, calls and control-flow joins retain the existing backend. No general CFG SSA or phi insertion yet.
+TIR now lowers eligible multi-statement, call-free checked int64 functions in balanced/turbo to straight-line SSA machine code. Linear scan allocates six volatile value registers and spills excess live values into frame slots; the backend preserves checked dead computations and source evaluation order. Division/remainder, calls and control-flow joins retain the existing backend. No general CFG SSA or phi insertion yet.
 
-MEMORY R2 additionally proves local immutable strings and growable integer list operations non-escaping inside eligible straight-line loop bodies. Outer strings may be read but not reassigned; outer aggregate aliases, arbitrary functions, branches and control transfer remain outside this proof. `examples/projects/memory_temporaries.tri` exercises one million string iterations and 100,000 list iterations. TIR R6 now reuses dominated identical pure scalar SSA expressions and propagates checked constant expressions; an overflow/divide-by-zero expression is not folded away. No general GC or cross-block SSA yet.
+mem additionally proves local immutable strings and growable integer list operations non-escaping inside eligible straight-line loop bodies. Outer strings may be read but not reassigned; outer aggregate aliases, arbitrary functions, branches and control transfer remain outside this proof. `examples/projects/memory_temporaries.tri` exercises one million string iterations and 100,000 list iterations. TIR now reuses dominated identical pure scalar SSA expressions and propagates checked constant expressions; an overflow/divide-by-zero expression is not folded away. No general GC or cross-block SSA yet.
 
-TIR R6 extends the native scalar SSA backend to signed checked division and remainder. Functions containing either operation reserve RCX/RDX as scratch and use four value registers plus spills; other functions retain six. Positive power-of-two constant divisors use the existing signed truncation-toward-zero optimization. Zero divisors and MinInt64/-1 continue to trap, including unused checked results.
+TIR extends the native scalar SSA backend to signed checked division and remainder. Functions containing either operation reserve RCX/RDX as scratch and use four value registers plus spills; other functions retain six. Positive power-of-two constant divisors use the existing signed truncation-toward-zero optimization. Zero divisors and MinInt64/-1 continue to trap, including unused checked results.
 
-INTELLISENSE R1 open-buffer mode resolves transitive relative `.tri` imports confined to the entry file's directory, checks cycles and imported top-level statements, and revalidates open documents when a buffer opens, changes, or closes. Navigation reads only currently open documents. This is not disk-wide workspace indexing; closed files and Vault packages still require normal `tripol check`.
+editor open-buffer mode resolves transitive relative `.tri` imports confined to the entry file's directory, checks cycles and imported top-level statements, and revalidates open documents when a buffer opens, changes, or closes. Navigation reads only currently open documents. This is not disk-wide workspace indexing; closed files and pkg packages still require normal `tripol check`.
 
-MEMORY R2 now extends the region proof across if/else scopes: each branch is analyzed independently and new local names disappear at the join. Eligible conditional loop bodies reclaim all temporary allocations at iteration exit, including on recoverable traps. A possible outer reference assignment in either branch disables automatic reclamation for the whole loop. Arbitrary nested loops, calls and cross-region control transfer remain conservative fallbacks.
+mem now extends the region proof across if/else scopes: each branch is analyzed independently and new local names disappear at the join. Eligible conditional loop bodies reclaim all temporary allocations at iteration exit, including on recoverable traps. A possible outer reference assignment in either branch disables automatic reclamation for the whole loop. Arbitrary nested loops, calls and cross-region control transfer remain conservative fallbacks.
 
-### TIR R6 compilation efficiency
+### TIR compilation efficiency
 
 Optimized profiles validate every body with the original checked emitter, but reuse the validation machine-code, relocation and literal buffers between bodies rather than retaining a throwaway image. The standalone LSP uses the same bounded validation path. Reachability skips only branches proven constant by the same fold used by optimized emission; all branches are still type-checked. Debug keeps its original full-image behavior and skips unnecessary reachability traversal. SSA CSE uses typed value keys, avoiding string formatting, and linear scan recycles spill slots after their last use. Measure the validation path with `go test ./core -run '^$' -bench BenchmarkValidationBuffer -benchmem -count=5`. This benchmark compares the old accumulated validation image with the new reused buffers, not total compiler peak RSS. No numerical speedup is asserted before measurement.
 
-Use `tripol compile-report main.tri --profile turbo --json` for measured load/parse, validation, reachability, emission and linking nanoseconds; also reports selected functions, image size, SHA-256 and validation buffer capacity. It produces exactly the bytes the normal compiler would produce but does not write or execute the image. Timings exclude formatting and hashing, and buffer capacity is not process peak RAM. Debug omits the separate validation pass. The benchmark workflow publishes stage measurements and the old/new validation microbenchmark alongside existing benchmark artifacts.
+Use `tripol compile-report main.tri --profile fast --json` for measured load/parse, validation, reachability, emission and linking nanoseconds; also reports selected functions, image size, SHA-256 and validation buffer capacity. It produces exactly the bytes the normal compiler would produce but does not write or execute the image. Timings exclude formatting and hashing, and buffer capacity is not process peak RAM. Debug omits the separate validation pass. The benchmark workflow publishes stage measurements and the old/new validation microbenchmark alongside existing benchmark artifacts.
 
-## COMPILER REVOLUTION — CFG constants
+## compiler optimization — CFG constants
 
 Balanced and turbo run a post-validation forward scalar constant pass over structured control flow. At an if/else join, every branch that can continue must agree on the value. A proven condition selects its branch, and an edge that returns, breaks or continues contributes no value to the join. The pass tracks int/bool values already known at entry to the conditional, keeps the original AST for validation and debug, and treats scratch and try as barriers. Reports include optimization time, scalar substitutions, agreed joins and constant branches. General multi-block SSA and phi-node register allocation remain experimental goals.
 
-COMPILER REVOLUTION also emits checked x86-64 immediate arithmetic for signed 8/32-bit constants in scalar SSA. Constants used exclusively as encodable right-hand operands of addition, subtraction or multiplication no longer consume value registers or spill slots. Wide constants, return values and division operands keep the existing allocation. Every arithmetic instruction still branches on signed overflow.
+compiler optimization also emits checked x86-64 immediate arithmetic for signed 8/32-bit constants in scalar SSA. Constants used exclusively as encodable right-hand operands of addition, subtraction or multiplication no longer consume value registers or spill slots. Wide constants, return values and division operands keep the existing allocation. Every arithmetic instruction still branches on signed overflow.
 
 The CFG pass retains known scalar facts across a loop only when no statement in its body writes that variable. Range bounds may use entry constants because they are evaluated once; while conditions use invariant constants only. The body is analyzed with invariant entry facts and its outgoing facts are discarded at the backedge. Protected/opaque loop bodies disable this optimization. No trapping expression is hoisted or speculatively evaluated. `compile-report` includes an invariant-fact counter; this is not a count of dynamically saved instructions.
 
@@ -1047,7 +1047,7 @@ Structured CFG optimization uses independent function-body workers for units wit
 
 ### INCREMENTAL R1 (experimental)
 
-`tripol build main.tri --profile turbo --cache` enables parsed-module and native image caches. Local and embedded modules reuse independent parsed units by source bytes and compiler executable SHA-256. An edit invalidates the affected unit. Each build still resolves imports, checks Vault integrity and reads source bytes. Debug and traced builds bypass both caches. The image cache also keys the complete resolved AST, profile and target. When that key changes, semantic validation, optimization, emission and linking run for the complete project.
+`tripol build main.tri --profile fast --cache` enables parsed-module and native image caches. Local and embedded modules reuse independent parsed units by source bytes and compiler executable SHA-256. An edit invalidates the affected unit. Each build still resolves imports, checks pkg integrity and reads source bytes. Debug and traced builds bypass both caches. The image cache also keys the complete resolved AST, profile and target. When that key changes, semantic validation, optimization, emission and linking run for the complete project.
 
 Module entries are limited to 8 MiB apiece under `TRIPOL/modules-r1`. Image entries are limited to 64 MiB apiece under `TRIPOL/compiler-r1`. Both locations live under the OS user cache directory. Entries are checksummed and written through temporary files. Use a cache directory controlled by your user account. Remove either directory to reclaim space.
 
@@ -1065,27 +1065,27 @@ PGO R1 records physical function entries during a separate checked, unoptimized 
 
 ```sh
 tripol pgo-train examples/bench_compiler_revolution.tri -o profile.json
-tripol build examples/bench_compiler_revolution.tri --profile turbo --pgo profile.json -o optimized
+tripol build examples/bench_compiler_revolution.tri --profile fast --pgo profile.json -o optimized
 ```
 
-The CI matrix checks ordinary debug, turbo and PGO output equality and cache byte-equivalence on native Windows/Linux. These are proposed automated acceptance gates until the corresponding CI runs pass. COMPILER REVOLUTION R1 is scoped to the implemented conservative optimization subsets; general vectorization, full CFG SSA, function-level incremental builds and richer PGO remain research work.
+The CI matrix checks ordinary debug, turbo and PGO output equality and cache byte-equivalence on native Windows/Linux. These are proposed automated acceptance gates until the corresponding CI runs pass. compiler optimization R1 is scoped to the implemented conservative optimization subsets; general vectorization, full CFG SSA, function-level incremental builds and richer PGO remain research work.
 
 ---
 
 ## Source: docs/testing-v0.27.md
 
-# QUANTUM X — Windows validation
+# compiler — Windows validation
 
 Run only after the v0.27.1 release is published. Save v0.26 results first, on the same PC and with the same profile, workload and power settings:
 
 ```cmd
 tripol --version
-tripol arena --runs 20 --profile turbo --tripol-only --json arena-v026.json
+tripc bench --compare --runs 20 --profile fast --tripol-only --json arena-v026.json
 tripol update --check
 tripol update
 ```
 
-UPDATE R1 downloads and verifies the official installer. Close TRIPOL processes, run the verified unsigned installer from the printed path and reopen the terminal. Do not install if verification failed.
+update downloads and verifies the official installer. Close TRIPOL processes, run the verified unsigned installer from the printed path and reopen the terminal. Do not install if verification failed.
 
 ## Installed compiler
 
@@ -1113,11 +1113,11 @@ powershell -NoProfile -File .\tests\manual\test-v027.ps1
 
 It verifies the installed version, native compiler execution, all four profiles, compound array operations, recoverable arithmetic/bounds failures, new libraries and invalid source rejection. It writes `tripol-validation-v027.json` in the invocation directory. Add `-Benchmark` for the full Arena run, or `-CheckUpdates` for a live network check. It never installs updates. If script execution is restricted, review the source and use a process-scoped execution policy if permitted, or run the commands manually.
 
-## GENESIS R3
+## self
 
 ```cmd
 tripol build compiler/file.tri --target windows -o genesis-stage.exe
-tripol genesis genesis-stage.exe examples/projects/genesis_r3.tri -o genesis-demo
+tripc self genesis-stage.exe examples/projects/genesis_r3.tri -o genesis-demo
 ```
 
 Expected: an ELF64 Linux x86-64 executable. On a Linux x86-64 system run `chmod +x genesis-demo && ./genesis-demo`; expected output 30. The stage is written in TRIPOL; Go CLI transports hexadecimal bytes to disk (no Python). Linux executes the emitted ELF. A separate native PE stage now produces Windows executables directly. Full self-hosting remains pending.
@@ -1153,12 +1153,12 @@ Install the official v0.27.1 VSIX through VS Code's Extensions: Install from VSI
 
 ## Updates and offline
 
-Run `tripol update --check`, `tripol update --history`, and (when a newer release exists) `tripol update --download-only`. Disconnect the network and build a local program: compilation must remain independent of the network. Explicit online checks may fail cleanly. For supported per-user installations with a newer official compiler asset, UPDATE R2 offers `tripol update --install` and `tripol update --rollback` with confirmation. Older updaters and portable/system installations remain manual. Test rollback in an isolated installation, not on your only working compiler. Use local Go HTTP tests to exercise invalid metadata, tampered assets and interrupted downloads; do not publish fake releases.
+Run `tripol update --check`, `tripol update --history`, and (when a newer release exists) `tripol update --download-only`. Disconnect the network and build a local program: compilation must remain independent of the network. Explicit online checks may fail cleanly. For supported per-user installations with a newer official compiler asset, update offers `tripol update --install` and `tripol update --rollback` with confirmation. Older updaters and portable/system installations remain manual. Test rollback in an isolated installation, not on your only working compiler. Use local Go HTTP tests to exercise invalid metadata, tampered assets and interrupted downloads; do not publish fake releases.
 
 ## Repeat measurements and source tests
 
 ```cmd
-tripol arena --runs 20 --profile turbo --tripol-only --json arena-v027.json
+tripc bench --compare --runs 20 --profile fast --tripol-only --json arena-v027.json
 go test -count=1 -v ./core ./tests
 go vet . ./core ./stdlib ./tests
 go build -o tripol.exe .
@@ -1167,24 +1167,24 @@ tripol.exe --version
 
 Compare medians and p95 for the same case names in both JSON files. Record hardware, versions, profile, output equivalence and sample counts. No universal speed claims. Keep any failure logs; do not disable tests.
 
-For the 0.27.1 additions: `tripol run examples/projects/dynamic_list.tri`, `tripol run examples/projects/binary_io.tri` from a disposable working directory (writes quantum-bytes.bin), and `tripol build compiler/direct.tri -o genesis-stage.exe`. See [GENESIS](genesis.md) for the direct driver. Retain prior version reports for comparison.
+For the 0.27.1 additions: `tripol run examples/projects/dynamic_list.tri`, `tripol run examples/projects/binary_io.tri` from a disposable working directory (writes quantum-bytes.bin), and `tripol build compiler/direct.tri -o genesis-stage.exe`. See [self](genesis.md) for the direct driver. Retain prior version reports for comparison.
 
 ### Experimental OpenGL and XInput
 
-See [QUANTUM R3 graphics](graphics-r3.md). Compile the OpenGL demo, resize the window and press ESC. Record whether OpenGL succeeds, frames and elapsed time. The fallback is a reopened GDI window. Test physical gamepads separately; CI only checks imports, no-window behavior and validation.
+See [gfx graphics](graphics-r3.md). Compile the OpenGL demo, resize the window and press ESC. Record whether OpenGL succeeds, frames and elapsed time. The fallback is a reopened GDI window. Test physical gamepads separately; CI only checks imports, no-window behavior and validation.
 
 ---
 
 ## Source: docs/arena.md
 
-# APEX Benchmark Arena: TRIPOL vs Rust
+#  Benchmark Arena: TRIPOL vs Rust
 
 Install TRIPOL 0.19 and a native Rust toolchain from https://rustup.rs/. Windows MSVC Rust also needs the MSVC C++ linker and Windows SDK (Visual Studio Build Tools if absent). Reopen CMD and confirm `rustc --version` and `tripol --version`.
 
 ```cmd
-tripol arena --runs 10 --profile turbo
-tripol arena --case registers --runs 20 --profile balanced
-tripol arena --tripol-only --runs 10
+tripc bench --compare --runs 10 --profile fast
+tripc bench --compare --case registers --runs 20 --profile balanced
+tripc bench --compare --tripol-only --runs 10
 ```
 
 No Python, Cargo or Internet access is required by the arena itself. It writes paired source files into a temporary directory, invokes the installed compilers and runs the resulting executables. Rust command uses `-C opt-level=3 -C overflow-checks=yes -C debuginfo=0 -C strip=symbols`. Both use signed i64 checked arithmetic and the same input read before the timed region. Workloads and both source programs are embedded in `arena.go`, available for review. Three full CLI builds per contestant include startup, linking and writes. One program warm-up is excluded. Execution order alternates and each output must match the expected result. A build times out after 120 seconds and a run after 30 seconds. Temporary artifacts are removed on normal completion and diagnostic unwind.
@@ -1194,40 +1194,40 @@ No Python, Cargo or Internet access is required by the arena itself. It writes p
 - `fibonacci`: recursive Fibonacci(30), output 832040.
 - `arrays`: sum one million initialized i64 values, output 511370976; allocation and initialization occur before timer.
 
-The report prints median full build, internal calculation, end-to-end process time and on-disk binary bytes. Rust's standard library/runtime and OS linkage differ from TRIPOL's minimal runtime, so binary size does not measure the same feature footprint or RAM. Both compilers may optimize the algorithm, including loop transformations. Overflow checks are enabled in both, but other language/runtime checks may differ. Compare on the same PC with low background load. The results apply only to these workloads and do not prove general superiority. `--case all|division|registers|fibonacci|arrays`, `--profile nano|balanced|turbo|debug`, `--runs 1..30` are supported. Rust was not available in the release environment; TRIPOL-only was exercised, Rust integration requires local validation.
+The report prints median full build, internal calculation, end-to-end process time and on-disk binary bytes. Rust's standard library/runtime and OS linkage differ from TRIPOL's minimal runtime, so binary size does not measure the same feature footprint or RAM. Both compilers may optimize the algorithm, including loop transformations. Overflow checks are enabled in both, but other language/runtime checks may differ. Compare on the same PC with low background load. The results apply only to these workloads and do not prove general superiority. `--case all|division|registers|fibonacci|arrays`, `--profile compact|balanced|fast|debug`, `--runs 1..30` are supported. Rust was not available in the release environment; TRIPOL-only was exercised, Rust integration requires local validation.
 
-Use `tripol arena --runs 20 --profile turbo --json arena-apex.json` to save all raw build/internal/process samples and verified outputs. The named JSON file is created or overwritten. The original three workload sources have not changed.
+Use `tripc bench --compare --runs 20 --profile fast --json arena-apex.json` to save all raw build/internal/process samples and verified outputs. The named JSON file is created or overwritten. The original three workload sources have not changed.
 
-## ECLIPSE
+## 
 
 `--case copy` measures allocation and copy of one million int64 elements, with checksum after timing. `--case search` measures scanning one million integers for a missing value. `--case all` now includes six workloads. The original four workloads are unchanged. Rust uses checked i64 arithmetic; these tests are not a comprehensive language comparison.
 
-## ASCENSION
+## 
 `--timeout 300` configures per-process timeouts (default 120 seconds; 1–900 allowed). Only the Rust version probe retries once on a timeout; failed timed trials abort instead of silently dropping samples. `--case copy-reuse` compares preallocated equal-sized buffers on both languages. JSON includes nearest-rank internal p95. It is a separate workload, not a direct speedup of the allocating `copy` test.
 
-OVERDRIVE retains the existing Arena workloads. Interactive update checks are disabled for Arena and benchmarks to avoid measurement interference. No new cross-language performance results claimed.
+ retains the existing Arena workloads. Interactive update checks are disabled for Arena and benchmarks to avoid measurement interference. No new cross-language performance results claimed.
 
-QUANTUM X retains Arena's existing comparable workloads and JSON measurements. Capture v0.26 and v0.27 on the same host using `--runs 20 --profile turbo --tripol-only` with distinct `--json` paths. No new cross-language backends or measured improvements are claimed in this first implementation.
+compiler retains Arena's existing comparable workloads and JSON measurements. Capture v0.26 and v0.27 on the same host using `--runs 20 --profile fast --tripol-only` with distinct `--json` paths. No new cross-language backends or measured improvements are claimed in this first implementation.
 
-## ARENA R8 companion benchmarks
+## bench companion benchmarks
 
-On Linux, `python benchmarks/compare_versions.py --old /path/to/v026 --new /path/to/v027 --runs 7 --out comparison.json` compares the same existing Arena workloads. `python benchmarks/quantum_x.py --compiler /path/to/v027 --runs 7 --out languages.json` measures checked Fibonacci(30) against available C, C++, Rust, Go, Zig and Python tools, verifies every result, records build/runtime medians and p95, native executable sizes, and a separate GNU time RSS probe when available. Missing or incompatible tools are explicitly recorded, not assigned synthetic results. The dedicated QUANTUM X benchmarks workflow uploads both reports. Hosted runners vary, so do not extrapolate to other hardware or workloads.
+On Linux, `python benchmarks/compare_versions.py --old /path/to/v026 --new /path/to/v027 --runs 7 --out comparison.json` compares the same existing Arena workloads. `python benchmarks/quantum_x.py --compiler /path/to/v027 --runs 7 --out languages.json` measures checked Fibonacci(30) against available C, C++, Rust, Go, Zig and Python tools, verifies every result, records build/runtime medians and p95, native executable sizes, and a separate GNU time RSS probe when available. Missing or incompatible tools are explicitly recorded, not assigned synthetic results. The dedicated compiler benchmarks workflow uploads both reports. Hosted runners vary, so do not extrapolate to other hardware or workloads.
 
 ---
 
 ## Source: docs/graphics.md
 
-# QUANTUM 2D R2
+# gfx 2D
 
-`tripol.canvas` creates software RGB24 framebuffers using dynamic integer arrays (row-major, no alpha). Dimensions must be 1..2048 each, product <=4194304. For example, 320×180 is 57,600 pixels. Use `canvas.clear`, `canvas.rectangle` (clipped), `canvas.pixel`, and `canvas.get`. NOVA adds native checked horizontal span fills, `canvas.line`, `canvas.circle`, and `canvas.blend` (constant-opacity single pixel). Mutable operations accept dynamic arrays; do not mutate raw shape metadata or pass a const alias if immutability matters. `image.flip_x`, `flip_y`, `crop`, and `grayscale` produce copies. PPM export is limited to 256 pixels. These operations are available on Windows and Linux.
+`tripol.canvas` creates software RGB24 framebuffers using dynamic integer arrays (row-major, no alpha). Dimensions must be 1..2048 each, product <=4194304. For example, 320×180 is 57,600 pixels. Use `canvas.clear`, `canvas.rectangle` (clipped), `canvas.pixel`, and `canvas.get`.  adds native checked horizontal span fills, `canvas.line`, `canvas.circle`, and `canvas.blend` (constant-opacity single pixel). Mutable operations accept dynamic arrays; do not mutate raw shape metadata or pass a const alias if immutability matters. `image.flip_x`, `flip_y`, `crop`, and `grayscale` produce copies. PPM export is limited to 256 pixels. These operations are available on Windows and Linux.
 
-`tripol.game` is Windows x64 only, one window and one native staging buffer. `game.window(title,w,h)` opens/replaces a window (ASCII title, window size 64..2048 each). `game.running()` pumps Win32 messages and tests window lifetime; `game.key(vk)` reads a virtual-key value only when the window is foreground; `game.present(pixels,w,h)` validates RGB and shape then scales the framebuffer into the client area with GDI StretchDIBits. `game.close()` destroys the window and releases its staging buffer. `game.wait(ms)` uses the existing native sleep routine; no vsync. `events` exposes arrow, space, escape codes. Escape in the demo exits. Closing via X also exits the message loop. Call running and present regularly; no retained drawing on WM_PAINT, no dedicated render thread. Resize can cause temporary repaint/flicker. RGB-array sprites support clipped drawing and a transparent color key. There is no PNG decoding, texture filtering, text/font rendering, mouse events, audio, GPU acceleration, general window controls or FPS guarantee. The owner reported the previous Windows demo working. The NOVA staging buffer is 16 MiB and uses direct GDI presentation; the new path was cross-built and PE-inspected, not executed on Windows.
+`tripol.game` is Windows x64 only, one window and one native staging buffer. `game.window(title,w,h)` opens/replaces a window (ASCII title, window size 64..2048 each). `game.running()` pumps Win32 messages and tests window lifetime; `game.key(vk)` reads a virtual-key value only when the window is foreground; `game.present(pixels,w,h)` validates RGB and shape then scales the framebuffer into the client area with GDI StretchDIBits. `game.close()` destroys the window and releases its staging buffer. `game.wait(ms)` uses the existing native sleep routine; no vsync. `events` exposes arrow, space, escape codes. Escape in the demo exits. Closing via X also exits the message loop. Call running and present regularly; no retained drawing on WM_PAINT, no dedicated render thread. Resize can cause temporary repaint/flicker. RGB-array sprites support clipped drawing and a transparent color key. There is no PNG decoding, texture filtering, text/font rendering, mouse events, audio, GPU acceleration, general window controls or FPS guarantee. The owner reported the previous Windows demo working. The  staging buffer is 16 MiB and uses direct GDI presentation; the new path was cross-built and PE-inspected, not executed on Windows.
 
 ```tripol
 import tripol.game
 import tripol.canvas
 p=canvas.create(320,180)
-game.window("QUANTUM",960,540)
+game.window("graphics",960,540)
 while game.running() {
     if game.key(27) {break}
     canvas.clear(p,1052688)
@@ -1244,7 +1244,7 @@ Use `tripol new Demo --template game` for a 720p moving-sprite demo, or `example
 
 ## Source: docs/graphics-r3.md
 
-# QUANTUM R3 — experimental graphics backend
+# gfx — experimental graphics backend
 The existing Windows GDI framebuffer renderer is unchanged. A separate native WGL/OpenGL 1.1 path accepts an integer array of triangles: each triangle has nine elements (x, y, RGB per vertex), coordinates -1000..1000, colors 0..16777215, maximum 10000 triangles. It renders interpolated vertex colors, clears the background and swaps buffers. It retains the window's WGL context and releases it when game.close runs. GL failure returns false. Do not mix GDI and OpenGL in the same window: close/reopen the window before switching.
 
 Windows OpenGL may be backed by hardware or Microsoft software rendering. No claim of actual hardware acceleration or measured FPS is made. This backend does not yet provide GPU textures, shaders or batched modern GPU commands. Linux returns false; no new runtime dependencies beyond Windows system DLLs.
@@ -1264,7 +1264,7 @@ The software API now includes clipped palette tile maps (`canvas.tile_map`), clo
 
 ## Source: docs/web-engine.md
 
-# TRIPOL WEB ENGINE R3 — compatibility contract
+# TRIPOL web — compatibility contract
 
 The web backend reuses the native parser and x86 validation pass, then emits WebAssembly with an explicit browser host ABI. It is not yet a universal shared IR or a full replacement for the native backend. The existing educational interpreter remains available.
 
@@ -1316,9 +1316,9 @@ Allowlisted is not equivalent to fully compatible. Required smoke tests for date
 
 ## Source: docs/discord.md
 
-# DISCORD REVOLUTION — TRIPOL 0.28 experimental release
+# Discord — TRIPOL 0.28 experimental release
 
-## SIMPLE R2 bots / Bots con SIMPLE R2
+## syntax bots / Bots con syntax
 
 Use `bot.slash("info", "Informacion del bot", info)` to infer the signature of `func info(ctx)`. End the callback with `ctx.reply(value)` to return the payload. The accepted values are strings, a single embed, an embed batch and Components V2. Only a returned payload or an explicit `ctx.respond(payload)` sends the initial response. An earlier expression whose result is discarded builds a payload without sending it.
 
@@ -1717,11 +1717,11 @@ Initial Hello (10), Identify (2), Dispatch (0), sequence tracking, periodic Hear
 
 The standalone Windows PE uses WinHTTP and the system certificate store. It accepts uncompressed text frames up to 65,535 bytes and dispatches callbacks in order. Use the TRIPOL launcher on Windows for Resume, transport compression, HTTPS reuse, rate-limit handling and multipart uploads.
 
-Explicit fallback: `discord.run_rest()` restores ECLIPSE's 2.5-second REST polling, which may miss messages. Legacy `listen`, `send`, `latest`, `matches`, `message_id`, `gateway` and token/URL helpers remain available. See `tripol docs discord` for the complete module, including the protocol helpers.
+Explicit fallback: `discord.run_rest()` restores 's 2.5-second REST polling, which may miss messages. Legacy `listen`, `send`, `latest`, `matches`, `message_id`, `gateway` and token/URL helpers remain available. See `tripol docs discord` for the complete module, including the protocol helpers.
 
 Official protocol: https://discord.com/developers/docs/events/gateway ; WinHTTP WebSocket API: https://learn.microsoft.com/windows/win32/api/winhttp/nf-winhttp-winhttpwebsocketcompleteupgrade ; rate limits: https://discord.com/developers/docs/topics/rate-limits .
 
-### ORIGIN routing
+###  routing
 
 `configured()` now means a token is configured, rather than a token and channel. `has_channel()` checks whether a channel filter exists. `all_channels()` clears the filter. `send_to(channel, message)` uses the configured bot token; `say()` and a nonempty `welcome()` require a selected channel. `run_rest()` still requires a channel. `event_channel(event)` validates the numeric channel ID and optional filter; `gateway_reply(event)` ignores bot/webhook authors as before. Guild message intents are unchanged; DMs are not enabled. Tests verify routing on Linux in all four profiles, but live Windows Gateway is not validated here.
 
@@ -4768,7 +4768,7 @@ true
 
 ---
 
-## tripol.datetime — 18 functions + 20 methods (BIBLER development)
+## tripol.datetime — 18 functions + 20 methods ( development)
 
 Import: `import tripol.datetime`
 
@@ -9060,7 +9060,7 @@ true
 
 ---
 
-## tripol.text — 50 functions (BIBLER development)
+## tripol.text — 50 functions ( development)
 
 Import: `import tripol.text`
 
@@ -15671,7 +15671,7 @@ true
 
 ---
 
-## tripol.time — 17 functions + 10 methods (BIBLER development)
+## tripol.time — 17 functions + 10 methods ( development)
 
 Import: `import tripol.time`
 
@@ -17535,9 +17535,9 @@ ES: Crea un bot con su propia tabla de comandos y configuración de presencia.
 
 Native example flag: false.
 
-Note: Runs offline on native TRIPOL and Web Engine R3.
+Note: Runs offline on native TRIPOL and web.
 
-Nota: Funciona sin conexión en TRIPOL nativo y Web Engine R3.
+Nota: Funciona sin conexión en TRIPOL nativo y web.
 
 ```tripol
 import tripol.discord
@@ -18438,9 +18438,9 @@ ES: Busca la respuesta exacta localmente con el prefijo configurado.
 
 Native example flag: false.
 
-Note: Runs offline on native TRIPOL and Web Engine R3.
+Note: Runs offline on native TRIPOL and web.
 
-Nota: Funciona sin conexión en TRIPOL nativo y Web Engine R3.
+Nota: Funciona sin conexión en TRIPOL nativo y web.
 
 ```tripol
 import tripol.discord
@@ -19918,9 +19918,9 @@ ES: Crea un constructor de embeds de Discord vacío.
 
 Native example flag: false.
 
-Note: Runs offline on native TRIPOL and Web Engine R3.
+Note: Runs offline on native TRIPOL and web.
 
-Nota: Funciona sin conexión en TRIPOL nativo y Web Engine R3.
+Nota: Funciona sin conexión en TRIPOL nativo y web.
 
 ```tripol
 import tripol.discord
@@ -20088,7 +20088,7 @@ Native example flag: false.
 import tripol.discord
 
 embed = discord.embed()
-show embed.footer("DISCORD REVOLUTION")
+show embed.footer("Discord")
 ```
 
 Documented expected output:
@@ -27532,9 +27532,9 @@ show choice
 
 ## Source: docs/genesis.md
 
-# GENESIS R3 — QUANTUM X
+# self — compiler
 
-The production Go compiler builds a native stage written in TRIPOL. GENESIS emits Linux x86-64 ELF and experimental Windows PE32+ console executables. It now supports integer functions (up to 8 int parameters), local integer variables, recursion, forward and mutual calls, if/else-if/else, while, for/range, checked + - * / %, and repeated show. A function must end in a return; an earlier return in a branch is permitted. Global variable capture, a complete type system are not supported. Boolean conditions have short-circuit operators. Up to 32 function declarations, 32 slots per frame, 4096 source bytes, 16 statement nesting levels. Declarations must precede control flow in each frame. Loop counters are immutable and scoped.
+The production Go compiler builds a native stage written in TRIPOL. self emits Linux x86-64 ELF and experimental Windows PE32+ console executables. It now supports integer functions (up to 8 int parameters), local integer variables, recursion, forward and mutual calls, if/else-if/else, while, for/range, checked + - * / %, and repeated show. A function must end in a return; an earlier return in a branch is permitted. Global variable capture, a complete type system are not supported. Boolean conditions have short-circuit operators. Up to 32 function declarations, 32 slots per frame, 4096 source bytes, 16 statement nesting levels. Declarations must precede control flow in each frame. Loop counters are immutable and scoped.
 
 ## Direct binary output
 
@@ -27545,7 +27545,7 @@ chmod +x genesis-demo
 ./genesis-demo
 ```
 
-On Windows build the stage with `--target windows -o genesis-stage.exe` then run it and enter the source and output paths on separate lines. The stage prints bytes written and produces an ELF for Linux x86-64. Choose a new output path. Both the direct driver and the hex transport (`compiler/file.tri` with `tripol genesis`) reject existing destinations, including paths that resolve to the source file.
+On Windows build the stage with `--target windows -o genesis-stage.exe` then run it and enter the source and output paths on separate lines. The stage prints bytes written and produces an ELF for Linux x86-64. Choose a new output path. Both the direct driver and the hex transport (`compiler/file.tri` with `tripc self`) reject existing destinations, including paths that resolve to the source file.
 
 Expected output of genesis_functions.tri: 0, 5, 10, ..., 45, each on its own line. Full self-compilation and additional language features remain future work.
 
@@ -27557,13 +27557,13 @@ genesis-win.exe
 ```
 Enter `examples/projects/genesis_functions.tri` and a new output path such as `genesis-demo.exe` on separate lines. Run `genesis-demo.exe`. Expected ten lines from 0 to 45 in steps of 5. The compiler emits PE32+ directly, with RX code and a RW import table for GetStdHandle, WriteFile and ExitProcess. Linux can host this stage as well. The generated programs use kernel32 and a fixed image base. General Windows APIs and full self-hosting remain future work.
 
-### GENESIS R3 additional control flow
+### self additional control flow
 
 The declaration pass now builds the function signature table before emitting code. Calls target stable native jump stubs patched to actual function bodies, enabling forward calls and mutual recursion. Conditions support integer comparisons, boolean literals, `not`, `and`, `or` (also !, &&, ||), short-circuit evaluation and boolean grouping; `else if` chains are supported. Booleans are now first-class scalar values in local variables, parameters and function returns; `show` remains integer-only in this stage. Integer and boolean expressions now pass through a separate bounded AST; statements still lower directly from tokens, functions cannot access main's local slots, and self-compilation is not yet possible. See examples/projects/genesis_control.tri.
 
 ### Loop control
 
-`break` exits the nearest `while` or `for` loop. `continue` rechecks a `while` condition or advances a `for` counter. Both are available inside nested conditionals. GENESIS rejects loop control outside a loop.
+`break` exits the nearest `while` or `for` loop. `continue` rechecks a `while` condition or advances a `for` counter. Both are available inside nested conditionals. self rejects loop control outside a loop.
 
 ## Integer expression AST
 
@@ -27571,13 +27571,13 @@ The declaration pass now builds the function signature table before emitting cod
 
 ### Typed scalar expressions
 
-GENESIS now infers int/bool local types and checks assignment, function parameters/returns, arithmetic, comparisons and conditions during compilation. Boolean equality and short-circuit operators use the same AST as arithmetic, including grouped expressions. Boolean values can be returned or passed to functions, but cannot be printed directly yet; use an integer-returning function or branch. Integer range counters remain immutable. `examples/projects/genesis_types.tri` demonstrates the two scalar types. Strings, arrays, records and full program AST remain pending.
+self now infers int/bool local types and checks assignment, function parameters/returns, arithmetic, comparisons and conditions during compilation. Boolean equality and short-circuit operators use the same AST as arithmetic, including grouped expressions. Boolean values can be returned or passed to functions, but cannot be printed directly yet; use an integer-returning function or branch. Integer range counters remain immutable. `examples/projects/genesis_types.tri` demonstrates the two scalar types. Strings, arrays, records and full program AST remain pending.
 
 ---
 
 ## Source: docs/update.md
 
-# TRIPOL UPDATE R2 — first stage
+# TRIPOL update — first stage
 
 Interactive commands can print a notice on stderr when a newer numbered release is available. Checks are cached for 24 hours (including failed offline attempts), with a 700 ms HTTP deadline on a cache miss. Redirected output, CI, benchmarks, machine-oriented commands and --version are unaffected. Set TRIPOL_NO_UPDATE=1 to disable automatic checks. Explicit commands still work.
 
@@ -27587,9 +27587,9 @@ Interactive commands can print a notice on stderr when a newer numbered release 
 
 No tokens are required. Release checks contact api.github.com and explicit downloads contact GitHub release assets. No source files are sent. The cache holds public release metadata. SHA-256 detects changes to the downloaded asset relative to GitHub's release metadata; it does not replace code signing.
 
-New in QUANTUM X: interactive transfer progress, `tripol update --download-only` (verified download without installation instructions), and `tripol update --history` (local verified download receipts, not installed-version history). Default `tripol update` still prints manual installation instructions. Automated installation, backup and rollback are not yet implemented. Receipts contain public asset name/digest and local path; they remain on the user's machine.
+New in compiler: interactive transfer progress, `tripol update --download-only` (verified download without installation instructions), and `tripol update --history` (local verified download receipts, not installed-version history). Default `tripol update` still prints manual installation instructions. Automated installation, backup and rollback are not yet implemented. Receipts contain public asset name/digest and local path; they remain on the user's machine.
 
-## UPDATE R2 transaction (0.27.1)
+## update transaction (0.27.1)
 
 `tripol update --install` downloads the official compiler (raw Windows asset or Linux archive), verifies SHA-256, asks for confirmation and replaces only the managed per-user compiler. Interactive default update offers installation when a supported asset is available; `--download-only` never installs. Windows copies the current compiler to a temporary worker and waits for the parent to exit before replacement. The worker reports the result in its printed local log. Linux extracts only the known regular `tripol` member; other paths, special files and oversized archives are rejected. The candidate and installed binary are probed using --version. An exclusive lock prevents simultaneous replacement. The previous executable and its digest are retained in a .tripol-rollback-* directory next to the installation; `tripol update --rollback` confirms before restoring the newest intact backup. If a verification step fails the original is restored when possible; if restoration is blocked, the error identifies the preserved original. Close other TRIPOL processes. Portable/system/symlink installs remain manual. No admin rights or PATH changes are requested. Unsigned Windows binaries remain experimental; digests are from official release metadata, not independent code signing. The 0.27.0 updater requires manual installation of 0.27.1, and the worker is used for subsequent releases.
 
@@ -27623,7 +27623,7 @@ The workflow scans Git history of all fetched refs with Gitleaks in redacted mod
 
 # Public preview release gate
 
-- [ ] Synchronize the complete ORIGIN snapshot and verify the remote tree matches it.
+- [ ] Synchronize the complete  snapshot and verify the remote tree matches it.
 - [ ] Review all branches, tags, history, releases, artifacts and logs for secrets, personal information and material not authorized for publication; revoke any leaked credentials. A current-tree scan is not a history audit.
 - [ ] Confirm all public files are authorized for Apache-2.0 distribution; keep private research outside this repository.
 - [ ] Verify Windows and Linux CI, then run live Discord and graphics smoke tests on an isolated test server; no credentials in CI logs.
@@ -28493,7 +28493,7 @@ Expected output (ES: Resultado esperado)
 7
 ```
 
-Important (ES: Importante)try/catch/finally/throw are native features not yet supported by Web Engine R3. Native I/O, allocation and OS faults are not generally recoverable. return inside protected blocks is rejected. (ES: try/catch/finally/throw son funciones nativas aún no disponibles en Web Engine R3. Los fallos nativos de E/S, asignación de memoria y sistema operativo no suelen ser recuperables. return dentro de bloques protegidos se rechaza.)
+Important (ES: Importante)try/catch/finally/throw are native features not yet supported by web. Native I/O, allocation and OS faults are not generally recoverable. return inside protected blocks is rejected. (ES: try/catch/finally/throw son funciones nativas aún no disponibles en web. Los fallos nativos de E/S, asignación de memoria y sistema operativo no suelen ser recuperables. return dentro de bloques protegidos se rechaza.)
 
 Technical error guide (ES: Guía técnica de errores) · Error library (ES: Biblioteca errors)
 
@@ -28543,7 +28543,7 @@ Expected output (ES: Resultado esperado)
 
 #### Lifetime rules (ES: Reglas de duración)
 Scratch locals cannot escape. Outer strings are read-only and outer aggregates cannot be accessed inside the region. Control flow cannot leave the protected region. Scratch does not undo file writes or other external side effects, and retained memory is not securely erased. (ES: Las variables locales de scratch no pueden escapar. Los textos externos son de solo lectura y no se puede acceder a agregados externos dentro de la región. El control de flujo no puede salir de la región protegida. scratch no deshace escrituras de archivos ni otros efectos externos, y la memoria retenida no se borra de forma segura.)
-Important (ES: Importante)scratch lifetime semantics require native TRIPOL; Web Engine R3 does not implement full scratch parity. General garbage collection is not available. (ES: La semántica de duración de scratch requiere TRIPOL nativo; Web Engine R3 no ofrece paridad completa. No hay recolector de basura general.)
+Important (ES: Importante)scratch lifetime semantics require native TRIPOL; web does not implement full scratch parity. General garbage collection is not available. (ES: La semántica de duración de scratch requiere TRIPOL nativo; web no ofrece paridad completa. No hay recolector de basura general.)
 
 Memory library (ES: Biblioteca memory)
 
@@ -28607,14 +28607,14 @@ tripol run main.tri
 
 Important (ES: Importante)Paths are relative to the importing file and must stay inside the project. Local module examples need real project files; the browser compiler does not provide them yet. (ES: Las rutas son relativas al archivo que importa y deben permanecer dentro del proyecto. Los ejemplos de módulos locales necesitan archivos reales; el compilador web todavía no los proporciona.)
 
-#### Package your code with Vault (ES: Empaquetar código con Vault)
-Vault installs a local .tri library as a named package with a version and source hash in the lockfile. Use the helpers.tri file from the previous example and run these commands in the native project. (ES: Vault instala una biblioteca .tri local como paquete con nombre, versión y hash de código en el archivo de bloqueo. Utiliza helpers.tri del ejemplo anterior y ejecuta estos comandos en el proyecto nativo.)
+#### Package your code with pkg (ES: Empaquetar código con pkg)
+pkg installs a local .tri library as a named package with a version and source hash in the lockfile. Use the helpers.tri file from the previous example and run these commands in the native project. (ES: pkg instala una biblioteca .tri local como paquete con nombre, versión y hash de código en el archivo de bloqueo. Utiliza helpers.tri del ejemplo anterior y ejecuta estos comandos en el proyecto nativo.)
 Native TRIPOL · local execution (ES: TRIPOL nativo · ejecución local)
 
 ```cmd
-tripol add helpers helpers.tri --version 1.0.0
-tripol packages
-tripol verify
+tripc pkg add helpers helpers.tri --version 1.0.0
+tripc pkg list
+tripc pkg verify
 ```
 
 main.tri
@@ -28632,7 +28632,7 @@ Expected output (ES: Resultado esperado)
 42
 ```
 
-Important (ES: Importante)Vault is local and has no public remote package registry. Only use trusted code; keep the lockfile and local package cache for reproducible offline builds. (ES: Vault es local y no dispone de un registro público remoto. Utiliza únicamente código de confianza; conserva el archivo de bloqueo y la caché local para compilaciones reproducibles sin conexión.)
+Important (ES: Importante)pkg is local and has no public remote package registry. Only use trusted code; keep the lockfile and local package cache for reproducible offline builds. (ES: pkg es local y no dispone de un registro público remoto. Utiliza únicamente código de confianza; conserva el archivo de bloqueo y la caché local para compilaciones reproducibles sin conexión.)
 
 Build and package reference (ES: Referencia de compilación y paquetes)
 
