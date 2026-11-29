@@ -137,7 +137,7 @@ A free, experimental programming language that turns readable code directly into
 
 ## AI-ready reference / Referencia para IA
 
-[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 668 functions and 290 methods (958 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
+[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 720 functions and 290 methods (1010 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
 
 ## Why TRIPOL?
 
@@ -1774,7 +1774,7 @@ Crea un hilo con `channel.thread(name)` o `channel.thread_from(message_id, name)
 
 # Complete standard library reference / Biblioteca estándar completa
 
-Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 668 functions and 290 object methods (958 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
+Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 720 functions and 290 object methods (1010 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
 
 Module index: `arrays` (8), `cli` (5), `collections` (6), `console` (3), `convert` (8), `csv` (3), `datetime` (7), `errors` (7), `files` (5), `math` (12), `path` (6), `random` (3), `search` (4), `sort` (4), `text` (9), `validate` (6), `animation` (6), `buffer` (8), `camera` (4), `canvas` (10), `colors` (8), `dictionary` (8), `geometry` (6), `heap` (6), `image` (6), `io` (2), `json` (17), `matrix` (6), `particles` (6), `physics` (5), `queue` (7), `regex` (2), `sequences` (4), `sprite` (6), `stack` (7), `stats` (6), `stream` (6), `testing` (4), `time` (6), `utf8` (5), `vector` (7), `atomic` (4), `audio` (6), `binary` (8), `bits` (6), `bitset` (6), `checksum` (3), `compression` (3), `crypto` (3), `discord` (98 functions + 196 methods), `encoding` (4), `env` (1), `events` (14), `game` (7), `http` (3), `https` (1), `memory` (4), `network` (3), `process` (3), `profiler` (2), `simd` (1), `system` (5), `thread` (3), `ui` (7).
 
@@ -3298,9 +3298,11 @@ Hola TRIPOL
 
 ---
 
-## tripol.convert — 8 functions
+## tripol.convert — 60 functions
 
 Import: `import tripol.convert`
+
+Checked scalar conversions, optional results, bases 2..36 and universal units. KB/MB/GB are decimal; KiB/MiB/GiB binary.
 
 ### convert.celsius_to_fahrenheit
 
@@ -3477,6 +3479,1220 @@ Documented expected output:
 ```text
 0.000000
 ```
+
+### convert.to_int
+
+```text
+func convert.to_int(value:string)->int
+func convert.to_int(value:float)->int
+func convert.to_int(value:int)->int
+func convert.to_int(value:bool)->int
+```
+
+EN: Convert to checked int64, truncating decimals
+
+ES: Convierte a int64 verificado, truncando decimales
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.to_int("150"),convert.to_int(-3.9),convert.to_int(true)
+```
+
+Documented expected output:
+
+```text
+150 -3 1
+```
+
+### convert.to_float
+
+```text
+func convert.to_float(value:string)->float
+func convert.to_float(value:int)->float
+func convert.to_float(value:float)->float
+func convert.to_float(value:bool)->float
+```
+
+EN: Convert to finite binary64
+
+ES: Convierte a decimal binary64 finito
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.to_float("3.14"),convert.to_float(2)
+```
+
+Documented expected output:
+
+```text
+3.140000 2.000000
+```
+
+### convert.to_string
+
+```text
+func convert.to_string(value:string)->string
+func convert.to_string(value:int)->string
+func convert.to_string(value:bool)->string
+func convert.to_string(value:float)->string
+```
+
+EN: Convert to text; decimal output is exact
+
+ES: Convierte a texto; la expansión decimal es exacta
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.to_string(2026),convert.to_string(0.5),convert.to_string(true)
+```
+
+Documented expected output:
+
+```text
+2026 0.5 true
+```
+
+### convert.to_bool
+
+```text
+func convert.to_bool(value:string)->bool
+func convert.to_bool(value:bool)->bool
+func convert.to_bool(value:int)->bool
+func convert.to_bool(value:float)->bool
+```
+
+EN: Convert recognized text or finite scalar to boolean
+
+ES: Convierte texto reconocido o escalar finito a booleano
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.to_bool("YES"),convert.to_bool(0)
+```
+
+Documented expected output:
+
+```text
+true false
+```
+
+### convert.try_int
+
+```text
+func convert.try_int(value:string)->int?
+func convert.try_int(value:int)->int?
+func convert.try_int(value:bool)->int?
+func convert.try_int(value:float)->int?
+```
+
+EN: Optional integer conversion; null on invalid input
+
+ES: Conversión entera opcional; null si falla
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.try_int("bad").or_else(7),convert.try_int("42").unwrap()
+```
+
+Documented expected output:
+
+```text
+7 42
+```
+
+### convert.try_float
+
+```text
+func convert.try_float(value:string)->float?
+func convert.try_float(value:float)->float?
+func convert.try_float(value:int)->float?
+func convert.try_float(value:bool)->float?
+```
+
+EN: Optional finite decimal conversion
+
+ES: Conversión decimal finita opcional
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.try_float("bad").has(),convert.try_float("0.5").unwrap()
+```
+
+Documented expected output:
+
+```text
+false 0.500000
+```
+
+### convert.try_bool
+
+```text
+func convert.try_bool(value:string)->bool?
+func convert.try_bool(value:bool)->bool?
+func convert.try_bool(value:int)->bool?
+func convert.try_bool(value:float)->bool?
+```
+
+EN: Optional boolean conversion
+
+ES: Conversión booleana opcional
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.try_bool("maybe").has(),convert.try_bool("yes").unwrap()
+```
+
+Documented expected output:
+
+```text
+false true
+```
+
+### convert.type_of
+
+```text
+func convert.type_of(value:int)->string
+func convert.type_of(value:float)->string
+func convert.type_of(value:bool)->string
+func convert.type_of(value:string)->string
+func convert.type_of(value:ints)->string
+func convert.type_of(value:list)->string
+func convert.type_of(value:string_list)->string
+func convert.type_of(value:float_list)->string
+func convert.type_of(value:bool_list)->string
+```
+
+EN: Return the supported scalar or array/list type name
+
+ES: Devuelve el nombre del tipo escalar o de colección compatible
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.type_of(42),convert.type_of(0.5),convert.type_of(true)
+```
+
+Documented expected output:
+
+```text
+int float bool
+```
+
+### convert.to_binary
+
+`func convert.to_binary(value:int)->string`
+
+EN: Signed binary numeral
+
+ES: Numeral binario con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.to_binary(255)
+```
+
+Documented expected output:
+
+```text
+11111111
+```
+
+### convert.from_binary
+
+`func convert.from_binary(value:string)->int`
+
+EN: Read a signed binary numeral
+
+ES: Lee un numeral binario con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.from_binary("11111111")
+```
+
+Documented expected output:
+
+```text
+255
+```
+
+### convert.to_hex
+
+`func convert.to_hex(value:int)->string`
+
+EN: Uppercase signed hexadecimal numeral
+
+ES: Numeral hexadecimal con signo en mayúsculas
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.to_hex(255)
+```
+
+Documented expected output:
+
+```text
+FF
+```
+
+### convert.from_hex
+
+`func convert.from_hex(value:string)->int`
+
+EN: Read case-insensitive hexadecimal
+
+ES: Lee hexadecimal sin distinguir mayúsculas
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.from_hex("ff")
+```
+
+Documented expected output:
+
+```text
+255
+```
+
+### convert.to_octal
+
+`func convert.to_octal(value:int)->string`
+
+EN: Signed octal numeral
+
+ES: Numeral octal con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.to_octal(255)
+```
+
+Documented expected output:
+
+```text
+377
+```
+
+### convert.from_octal
+
+`func convert.from_octal(value:string)->int`
+
+EN: Read signed octal numeral
+
+ES: Lee un numeral octal con signo
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.from_octal("377")
+```
+
+Documented expected output:
+
+```text
+255
+```
+
+### convert.to_base
+
+`func convert.to_base(value:int,base:int)->string`
+
+EN: Format a signed integer in base 2..36
+
+ES: Formatea entero con signo en base 2..36
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.to_base(35,36)
+```
+
+Documented expected output:
+
+```text
+Z
+```
+
+### convert.from_base
+
+`func convert.from_base(value:string,base:int)->int`
+
+EN: Parse a checked signed integer in base 2..36
+
+ES: Lee entero verificado con signo en base 2..36
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.from_base("Z",36)
+```
+
+Documented expected output:
+
+```text
+35
+```
+
+### convert.length
+
+```text
+func convert.length(value:float,from:string,to:string)->float
+func convert.length(value:int,from:string,to:string)->float
+```
+
+EN: Convert length using mm, cm, m, km, in, ft, yd, mi, nmi
+
+ES: Convierte longitud entre mm, cm, m, km, in, ft, yd, mi, nmi
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.length(5,"km","m")
+```
+
+Documented expected output:
+
+```text
+5000.000000
+```
+
+### convert.mass
+
+```text
+func convert.mass(value:float,from:string,to:string)->float
+func convert.mass(value:int,from:string,to:string)->float
+```
+
+EN: Convert mass using mg, g, kg, t, oz, lb
+
+ES: Convierte masa entre mg, g, kg, t, oz, lb
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.mass(2,"kg","g")
+```
+
+Documented expected output:
+
+```text
+2000.000000
+```
+
+### convert.temperature
+
+```text
+func convert.temperature(value:float,from:string,to:string)->float
+func convert.temperature(value:int,from:string,to:string)->float
+```
+
+EN: Convert C, F or K
+
+ES: Convierte C, F o K
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.temperature(30,"C","F")
+```
+
+Documented expected output:
+
+```text
+86.000000
+```
+
+### convert.volume
+
+```text
+func convert.volume(value:float,from:string,to:string)->float
+func convert.volume(value:int,from:string,to:string)->float
+```
+
+EN: Convert mL, L, m3 and US liquid measures gal, qt, pt, cup, floz
+
+ES: Convierte mL, L, m3 y medidas líquidas estadounidenses
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.volume(2,"L","mL")
+```
+
+Documented expected output:
+
+```text
+2000.000000
+```
+
+### convert.speed
+
+```text
+func convert.speed(value:float,from:string,to:string)->float
+func convert.speed(value:int,from:string,to:string)->float
+```
+
+EN: Convert m/s, km/h, mph, ft/s or kn
+
+ES: Convierte m/s, km/h, mph, ft/s o kn
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.speed(36,"km/h","m/s")
+```
+
+Documented expected output:
+
+```text
+10.000000
+```
+
+### convert.storage
+
+```text
+func convert.storage(value:float,from:string,to:string)->float
+func convert.storage(value:int,from:string,to:string)->float
+```
+
+EN: Convert decimal and binary storage units, bit and B
+
+ES: Convierte unidades digitales decimales y binarias, bit y B
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.storage(5,"GB","MB"),convert.storage(5,"GiB","MiB")
+```
+
+Documented expected output:
+
+```text
+5000.000000 5120.000000
+```
+
+### convert.duration
+
+```text
+func convert.duration(value:float,from:string,to:string)->float
+func convert.duration(value:int,from:string,to:string)->float
+```
+
+EN: Convert ns, us, ms, s, min, h, d, wk
+
+ES: Convierte ns, us, ms, s, min, h, d, wk
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.duration(2,"h","s")
+```
+
+Documented expected output:
+
+```text
+7200.000000
+```
+
+### convert.angle
+
+```text
+func convert.angle(value:float,from:string,to:string)->float
+func convert.angle(value:int,from:string,to:string)->float
+```
+
+EN: Convert rad, deg, turn and grad
+
+ES: Convierte rad, deg, turn y grad
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.angle(180,"deg","rad")
+```
+
+Documented expected output:
+
+```text
+3.141593
+```
+
+### convert.meters_to_feet
+
+`func convert.meters_to_feet(v:float)->float`
+
+EN: Meters to feet
+
+ES: Metros a pies
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.meters_to_feet(0.3048)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.feet_to_meters
+
+`func convert.feet_to_meters(v:float)->float`
+
+EN: Feet to meters
+
+ES: Pies a metros
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.feet_to_meters(1.0)
+```
+
+Documented expected output:
+
+```text
+0.304800
+```
+
+### convert.cm_to_inches
+
+`func convert.cm_to_inches(v:float)->float`
+
+EN: Centimeters to inches
+
+ES: Centímetros a pulgadas
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.cm_to_inches(2.54)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.inches_to_cm
+
+`func convert.inches_to_cm(v:float)->float`
+
+EN: Inches to centimeters
+
+ES: Pulgadas a centímetros
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.inches_to_cm(1.0)
+```
+
+Documented expected output:
+
+```text
+2.540000
+```
+
+### convert.meters_to_km
+
+`func convert.meters_to_km(v:float)->float`
+
+EN: Meters to kilometers
+
+ES: Metros a kilómetros
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.meters_to_km(1000.0)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.km_to_meters
+
+`func convert.km_to_meters(v:float)->float`
+
+EN: Kilometers to meters
+
+ES: Kilómetros a metros
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.km_to_meters(1.0)
+```
+
+Documented expected output:
+
+```text
+1000.000000
+```
+
+### convert.grams_to_kg
+
+`func convert.grams_to_kg(v:float)->float`
+
+EN: Grams to kilograms
+
+ES: Gramos a kilogramos
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.grams_to_kg(1000.0)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.kg_to_grams
+
+`func convert.kg_to_grams(v:float)->float`
+
+EN: Kilograms to grams
+
+ES: Kilogramos a gramos
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.kg_to_grams(1.0)
+```
+
+Documented expected output:
+
+```text
+1000.000000
+```
+
+### convert.liters_to_gallons
+
+`func convert.liters_to_gallons(v:float)->float`
+
+EN: Liters to US liquid gallons
+
+ES: Litros a galones líquidos estadounidenses
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.liters_to_gallons(3.785411784)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.gallons_to_liters
+
+`func convert.gallons_to_liters(v:float)->float`
+
+EN: US liquid gallons to liters
+
+ES: Galones líquidos estadounidenses a litros
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.gallons_to_liters(1.0)
+```
+
+Documented expected output:
+
+```text
+3.785412
+```
+
+### convert.bytes_to_kb
+
+`func convert.bytes_to_kb(v:float)->float`
+
+EN: Bytes to decimal KB
+
+ES: Bytes a KB decimal
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_kb(1000.0)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.kb_to_bytes
+
+`func convert.kb_to_bytes(v:float)->float`
+
+EN: Decimal KB to bytes
+
+ES: KB decimal a bytes
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.kb_to_bytes(1.0)
+```
+
+Documented expected output:
+
+```text
+1000.000000
+```
+
+### convert.bytes_to_mb
+
+`func convert.bytes_to_mb(v:float)->float`
+
+EN: Bytes to decimal MB
+
+ES: Bytes a MB decimal
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_mb(1000000.0)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.mb_to_bytes
+
+`func convert.mb_to_bytes(v:float)->float`
+
+EN: Decimal MB to bytes
+
+ES: MB decimal a bytes
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.mb_to_bytes(1.0)
+```
+
+Documented expected output:
+
+```text
+1000000.000000
+```
+
+### convert.bytes_to_gb
+
+`func convert.bytes_to_gb(v:float)->float`
+
+EN: Bytes to decimal GB
+
+ES: Bytes a GB decimal
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_gb(1000000000.0)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.gb_to_bytes
+
+`func convert.gb_to_bytes(v:float)->float`
+
+EN: Decimal GB to bytes
+
+ES: GB decimal a bytes
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.gb_to_bytes(1.0)
+```
+
+Documented expected output:
+
+```text
+1000000000.000000
+```
+
+### convert.bytes_to_tb
+
+`func convert.bytes_to_tb(v:float)->float`
+
+EN: Bytes to decimal TB
+
+ES: Bytes a TB decimal
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_tb(1000000000000.0)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.tb_to_bytes
+
+`func convert.tb_to_bytes(v:float)->float`
+
+EN: Decimal TB to bytes
+
+ES: TB decimal a bytes
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.tb_to_bytes(1.0)
+```
+
+Documented expected output:
+
+```text
+1000000000000.000000
+```
+
+### convert.bytes_to_bits
+
+`func convert.bytes_to_bits(v:float)->float`
+
+EN: Bytes to bits
+
+ES: Bytes a bits
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_bits(1.0)
+```
+
+Documented expected output:
+
+```text
+8.000000
+```
+
+### convert.bits_to_bytes
+
+`func convert.bits_to_bytes(v:float)->float`
+
+EN: Bits to bytes
+
+ES: Bits a bytes
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.bits_to_bytes(8.0)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.kmh_to_mph
+
+`func convert.kmh_to_mph(v:float)->float`
+
+EN: Kilometers/hour to miles/hour
+
+ES: Kilómetros/hora a millas/hora
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.kmh_to_mph(1.609344)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.mph_to_kmh
+
+`func convert.mph_to_kmh(v:float)->float`
+
+EN: Miles/hour to kilometers/hour
+
+ES: Millas/hora a kilómetros/hora
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.mph_to_kmh(1.0)
+```
+
+Documented expected output:
+
+```text
+1.609344
+```
+
+### convert.ms_to_kmh
+
+`func convert.ms_to_kmh(v:float)->float`
+
+EN: Meters/second to kilometers/hour
+
+ES: Metros/segundo a kilómetros/hora
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.ms_to_kmh(1.0)
+```
+
+Documented expected output:
+
+```text
+3.600000
+```
+
+### convert.kmh_to_ms
+
+`func convert.kmh_to_ms(v:float)->float`
+
+EN: Kilometers/hour to meters/second
+
+ES: Kilómetros/hora a metros/segundo
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.kmh_to_ms(3.6)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.hours_to_seconds
+
+`func convert.hours_to_seconds(v:float)->float`
+
+EN: Hours to seconds
+
+ES: Horas a segundos
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.hours_to_seconds(1.0)
+```
+
+Documented expected output:
+
+```text
+3600.000000
+```
+
+### convert.seconds_to_hours
+
+`func convert.seconds_to_hours(v:float)->float`
+
+EN: Seconds to hours
+
+ES: Segundos a horas
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.seconds_to_hours(3600.0)
+```
+
+Documented expected output:
+
+```text
+1.000000
+```
+
+### convert.fahrenheit_to_kelvin
+
+`func convert.fahrenheit_to_kelvin(v:float)->float`
+
+EN: Fahrenheit to Kelvin
+
+ES: Fahrenheit a Kelvin
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.fahrenheit_to_kelvin(32.0)
+```
+
+Documented expected output:
+
+```text
+273.150000
+```
+
+### convert.kelvin_to_fahrenheit
+
+`func convert.kelvin_to_fahrenheit(v:float)->float`
+
+EN: Kelvin to Fahrenheit
+
+ES: Kelvin a Fahrenheit
+
+Native example flag: false.
+
+```tripol
+import tripol.convert
+
+show convert.kelvin_to_fahrenheit(273.15)
+```
+
+Documented expected output:
+
+```text
+32.000000
+```
+
 
 ---
 
