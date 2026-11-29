@@ -23,7 +23,7 @@ The official compiler name is `tripc`. Build from current source with `go build 
 - Official landing page with a monochrome, code-focused design and the TRIPOL emblem.
 - English by default, with Spanish navigation and library overviews. Code examples remain in English.
 - Reference pages for all 64 standard libraries, 467 functions and 254 methods (721 catalog entries; 753 signatures including overloads).
-- Searchable documentation, benchmark results, install scripts and official GitHub Releases downloads, self, update and new Bitset/Profiler guides.
+- Searchable documentation, install scripts and official GitHub Releases downloads, self, update and new Bitset/Profiler guides.
 
 ## Downloads
 
@@ -38,7 +38,7 @@ The official compiler name is `tripc`. Build from current source with `go build 
 
 TRIPOL 0.30 is a pre-release. Live Discord validation remains pending. The previous v0.24 downloads remain archived in downloads/. The Windows installer is unsigned. Review installation scripts and verify the checksums before running downloaded software.
 
-## Playground / Web Engine R3 (experimental)
+## Playground / web (experimental)
 
 [Open the Playground](https://tripollas.github.io/Tripol/playground/). The v0.29 audit verified 331 examples (321 executed in WebAssembly and 10 native examples checked). Native HTTP, Discord and task scheduling require the installed compiler and launcher. See the [language guide](https://github.com/Tripollas/Tripol/blob/main/docs/language.md) for supported capabilities.
 
