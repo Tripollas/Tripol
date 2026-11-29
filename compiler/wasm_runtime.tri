@@ -1,0 +1,148 @@
+import "wasm_binary.tri"
+
+// Function indices 1..10 are private to the module emitted by wasm.tri.
+// 1 add, 2 subtract, 3 multiply, 4 remainder, 5 allocate, 6 create array,
+// 7 copy array, 8 element address, 9 concatenate text, 10 compare text.
+func wasm_checked_add(out:list,subtract:bool)->int {
+    body=list()
+    wasm_locals(body,1)
+    wasm_bytes(body,"20002001")
+    if subtract {body.add(125)} else {body.add(124)}
+    wasm_set(body,2)
+    if subtract {wasm_bytes(body,"20002001852000200285")}
+    else {wasm_bytes(body,"20002002852001200285")}
+    wasm_bytes(body,"83420053")
+    wasm_guard(body)
+    wasm_bytes(body,"20020b")
+    return wasm_vector(out,body)
+}
+
+func wasm_checked_mul(out:list)->int {
+    body=list()
+    wasm_locals(body,1)
+    // A zero multiplier avoids division. The quotient reconstructs the
+    // original operand exactly if the wrapped product was representable.
+    wasm_bytes(body,"200150047e420005200020017e220220017f200052")
+    wasm_guard(body)
+    wasm_bytes(body,"20020b0b")
+    return wasm_vector(out,body)
+}
+
+func wasm_checked_rem(out:list)->int {
+    body=list()
+    wasm_locals(body,0)
+    // Force the division's zero and minimum/-1 traps before computing %.
+    wasm_bytes(body,"200020017f1a20002001810b")
+    return wasm_vector(out,body)
+}
+
+func wasm_heap(out:list)->int {
+    body=list()
+    wasm_locals(body,2)
+    wasm_get(body,0)
+    wasm_i64(body,268435456)
+    body.add(86) // i64.gt_u
+    wasm_guard(body)
+    wasm_bytes(body,"2300220120007c42077c4278832202")
+    wasm_i64(body,268435456)
+    body.add(86)
+    wasm_guard(body)
+    // Compare the aligned end with the current byte length and grow to the
+    // smallest sufficient page count. Never expose a wraparound pointer.
+    wasm_bytes(body,"20023f00ad4210865604402002")
+    wasm_i64(body,65535)
+    wasm_bytes(body,"7c421088a73f006b4000417f46")
+    wasm_guard(body)
+    wasm_bytes(body,"0b2002240020010b")
+    return wasm_vector(out,body)
+}
+
+func wasm_array_constructor(out:list)->int {
+    body=list()
+    wasm_locals(body,1)
+    wasm_get(body,0)
+    wasm_i64(body,4194304)
+    body.add(86)
+    wasm_guard(body)
+    wasm_bytes(body,"200042017c420386")
+    // Multiply by eight using a left shift. A previous unsigned bound
+    // excludes negative counts and guarantees a representable size.
+    wasm_call(body,5)
+    wasm_tee(body,1)
+    body.add(167)
+    wasm_get(body,0)
+    wasm_i64_store(body)
+    wasm_get(body,1)
+    body.add(11)
+    return wasm_vector(out,body)
+}
+
+func wasm_array_snapshot(out:list)->int {
+    body=list()
+    wasm_locals(body,2)
+    wasm_get(body,0)
+    wasm_i64_load(body)
+    wasm_tee(body,1)
+    wasm_call(body,6)
+    wasm_tee(body,2)
+    wasm_bytes(body,"a72000a7200142017c420386a7")
+    wasm_memory_copy(body)
+    wasm_bytes(body,"20020b")
+    return wasm_vector(out,body)
+}
+
+func wasm_array_index(out:list)->int {
+    body=list()
+    wasm_locals(body,0)
+    wasm_get(body,1)
+    wasm_get(body,0)
+    wasm_i64_load(body)
+    body.add(90) // i64.ge_u
+    wasm_guard(body)
+    wasm_bytes(body,"2000200142017c4203867c0b")
+    return wasm_vector(out,body)
+}
+
+func wasm_text_concat(out:list)->int {
+    body=list()
+    wasm_locals(body,4)
+    wasm_get(body,0)
+    wasm_i64_load(body)
+    wasm_tee(body,2)
+    wasm_get(body,1)
+    wasm_i64_load(body)
+    wasm_tee(body,3)
+    body.add(124)
+    wasm_tee(body,4)
+    wasm_i64(body,65535)
+    body.add(86)
+    wasm_guard(body)
+    wasm_bytes(body,"200442087c")
+    wasm_call(body,5)
+    wasm_tee(body,5)
+    wasm_bytes(body,"a72004")
+    wasm_i64_store(body)
+    wasm_bytes(body,"200542087ca7200042087ca72002a7")
+    wasm_memory_copy(body)
+    wasm_bytes(body,"200542087c20027ca7200142087ca72003a7")
+    wasm_memory_copy(body)
+    wasm_bytes(body,"20050b")
+    return wasm_vector(out,body)
+}
+
+func wasm_text_equal(out:list)->int {
+    body=list()
+    wasm_locals(body,2)
+    wasm_get(body,0)
+    wasm_i64_load(body)
+    wasm_tee(body,2)
+    wasm_get(body,1)
+    wasm_i64_load(body)
+    // If lengths differ, return false immediately.
+    wasm_bytes(body,"52044042000f0b")
+    wasm_bytes(body,"02400340200320025a0d01")
+    // Compare bytes at str + 8 + index.
+    wasm_bytes(body,"200020037ca72d0008200120037ca72d000847044042000f0b")
+    wasm_bytes(body,"200342017c21030c000b0b42010b")
+    return wasm_vector(out,body)
+}

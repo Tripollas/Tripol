@@ -3,6 +3,8 @@ import "modules.tri"
 import "catalog.tri"
 import "format.tri"
 import "project_tests.tri"
+import "wasm.tri"
+import "inspect_ir.tri"
 
 func cli_error(message:string)->int {
     self_error_at("","tripc",0,message)
@@ -11,14 +13,15 @@ func cli_error(message:string)->int {
 
 func cli_help()->int {
     show "tripc — TRIPOL "+compiler_version()+" (native)"
-    show "tripc check [FILE.tri] [--stdlib DIR]"
-    show "tripc build [FILE.tri] [-o OUTPUT] [--target linux|windows] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
+    show "tripc check [FILE.tri] [--target linux|windows|wasm] [--stdlib DIR]"
+    show "tripc build [FILE.tri] [-o OUTPUT] [--target linux|windows|wasm] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
     show "tripc run [FILE.tri] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
-    show "tripc compile-report [FILE.tri] [--target linux|windows] [--profile compact|balanced|fast|debug] [--json]"
+    show "tripc compile-report [FILE.tri] [--target linux|windows|wasm] [--profile compact|balanced|fast|debug] [--json]"
     show "tripc bench [FILE.tri] [--runs COUNT] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
     show "tripc new DIRECTORY [--template basic]"
     show "tripc libs | tripc docs LIBRARY [--stdlib DIR]"
     show "tripc fmt [FILE.tri|--stdin]"
+    show "tripc ir [FILE.tri] [--stdlib DIR]"
     show "tripc test [FILE.tri|DIRECTORY]"
     return 0
 }
@@ -171,16 +174,20 @@ func cli_compile(command:string,total:int)->int {
             if runs<1 or runs>100 {return cli_error("Expected 1 to 100 runs")}
         } else {return cli_error("Unsupported option "+argument+"; see tripc --help")}
     }
-    if target!="linux" and target!="windows" {return cli_error("Unsupported native target "+target)}
+    if target!="linux" and target!="windows" and target!="wasm" {return cli_error("Unsupported target "+target)}
     if profile!="compact" and profile!="balanced" and profile!="fast" and profile!="debug" {return cli_error("Unknown profile "+profile)}
+    if target=="wasm" and profile!="compact" {return cli_error("WebAssembly currently uses the compact profile")}
     if (command=="run" or command=="bench") and target!=host {return cli_error("Execution requires the host target")}
     started=monotonic_ns()
     unit=self_load(source,library)
     parsed=monotonic_ns()
     self_check(unit)
     checked=monotonic_ns()
+    if command=="check" and target!="wasm" {show "OK";return 0}
+    image=ints(0)
+    if target=="wasm" {image=gen_wasm_module(unit)}
+    else {image=gen_program(unit,target,profile)}
     if command=="check" {show "OK";return 0}
-    image=gen_program(unit,target,profile)
     if command=="compile-report" {
         return cli_report(target,profile,parsed-started,checked-parsed,monotonic_ns()-checked,len(unit.project.modules),len(image),as_json)
     }
@@ -193,8 +200,11 @@ func cli_compile(command:string,total:int)->int {
         while end>=0 and byte_at(leaf,end)!=46 {end-=1}
         if end>=0 {output=slice(source,0,len(source)-len(leaf)+end)}
         if target=="windows" {output+=".exe"}
+        else if target=="wasm" {output+=".wasm"}
     }
-    size=native_write_image(output,image)
+    size=0
+    if target=="wasm" {size=write_new_bytes(output,image)}
+    else {size=native_write_image(output,image)}
     show "Built "+output+" ("+text(size)+" bytes)"
     return 0
 }
@@ -217,6 +227,7 @@ func cli_main(total:int)->int {
     if total==1 and command=="libs" {show cli_catalog();return 0}
     if command=="docs" {return cli_docs(total)}
     if command=="fmt" {return cli_format(total)}
+    if command=="ir" {return cli_ir(total)}
     if command=="test" {return cli_project_test(total)}
     if command=="new" {return cli_new(total)}
     if command=="build" or command=="check" or command=="run" or command=="compile-report" or command=="bench" {

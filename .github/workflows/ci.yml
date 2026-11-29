@@ -45,11 +45,17 @@ jobs:
           mkdir -p native-dist/stdlib
           python compiler/bootstrap.py "./$bin" --require-self-hosting --report "self-bootstrap-${{ runner.os }}.json" --library-report "self-libraries-${{ runner.os }}.json" --native-cli "native-dist/$bin"
           cp stdlib/*.tri native-dist/stdlib/
-          cp LICENSE docs/genesis.md native-dist/
+          cp LICENSE docs/genesis.md compiler/wasm-host.js native-dist/
           tar -czf "tripc-native-${{ runner.os }}-x64.tar.gz" -C native-dist .
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate independently generated WebAssembly
+        shell: bash
+        run: |
+          bin=tripc
+          if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
+          node compiler/test_wasm.cjs "native-dist/$bin"
       - name: Audit documented native API examples
         shell: bash
         run: |

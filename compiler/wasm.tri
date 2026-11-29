@@ -1,0 +1,502 @@
+import "wasm_runtime.tri"
+
+// Values use i64 slots. Float slots keep IEEE-754 bits. Reference slots
+// contain offsets into exported linear memory, with checked array indexing.
+struct SelfWasm {
+    indices:ints
+    queue:list
+    data:list
+}
+
+struct SelfWasmFrame {
+    used:int
+    high:int
+}
+
+func wasm_fail(unit:SelfProgram,token:int,feature:string)->int {
+    return self_error(unit.parser,token,"WebAssembly backend does not support "+feature)
+}
+
+func wasm_slot(unit:SelfProgram,slot:int,token:int)->int {
+    if slot==0 or self_captured_slot(slot) {return wasm_fail(unit,token,"this binding")}
+    return self_slot_index(slot)-1
+}
+
+func wasm_literal(image:SelfWasm,out:list,value:string)->int {
+    data=image.data
+    offset=len(data)
+    size=len(value)
+    n=size
+    for i in range(8) {data.add(n%256);n/=256}
+    for i in range(size) {data.add(byte_at(value,i))}
+    return wasm_i64(out,offset)
+}
+
+func wasm_arithmetic(out:list,kind:int,typ:int)->int {
+    if typ==3 {return wasm_call(out,9)}
+    if kind==7 {out.add(127);return 0}
+    if kind==8 {return wasm_call(out,4)}
+    return wasm_call(out,kind-3)
+}
+
+func wasm_compare(out:list,kind:int,typ:int)->int {
+    if typ==3 {
+        wasm_call(out,10)
+        if kind==13 {wasm_bytes(out,"50ad")}
+        return 0
+    }
+    if typ==5 {
+        // f64.eq, ne, lt, le, gt, ge; i64.extend_i32_u.
+        ops=[97,98,99,101,100,102]
+        out.add(ops[kind-12])
+    } else {
+        ops2=[81,82,83,87,85,89]
+        out.add(ops2[kind-12])
+    }
+    out.add(173)
+    return 0
+}
+
+func wasm_address(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,id:int)->int {
+    tree=unit.expressions
+    parent=ast_field(tree,id,1)
+    kind=ast_field(tree,id,0)
+    wasm_expression(image,frame,out,unit,parent)
+    if kind==28 {
+        wasm_i64(out,ast_field(tree,id,2)*8)
+        out.add(124)
+    } else {
+        typ=ast_field(tree,parent,4)
+        if typ!=6 and typ!=7 {return wasm_fail(unit,ast_field(tree,id,3),"this index")}
+        wasm_expression(image,frame,out,unit,ast_field(tree,id,2))
+        wasm_call(out,8)
+    }
+    return 0
+}
+
+func wasm_function_index(image:SelfWasm,target:int)->int {
+    ids=image.indices
+    if ids[target-1]==0 {
+        pending=image.queue
+        ids[target-1]=12+len(pending)
+        pending.add(target)
+    }
+    return ids[target-1]
+}
+
+func wasm_user_call(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,id:int)->int {
+    tree=unit.expressions
+    target=ast_field(tree,id,1)
+    token=ast_field(tree,id,3)
+    fn=self_fn(unit,target)
+    types=fn.types
+    defaults=fn.defaults
+    owner=self_module(unit,fn.module)
+    count=0
+    reordered=false
+    link=ast_field(tree,id,2)
+    while link!=0 {
+        count+=1
+        if ast_field(tree,link,4)!=count {reordered=true}
+        link=ast_field(tree,link,2)
+    }
+    link=ast_field(tree,id,2)
+    if reordered {
+        base=frame.used
+        frame.used+=len(types)
+        frame.high=max(frame.high,frame.used)
+        supplied=ints(len(types))
+        while link!=0 {
+            position=ast_field(tree,link,4)-1
+            wasm_expression(image,frame,out,unit,ast_field(tree,link,1))
+            wasm_set(out,base+position)
+            supplied[position]=1
+            link=ast_field(tree,link,2)
+        }
+        for i in range(len(types)) {
+            if supplied[i]!=0 {wasm_get(out,base+i)}
+            else {wasm_expression(image,frame,out,owner,defaults[i])}
+        }
+        frame.used=base
+    } else {
+        while link!=0 {
+            wasm_expression(image,frame,out,unit,ast_field(tree,link,1))
+            link=ast_field(tree,link,2)
+        }
+        for i in range(count,len(types)) {wasm_expression(image,frame,out,owner,defaults[i])}
+    }
+    if fn.anonymous {return wasm_fail(unit,token,"closure invocation")}
+    return wasm_call(out,wasm_function_index(image,target))
+}
+
+func wasm_sum(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,item:int,token:int)->int {
+    typ=ast_field(unit.expressions,item,4)
+    if typ!=6 and typ!=7 {return wasm_fail(unit,token,"sum on this collection")}
+    base=frame.used
+    cursor=base+1
+    result=base+2
+    frame.used+=3
+    frame.high=max(frame.high,frame.used)
+    wasm_expression(image,frame,out,unit,item)
+    wasm_set(out,base)
+    wasm_i64(out,0)
+    wasm_set(out,cursor)
+    wasm_i64(out,0)
+    wasm_set(out,result)
+    wasm_bytes(out,"02400340")
+    wasm_get(out,cursor)
+    wasm_get(out,base)
+    wasm_i64_load(out)
+    wasm_bytes(out,"5a0d01")
+    wasm_get(out,result)
+    wasm_get(out,base)
+    wasm_get(out,cursor)
+    // The preceding check proved the index valid for this immutable handle.
+    wasm_bytes(out,"42017c4203867c")
+    wasm_i64_load(out)
+    wasm_call(out,1)
+    wasm_set(out,result)
+    wasm_get(out,cursor)
+    wasm_bytes(out,"42017c")
+    wasm_set(out,cursor)
+    wasm_bytes(out,"0c000b0b")
+    wasm_get(out,result)
+    frame.used=base
+    return 0
+}
+
+func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,id:int)->int {
+    tree=unit.expressions
+    kind=ast_field(tree,id,0)
+    token=ast_field(tree,id,3)
+    left=ast_field(tree,id,1)
+    right=ast_field(tree,id,2)
+    typ=ast_field(tree,id,4)
+    if kind==1 or kind==11 or kind==26 {return wasm_i64(out,left)}
+    if kind==2 or kind==24 or kind==83 {
+        wasm_get(out,wasm_slot(unit,left,token))
+        if kind==83 {wasm_call(out,7)}
+        return 0
+    }
+    if kind==21 {return wasm_literal(image,out,self_text_literal(unit.parser,token))}
+    if kind==9 {return wasm_user_call(image,frame,out,unit,id)}
+    if kind==22 or kind==28 {
+        wasm_address(image,frame,out,unit,id)
+        return wasm_i64_load(out)
+    }
+    if kind==25 or kind==31 {
+        item=ast_field(tree,left,4)
+        if item!=3 and item!=6 and item!=7 {return wasm_fail(unit,token,"this collection length")}
+        wasm_expression(image,frame,out,unit,left)
+        return wasm_i64_load(out)
+    }
+    if kind==30 and typ==7 {
+        wasm_expression(image,frame,out,unit,left)
+        return wasm_call(out,6)
+    }
+    if kind==27 {
+        wasm_expression(image,frame,out,unit,left)
+        return wasm_bytes(out,"b9bd")
+    }
+    if kind==3 {
+        if typ==5 {
+            wasm_expression(image,frame,out,unit,left)
+            return wasm_bytes(out,"bf9abd")
+        }
+        wasm_i64(out,0)
+        wasm_expression(image,frame,out,unit,left)
+        return wasm_call(out,2)
+    }
+    if kind==18 {
+        wasm_expression(image,frame,out,unit,left)
+        return wasm_bytes(out,"50ad")
+    }
+    if kind==19 or kind==20 {
+        wasm_expression(image,frame,out,unit,left)
+        wasm_bytes(out,"5045047e")
+        if kind==19 {wasm_expression(image,frame,out,unit,right)}
+        else {wasm_i64(out,1)}
+        out.add(5)
+        if kind==20 {wasm_expression(image,frame,out,unit,right)}
+        else {wasm_i64(out,0)}
+        out.add(11)
+        return 0
+    }
+    if (kind>=4 and kind<=8) or (kind>=12 and kind<=17) {
+        operand=ast_field(tree,left,4)
+        wasm_expression(image,frame,out,unit,left)
+        if operand==5 {out.add(191)} // f64.reinterpret_i64
+        wasm_expression(image,frame,out,unit,right)
+        if operand==5 {out.add(191)}
+        if kind>=12 {return wasm_compare(out,kind,operand)}
+        if operand==5 {
+            out.add(156+kind)
+            out.add(189) // i64.reinterpret_f64
+            return 0
+        }
+        return wasm_arithmetic(out,kind,operand)
+    }
+    if kind==120 {return wasm_sum(image,frame,out,unit,left,token)}
+    if kind==113 {
+        first=ast_field(tree,right,1)
+        wasm_expression(image,frame,out,unit,first)
+        return wasm_call(out,7)
+    }
+    if kind==101 {
+        first=ast_field(tree,right,1)
+        wasm_expression(image,frame,out,unit,first)
+        return wasm_bytes(out,"bf9fbd")
+    }
+    if kind==109 {return wasm_literal(image,out,compiler_version())}
+    if kind==63 {return wasm_literal(image,out,"web")}
+    return wasm_fail(unit,token,"expression "+json_quote(self_word_at(unit.parser,token)))
+}
+
+func wasm_assignment(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,row:SelfStatement)->int {
+    tree=unit.expressions
+    slot=wasm_slot(unit,row.slot,row.token)
+    if ast_field(tree,row.value,0)!=23 {
+        wasm_expression(image,frame,out,unit,row.value)
+        return wasm_set(out,slot)
+    }
+    wasm_i64(out,row.limit_slot)
+    wasm_call(out,6)
+    wasm_set(out,slot)
+    link=ast_field(tree,row.value,1)
+    position=8
+    while link!=0 {
+        wasm_get(out,slot)
+        out.add(167)
+        wasm_expression(image,frame,out,unit,ast_field(tree,link,1))
+        wasm_i64_store(out,position)
+        position+=8
+        link=ast_field(tree,link,2)
+    }
+    return 0
+}
+
+func wasm_loop(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,row:SelfStatement)->int {
+    range_loop=row.kind==8
+    if range_loop {
+        wasm_assignment(image,frame,out,unit,row)
+        wasm_expression(image,frame,out,unit,row.bound)
+        wasm_set(out,wasm_slot(unit,row.limit_slot,row.token))
+    }
+    wasm_bytes(out,"02400340")
+    if range_loop {
+        wasm_get(out,wasm_slot(unit,row.slot,row.token))
+        wasm_get(out,wasm_slot(unit,row.limit_slot,row.token))
+        out.add(89) // i64.ge_s
+    } else {
+        wasm_expression(image,frame,out,unit,row.value)
+        out.add(80) // i64.eqz
+    }
+    wasm_bytes(out,"0d01")
+    if range_loop {
+        wasm_bytes(out,"0240")
+        wasm_statements(image,frame,out,unit,row.body,2,0)
+        out.add(11)
+        index=wasm_slot(unit,row.slot,row.token)
+        wasm_get(out,index)
+        wasm_i64(out,1)
+        wasm_call(out,1)
+        wasm_set(out,index)
+    } else {
+        wasm_statements(image,frame,out,unit,row.body,1,0)
+    }
+    return wasm_bytes(out,"0c000b0b")
+}
+
+func wasm_statements(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,id:int,stop:int,next:int)->int {
+    tree=unit.expressions
+    current=id
+    while current!=0 {
+        row=self_stmt(unit,current)
+        kind=row.kind
+        if kind<=3 {wasm_assignment(image,frame,out,unit,row)}
+        else if kind==4 {
+            link=row.value
+            while link!=0 {
+                expr=ast_field(tree,link,1)
+                typ=ast_field(tree,expr,4)
+                if typ!=1 and typ!=2 and typ!=3 and typ!=5 and typ!=6 and typ!=7 {
+                    return wasm_fail(unit,row.token,"printing this type")
+                }
+                wasm_i32(out,typ)
+                wasm_expression(image,frame,out,unit,expr)
+                link=ast_field(tree,link,2)
+                delimiter=32
+                if link==0 {delimiter=10}
+                wasm_i32(out,delimiter)
+                wasm_call(out,0)
+            }
+        } else if kind==5 {
+            wasm_expression(image,frame,out,unit,row.value)
+            out.add(15)
+        } else if kind==6 {
+            wasm_expression(image,frame,out,unit,row.value)
+            wasm_bytes(out,"50450440")
+            wasm_statements(image,frame,out,unit,row.body,stop+1,next+1)
+            if row.otherwise!=0 {
+                out.add(5)
+                wasm_statements(image,frame,out,unit,row.otherwise,stop+1,next+1)
+            }
+            out.add(11)
+        } else if kind==7 or kind==8 {wasm_loop(image,frame,out,unit,row)}
+        else if kind==9 {wasm_opcode(out,12,stop)}
+        else if kind==10 {wasm_opcode(out,12,next)}
+        else if kind==11 {
+            wasm_expression(image,frame,out,unit,row.value)
+            if ast_field(tree,row.value,4)!=4 {out.add(26)}
+        } else if kind==12 {
+            wasm_expression(image,frame,out,unit,row.value)
+            out.add(80)
+            wasm_guard(out)
+        } else if kind==13 or kind==16 {
+            wasm_address(image,frame,out,unit,row.index)
+            if kind==13 and row.operation!=1 {
+                temp=frame.used
+                frame.used+=1
+                frame.high=max(frame.high,frame.used)
+                wasm_tee(out,temp)
+                out.add(167)
+                wasm_get(out,temp)
+                wasm_i64_load(out)
+                wasm_expression(image,frame,out,unit,row.value)
+                wasm_arithmetic(out,row.operation,1)
+                frame.used=temp
+            } else {
+                out.add(167)
+                wasm_expression(image,frame,out,unit,row.value)
+            }
+            wasm_i64_store(out)
+        } else {return wasm_fail(unit,row.token,"statement "+json_quote(self_word_at(unit.parser,row.token)))}
+        current=row.next
+    }
+    return 0
+}
+
+func wasm_body(image:SelfWasm,unit:SelfProgram,id:int,body:list)->int {
+    ops=list()
+    params=0
+    slots=unit.frame
+    result=4
+    if id==0 {
+        frame=SelfWasmFrame(slots,slots)
+        wasm_statements(image,frame,ops,unit,unit.main,-1,-1)
+        slots=frame.high
+    } else {
+        fn=self_fn(unit,id)
+        params=len(fn.params)
+        result=fn.result
+        slots=fn.frame
+        if fn.record {
+            slots=params+1
+            wasm_i64(ops,params*8)
+            wasm_call(ops,5)
+            wasm_set(ops,params)
+            for i in range(params) {
+                wasm_get(ops,params)
+                ops.add(167)
+                wasm_get(ops,i)
+                wasm_i64_store(ops,i*8)
+            }
+            wasm_get(ops,params)
+        } else {
+            locals=SelfWasmFrame(slots,slots)
+            wasm_statements(image,locals,ops,unit,fn.body,-1,-1)
+            slots=locals.high
+            if result!=4 {ops.add(0)}
+        }
+    }
+    encoded=list()
+    wasm_locals(encoded,slots-params)
+    wasm_append(encoded,ops)
+    encoded.add(11)
+    return wasm_vector(body,encoded)
+}
+
+func gen_wasm_module(unit:SelfProgram)->ints {
+    code=list()
+    types=list()
+    funcs=list()
+    suffix_types=list()
+    suffix_funcs=list()
+    image=SelfWasm(ints(len(unit.project.functions)),list(),list())
+    wasm_function_type(types,2,true)
+    wasm_function_type(types,1,true)
+    wasm_function_type(types,0,false)
+    wasm_append(funcs,list([1,1,1,1,2,2,2,1,1,1,3]))
+    wasm_checked_add(code,false)
+    wasm_checked_add(code,true)
+    wasm_checked_mul(code)
+    wasm_checked_rem(code)
+    wasm_heap(code)
+    wasm_array_constructor(code)
+    wasm_array_snapshot(code)
+    wasm_array_index(code)
+    wasm_text_concat(code)
+    wasm_text_equal(code)
+    wasm_body(image,unit,0,code)
+    pending=image.queue
+    i=0
+    while i<len(pending) {
+        id=pending[i]
+        fn=self_fn(unit,id)
+        wasm_function_type(suffix_types,len(fn.params),fn.result!=4)
+        wasm_unsigned(suffix_funcs,4+i)
+        wasm_body(image,self_module(unit,fn.module),id,code)
+        i+=1
+    }
+    out=list()
+    wasm_bytes(out,"0061736d01000000")
+    type_section=list()
+    wasm_unsigned(type_section,4+i)
+    wasm_bytes(type_section,"60037f7e7f00") // print(kind: i32, value: i64, delimiter: i32)
+    wasm_append(type_section,types)
+    wasm_append(type_section,suffix_types)
+    wasm_section(out,1,type_section)
+    imports=list()
+    imports.add(1)
+    wasm_name(imports,"tripol")
+    wasm_name(imports,"print")
+    wasm_bytes(imports,"0000")
+    wasm_section(out,2,imports)
+    function_section=list()
+    wasm_unsigned(function_section,11+i)
+    wasm_append(function_section,funcs)
+    wasm_append(function_section,suffix_funcs)
+    wasm_section(out,3,function_section)
+    data=image.data
+    heap=max(8,(len(data)+7)/8*8)
+    memory=list()
+    wasm_bytes(memory,"0101")
+    wasm_unsigned(memory,(heap+65535)/65536)
+    wasm_unsigned(memory,4096)
+    wasm_section(out,5,memory)
+    globals=list()
+    wasm_bytes(globals,"017e01")
+    wasm_i64(globals,heap)
+    globals.add(11)
+    wasm_section(out,6,globals)
+    exports=list()
+    exports.add(2)
+    wasm_name(exports,"memory")
+    wasm_bytes(exports,"0200")
+    wasm_name(exports,"_start")
+    wasm_bytes(exports,"000b")
+    wasm_section(out,7,exports)
+    bodies=list()
+    wasm_unsigned(bodies,11+i)
+    wasm_append(bodies,code)
+    wasm_section(out,10,bodies)
+    if len(data)!=0 {
+        segment=list()
+        wasm_bytes(segment,"010041000b")
+        wasm_vector(segment,data)
+        wasm_section(out,11,segment)
+    }
+    raw=ints(len(out))
+    for j in range(len(out)) {raw[j]=out[j]}
+    return raw
+}

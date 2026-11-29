@@ -1,0 +1,91 @@
+// WebAssembly binary encoding. These helpers emit bytes, not native x86-64.
+func wasm_bytes(out:list,encoded:string)->int {return native_append_hex(out,encoded)}
+
+func wasm_unsigned(out:list,value:int)->int {
+    assert value>=0,"Negative WebAssembly vector size"
+    while value>=128 {out.add(value%128+128);value/=128}
+    out.add(value)
+    return 0
+}
+
+func wasm_signed(out:list,value:int)->int {
+    while true {
+        byte=value%128
+        tail=value/128
+        if byte<0 {byte+=128;tail-=1}
+        if (tail==0 and byte<64) or (tail==-1 and byte>=64) {out.add(byte);return 0}
+        out.add(byte+128)
+        value=tail
+    }
+    return 0
+}
+
+func wasm_opcode(out:list,opcode:int,operand:int)->int {
+    out.add(opcode)
+    return wasm_unsigned(out,operand)
+}
+
+func wasm_i64(out:list,value:int)->int {out.add(66);return wasm_signed(out,value)}
+func wasm_i32(out:list,value:int)->int {out.add(65);return wasm_signed(out,value)}
+func wasm_call(out:list,index:int)->int {return wasm_opcode(out,16,index)}
+func wasm_get(out:list,index:int)->int {return wasm_opcode(out,32,index)}
+func wasm_set(out:list,index:int)->int {return wasm_opcode(out,33,index)}
+func wasm_tee(out:list,index:int)->int {return wasm_opcode(out,34,index)}
+
+func wasm_append(out:list,body:list)->int {
+    for byte in body {out.add(byte)}
+    return 0
+}
+
+func wasm_vector(out:list,body:list)->int {
+    wasm_unsigned(out,len(body))
+    return wasm_append(out,body)
+}
+
+func wasm_section(out:list,kind:int,body:list)->int {
+    out.add(kind)
+    return wasm_vector(out,body)
+}
+
+func wasm_name(out:list,name:string)->int {
+    wasm_unsigned(out,len(name))
+    for i in range(len(name)) {out.add(byte_at(name,i))}
+    return 0
+}
+
+func wasm_function_type(out:list,parameters:int,returns:bool)->int {
+    out.add(96)
+    wasm_unsigned(out,parameters)
+    for i in range(parameters) {out.add(126)}
+    if returns {return wasm_bytes(out,"017e")}
+    out.add(0)
+    return 0
+}
+
+func wasm_locals(out:list,count:int)->int {
+    if count==0 {out.add(0);return 0}
+    out.add(1)
+    wasm_unsigned(out,count)
+    out.add(126)
+    return 0
+}
+
+func wasm_guard(out:list)->int {
+    // if (i32): unreachable; end
+    return wasm_bytes(out,"0440000b")
+}
+
+func wasm_i64_load(out:list,offset=0)->int {
+    wasm_bytes(out,"a72903")
+    return wasm_unsigned(out,offset)
+}
+
+func wasm_i64_store(out:list,offset=0)->int {
+    wasm_bytes(out,"3703")
+    return wasm_unsigned(out,offset)
+}
+
+func wasm_memory_copy(out:list)->int {
+    // memory.copy, destination and source both use memory 0.
+    return wasm_bytes(out,"fc0a0000")
+}

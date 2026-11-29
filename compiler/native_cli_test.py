@@ -142,6 +142,11 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
                    cwd=sandbox, isolated=True)
     assert expected == observed, (expected, observed)
     assert "Name:\n" in observed and "Age:\n" in observed
+    inspection = cli("ir", parity, "--stdlib", library)
+    assert inspection.startswith("TRIPOL bound AST v1\n")
+    assert "stats.mean(ints) -> float" in inspection
+    assert "module 1" in inspection and "expression 1 kind" in inspection
+
     assert cli("fmt", "--stdin") == ""
     cli("new", "New project", "--template", "basic")
     assert cli("run", "New project/main.tri").strip() == "Hello, TRIPOL!"
@@ -192,7 +197,7 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     assert "Runs: 2" in cli("bench", "--runs", "2")
     program.write_text("import tripol.process\nprocess.exit(37)\n", encoding="utf-8")
     assert invoke([compiler, "run", "--stdlib", library], cwd=sandbox, isolated=True).returncode == 37
-    for args in (("build", "--target", "wasm"), ("build", "--profile", "unknown"),
+    for args in (("build", "--target", "unsupported"), ("build", "--profile", "unknown"),
                  ("build", "--output"), ("bench", "--runs", "abc"), ("lsp",)):
         assert invoke([compiler, *args], cwd=sandbox, isolated=True).returncode == 101
     program.write_text("func dead()->int {return false}\nshow 42\n", encoding="utf-8")
@@ -200,7 +205,7 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     assert outcome.returncode == 101 and "main.tri:1:" in outcome.stdout
     verify_project_runner(compiler, sandbox, library, target)
     result = {
-        "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt", "test"],
+        "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt", "test", "ir (bound AST)"],
         "profiles": {name: len(data) for name, data in images.items()},
         "bytes": compiler.stat().st_size,
     }
