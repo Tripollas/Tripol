@@ -88,3 +88,9 @@ These APIs are on `main`; see GitHub Releases for verified experimental download
 ## License
 
 Free and open source under [Apache 2.0](LICENSE).
+
+## Mascot
+
+<div align="center">
+  <img src="assets/tripol-mascot.webp" alt="TRIPOL snowy owl mascot" width="150" />
+</div>
