@@ -237,6 +237,7 @@ func (e *webEmitter) expression(x *expr)string{
    if name=="len"&&t=="string"{e.code.i32(6);e.code.inst(0x20,v);e.code.i64(0);e.code.i32(int64(e.line));e.code.inst(0x10,1);return "int"}
    if webElem(t)==""&&!(name=="len"&&strings.HasPrefix(t,"@webdict:")){webReject("expected collection")};op:=int64(13);if name=="sum"{if webElem(t)!="int"{webReject("sum requires integers")};op=20};e.val(op,v,zero,zero);return "int"
   }
+  if name=="convert_trunc_int"{if len(x.args)!=1{webReject("convert_trunc_int requires one float")};v,t:=e.save(x.args[0]);if t!="float"{webReject("convert_trunc_int requires float")};z:=e.constant(0);e.val(127,v,z,z);return "int"}
   if name=="float_bits"{e.expression(x.args[0]);return "int"}
   if name=="float_from_bits"{e.expression(x.args[0]);return "float"}
   if (name=="float"||name=="rng_to_float")&&len(x.args)==1{v,t:=e.save(x.args[0]);if t!="int"{webReject("float requires int")};z:=e.constant(0);e.val(32,v,z,z);return "float"}

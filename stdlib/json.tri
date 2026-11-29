@@ -444,9 +444,9 @@ func __half(limbs:list)->bool {
 
 // A binary64 rounding boundary has at most 768 significant decimal digits.
 // Keep 800 digits and remember whether any discarded digit is nonzero.
-func __decode_float(raw:string)->float {
+func __parse_finite_decimal(raw:string)->float {
  size=len(raw)
- assert number(raw,0,size)==size and size>0,"Expected a finite JSON decimal"
+ if size==0 or number(raw,0,size)!=size {return float_from_bits(9221120237041090560)}
  i=0
  sign=0
  if byte_at(raw,0)==45 {i=1;sign=-9223372036854775807-1}
@@ -483,7 +483,7 @@ func __decode_float(raw:string)->float {
   if negative {scale-=exponent} else {scale+=exponent}
  }
  leading=scale+significant-omitted-1
- assert leading<=308,"JSON decimal exceeds the finite binary64 range"
+ if leading>308 {return float_from_bits(9221120237041090560)}
  if leading < -325 {return float_from_bits(sign)}
  if scale>=0 {__power(numerator,scale,10,9,1000000000,1073741824)}
  else {__power(denominator,-scale,10,9,1000000000,1073741824)}
@@ -517,8 +517,15 @@ func __decode_float(raw:string)->float {
  remainder=__compare(numerator,denominator)
  if remainder>0 or (remainder==0 and (sticky or fraction%2==1)) {fraction+=1}
  if exponent>=-1022 {fraction+=(exponent+1022)*4503599627370496}
- assert fraction<9218868437227405312,"JSON decimal exceeds the finite binary64 range"
+ if fraction>=9218868437227405312 {return float_from_bits(9221120237041090560)}
  return float_from_bits(sign+fraction)
+}
+
+func __decode_float(raw:string)->float {
+ assert len(raw)>0 and number(raw,0,len(raw))==len(raw),"Expected a finite JSON decimal"
+ value=__parse_finite_decimal(raw)
+ assert float_bits(value)!=9221120237041090560,"JSON decimal exceeds the finite binary64 range"
+ return value
 }
 
 // Write the exact decimal expansion of a finite IEEE binary64 value. This

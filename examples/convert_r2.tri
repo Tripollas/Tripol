@@ -1,0 +1,7 @@
+import tripol.convert
+show convert.to_int("150")
+show convert.try_int("invalid").or_else(0)
+show convert.to_float("3.14")
+show convert.to_hex(255)
+show convert.length(5,"km","m")
+show convert.storage(5,"GiB","MiB")

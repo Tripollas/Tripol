@@ -132,7 +132,13 @@ func (c *compiler) builtin(e *expr) (string, bool) {
 		c.require(c.expression(e.args[0]), "string")
 		a.call("parseint")
 		return "int", true
-	case "float_bits", "float_from_bits":
+	case "convert_trunc_int":
+  if c.source!="tripol.convert" || len(e.args)!=1 {c.err("decimal-to-integer conversion is a private convert operation")}
+  c.require(c.expression(e.args[0]),"float")
+  // The library checks finite values and int64 bounds before CVTTSD2SI.
+  a.emit(0x66,0x48,0x0f,0x6e,0xc0,0xf2,0x48,0x0f,0x2c,0xc0)
+  return "int",true
+ case "float_bits", "float_from_bits":
 		if (c.source!="tripol.json" && c.source!="tripol.math") || len(e.args)!=1 { c.err("decimal bit conversion is an internal JSON operation") }
 		if e.s=="float_bits" {
 			c.require(c.expression(e.args[0]),"float")

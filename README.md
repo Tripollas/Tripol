@@ -42,7 +42,7 @@ Learn in Spanish with `tripol learn es`, or in English with `tripol learn en`.
 
 ## BIBLER v0.30 — in development
 
-The development version contains **64 built-in libraries and 668 public functions**, excluding methods and duplicate overloads.
+The development version contains **64 built-in libraries and 720 public functions**, excluding methods and duplicate overloads.
 
 | Updated library | Functions |
 | --- | ---: |
@@ -52,6 +52,7 @@ The development version contains **64 built-in libraries and 668 public function
 | [math](docs/math.md) | 70 |
 | [random](docs/random.md) | 41 |
 | [arrays](docs/arrays.md) | 50 |
+| [convert](docs/convert.md) | 60 |
 
 ```tripol
 import tripol.text

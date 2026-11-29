@@ -7,7 +7,7 @@ Exact source and signatures: `tripol docs NAME`, `tripol libs`, or [stdlib](../s
 | binary | 8 | Validated byte arrays and u16/u32 byte-order conversion |
 | arrays | 50 | Checked int64 arrays, bulk fill/copy, search, sort, functional callbacks; [ARRAYS R2](arrays.md) |
 | console | 3 | Prompts and lines |
-| convert | 8 | Unit conversions |
+| convert | 60 | Checked scalar and numeric-base conversion, optional results, universal units; [CONVERT R2](convert.md) |
 | discord | 34 | Experimental Windows Gateway and REST bot, discovery and protocol helpers; see Discord guide |
 | env | 1 | Windows environment access |
 | simd | 1 | SSE2 exact int64 array equality |

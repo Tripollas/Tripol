@@ -1,3 +1,7 @@
+import tripol.math
+import tripol.json
+import tripol.errors
+
 func celsius_to_fahrenheit(c:float) -> float {return c*1.8+32.0}
 func fahrenheit_to_celsius(f:float) -> float {return (f-32.0)/1.8}
 func km_to_miles(k:float) -> float {return k/1.609344}
@@ -6,3 +10,324 @@ func kg_to_lb(k:float) -> float {return k/0.45359237}
 func lb_to_kg(l:float) -> float {return l*0.45359237}
 func celsius_to_kelvin(c:float) -> float {return c+273.15}
 func kelvin_to_celsius(k:float) -> float {return k-273.15}
+
+// CONVERT R2: checked scalar conversions and finite decimal parsing.
+func __space(b:int)->bool {return b==32 or b==9 or b==10 or b==13}
+func __trim(s:string)->string {
+ a=0;b=len(s)
+ while a<b and __space(byte_at(s,a)) {a+=1}
+ while b>a and __space(byte_at(s,b-1)) {b-=1}
+ if a==0 and b==len(s) {return s}
+ return slice(s,a,b)
+}
+func try_int(value:string)->int? {
+ s=__trim(value)
+ if errors.is_int(s) {return some(parse_int(s))}
+ return null
+}
+func try_int(value:int)->int? {return some(value)}
+func try_int(value:bool)->int? {if value {return some(1)};return some(0)}
+func try_int(value:float)->int? {
+ if not math.is_finite(value) {return null}
+ if value < -9223372036854775808.0 or value>=9223372036854775808.0 {return null}
+ return some(convert_trunc_int(value))
+}
+func to_int(value:string)->int {r=try_int(value);assert r.has(),"Invalid integer";return r.unwrap()}
+func to_int(value:float)->int {r=try_int(value);assert r.has(),"Integer conversion overflow";return r.unwrap()}
+func to_int(value:int)->int {return value}
+func to_int(value:bool)->int {if value {return 1};return 0}
+func __decimal(s:string)->string {
+ // Normalize optional +, leading zeroes and omitted integer/fraction digits.
+ n=len(s)
+ if n==0 or n>1024 {return ""}
+ i=0;prefix=""
+ if byte_at(s,0)==43 or byte_at(s,0)==45 {
+  if byte_at(s,0)==45 {prefix="-"}
+  i=1
+ }
+ start=i
+ while i<n and byte_at(s,i)>=48 and byte_at(s,i)<=57 {i+=1}
+ end=i
+ while start<end and byte_at(s,start)==48 {start+=1}
+ whole="0"
+ if start<end {whole=slice(s,start,end)}
+ digits=end
+ frac=""
+ if i<n and byte_at(s,i)==46 {
+  i+=1;begin=i
+  while i<n and byte_at(s,i)>=48 and byte_at(s,i)<=57 {i+=1}
+  if i>begin {frac="."+slice(s,begin,i)}
+  digits+=i-begin
+ }
+ // Sign alone, dot alone and signed dot alone are invalid.
+ if digits==0 or (digits==1 and (byte_at(s,0)==43 or byte_at(s,0)==45)) {return ""}
+ suffix=""
+ if i<n {suffix=slice(s,i,n)}
+ return prefix+whole+frac+suffix
+}
+func try_float(value:string)->float? {
+ s=__decimal(__trim(value))
+ if len(s)==0 {return null}
+ v=json.__parse_finite_decimal(s)
+ if not math.is_finite(v) {return null}
+ return some(v)
+}
+func try_float(value:float)->float? {if not math.is_finite(value) {return null};return some(value)}
+func try_float(value:int)->float? {return some(float(value))}
+func try_float(value:bool)->float? {if value {return some(1.0)};return some(0.0)}
+func to_float(value:string)->float {r=try_float(value);assert r.has(),"Invalid finite decimal";return r.unwrap()}
+func to_float(value:int)->float {return float(value)}
+func to_float(value:float)->float {assert math.is_finite(value),"Finite value required";return value}
+func to_float(value:bool)->float {if value {return 1.0};return 0.0}
+func to_string(value:string)->string {return value}
+func to_string(value:int)->string {return text(value)}
+func to_string(value:bool)->string {if value {return "true"};return "false"}
+func to_string(value:float)->string {return json.__encode_float(value)}
+func __lower(s:string)->string {
+ out=""
+ for i in range(len(s)) {b=byte_at(s,i);if b>=65 and b<=90 {b+=32};out+=utf8_char(b)}
+ return out
+}
+func try_bool(value:string)->bool? {
+ s=__trim(value)
+ if len(s)>5 {return null}
+ for i in range(len(s)) {if byte_at(s,i)>127 {return null}}
+ s=__lower(s)
+ if s=="true" or s=="1" or s=="yes" {return some(true)}
+ if s=="false" or s=="0" or s=="no" {return some(false)}
+ return null
+}
+func try_bool(value:bool)->bool? {return some(value)}
+func try_bool(value:int)->bool? {return some(value!=0)}
+func try_bool(value:float)->bool? {if not math.is_finite(value) {return null};return some(value!=0.0)}
+func to_bool(value:string)->bool {r=try_bool(value);assert r.has(),"Invalid boolean";return r.unwrap()}
+func to_bool(value:bool)->bool {return value}
+func to_bool(value:int)->bool {return value!=0}
+func to_bool(value:float)->bool {assert math.is_finite(value),"Finite value required";return value!=0.0}
+func type_of(value:int)->string {return "int"}
+func type_of(value:float)->string {return "float"}
+func type_of(value:bool)->string {return "bool"}
+func type_of(value:string)->string {return "string"}
+func type_of(value:ints)->string {return "ints"}
+func type_of(value:list)->string {return "list"}
+func type_of(value:string_list)->string {return "string_list"}
+func type_of(value:float_list)->string {return "float_list"}
+func type_of(value:bool_list)->string {return "bool_list"}
+
+func to_base(value:int,base:int)->string {
+ assert base>=2 and base<=36,"Base must be 2..36"
+ if value==0 {return "0"}
+ negative=value<0
+ v=value
+ if v>0 {v=-v}
+ alphabet="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+ out=""
+ while v!=0 {
+  d=-(v%base)
+  out=slice(alphabet,d,d+1)+out
+  v/=base
+ }
+ if negative {return "-"+out}
+ return out
+}
+func __digit(b:int)->int {
+ if b>=48 and b<=57 {return b-48}
+ if b>=65 and b<=90 {return b-55}
+ if b>=97 and b<=122 {return b-87}
+ return -1
+}
+func from_base(value:string,base:int)->int {
+ assert base>=2 and base<=36,"Base must be 2..36"
+ s=__trim(value);n=len(s)
+ assert n>0,"Empty numeral"
+ i=0;negative=byte_at(s,0)==45
+ if negative or byte_at(s,0)==43 {i=1}
+ assert i<n,"Empty numeral"
+ limit=-9223372036854775807
+ if negative {limit-=1}
+ cutoff=limit/base;last=-(limit%base)
+ acc=0
+ while i<n {
+  d=__digit(byte_at(s,i))
+  assert d>=0 and d<base,"Invalid digit for base"
+  assert acc>=cutoff and (acc!=cutoff or d<=last),"Integer conversion overflow"
+  acc=acc*base-d
+  i+=1
+ }
+ if negative {return acc}
+ return -acc
+}
+func to_binary(value:int)->string {return to_base(value,2)}
+func from_binary(value:string)->int {return from_base(value,2)}
+func to_hex(value:int)->string {return to_base(value,16)}
+func from_hex(value:string)->int {return from_base(value,16)}
+func to_octal(value:int)->string {return to_base(value,8)}
+func from_octal(value:string)->int {return from_base(value,8)}
+func meters_to_feet(v:float)->float {return v/0.3048}
+func feet_to_meters(v:float)->float {return v*0.3048}
+func cm_to_inches(v:float)->float {return v/2.54}
+func inches_to_cm(v:float)->float {return v*2.54}
+func meters_to_km(v:float)->float {return v/1000.0}
+func km_to_meters(v:float)->float {return v*1000.0}
+func grams_to_kg(v:float)->float {return v/1000.0}
+func kg_to_grams(v:float)->float {return v*1000.0}
+func liters_to_gallons(v:float)->float {return v/3.785411784}
+func gallons_to_liters(v:float)->float {return v*3.785411784}
+func bytes_to_kb(v:float)->float {return v/1000.0}
+func kb_to_bytes(v:float)->float {return v*1000.0}
+func bytes_to_mb(v:float)->float {return v/1000000.0}
+func mb_to_bytes(v:float)->float {return v*1000000.0}
+func bytes_to_gb(v:float)->float {return v/1000000000.0}
+func gb_to_bytes(v:float)->float {return v*1000000000.0}
+func bytes_to_tb(v:float)->float {return v/1000000000000.0}
+func tb_to_bytes(v:float)->float {return v*1000000000000.0}
+func bytes_to_bits(v:float)->float {return v*8.0}
+func bits_to_bytes(v:float)->float {return v/8.0}
+func kmh_to_mph(v:float)->float {return v/1.609344}
+func mph_to_kmh(v:float)->float {return v*1.609344}
+func ms_to_kmh(v:float)->float {return v*3.6}
+func kmh_to_ms(v:float)->float {return v/3.6}
+func hours_to_seconds(v:float)->float {return v*3600.0}
+func seconds_to_hours(v:float)->float {return v/3600.0}
+func fahrenheit_to_kelvin(v:float)->float {return fahrenheit_to_celsius(v)+273.15}
+func kelvin_to_fahrenheit(v:float)->float {return celsius_to_fahrenheit(v-273.15)}
+func __length_factor(unit:string)->float {
+ if unit=="mm" {return 0.001}
+ if unit=="cm" {return 0.01}
+ if unit=="m" {return 1.0}
+ if unit=="km" {return 1000.0}
+ if unit=="in" {return 0.0254}
+ if unit=="ft" {return 0.3048}
+ if unit=="yd" {return 0.9144}
+ if unit=="mi" {return 1609.344}
+ if unit=="nmi" {return 1852.0}
+ assert false,"Unknown length unit"
+ return 1.0
+}
+func length(value:float,from:string,to:string)->float {
+ assert math.is_finite(value),"Finite value required"
+ a=__length_factor(from);b=__length_factor(to)
+ if from==to {return value}
+ return value*(a/b)
+}
+func length(value:int,from:string,to:string)->float {return length(float(value),from,to)}
+func __mass_factor(unit:string)->float {
+ if unit=="mg" {return 0.000001}
+ if unit=="g" {return 0.001}
+ if unit=="kg" {return 1.0}
+ if unit=="t" {return 1000.0}
+ if unit=="oz" {return 0.028349523125}
+ if unit=="lb" {return 0.45359237}
+ assert false,"Unknown mass unit"
+ return 1.0
+}
+func mass(value:float,from:string,to:string)->float {
+ assert math.is_finite(value),"Finite value required"
+ a=__mass_factor(from);b=__mass_factor(to)
+ if from==to {return value}
+ return value*(a/b)
+}
+func mass(value:int,from:string,to:string)->float {return mass(float(value),from,to)}
+func __volume_factor(unit:string)->float {
+ if unit=="mL" {return 0.001}
+ if unit=="L" {return 1.0}
+ if unit=="m3" {return 1000.0}
+ if unit=="gal" {return 3.785411784}
+ if unit=="qt" {return 0.946352946}
+ if unit=="pt" {return 0.473176473}
+ if unit=="cup" {return 0.2365882365}
+ if unit=="floz" {return 0.0295735295625}
+ assert false,"Unknown volume unit"
+ return 1.0
+}
+func volume(value:float,from:string,to:string)->float {
+ assert math.is_finite(value),"Finite value required"
+ a=__volume_factor(from);b=__volume_factor(to)
+ if from==to {return value}
+ return value*(a/b)
+}
+func volume(value:int,from:string,to:string)->float {return volume(float(value),from,to)}
+func __speed_factor(unit:string)->float {
+ if unit=="m/s" {return 1.0}
+ if unit=="km/h" {return 0.2777777777777778}
+ if unit=="mph" {return 0.44704}
+ if unit=="ft/s" {return 0.3048}
+ if unit=="kn" {return 0.5144444444444444}
+ assert false,"Unknown speed unit"
+ return 1.0
+}
+func speed(value:float,from:string,to:string)->float {
+ assert math.is_finite(value),"Finite value required"
+ a=__speed_factor(from);b=__speed_factor(to)
+ if from==to {return value}
+ return value*(a/b)
+}
+func speed(value:int,from:string,to:string)->float {return speed(float(value),from,to)}
+func __storage_factor(unit:string)->float {
+ if unit=="bit" {return 0.125}
+ if unit=="B" {return 1.0}
+ if unit=="KB" {return 1000.0}
+ if unit=="MB" {return 1000000.0}
+ if unit=="GB" {return 1000000000.0}
+ if unit=="TB" {return 1000000000000.0}
+ if unit=="KiB" {return 1024.0}
+ if unit=="MiB" {return 1048576.0}
+ if unit=="GiB" {return 1073741824.0}
+ if unit=="TiB" {return 1099511627776.0}
+ assert false,"Unknown storage unit"
+ return 1.0
+}
+func storage(value:float,from:string,to:string)->float {
+ assert math.is_finite(value),"Finite value required"
+ a=__storage_factor(from);b=__storage_factor(to)
+ if from==to {return value}
+ return value*(a/b)
+}
+func storage(value:int,from:string,to:string)->float {return storage(float(value),from,to)}
+func __duration_factor(unit:string)->float {
+ if unit=="ns" {return 0.000000001}
+ if unit=="us" {return 0.000001}
+ if unit=="ms" {return 0.001}
+ if unit=="s" {return 1.0}
+ if unit=="min" {return 60.0}
+ if unit=="h" {return 3600.0}
+ if unit=="d" {return 86400.0}
+ if unit=="wk" {return 604800.0}
+ assert false,"Unknown duration unit"
+ return 1.0
+}
+func duration(value:float,from:string,to:string)->float {
+ assert math.is_finite(value),"Finite value required"
+ a=__duration_factor(from);b=__duration_factor(to)
+ if from==to {return value}
+ return value*(a/b)
+}
+func duration(value:int,from:string,to:string)->float {return duration(float(value),from,to)}
+func __angle_factor(unit:string)->float {
+ if unit=="rad" {return 1.0}
+ if unit=="deg" {return 0.017453292519943295}
+ if unit=="turn" {return 6.283185307179586}
+ if unit=="grad" {return 0.015707963267948967}
+ assert false,"Unknown angle unit"
+ return 1.0
+}
+func angle(value:float,from:string,to:string)->float {
+ assert math.is_finite(value),"Finite value required"
+ a=__angle_factor(from);b=__angle_factor(to)
+ if from==to {return value}
+ return value*(a/b)
+}
+func angle(value:int,from:string,to:string)->float {return angle(float(value),from,to)}
+func temperature(value:float,from:string,to:string)->float {
+ assert math.is_finite(value),"Finite value required"
+ assert from=="C" or from=="F" or from=="K","Unknown temperature unit"
+ assert to=="C" or to=="F" or to=="K","Unknown temperature unit"
+ if from==to {return value}
+ c=value
+ if from=="F" {c=fahrenheit_to_celsius(value)}
+ if from=="K" {c=kelvin_to_celsius(value)}
+ if to=="C" {return c}
+ if to=="F" {return celsius_to_fahrenheit(c)}
+ return celsius_to_kelvin(c)
+}
+func temperature(value:int,from:string,to:string)->float {return temperature(float(value),from,to)}
