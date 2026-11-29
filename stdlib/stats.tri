@@ -127,9 +127,14 @@ func __sum(a:ints)->float {
  for v in a {x=float(v);t=total_value+x;if math.absolute(total_value)>=math.absolute(x) {comp+=(total_value-t)+x} else {comp+=(x-t)+total_value};total_value=t}
  return total_value+comp
 }
+func __int_delta(a:int,b:int)->float {
+ // Same-sign subtraction cannot overflow int64 and preserves small gaps above 2^53.
+ if (a>=0 and b>=0) or (a<0 and b<0) {return float(a-b)}
+ return float(a)-float(b)
+}
 func __m2(a:ints)->float {
- n=0;avg=0.0;m2=0.0
- for v in a {n+=1;x=float(v);d=x-avg;avg+=d/float(n);m2+=d*(x-avg)}
+ n=0;avg=0.0;m2=0.0;origin=a[0]
+ for v in a {n+=1;x=__int_delta(v,origin);d=x-avg;avg+=d/float(n);m2+=d*(x-avg)}
  return math.maximum(0.0,m2)
 }
 func variance(a:ints)->float {
@@ -165,7 +170,7 @@ func mode(a:ints)->int {
  return best
 }
 func range(a:ints)->float {
- return float(maximum(a))-float(minimum(a))
+ return __int_delta(maximum(a),minimum(a))
 }
 func midrange(a:ints)->float {
  return float(minimum(a))/2.0+float(maximum(a))/2.0
@@ -248,9 +253,10 @@ func relative_frequency(a:ints,value:int)->float {
  assert len(a)>0,"Empty data";return float(frequency(a,value))/float(len(a))
 }
 func histogram(a:ints,bins:int)->ints {
- assert bins>0 and bins<=100000,"Invalid histogram bin count";lo=float(minimum(a));hi=float(maximum(a));out=ints(bins)
+ assert bins>0 and bins<=100000,"Invalid histogram bin count";lo=minimum(a);hi=maximum(a);out=ints(bins)
  if lo==hi {out[0]=len(a);return out}
- for v in a {i=convert.to_int((float(v)-lo)/(hi-lo)*float(bins));if i>=bins {i=bins-1};out[i]+=1}
+ span=__int_delta(hi,lo)
+ for v in a {i=convert.to_int(__int_delta(v,lo)/span*float(bins));if i>=bins {i=bins-1};out[i]+=1}
  return out
 }
 func outliers(a:ints,factor=1.5)->list {
@@ -322,21 +328,21 @@ func growth_rate(a:ints)->float_list {
  out=float_list();for i in range(1,len(a)) {prev=float(a[i-1]);assert prev!=0.0,"Growth rate requires nonzero previous value";out.add((float(a[i])-prev)/prev*100.0)};return out
 }
 func difference(a:ints)->float_list {
- out=float_list();for i in range(1,len(a)) {out.add(float(a[i])-float(a[i-1]))};return out
+ out=float_list();for i in range(1,len(a)) {out.add(__int_delta(a[i],a[i-1]))};return out
 }
 func cumulative_mean(a:ints)->float_list {
  out=float_list();n=0;m=0.0;for v in a {n+=1;m+=(float(v)-m)/float(n);out.add(m)};return out
 }
 func normalize(a:ints)->float_list {
- lo=float(minimum(a));hi=float(maximum(a));out=float_list()
- for v in a {if hi==lo {out.add(0.0)} else {out.add((float(v)-lo)/(hi-lo))}}
+ lo=minimum(a);hi=maximum(a);out=float_list();span=__int_delta(hi,lo)
+ for v in a {if hi==lo {out.add(0.0)} else {out.add(__int_delta(v,lo)/span)}}
  return out
 }
 func mae(a:ints,b:ints)->float {
- assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {s+=math.absolute(float(a[i])-float(b[i]))};return s/float(len(a))
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {s+=math.absolute(__int_delta(a[i],b[i]))};return s/float(len(a))
 }
 func mse(a:ints,b:ints)->float {
- assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {d=float(a[i])-float(b[i]);s+=d*d};return s/float(len(a))
+ assert len(a)==len(b) and len(a)>0,"Paired data lengths must match and be nonempty";s=0.0;for i in range(len(a)) {d=__int_delta(a[i],b[i]);s+=d*d};return s/float(len(a))
 }
 func rmse(a:ints,b:ints)->float {
  return sqrt(mse(a,b))
