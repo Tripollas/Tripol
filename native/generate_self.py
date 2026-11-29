@@ -10,7 +10,7 @@ arena_used arena_committed array_fill array_fill_range array_equal array_copy ar
 clock_unix:linux clock_unix:windows clock_ms:linux clock_ms:windows clock_ns:linux clock_ns:windows sleep_ms:linux sleep_ms:windows
 alloc osalloc:linux osalloc:windows oscommit:linux oscommit:windows
 strlen concat text_slice input readbyte:linux readbyte:windows parseint self_ints_alloc
-append_hex list_new list_add list_remove int_text find_bytes has_prefix has_suffix utf8_char
+append_hex list_new list_add list_remove list_sort int_text find_bytes has_prefix has_suffix utf8_char
 source_path:linux source_path:windows file_open:linux file_open:windows
 source_read file_read file_read_limit file_chunk_read:linux file_chunk_read:windows
 file_chunk_write:linux file_chunk_write:windows file_close:linux file_close:windows

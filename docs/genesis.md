@@ -96,6 +96,17 @@ Project source remains bounded at 1 MiB to constrain frontend allocations. Image
 
 60 of 64 standard libraries pass the compile-and-run import probe. The bootstrap report lists API signatures exercised separately. Raw HTTP runs directly, while managed HTTP uses the explicitly requested Go launcher. The Go reference retains Discord, browser compilation, general tasks and the tools listed in the table. Phase 3 maintains the original stdin protocol for bootstrap compatibility.
 
+La auditoría del catálogo compila un ejemplo por función o método público y ejecuta los ejemplos aptos para comparar con Go. En Linux, 735 de 1.076 ejemplos compilaron, 696 reprodujeron la salida de Go y 35 quedaron solo compilados por requerir ejecución nativa especializada. Los cuatro resultados distintos corresponden a lecturas de reloj, un cronómetro y el contador de bytes de la arena. El informe de CI conserva el diagnóstico de los 341 ejemplos que no compilaron. El número de sobrecargas declaradas se registra por entrada y cada ejemplo prueba las variantes que invoca.
+
+The catalog audit builds one example per public function or method and runs eligible examples against Go. On Linux, 735 of 1,076 examples compiled, 696 reproduced Go's output, and 35 were compile-only because they require specialized native execution. The four output differences come from clock readings, a profiler measurement and arena byte accounting. The CI report records diagnostics for the 341 examples that failed to compile and lists the declared overload count for each entry.
+
+```sh
+node compiler/audit_examples.cjs ./dist/tripc ./tripc-go /path/to/gh-pages \
+  "$(git -C /path/to/gh-pages rev-parse HEAD)" native-api-examples.json
+```
+
+[Auditoría de ejemplos](../compiler/audit_examples.cjs)
+
 [Frontend](../compiler/frontend.tri) · [Tipos](../compiler/semantic.tri) · [Optimizador](../compiler/optimizer.tri) · [Linker](../compiler/link.tri) · [Auditoría](../compiler/library_audit.py) · [Pruebas de API](../compiler/native_api_test.py)
 
 ## Integración futura del TIR / Future TIR integration
@@ -122,14 +133,14 @@ Medians of 15 rotated builds on x86-64 Linux, AMD EPYC 9V74 with a two-CPU quota
 
 | Carga / Workload | Go `fast` | Stage 2 `ad022a3` | Stage 2 Fase 3 | CLI nativa `compact` |
 | --- | ---: | ---: | ---: | ---: |
-| 24 funciones | 4,293 ms | 1,540 ms | 1,505 ms | 1,518 ms |
-| 250 funciones | 9,383 ms | 5,904 ms | 5,485 ms | 5,655 ms |
-| 1.500 funciones | 39,928 ms | 33,855 ms | 31,292 ms | 31,301 ms |
-| Fuentes del compilador | 43,416 ms | 43,646 ms | 58,575 ms | 54,301 ms |
+| 24 funciones | 3,573 ms | 1,023 ms | 0,987 ms | 0,913 ms |
+| 250 funciones | 8,269 ms | 5,166 ms | 4,868 ms | 4,707 ms |
+| 1.500 funciones | 34,853 ms | 29,072 ms | 27,919 ms | 27,287 ms |
+| Fuentes del compilador | 46,418 ms | 45,959 ms | 56,084 ms | 51,614 ms |
 
-En 1.500 funciones, Stage 2 usó 13.180 KiB de RSS pico mediano. `ad022a3` usó 13.180 KiB y Go usó 17.092 KiB. La imagen nativa ocupó 146.194 bytes y la de Go 111.290. El nuevo árbol tarda más en compilar sus propias fuentes. La CLI `compact` produjo una imagen del compilador de 239.104 bytes y Stage 2 una de 263.331.
+En 1.500 funciones, Stage 2 usó 13.312 KiB de RSS pico mediano. `ad022a3` usó 13.312 KiB y Go usó 16.724 KiB. La imagen nativa ocupó 146.194 bytes y la de Go 111.290. El nuevo árbol tarda más en compilar sus propias fuentes. La CLI `compact` produjo una imagen del compilador de 240.462 bytes y Stage 2 una de 264.689.
 
-For 1,500 functions, Stage 2 used 13,180 KiB median peak RSS. The `ad022a3` build used 13,180 KiB and Go used 17,092 KiB. The native image measured 146,194 bytes and Go's measured 111,290. The new compiler takes longer to compile its own sources. The `compact` CLI produced a 239,104-byte compiler image and Stage 2 produced a 263,331-byte image.
+For 1,500 functions, Stage 2 used 13,312 KiB median peak RSS. The `ad022a3` build used 13,312 KiB and Go used 16,724 KiB. The native image measured 146,194 bytes and Go's measured 111,290. The new compiler takes longer to compile its own sources. The `compact` CLI produced a 240,462-byte compiler image and Stage 2 produced a 264,689-byte image.
 
 ```sh
 python3 compiler/benchmark.py ./tripc-go ./stage1 --stage2 ./stage2 \

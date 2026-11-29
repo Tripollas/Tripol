@@ -7,28 +7,28 @@
       "functions": 24,
       "compilers": {
         "tripc": {
-          "median_ms": 4.293,
-          "median_peak_rss_kib": 12924,
+          "median_ms": 3.573,
+          "median_peak_rss_kib": 12928,
           "image_bytes": 1715
         },
         "stage1": {
-          "median_ms": 1.463,
-          "median_peak_rss_kib": 12924,
+          "median_ms": 0.921,
+          "median_peak_rss_kib": 12928,
           "image_bytes": 3022
         },
         "reference": {
-          "median_ms": 1.54,
-          "median_peak_rss_kib": 12924,
+          "median_ms": 1.023,
+          "median_peak_rss_kib": 12928,
           "image_bytes": 3022
         },
         "stage2": {
-          "median_ms": 1.505,
-          "median_peak_rss_kib": 12924,
+          "median_ms": 0.987,
+          "median_peak_rss_kib": 12928,
           "image_bytes": 3022
         },
         "native_cli_compact": {
-          "median_ms": 1.518,
-          "median_peak_rss_kib": 12924,
+          "median_ms": 0.913,
+          "median_peak_rss_kib": 12928,
           "image_bytes": 3022
         }
       }
@@ -38,28 +38,28 @@
       "functions": 250,
       "compilers": {
         "tripc": {
-          "median_ms": 9.383,
-          "median_peak_rss_kib": 13052,
+          "median_ms": 8.269,
+          "median_peak_rss_kib": 13056,
           "image_bytes": 16290
         },
         "stage1": {
-          "median_ms": 4.955,
-          "median_peak_rss_kib": 13052,
+          "median_ms": 4.185,
+          "median_peak_rss_kib": 13056,
           "image_bytes": 24944
         },
         "reference": {
-          "median_ms": 5.904,
-          "median_peak_rss_kib": 13052,
+          "median_ms": 5.166,
+          "median_peak_rss_kib": 13056,
           "image_bytes": 24944
         },
         "stage2": {
-          "median_ms": 5.485,
-          "median_peak_rss_kib": 13052,
+          "median_ms": 4.868,
+          "median_peak_rss_kib": 13056,
           "image_bytes": 24944
         },
         "native_cli_compact": {
-          "median_ms": 5.655,
-          "median_peak_rss_kib": 13052,
+          "median_ms": 4.707,
+          "median_peak_rss_kib": 13056,
           "image_bytes": 24944
         }
       }
@@ -69,28 +69,28 @@
       "functions": 1500,
       "compilers": {
         "tripc": {
-          "median_ms": 39.928,
-          "median_peak_rss_kib": 17092,
+          "median_ms": 34.853,
+          "median_peak_rss_kib": 16724,
           "image_bytes": 111290
         },
         "stage1": {
-          "median_ms": 29.974,
-          "median_peak_rss_kib": 13180,
+          "median_ms": 25.472,
+          "median_peak_rss_kib": 13312,
           "image_bytes": 146194
         },
         "reference": {
-          "median_ms": 33.855,
-          "median_peak_rss_kib": 13180,
+          "median_ms": 29.072,
+          "median_peak_rss_kib": 13312,
           "image_bytes": 146194
         },
         "stage2": {
-          "median_ms": 31.292,
-          "median_peak_rss_kib": 13180,
+          "median_ms": 27.919,
+          "median_peak_rss_kib": 13312,
           "image_bytes": 146194
         },
         "native_cli_compact": {
-          "median_ms": 31.301,
-          "median_peak_rss_kib": 13180,
+          "median_ms": 27.287,
+          "median_peak_rss_kib": 13312,
           "image_bytes": 146194
         }
       }
@@ -100,29 +100,29 @@
       "reference_source": "compiler/self.tri from the reference revision",
       "compilers": {
         "tripc": {
-          "median_ms": 43.416,
-          "median_peak_rss_kib": 19248,
-          "image_bytes": 192609
+          "median_ms": 46.418,
+          "median_peak_rss_kib": 19300,
+          "image_bytes": 193810
         },
         "stage1": {
-          "median_ms": 51.593,
-          "median_peak_rss_kib": 21248,
-          "image_bytes": 263331
+          "median_ms": 47.105,
+          "median_peak_rss_kib": 21376,
+          "image_bytes": 264689
         },
         "reference": {
-          "median_ms": 43.646,
+          "median_ms": 45.959,
           "median_peak_rss_kib": 14864,
           "image_bytes": 210406
         },
         "stage2": {
-          "median_ms": 58.575,
+          "median_ms": 56.084,
           "median_peak_rss_kib": 21508,
-          "image_bytes": 263331
+          "image_bytes": 264689
         },
         "native_cli_compact": {
-          "median_ms": 54.301,
-          "median_peak_rss_kib": 17048,
-          "image_bytes": 239104
+          "median_ms": 51.614,
+          "median_peak_rss_kib": 17052,
+          "image_bytes": 240462
         }
       }
     }
@@ -132,10 +132,10 @@
   "toolchain": "Go 1.23.12",
   "reference_commit": "ad022a3306956863e0ea6d01ae381988ede48b29",
   "compiler_sha256": {
-    "tripc": "d52d628ead366ae01bd396d89481f7cd6dd6e36c72bc286338c311b57ec49cb0",
-    "stage1": "6298b749ea5257288edf1b5588867590ba08f17f84b048b507c6b6019b1ff266",
-    "stage2": "4cd39f2536f59ced1e725f0787834f8bacb64a01e09f21c262b34091e9523cda",
+    "tripc": "0a183799675e34598e6c71b5be322dcf6a4673b1d70e93554d16212c0e2eb177",
+    "stage1": "cc5df1a22ec09dc7e7c2ac877bc05f3f9dcf549b2307d65a79af42d2f5658248",
+    "stage2": "eac78db33b75ec821be2ef3fecbc7d72bcc38b1188a214e5186aea43ec87d4d9",
     "reference": "3b12c8c4a27ce945147da7e078e5d4b7eb375c63e52413b2c393c4ed3b30419f",
-    "native_cli_compact": "9f7175df97d6d4d9d7f0df2a82ce6bfe5200130c939c69c2d0c03a460460acb8"
+    "native_cli_compact": "89f2e055c0cd76e17dcd1d7f1584b80e7e7a1ae944e68badf31c73eddede730f"
   }
 }

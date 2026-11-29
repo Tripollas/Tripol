@@ -126,6 +126,22 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
                                        cwd=sandbox, env=dict(os.environ, PATH="")).stdout
         assert output_format == expected_format
     assert unformatted.read_bytes() == format_source
+    parity = sandbox / "parity.tri"
+    parity.write_text(
+        'import tripol.stats\nimport tripol.console\n'
+        'values=[1,2,4,5]\ndecimals=list([1.0,3.0])\n'
+        'show stats.mean(values),stats.mean(decimals)\n'
+        'names=list(["é","Ana","Ana","zoe"])\n'
+        'assert names.remove("Ana") and not names.remove("a")\n'
+        'show names.sort(),names\n'
+        'items=list([17,-2,0,17])\nshow items.sort(),items,items.remove(17),items\n'
+        'show console.ask("Name:"),console.ask_int("Age:")\n', encoding="utf-8",
+    )
+    expected = run([stage0, "run", parity], "Ada\n17\n", cwd=sandbox, isolated=True)
+    observed = run([compiler, "run", parity, "--stdlib", library], "Ada\n17\n",
+                   cwd=sandbox, isolated=True)
+    assert expected == observed, (expected, observed)
+    assert "Name:\n" in observed and "Age:\n" in observed
     assert cli("fmt", "--stdin") == ""
     cli("new", "New project", "--template", "basic")
     assert cli("run", "New project/main.tri").strip() == "Hello, TRIPOL!"

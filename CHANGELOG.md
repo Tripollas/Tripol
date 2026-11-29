@@ -7,6 +7,7 @@
 - Added typed aggregates, optionals, callbacks, scratch cleanup, stack probing and standard-library source loading to self.
 - Added the standalone native `tripc` command for building, checking, running, timing, formatting, browsing standard sources and creating basic projects. CI packages it with the standard-library sources for each host.
 - Added native project test execution with deadlines, isolated working directories and bounded output capture.
+- Restored prompt newlines, fixed-array arguments in overloaded calls, and sorting and removal for scalar lists. Compiler CI audits the public examples through both compilers.
 - Added distinct native profiles for retaining all routines, eliminating unused routines, folding checked integer constants and emitting checked immediate instructions.
 - Added PE base relocations, ASLR and per-DLL imports. Added native support for selected process, environment, atomic, RNG, SHA-256, TCP, audio and Windows worker operations.
 - Verified raw HTTP against a loopback server and selected managed HTTP calls through the explicit reference launcher. The native runtime accepts its existing protocol and keeps the transport's TLS policy.

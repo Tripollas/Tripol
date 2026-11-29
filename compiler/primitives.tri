@@ -139,10 +139,8 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     else if count==4 {gen_bytes(code,"4989c05a5958")}
     if kind==59 or kind==100 {
         if count!=0 {
-            gen_bytes(code,"50")
-            self_native_call(image,"strlen")
-            gen_bytes(code,"4889c25e41b801000000")
-            gen_call(code,image.output_raw)
+            gen_bytes(code,"41b80100000041b90a000000")
+            gen_call(code,image.output_text)
         }
         self_native_call(image,"input")
         if kind==100 {self_native_call(image,"parseint")}

@@ -4198,3 +4198,50 @@ discord_delete: .short 68,69,76,69,84,69,0
 .include "test_process.S"
 
 .include "directory.S"
+
+.section .text.list_sort,"ax"
+ # RAX stable list handle, RCX nonzero for UTF-8 byte ordering.
+ # Preserve stable ordering and the reference method's 4096-element bound.
+ mov rdx,[rax+8]
+ mov r8,[rdx]
+ cmp r8,4096
+ ja bounds
+ mov r10d,1
+.list_sort_next:
+ cmp r10,r8
+ jae .list_sort_done
+ mov r11,[rdx+r10*8+8]
+ mov rsi,r10
+.list_sort_shift:
+ test rsi,rsi
+ jz .list_sort_store
+ mov rax,[rdx+rsi*8]
+ test ecx,ecx
+ jnz .list_sort_text
+ cmp rax,r11
+ jle .list_sort_store
+ jmp .list_sort_greater
+.list_sort_text:
+ mov rdi,r11
+.list_sort_compare:
+ mov r9b,[rax]
+ cmp r9b,[rdi]
+ ja .list_sort_greater
+ jb .list_sort_store
+ test r9b,r9b
+ jz .list_sort_store
+ inc rax
+ inc rdi
+ jmp .list_sort_compare
+.list_sort_greater:
+ mov rax,[rdx+rsi*8]
+ mov [rdx+rsi*8+8],rax
+ dec rsi
+ jmp .list_sort_shift
+.list_sort_store:
+ mov [rdx+rsi*8+8],r11
+ inc r10
+ jmp .list_sort_next
+.list_sort_done:
+ mov rax,r8
+ ret

@@ -47,12 +47,28 @@ jobs:
           cp stdlib/*.tri native-dist/stdlib/
           cp LICENSE docs/genesis.md native-dist/
           tar -czf "tripc-native-${{ runner.os }}-x64.tar.gz" -C native-dist .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Audit documented native API examples
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin=tripc
+          if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
+          git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          mkdir -p audited-site/playground
+          for file in examples-r3.js library-catalog-r6.1.js; do
+            git show "origin/gh-pages:playground/$file" > "audited-site/playground/$file"
+          done
+          node compiler/audit_examples.cjs "native-dist/$bin" "./$bin" audited-site "$(git rev-parse origin/gh-pages)" "self-api-examples-${{ runner.os }}.json"
       - uses: actions/upload-artifact@v4
         with:
           name: self-bootstrap-${{ runner.os }}
           path: |
             self-bootstrap-${{ runner.os }}.json
             self-libraries-${{ runner.os }}.json
+            self-api-examples-${{ runner.os }}.json
             tripc-native-${{ runner.os }}-x64.tar.gz
       - if: runner.os == 'Linux'
         run: |

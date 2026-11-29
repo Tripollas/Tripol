@@ -105,9 +105,15 @@ func self_list_method(context:SelfAnalysis,id:int,element:int,token:int,depth:in
     else if member=="set" {operation=44;count=2;result=element;mutable=true}
     else if member=="remove_at" {operation=45;count=1;result=element;mutable=true}
     else if member=="clear" {operation=46;mutable=true}
-    else if member=="contains" {
-        if element!=1 and element!=2 and element!=3 {self_error(p,token,"contains requires comparable scalar elements")}
-        operation=47;count=1;result=2
+    else if member=="sort" or member=="contains" or member=="remove" {
+        if element!=1 and element!=2 and element!=3 {self_error(p,token,member+" requires text, boolean or integer list elements")}
+        if member=="sort" {operation=48;mutable=true}
+        else {
+            count=1
+            result=2
+            if member=="contains" {operation=47}
+            else {operation=49;mutable=true}
+        }
     } else {return self_error(p,token,"Unknown list method "+member)}
     if mutable {self_mutable_collection(context,receiver,token)}
     link=ast_field(tree,id,2)
@@ -116,7 +122,7 @@ func self_list_method(context:SelfAnalysis,id:int,element:int,token:int,depth:in
         at=ast_field(tree,link,3)
         if ast_field(tree,link,4)!=0 {self_error(p,at,"List methods require positional arguments")}
         want=1
-        if operation==43 or operation==47 or i==1 {want=element}
+        if operation==43 or operation==47 or operation==49 or i==1 {want=element}
         value=ast_field(tree,link,1)
         self_require(p,at,self_check_expr(context,value,depth+1,want),want)
         link=ast_field(tree,link,2)
@@ -191,10 +197,12 @@ func gen_access(image:SelfImage,unit:SelfProgram,id:int)->int {
     return gen_backing_address(image)
 }
 
-func gen_contains(image:SelfImage,argument_type:int)->int {
+func gen_find_list(image:SelfImage,argument_type:int,remove:bool)->int {
     code=image.code
     // RAX is the needle. The caller pushed a stable list handle.
-    gen_bytes(code,"4989c241594d8b49084531c0")
+    gen_bytes(code,"4989c24159")
+    if remove {gen_bytes(code,"4d89cb")}
+    gen_bytes(code,"4d8b49084531c0")
     start=len(code)
     gen_bytes(code,"4d3b01")
     missing=gen_jump(code,"0f83")
@@ -213,6 +221,10 @@ func gen_contains(image:SelfImage,argument_type:int)->int {
     gen_value(code,0)
     done=gen_jump(code,"e9")
     gen_patch(code,present,len(code))
+    if remove {
+        gen_bytes(code,"4c89d84c89c1")
+        self_native_call(image,"list_remove")
+    }
     gen_value(code,1)
     return gen_patch(code,done,len(code))
 }
@@ -225,11 +237,16 @@ func gen_list_method(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     gen_expression(image,unit,receiver)
     if kind==41 {return gen_bytes(code,"488b00")}
     if kind==46 {return gen_bytes(code,"488b400848c7000000000031c0")}
+    if kind==48 {
+        if self_element(unit.parser.types,ast_field(tree,receiver,4))==3 {gen_bytes(code,"b901000000")}
+        else {gen_bytes(code,"31c9")}
+        return self_native_call(image,"list_sort")
+    }
     gen_bytes(code,"50")
     link=ast_field(tree,id,2)
     first=ast_field(tree,link,1)
     gen_expression(image,unit,first)
-    if kind==47 {return gen_contains(image,ast_field(tree,first,4))}
+    if kind==47 or kind==49 {return gen_find_list(image,ast_field(tree,first,4),kind==49)}
     if kind==44 {
         gen_bytes(code,"50")
         gen_expression(image,unit,ast_field(tree,ast_field(tree,link,2),1))
