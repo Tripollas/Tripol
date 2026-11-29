@@ -34,6 +34,9 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,ex
     if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {
         return self_bind_call(context,tree,id,p.namespace+"."+name,token,depth)
     }
+    if p.namespace=="" and self_value(unit.project.names,name)!=0 {
+        return self_bind_call(context,tree,id,name,token,depth)
+    }
     if name=="float" {
         link=ast_field(tree,id,2)
         if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {self_error(p,token,"float needs one argument")}
