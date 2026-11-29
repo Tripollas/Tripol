@@ -1,10 +1,10 @@
 {
   "modules": 64,
-  "functions": 720,
-  "methods": 290,
+  "functions": 775,
+  "methods": 301,
   "summary": {
-    "native compiled": 1010,
-    "web executed": 828,
+    "native compiled": 1076,
+    "web executed": 894,
     "web native-only": 182
   },
   "rows": [
@@ -2822,6 +2822,336 @@
       "output": "12\n"
     },
     {
+      "name": "stats.accumulator",
+      "native": "compiled",
+      "web": "executed",
+      "output": "15.000000\n"
+    },
+    {
+      "name": "stats.median",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.mode",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "stats.range",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.midrange",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.geometric_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.harmonic_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.weighted_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.trimmed_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.rms",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.summary",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5 3.000000 2.000000\n"
+    },
+    {
+      "name": "stats.sample_variance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.500000\n"
+    },
+    {
+      "name": "stats.sample_deviation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.414214\n"
+    },
+    {
+      "name": "stats.mean_absolute_deviation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.200000\n"
+    },
+    {
+      "name": "stats.median_absolute_deviation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.standard_error",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.707107\n"
+    },
+    {
+      "name": "stats.coefficient_variation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.471405\n"
+    },
+    {
+      "name": "stats.skewness",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.kurtosis",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-1.300000\n"
+    },
+    {
+      "name": "stats.z_score",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.z_scores",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.percentile",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.quantile",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "stats.quartiles",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2.000000, 3.000000, 4.000000]\n"
+    },
+    {
+      "name": "stats.iqr",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "stats.frequency",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "stats.relative_frequency",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.200000\n"
+    },
+    {
+      "name": "stats.histogram",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 3]\n"
+    },
+    {
+      "name": "stats.outliers",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[100]\n"
+    },
+    {
+      "name": "stats.covariance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.sample_covariance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5.000000\n"
+    },
+    {
+      "name": "stats.correlation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.spearman",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.linear_regression",
+      "native": "compiled",
+      "web": "executed",
+      "output": "12.000000\n"
+    },
+    {
+      "name": "stats.predict",
+      "native": "compiled",
+      "web": "executed",
+      "output": "12.000000\n"
+    },
+    {
+      "name": "stats.r_squared",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.slope",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "stats.intercept",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.residuals",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]\n"
+    },
+    {
+      "name": "stats.moving_average",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2.000000, 3.000000, 4.000000]\n"
+    },
+    {
+      "name": "stats.weighted_moving_average",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1.666667, 2.666667, 3.666667, 4.666667]\n"
+    },
+    {
+      "name": "stats.exponential_average",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1.000000, 1.500000, 2.250000, 3.125000, 4.062500]\n"
+    },
+    {
+      "name": "stats.growth_rate",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[100.000000, 50.000000, 33.333333, 25.000000]\n"
+    },
+    {
+      "name": "stats.difference",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1.000000, 1.000000, 1.000000, 1.000000]\n"
+    },
+    {
+      "name": "stats.cumulative_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1.000000, 1.500000, 2.000000, 2.500000, 3.000000]\n"
+    },
+    {
+      "name": "stats.normalize",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0.000000, 0.250000, 0.500000, 0.750000, 1.000000]\n"
+    },
+    {
+      "name": "stats.standardize",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.mae",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.mse",
+      "native": "compiled",
+      "web": "executed",
+      "output": "11.000000\n"
+    },
+    {
+      "name": "stats.rmse",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.316625\n"
+    },
+    {
+      "name": "stats.mape",
+      "native": "compiled",
+      "web": "executed",
+      "output": "100.000000\n"
+    },
+    {
+      "name": "stats.accuracy",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.500000\n"
+    },
+    {
+      "name": "stats.precision",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.500000\n"
+    },
+    {
+      "name": "stats.recall",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.500000\n"
+    },
+    {
+      "name": "stats.f1_score",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.500000\n"
+    },
+    {
       "name": "stream.create",
       "native": "compiled",
       "web": "executed",
@@ -2885,7 +3215,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "15682\n"
+      "output": "23771\n"
     },
     {
       "name": "time.elapsed",
@@ -2908,7 +3238,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "15715212209\n"
+      "output": "23803598075\n"
     },
     {
       "name": "time.elapsed_ns",
@@ -4157,7 +4487,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n22494\n"
+      "output": "4950\n38888\n"
     },
     {
       "name": "simd.equal",
@@ -4422,6 +4752,72 @@
       "native": "compiled",
       "web": "executed",
       "output": "{\"n\":42}\n"
+    },
+    {
+      "name": "stats.LinearModel.predict",
+      "native": "compiled",
+      "web": "executed",
+      "output": "8.000000\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.add",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1 2\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.count",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "15.000000\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.total",
+      "native": "compiled",
+      "web": "executed",
+      "output": "30.000000\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.variance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.sample_variance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.deviation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.minimum",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.maximum",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.StatsAccumulator.reset",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true 0\n"
     },
     {
       "name": "time.Timer.elapsed",
