@@ -61,3 +61,35 @@ for n in counts {if n<1700 or n>2300 {ok=false}}
 show ok,total/4000.0>-0.08,total/4000.0<0.08,squares/4000.0>0.85,squares/4000.0<1.15
 `,"true true true true true\n",false)
 }
+
+func TestRandomR2IndependentAndAutomatic(t *testing.T) {
+ source:=`import tripol.random
+import tripol.math
+v=random.int(-100,100)
+show v>=-100 and v<=100
+random.seed(0)
+g=random.generator(-17)
+h=random.generator(-17)
+show g.int(0,100)==h.int(0,100)
+random.int(0,100)
+show g.int(0,100)==h.int(0,100)
+g.seed(0)
+a=g.int(0,100)
+g.reset()
+show a==g.int(0,100)
+random.seed(0)
+g.seed(0)
+show random.int(-100,100)==g.int(-100,100)
+`
+ runCase(t,source,"true\ntrue\ntrue\ntrue\ntrue\n",false)
+}
+func TestRandomR2InvalidParameters(t *testing.T) {
+ runCase(t,`import tripol.random
+try {show random.int(5,1)} catch code {show code}
+try {show random.chance(101)} catch code {show code}
+try {show random.poisson(31.0)} catch code {show code}
+try {show random.choice(string_list())} catch code {show code}
+try {show random.weighted_choice(list([0.0]))} catch code {show code}
+try {show random.string(3,"é")} catch code {show code}
+`,"12\n12\n12\n12\n12\n12\n",false)
+}
