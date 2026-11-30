@@ -24,7 +24,9 @@ function SafeRoot([string]$p) {
    $item=Get-Item -LiteralPath $parent -Force
    if(-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw "Unsafe installation directory: $parent"}
   }
-  $parent=Split-Path -Parent $parent
+  $next=Split-Path -Parent $parent
+  if(!$next -or $next -eq $parent){break}
+  $parent=$next
  }
  return $full
 }
@@ -38,7 +40,9 @@ function SafeFile([string]$base,[string]$relative) {
    $i=Get-Item -LiteralPath $p -Force
    if($i.Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Unsafe linked path: $p"}
   }
-  $p=Split-Path -Parent $p
+  $next=Split-Path -Parent $p
+  if(!$next -or $next -eq $p){break}
+  $p=$next
  }
  return $target
 }
@@ -73,14 +77,34 @@ function BroadcastPath {
  }catch{Write-Warning 'Open a new sign-in session if PATH changes are not visible.'}
 }
 function InvokeChecked([string]$exe,[string[]]$arguments,[string]$work,[string]$log,[int]$seconds=45) {
- # All arguments here are fixed tokens or generated local file names without spaces.
- $errlog=$log+'.err'
- $options=@{FilePath=$exe;WorkingDirectory=$work;RedirectStandardOutput=$log;RedirectStandardError=$errlog;PassThru=$true;WindowStyle='Hidden'}
- if($arguments.Count){$options.ArgumentList=$arguments}
- $p=Start-Process @options
- if(!$p.WaitForExit($seconds*1000)){try{$p.Kill();$p.WaitForExit()}catch{};throw 'Compiler verification timed out.'}
- if($p.ExitCode -ne 0){throw ('Verification failed: '+(Get-Content -LiteralPath $errlog -Raw))}
- return (Get-Content -LiteralPath $log -Raw)
+ # Argument tokens used by this helper are fixed, relative names. The executable
+ # and working directory are passed separately, preserving paths with spaces.
+ $info=New-Object System.Diagnostics.ProcessStartInfo
+ $info.FileName=$exe
+ $info.Arguments=($arguments -join ' ')
+ $info.WorkingDirectory=$work
+ $info.UseShellExecute=$false
+ $info.CreateNoWindow=$true
+ $info.RedirectStandardOutput=$true
+ $info.RedirectStandardError=$true
+ $info.RedirectStandardInput=$true
+ $info.StandardOutputEncoding=[Text.Encoding]::UTF8
+ $info.StandardErrorEncoding=[Text.Encoding]::UTF8
+ $proc=New-Object System.Diagnostics.Process
+ $proc.StartInfo=$info
+ try {
+  if(!$proc.Start()){throw "Could not start $exe"}
+  $proc.StandardInput.Close()
+  $stdout=$proc.StandardOutput.ReadToEndAsync()
+  $stderr=$proc.StandardError.ReadToEndAsync()
+  if(!$proc.WaitForExit($seconds*1000)){try{$proc.Kill();$proc.WaitForExit()}catch{};throw "Verification timed out: $exe"}
+  $output=$stdout.GetAwaiter().GetResult()
+  $errors=$stderr.GetAwaiter().GetResult()
+  [IO.File]::WriteAllText($log,$output,[Text.Encoding]::UTF8)
+  [IO.File]::WriteAllText($log+'.err',$errors,[Text.Encoding]::UTF8)
+  if($proc.ExitCode -ne 0){throw "Verification failed ($($proc.ExitCode)): $exe $($info.Arguments) | $output | $errors"}
+  return $output
+ }finally{$proc.Dispose()}
 }
 function RunSetup {
  $dir=SafeRoot $Destination
@@ -178,14 +202,15 @@ function RunSetup {
    Progress 65 'Compiling and running a test program'
    $test=Join-Path $work 'smoke'
    New-Item -ItemType Directory -Path $test | Out-Null
-   [IO.File]::WriteAllText((Join-Path $test 'hello.tri'),'show "TRIPOL setup OK"',[Text.Encoding]::ASCII)
+   [IO.File]::WriteAllText((Join-Path $test 'hello.tri'),('show "TRIPOL setup OK"'+[Environment]::NewLine),[Text.Encoding]::ASCII)
    $exe=Join-Path $dir 'tripc.exe'
    $env:TRIPOL_NO_UPDATE='1'
+   $env:TRIPOL_STDLIB=Join-Path $dir 'stdlib'
    $version=InvokeChecked $exe @('--version') $test (Join-Path $work 'version.log')
    if($version -notmatch 'TRIPOL'){throw 'Unexpected compiler version response.'}
    Write-Output $version.Trim()
    InvokeChecked $exe @('build','hello.tri','-o','hello.exe') $test (Join-Path $work 'build.log') | Write-Output
-   $out=InvokeChecked (Join-Path $test 'hello.exe') @() $test (Join-Path $work 'hello.log')
+   $out=InvokeChecked -exe (Join-Path $test 'hello.exe') -arguments @() -work $test -log (Join-Path $work 'hello.log')
    if($out.Trim() -ne 'TRIPOL setup OK'){throw 'Compiled program produced unexpected output.'}
    Progress 84 'Configuring user PATH'
    if(!$NoPath -and !(@($pathBefore.Value -split ';' | Where-Object {SamePath $_ $dir}).Count)){
@@ -229,7 +254,7 @@ function RunSetup {
  }
 }
 if($Quiet){
- try{RunSetup;exit 0}catch{[Console]::Error.WriteLine($_.Exception.Message);exit 1}
+ try{RunSetup;exit 0}catch{[Console]::Error.WriteLine(($_ | Out-String));[Console]::Error.WriteLine($_.ScriptStackTrace);exit 1}
 }
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Windows.Forms
 [xml]$markup=Get-Content -LiteralPath (Join-Path $root 'setup.xaml') -Raw -Encoding UTF8

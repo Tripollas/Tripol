@@ -24,6 +24,7 @@ func run() error {
     noExamples := flag.Bool("no-examples", false, "skip examples and documentation")
     editor := flag.Bool("vscode", false, "install the bundled VS Code extension, if available")
     validate := flag.Bool("validate-ui", false, "validate the WPF interface without showing it")
+    logPath := flag.String("log", "", "write installation diagnostic output to this file")
     flag.Parse()
     if flag.NArg() != 0 || (*repair && *uninstall) {
         return fmt.Errorf("invalid setup arguments")
@@ -52,6 +53,18 @@ func run() error {
     if *validate { args=append(args,"-ValidateUI") }
     cmd := exec.Command(ps,args...)
     cmd.SysProcAttr=&syscall.SysProcAttr{HideWindow:true}
+    // GUI executables do not reliably inherit valid console handles.
+    // The explicit diagnostic file is also usable by unattended tests.
+    if *logPath != "" {
+        f,err:=os.OpenFile(*logPath,os.O_CREATE|os.O_WRONLY|os.O_TRUNC,0600)
+        if err!=nil { return err }
+        defer f.Close()
+        cmd.Stdout=f
+        cmd.Stderr=f
+        err=cmd.Run()
+        if err!=nil { fmt.Fprintln(f,"Launcher:",err) }
+        return err
+    }
     if _,err:=os.Stdout.Stat(); err==nil { cmd.Stdout=os.Stdout }
     if _,err:=os.Stderr.Stat(); err==nil { cmd.Stderr=os.Stderr }
     return cmd.Run()

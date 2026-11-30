@@ -18,6 +18,7 @@ Run the executable to open the bilingual wizard. Command line options:
 - --quiet --uninstall --dir "..."
 - --no-examples, --no-path, --vscode (optional bundled VSIX)
 - --validate-ui (parse XAML and load the mascot)
+- --log "C:\\path\\setup.log" (capture diagnostic output for unattended tests)
 
 The installer records owned files, avoids overwriting unmanaged compiler files, preserves modified examples and user files, restores tracked compiler files in Repair mode, and rolls back its changes on handled errors. It compiles and runs a smoke program before reporting success. The existing tripol.exe from older releases is deliberately not removed automatically. Reopen your terminal after changing user PATH.
 

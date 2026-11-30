@@ -57,7 +57,10 @@ jobs:
           $setup=(Resolve-Path TRIPOL-Setup-x64.exe).Path
           $dest=Join-Path $env:RUNNER_TEMP 'TRIPOL test install'
           function Setup([string]$arguments,[bool]$success=$true) {
-            $p=Start-Process -FilePath $setup -ArgumentList $arguments -Wait -PassThru
+            $log=Join-Path $env:RUNNER_TEMP ('setup-'+[Guid]::NewGuid().ToString('N')+'.log')
+            $p=Start-Process -FilePath $setup -ArgumentList ($arguments+' --log "'+$log+'"') -Wait -PassThru
+            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
+            else { Write-Warning 'Launcher did not create a diagnostic log.' }
             if ($success -and $p.ExitCode -ne 0) { throw "Setup failed: $arguments ($($p.ExitCode))" }
             if (!$success -and $p.ExitCode -eq 0) { throw "Expected failure: $arguments" }
           }
