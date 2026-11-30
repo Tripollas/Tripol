@@ -31,3 +31,5 @@ The window uses custom Windows chrome, official TRIPOL logo and embedded executa
 ## Layout refinements
 
 Hover feedback animates opacity without enlarging control bounds. Focus keeps the border thickness stable. The maximized window accounts for native monitor work-area overlap in device-independent pixels, retaining its bottom navigation above the taskbar. The content uses a bounded reading column and a subtle monochrome logo watermark, hidden in high contrast. The welcome screen previews a simple source file and explains the bundled native compiler and offline library. Layout checks cover three window sizes and simulated DPI-scaled insets; real multi-monitor and taskbar placement still require interactive testing.
+
+The wizard opens in English by default; Spanish remains selectable. Decorative watermark markup uses only properties supported by Windows PowerShell 5.1 WPF.

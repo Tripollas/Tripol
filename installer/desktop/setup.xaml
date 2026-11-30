@@ -145,7 +145,7 @@
   </Grid>
   <Border Grid.Row="1" Background="{DynamicResource Glass}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="20" Padding="18,10" Margin="0,0,0,16">
    <DockPanel>
-    <ComboBox x:Name="Language" DockPanel.Dock="Right" Width="146" Height="44" SelectedIndex="0" AutomationProperties.Name="Language"><ComboBoxItem Content="Español"/><ComboBoxItem Content="English"/></ComboBox>
+    <ComboBox x:Name="Language" DockPanel.Dock="Right" Width="146" Height="44" SelectedIndex="1" AutomationProperties.Name="Language"><ComboBoxItem Content="Español"/><ComboBoxItem Content="English"/></ComboBox>
     <StackPanel><TextBlock Text="TRIPOL" FontWeight="SemiBold" FontSize="17"/><TextBlock Text="SETUP" FontSize="11" Foreground="{DynamicResource Muted}"/></StackPanel>
    </DockPanel>
   </Border>
@@ -161,7 +161,7 @@
    </Border>
    <Border Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="24" Padding="22,18">
     <Grid ClipToBounds="True">
-     <Image x:Name="PanelWatermark" Width="320" Height="320" MaxWidth="320" HorizontalAlignment="Right" VerticalAlignment="Bottom" Stretch="Uniform" Opacity=".035" IsHitTestVisible="False" Focusable="False" AutomationProperties.AccessibilityView="Raw"/>
+     <Image x:Name="PanelWatermark" Width="320" Height="320" MaxWidth="320" HorizontalAlignment="Right" VerticalAlignment="Bottom" Stretch="Uniform" Opacity=".035" IsHitTestVisible="False" Focusable="False"/>
     <ScrollViewer x:Name="BodyScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
      <StackPanel x:Name="Content" MaxWidth="760" HorizontalAlignment="Stretch" Margin="2,0,12,4"><StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
       <TextBlock x:Name="Kicker" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,12"/>

@@ -524,6 +524,7 @@ $ui.Next.Add_Click({
 $window.Add_Closing({param($sender,$e);if($script:busy){$e.Cancel=$true}})
 DisplayStep
 if($ValidateUI){
+ if($ui.Language.SelectedIndex -ne 1 -or $ui.Heading.Text -ne 'Welcome to TRIPOL'){throw 'English default language failed'}
  $margin=WorkAreaMargin @(8,8,8,48) .8 .8
  if([Math]::Abs($margin.Bottom-56.4) -gt .01 -or [Math]::Abs($margin.Left-24.4) -gt .01){throw 'Work area DPI inset calculation failed'}
  foreach($i in 0..3){
@@ -539,9 +540,10 @@ if($ValidateUI){
   [void]$ui[$name].ApplyTemplate()
   if(!$ui[$name].Template){throw "Missing control template: $name"}
  }
+ $ui.Language.SelectedIndex=0;DisplayStep
+ if($ui.Heading.Text -ne 'Instalación'){throw 'Spanish wizard state failed'}
  $ui.Language.SelectedIndex=1;DisplayStep
  if($ui.Heading.Text -ne 'Installation'){throw 'English wizard state failed'}
- $ui.Language.SelectedIndex=0
  if(!$window.Icon -or !$ui.BrandLogo.Source -or !$ui.Pol.Source){throw 'Brand assets did not load'}
  Write-Output 'WPF custom controls, branding, both languages, wizard states, work-area insets and footer bounds checked';exit 0
 }
