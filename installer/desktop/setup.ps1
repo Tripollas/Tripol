@@ -283,13 +283,73 @@ function RunSetup {
 if($Quiet){
  try{RunSetup;exit 0}catch{[Console]::Error.WriteLine(($_ | Out-String));[Console]::Error.WriteLine($_.ScriptStackTrace);exit 1}
 }
+# The wizard is a WPF window hosted by PowerShell. Give it its own shell
+# identity before any HWND is created, instead of grouping under PowerShell.
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class SetupShellIdentity {
+    [DllImport("shell32.dll", CharSet=CharSet.Unicode)]
+    static extern int SetCurrentProcessExplicitAppUserModelID(string id);
+    [DllImport("shell32.dll")]
+    static extern int SHGetPropertyStoreForWindow(IntPtr hwnd, ref Guid iid,
+        [MarshalAs(UnmanagedType.Interface)] out IPropertyStore store);
+    [StructLayout(LayoutKind.Sequential, Pack=4)]
+    struct PROPERTYKEY {
+        public Guid fmtid;
+        public uint pid;
+        public PROPERTYKEY(uint id) { fmtid=new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); pid=id; }
+    }
+    // The x64 PROPVARIANT is 24 bytes. All properties here use VT_LPWSTR.
+    [StructLayout(LayoutKind.Explicit, Size=24)]
+    struct PROPVARIANT {
+        [FieldOffset(0)] public ushort vt;
+        [FieldOffset(8)] public IntPtr pointer;
+    }
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPropertyStore {
+        [PreserveSig] int GetCount(out uint count);
+        [PreserveSig] int GetAt(uint index,out PROPERTYKEY key);
+        [PreserveSig] int GetValue(ref PROPERTYKEY key,out PROPVARIANT value);
+        [PreserveSig] int SetValue(ref PROPERTYKEY key,ref PROPVARIANT value);
+        [PreserveSig] int Commit();
+    }
+    const string AppId="TRIPOL.Setup.Windows";
+    public static void Initialize() {
+        Marshal.ThrowExceptionForHR(SetCurrentProcessExplicitAppUserModelID(AppId));
+    }
+    static void Set(IPropertyStore store,uint pid,string text) {
+        PROPERTYKEY key=new PROPERTYKEY(pid);
+        PROPVARIANT value=new PROPVARIANT();
+        value.vt=31; value.pointer=Marshal.StringToCoTaskMemUni(text);
+        try { Marshal.ThrowExceptionForHR(store.SetValue(ref key,ref value)); }
+        finally { Marshal.FreeCoTaskMem(value.pointer); }
+    }
+    public static void Apply(IntPtr hwnd,string executable) {
+        Guid iid=typeof(IPropertyStore).GUID;
+        IPropertyStore store;
+        Marshal.ThrowExceptionForHR(SHGetPropertyStoreForWindow(hwnd,ref iid,out store));
+        try {
+            if (!String.IsNullOrEmpty(executable)) {
+                Set(store,2,"\""+executable+"\"");
+                Set(store,3,executable+",0");
+                Set(store,4,"TRIPOL Setup");
+            }
+            // AppID is written last, after the relaunch metadata.
+            Set(store,5,AppId);
+            Marshal.ThrowExceptionForHR(store.Commit());
+        } finally { Marshal.ReleaseComObject(store); }
+    }
+}
+'@
+[SetupShellIdentity]::Initialize()
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Windows.Forms
 [xml]$markup=Get-Content -LiteralPath (Join-Path $root 'setup.xaml') -Raw -Encoding UTF8
 $reader=New-Object System.Xml.XmlNodeReader $markup
 $window=[Windows.Markup.XamlReader]::Load($reader)
 $reader.Close()
 $ui=@{}
-foreach($name in 'RootLayout','Footer','PanelWatermark','WelcomePackage','FeatureNative','FeatureNativeDetail','FeatureOffline','FeatureOfflineDetail','Language','Pol','BrandLogo','TitleDrag','Minimize','Maximize','MaximizeGlyph','CloseWindow','BodyScroll','Steps','StepPlate0','StepPlate1','StepPlate2','StepPlate3','Step0','Step1','Step2','Step3','Content','Kicker','Heading','Description','Welcome','WelcomeDetail','Options','FolderLabel','Browse','Destination','Install','Repair','Uninstall','PathOption','Examples','Editor','Review','Summary','Result','Progress','Status','Log','Error','Next','Back','Cancel'){
+foreach($name in 'RootLayout','Footer','MainPanel','WelcomeMotto','CodeCard','WelcomeCode','WelcomeFeatures','PanelWatermark','WelcomePackage','FeatureNative','FeatureNativeDetail','FeatureOffline','FeatureOfflineDetail','Language','Pol','BrandLogo','TitleDrag','Minimize','Maximize','MaximizeGlyph','CloseWindow','BodyScroll','Steps','StepPlate0','StepPlate1','StepPlate2','StepPlate3','Step0','Step1','Step2','Step3','Content','Kicker','Heading','Description','Welcome','Options','FolderLabel','Browse','Destination','Install','Repair','Uninstall','PathOption','Examples','Editor','Review','Summary','Result','Progress','Status','Log','Error','Next','Back','Cancel'){
  $ui[$name]=$window.FindName($name)
  if(!$ui[$name]){throw "Missing UI element: $name"}
 }
@@ -303,6 +363,8 @@ if([Windows.SystemParameters]::HighContrast){
  $window.Resources['Surface']=[Windows.SystemColors]::WindowBrush
  $window.Resources['Glass']=[Windows.SystemColors]::ControlBrush
  $window.Resources['Field']=[Windows.SystemColors]::WindowBrush
+ $window.Resources['SyntaxKeyword']=[Windows.SystemColors]::WindowTextBrush
+ $window.Resources['SyntaxString']=[Windows.SystemColors]::WindowTextBrush
  $window.Resources['Ink']=[Windows.SystemColors]::WindowTextBrush
  $window.Resources['Muted']=[Windows.SystemColors]::WindowTextBrush
  $window.Resources['Edge']=[Windows.SystemColors]::WindowTextBrush
@@ -316,11 +378,33 @@ $ui.Examples.IsChecked=!$NoExamples
 $ui.Editor.IsChecked=$Editor
 $script:displayedStep=-1;$script:step=0;$script:busy=$false;$script:done=$false;$script:success=$false;$script:proc=$null
 $strings=@{
- es=@{steps=@('Bienvenida','Configuración','Revisión','Resultado');titles=@('Bienvenido a TRIPOL','Personaliza tu instalación','Revisa los cambios','Instalación');descriptions=@('Un lenguaje de programación libre, nativo y fácil de aprender.','Elige la ubicación y las herramientas que necesitas.','Comprueba la configuración antes de continuar.','El instalador verifica cada archivo y ejecuta un programa de prueba.');detail='Instala el compilador y su biblioteca estándar sin conexión, sin navegador y sin permisos de administrador en la ubicación predeterminada.';folder='Ubicación';browse='Explorar';install='Instalar o actualizar';repair='Reparar archivos del compilador';uninstall='Desinstalar archivos administrados';path='Agregar tripc al PATH de usuario';examples='Incluir ejemplos y documentación';editor='Instalar extensión de VS Code (si está incluida)';next='Siguiente';back='Atrás';cancel='Cancelar';go='Confirmar';finish='Finalizar';retry='Volver';ok='Operación completada';fail='No se completó la operación';busy='Procesando. No cierres el instalador.'}
- en=@{steps=@('Welcome','Configuration','Review','Result');titles=@('Welcome to TRIPOL','Customize your installation','Review changes','Installation');descriptions=@('A free, native programming language designed to be easy to learn.','Choose the location and tools you need.','Review your settings before continuing.','Setup verifies files and runs a test program.');detail='Install the compiler and standard library offline, without a browser or administrator permissions at the default location.';folder='Location';browse='Browse';install='Install or update';repair='Repair compiler files';uninstall='Uninstall managed files';path='Add tripc to user PATH';examples='Include examples and documentation';editor='Install VS Code extension (if bundled)';next='Next';back='Back';cancel='Cancel';go='Confirm';finish='Finish';retry='Back';ok='Operation completed';fail='Operation failed';busy='Working. Keep setup open.'}
+ es=@{steps=@('Bienvenida','Configuración','Revisión','Resultado');titles=@('Bienvenido a TRIPOL','Personaliza tu instalación','Revisa los cambios','Instalación');descriptions=@('Un lenguaje de programación libre, nativo y fácil de aprender.','Elige la ubicación y las herramientas que necesitas.','Comprueba la configuración antes de continuar.','El instalador verifica cada archivo y ejecuta un programa de prueba.');folder='Ubicación';browse='Explorar';install='Instalar o actualizar';repair='Reparar archivos del compilador';uninstall='Desinstalar archivos administrados';path='Agregar tripc al PATH de usuario';examples='Incluir ejemplos y documentación';editor='Instalar extensión de VS Code (si está incluida)';next='Siguiente';back='Atrás';cancel='Cancelar';go='Confirmar';finish='Finalizar';retry='Volver';ok='Operación completada';fail='No se completó la operación';busy='Procesando. No cierres el instalador.'}
+ en=@{steps=@('Welcome','Configuration','Review','Result');titles=@('Welcome to TRIPOL','Customize your installation','Review changes','Installation');descriptions=@('A free, native programming language designed to be easy to learn.','Choose the location and tools you need.','Review your settings before continuing.','Setup verifies files and runs a test program.');folder='Location';browse='Browse';install='Install or update';repair='Repair compiler files';uninstall='Uninstall managed files';path='Add tripc to user PATH';examples='Include examples and documentation';editor='Install VS Code extension (if bundled)';next='Next';back='Back';cancel='Cancel';go='Confirm';finish='Finish';retry='Back';ok='Operation completed';fail='Operation failed';busy='Working. Keep setup open.'}
 }
 function Words {if($ui.Language.SelectedIndex -eq 1){return $strings.en};return $strings.es}
 function ChosenAction {if($ui.Uninstall.IsChecked){return 'Uninstall'};if($ui.Repair.IsChecked){return 'Repair'};return 'Install'}
+# Reflow the layout in DIPs, rather than scaling the entire window.
+function AdaptPanel([double]$width,[double]$height){
+ $wide=$width -ge 900
+ $large=$width -ge 1200
+ $pad=if($large){40}elseif($wide){26}else{2}
+ $top=if($wide -and $height -ge 540){[Math]::Min(40,[Math]::Max(0,($height-480)/5))}else{0}
+ $ui.Content.Margin=[Windows.Thickness]::new($pad,$top,$pad+10,4)
+ $ui.Content.FontSize=if($large){16}elseif($wide){15}else{14}
+ $ui.Heading.FontSize=if($large){36}elseif($wide){32}else{28}
+ $ui.Description.FontSize=if($wide){17}else{15}
+ $ui.WelcomeMotto.FontSize=if($wide){21}else{18}
+ $ui.WelcomeCode.FontSize=if($wide){20}else{15}
+ $ui.CodeCard.Padding=if($wide){[Windows.Thickness]::new(24,20,24,20)}else{[Windows.Thickness]::new(14,12,14,12)}
+ $ui.WelcomeFeatures.Columns=if($width -lt 440){1}else{2}
+ $ui.PanelWatermark.Width=[Math]::Min(460,[Math]::Max(180,$width*.30))
+ $ui.PanelWatermark.Height=$ui.PanelWatermark.Width
+}
+$ui.BodyScroll.Add_SizeChanged({
+ param($sender,$eventArgs)
+ AdaptPanel $eventArgs.NewSize.Width $eventArgs.NewSize.Height
+})
+
 function MotionEnabled {return ([Windows.SystemParameters]::ClientAreaAnimation -and ![Windows.SystemParameters]::HighContrast)}
 function AnimateValue($element,$property,[double]$from,[double]$to,[int]$ms){
  $animation=New-Object Windows.Media.Animation.DoubleAnimation
@@ -352,7 +436,6 @@ function DisplayStep {
  }
  $ui.Kicker.Text=('{0:00} / 04' -f ($script:step+1))
  $ui.Heading.Text=$l.titles[$script:step];$ui.Description.Text=$l.descriptions[$script:step]
- $ui.WelcomeDetail.Text=$l.detail
  if($ui.Language.SelectedIndex -eq 1){
   $ui.FeatureNative.Text='Native compiler'
   $ui.FeatureNativeDetail.Text='Build Windows executables with tripc.'
@@ -494,7 +577,12 @@ $boundsTimer=New-Object Windows.Threading.DispatcherTimer
 $boundsTimer.Interval=[TimeSpan]::FromMilliseconds(60)
 $boundsTimer.Add_Tick({$boundsTimer.Stop();FitWorkArea})
 function ScheduleWorkArea {FitWorkArea;$boundsTimer.Stop();$boundsTimer.Start()}
-$window.Add_SourceInitialized({ScheduleWorkArea})
+$window.Add_SourceInitialized({
+ $handle=([Windows.Interop.WindowInteropHelper]::new($window)).Handle
+ try{[SetupShellIdentity]::Apply($handle,$env:TRIPOL_SETUP_EXE)}
+ catch{Write-Warning "Taskbar identity: $($_.Exception.Message)"}
+ ScheduleWorkArea
+})
 $window.Add_SizeChanged({ScheduleWorkArea})
 $window.Add_LocationChanged({ScheduleWorkArea})
 $window.Add_Closed({$boundsTimer.Stop()})
@@ -548,7 +636,14 @@ if($ValidateUI){
     $bottom=$point.Y+$element.ActualHeight
     if($element.ActualHeight -le 0 -or $element.ActualWidth -le 0 -or $point.X -lt -1 -or $point.Y -lt -1 -or $right -gt $availableW+1 -or $bottom -gt $availableH+1){throw "Navigation outside client layout: $name step=$i size=$($size.W)x$($size.H) rect=$($point.X),$($point.Y),$right,$bottom available=$availableW x $availableH"}
    }
-   Write-Output "Layout OK: step=$i size=$($size.W)x$($size.H) footer=$($ui.Footer.ActualHeight)"
+   if($ui.BodyScroll.ActualWidth -gt 0){
+    AdaptPanel $ui.BodyScroll.ActualWidth $ui.BodyScroll.ActualHeight
+    $ui.RootLayout.Measure([Windows.Size]::new($size.W,$size.H))
+    $ui.RootLayout.Arrange([Windows.Rect]::new(0,0,$size.W,$size.H))
+    if($ui.Content.ActualWidth -gt $ui.BodyScroll.ActualWidth+1){throw 'Main content exceeds scroll viewport'}
+    if($size.W -eq 1600 -and ($ui.Content.ActualWidth -lt 900 -or $ui.Heading.FontSize -lt 32)){throw 'Wide panel did not expand'}
+   }
+   Write-Output "Layout OK: step=$i size=$($size.W)x$($size.H) footer=$($ui.Footer.ActualHeight) content=$($ui.Content.ActualWidth)"
   }
  }
  foreach($name in 'Language','Install','PathOption','Destination','Progress','Next','CloseWindow'){
@@ -561,6 +656,9 @@ if($ValidateUI){
  $ui.Language.SelectedIndex=1;DisplayStep
  if($ui.Heading.Text -ne 'Installation'){throw 'English wizard state failed'}
  if(!$window.Icon -or !$ui.BrandLogo.Source -or !$ui.Pol.Source){throw 'Brand assets did not load'}
+ if(!$env:TRIPOL_SETUP_EXE -or !(Test-Path -LiteralPath $env:TRIPOL_SETUP_EXE -PathType Leaf)){throw 'Launcher shell icon source missing'}
+ $runs=@($ui.WelcomeCode.Inlines)
+ if($runs.Count -ne 3 -or (($runs | ForEach-Object {$_.Text}) -join '') -ne 'show "Hello, TRIPOL!"'){throw 'Welcome syntax sample mismatch'}
  Write-Output 'WPF custom controls, branding, both languages, wizard states, work-area insets and footer bounds checked';exit 0
 }
 [void]$window.ShowDialog()

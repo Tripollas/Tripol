@@ -3,6 +3,8 @@
  WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14" Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
  <shell:WindowChrome.WindowChrome><shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="12" UseAeroCaptionButtons="False"/></shell:WindowChrome.WindowChrome>
  <Window.Resources>
+  <SolidColorBrush x:Key="SyntaxKeyword" Color="#D3B4F0"/>
+  <SolidColorBrush x:Key="SyntaxString" Color="#B9D99E"/>
   <SolidColorBrush x:Key="Ink" Color="#F5F5F5"/>
   <SolidColorBrush x:Key="Muted" Color="#C7C7C7"/>
   <RadialGradientBrush x:Key="Surface" Center=".93,.12" GradientOrigin=".93,.12" RadiusX=".85" RadiusY=".85"><GradientStop Color="#292929" Offset="0"/><GradientStop Color="#1B1B1B" Offset=".65"/><GradientStop Color="#171717" Offset="1"/></RadialGradientBrush>
@@ -161,25 +163,24 @@
      <TextBlock Grid.Row="1" Margin="0,8,0,0" Text="Apache 2.0 · Windows x64" Foreground="{DynamicResource Muted}" FontSize="12"/>
     </Grid>
    </Border>
-   <Border Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="24" Padding="22,18">
+   <Border x:Name="MainPanel" Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="24" Padding="22,18">
     <Grid ClipToBounds="True">
      <Canvas ClipToBounds="True" IsHitTestVisible="False"><Image x:Name="PanelWatermark" Canvas.Right="0" Canvas.Bottom="0" Width="320" Height="320" Stretch="Uniform" Opacity=".035" IsHitTestVisible="False" Focusable="False"/></Canvas>
     <ScrollViewer x:Name="BodyScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-     <StackPanel x:Name="Content" MaxWidth="760" HorizontalAlignment="Stretch" Margin="2,0,12,4"><StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+     <StackPanel x:Name="Content" HorizontalAlignment="Stretch" Margin="2,0,12,4"><StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
       <TextBlock x:Name="Kicker" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,12"/>
       <TextBlock x:Name="Heading" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,8"/>
       <TextBlock x:Name="Description" FontSize="15" Foreground="{DynamicResource Muted}" Margin="0,0,0,12"/>
       <StackPanel x:Name="Welcome">
-       <TextBlock Text="Simple by design. Native by nature." FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
-       <TextBlock x:Name="WelcomeDetail" Foreground="{DynamicResource Muted}" Margin="0,0,0,14"/>
-       <Border Background="{DynamicResource Field}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="15" Padding="14,12" Margin="0,0,0,12">
+       <TextBlock x:Name="WelcomeMotto" Text="Simple by design. Native by nature." FontSize="18" FontWeight="SemiBold" Margin="0,0,0,18"/>
+       <Border x:Name="CodeCard" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="15" Padding="14,12" Margin="0,0,0,12">
         <StackPanel>
          <DockPanel Margin="0,0,0,9"><TextBlock x:Name="CodeFile" Text="hello.tri" Foreground="{DynamicResource Muted}" FontFamily="Consolas" FontSize="12"/><TextBlock Text="TRIPOL" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Muted}"/></DockPanel>
-         <TextBlock FontFamily="Consolas" FontSize="15" Text="show &quot;Hello, TRIPOL!&quot;"/>
+         <TextBlock x:Name="WelcomeCode" FontFamily="Consolas" FontSize="15"><Run Foreground="{DynamicResource SyntaxKeyword}" Text="show"/><Run Text=" "/><Run Foreground="{DynamicResource SyntaxString}" Text="&quot;Hello, TRIPOL!&quot;"/></TextBlock>
          <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,9,0,0"><TextBlock FontFamily="Consolas" FontSize="13" Foreground="{DynamicResource Muted}" Text="&gt; Hello, TRIPOL!"/></Border>
         </StackPanel>
        </Border>
-       <UniformGrid Columns="2" Margin="0,0,0,8">
+       <UniformGrid x:Name="WelcomeFeatures" Columns="2" Margin="0,0,0,8">
         <Border Background="{DynamicResource Glass}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,5,0"><StackPanel><TextBlock x:Name="FeatureNative" FontWeight="SemiBold"/><TextBlock x:Name="FeatureNativeDetail" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,5,0,0"/></StackPanel></Border>
         <Border Background="{DynamicResource Glass}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="14" Padding="12" Margin="5,0,0,0"><StackPanel><TextBlock x:Name="FeatureOffline" FontWeight="SemiBold"/><TextBlock x:Name="FeatureOfflineDetail" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,5,0,0"/></StackPanel></Border>
        </UniformGrid>

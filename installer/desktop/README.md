@@ -35,3 +35,7 @@ Hover feedback animates opacity without enlarging control bounds. Focus keeps th
 The wizard opens in English by default; Spanish remains selectable. Decorative watermark markup uses only properties supported by Windows PowerShell 5.1 WPF.
 
 Decorative artwork is placed on a non-measuring Canvas. The sidebar can scroll independently at reduced heights. Headless layout validation arranges the actual root grid with explicit client-area constraints, including simulated maximized DPI insets, and checks each navigation button against the available area.
+
+## Adaptive welcome and Windows identity
+
+The main panel no longer uses a fixed 760-DIP content cap. Its margins, typography, code sample and watermark respond to viewport width without scaling hit targets. Syntax colors match the official documentation and Playground (`#D3B4F0` keyword, `#B9D99E` string), reverting to system colors in high contrast. The redundant welcome paragraph was removed. The WPF host declares a dedicated AppUserModelID and window shell relaunch metadata pointing to the branded launcher executable; this targets taskbar grouping and icons, not renaming the underlying PowerShell process in Task Manager. Windows may retain previously pinned icons until they are unpinned.

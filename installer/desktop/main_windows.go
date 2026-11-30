@@ -54,7 +54,9 @@ func run() error {
     cmd := exec.Command(ps,args...)
     // PS7 runners can inject their module directories into Windows PowerShell
     // 5.1. Restrict this installer to the inbox 5.1 modules.
-    cmd.Env=append(os.Environ(),"PSModulePath="+filepath.Join(filepath.Dir(ps),"Modules"))
+    executable,err:=os.Executable()
+    if err!=nil { return err }
+    cmd.Env=append(os.Environ(),"PSModulePath="+filepath.Join(filepath.Dir(ps),"Modules"),"TRIPOL_SETUP_EXE="+executable)
     cmd.SysProcAttr=&syscall.SysProcAttr{HideWindow:true}
     // GUI executables do not reliably inherit valid console handles.
     // The explicit diagnostic file is also usable by unattended tests.
