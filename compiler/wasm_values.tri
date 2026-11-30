@@ -1,0 +1,145 @@
+func wasm_binding(out:list,unit:SelfProgram,slot:int,token:int)->int {
+    if not self_captured_slot(slot) {return wasm_get(out,wasm_slot(unit,slot,token))}
+    wasm_get(out,0)
+    return wasm_i64_load(out,(self_slot_index(slot)-self_frame_limit())*8)
+}
+
+func wasm_save_temp(frame:SelfWasmFrame)->int {
+    index=frame.used
+    frame.used+=1
+    frame.high=max(frame.high,frame.used)
+    return index
+}
+
+func wasm_optional(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,id:int,kind:int)->int {
+    tree=unit.expressions
+    if kind==70 {return wasm_i64(out,0)}
+    wasm_expression(image,frame,out,unit,ast_field(tree,id,1))
+    if kind==72 {return wasm_bytes(out,"5045ad")}
+    temp=wasm_save_temp(frame)
+    if kind==71 {
+        wasm_set(out,temp)
+        wasm_i64(out,8)
+        wasm_call(out,5)
+        address=wasm_save_temp(frame)
+        wasm_tee(out,address)
+        out.add(167)
+        wasm_get(out,temp)
+        wasm_i64_store(out)
+        wasm_get(out,address)
+    } else {
+        wasm_tee(out,temp)
+        out.add(80) // Test absence before loading from linear memory.
+        if kind==73 {
+            wasm_guard(out)
+            wasm_get(out,temp)
+            wasm_i64_load(out)
+        } else {
+            wasm_bytes(out,"047e")
+            wasm_expression(image,frame,out,unit,ast_field(tree,id,2))
+            out.add(5)
+            wasm_get(out,temp)
+            wasm_i64_load(out)
+            out.add(11)
+        }
+    }
+    frame.used=temp
+    return 0
+}
+
+func wasm_callback_type(image:SelfWasm,count:int,returns:bool)->int {
+    shape=count*2
+    if returns {shape+=1}
+    known=image.callback_types
+    if known[shape]==0 {
+        unique=image.callback_shapes
+        known[shape]=4+len(unique)
+        unique.add(shape)
+    }
+    return known[shape]
+}
+
+func wasm_callback(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,target:int,token:int)->int {
+    fn=self_fn(unit,target)
+    targets=image.callback_targets
+    indices=image.callback_indices
+    if indices[target-1]==0 {
+        targets.add(target)
+        indices[target-1]=len(targets)
+        wasm_function_index(image,target)
+        wasm_callback_type(image,len(fn.params),fn.result!=4)
+    }
+    index=indices[target-1]-1
+    if not fn.anonymous {return wasm_i64(out,index*2)}
+    captures=list(0)
+    if fn.captures.has() {environment=fn.captures.unwrap();captures=environment.slots}
+    address=wasm_save_temp(frame)
+    wasm_i64(out,(len(captures)+1)*8)
+    wasm_call(out,5)
+    wasm_tee(out,address)
+    out.add(167)
+    wasm_i64(out,index)
+    wasm_i64_store(out)
+    for i in range(len(captures)) {
+        wasm_get(out,address)
+        out.add(167)
+        wasm_binding(out,unit,captures[i],token)
+        wasm_i64_store(out,(i+1)*8)
+    }
+    wasm_get(out,address)
+    wasm_bytes(out,"420186420184") // Tag a closure environment address as odd.
+    frame.used=address
+    return 0
+}
+
+func wasm_indirect(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,callee:int,head:int)->int {
+    tree=unit.expressions
+    signature=self_signature(unit.parser.types,ast_field(tree,callee,4))
+    reference=wasm_save_temp(frame)
+    environment=wasm_save_temp(frame)
+    wasm_expression(image,frame,out,unit,callee)
+    wasm_tee(out,reference)
+    wasm_bytes(out,"42018350047e420005") // An even reference has no environment.
+    wasm_get(out,reference)
+    wasm_bytes(out,"4201880b")
+    wasm_tee(out,environment)
+    link=head
+    while link!=0 {
+        wasm_expression(image,frame,out,unit,ast_field(tree,link,1))
+        link=ast_field(tree,link,2)
+    }
+    wasm_get(out,environment)
+    wasm_bytes(out,"50047e")
+    wasm_get(out,reference)
+    wasm_bytes(out,"42018805")
+    wasm_get(out,environment)
+    wasm_i64_load(out)
+    wasm_bytes(out,"0ba7")
+    wasm_opcode(out,17,wasm_callback_type(image,len(signature.params),signature.result!=4))
+    wasm_unsigned(out,0)
+    frame.used=reference
+    return 0
+}
+
+func wasm_callback_exports(image:SelfWasm,unit:SelfProgram,bodies:list,types:list,table:list,direct:int)->int {
+    targets=image.callback_targets
+    wrappers=0
+    for target in targets {
+        fn=self_fn(unit,target)
+        index=wasm_function_index(image,target)
+        if fn.anonymous {table.add(index);continue}
+        // Named functions keep their direct ABI. A table stub discards the
+        // environment slot used by every indirect call.
+        count=len(fn.params)
+        table.add(12+direct+wrappers)
+        wasm_unsigned(types,wasm_callback_type(image,count,fn.result!=4))
+        stub=list()
+        wasm_locals(stub,0)
+        for i in range(count) {wasm_get(stub,i+1)}
+        wasm_call(stub,index)
+        stub.add(11)
+        wasm_vector(bodies,stub)
+        wrappers+=1
+    }
+    return wrappers
+}

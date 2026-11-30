@@ -1,4 +1,5 @@
 import "wasm_runtime.tri"
+import "wasm_values.tri"
 
 // Values use i64 slots. Float slots keep IEEE-754 bits. Reference slots
 // contain offsets into exported linear memory, with checked array indexing.
@@ -6,6 +7,10 @@ struct SelfWasm {
     indices:ints
     queue:list
     data:list
+    callback_indices:ints
+    callback_targets:list
+    callback_types:ints
+    callback_shapes:list
 }
 
 struct SelfWasmFrame {
@@ -174,12 +179,15 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
     typ=ast_field(tree,id,4)
     if kind==1 or kind==11 or kind==26 {return wasm_i64(out,left)}
     if kind==2 or kind==24 or kind==83 {
-        wasm_get(out,wasm_slot(unit,left,token))
+        wasm_binding(out,unit,left,token)
         if kind==83 {wasm_call(out,7)}
         return 0
     }
     if kind==21 {return wasm_literal(image,out,self_text_literal(unit.parser,token))}
     if kind==9 {return wasm_user_call(image,frame,out,unit,id)}
+    if kind>=70 and kind<=74 {return wasm_optional(image,frame,out,unit,id,kind)}
+    if kind==77 {return wasm_callback(image,frame,out,unit,left,token)}
+    if kind==78 {return wasm_indirect(image,frame,out,unit,left,right)}
     if kind==22 or kind==28 {
         wasm_address(image,frame,out,unit,id)
         return wasm_i64_load(out)
@@ -388,6 +396,7 @@ func wasm_body(image:SelfWasm,unit:SelfProgram,id:int,body:list)->int {
     } else {
         fn=self_fn(unit,id)
         params=len(fn.params)
+        if fn.anonymous {params+=1}
         result=fn.result
         slots=fn.frame
         if fn.record {
@@ -422,7 +431,8 @@ func gen_wasm_module(unit:SelfProgram)->ints {
     funcs=list()
     suffix_types=list()
     suffix_funcs=list()
-    image=SelfWasm(ints(len(unit.project.functions)),list(),list())
+    count=len(unit.project.functions)
+    image=SelfWasm(ints(count),list(),list(),ints(count),list(),ints(514),list())
     wasm_function_type(types,2,true)
     wasm_function_type(types,1,true)
     wasm_function_type(types,0,false)
@@ -443,15 +453,22 @@ func gen_wasm_module(unit:SelfProgram)->ints {
     while i<len(pending) {
         id=pending[i]
         fn=self_fn(unit,id)
-        wasm_function_type(suffix_types,len(fn.params),fn.result!=4)
-        wasm_unsigned(suffix_funcs,4+i)
+        count=len(fn.params)
+        if fn.anonymous {count+=1}
+        wasm_function_type(suffix_types,count,fn.result!=4)
         wasm_body(image,self_module(unit,fn.module),id,code)
         i+=1
     }
+    shapes=image.callback_shapes
+    for shape in shapes {wasm_function_type(types,shape/2+1,shape%2==1)}
+    for j in range(i) {wasm_unsigned(suffix_funcs,4+len(shapes)+j)}
+    table=list()
+    wrappers=wasm_callback_exports(image,unit,code,suffix_funcs,table,i)
+    total=11+i+wrappers
     out=list()
     wasm_bytes(out,"0061736d01000000")
     type_section=list()
-    wasm_unsigned(type_section,4+i)
+    wasm_unsigned(type_section,4+i+len(shapes))
     wasm_bytes(type_section,"60037f7e7f00") // print(kind: i32, value: i64, delimiter: i32)
     wasm_append(type_section,types)
     wasm_append(type_section,suffix_types)
@@ -463,10 +480,16 @@ func gen_wasm_module(unit:SelfProgram)->ints {
     wasm_bytes(imports,"0000")
     wasm_section(out,2,imports)
     function_section=list()
-    wasm_unsigned(function_section,11+i)
+    wasm_unsigned(function_section,total)
     wasm_append(function_section,funcs)
     wasm_append(function_section,suffix_funcs)
     wasm_section(out,3,function_section)
+    if len(shapes)!=0 {
+        limits=list()
+        wasm_bytes(limits,"017000") // One funcref table with a minimum size.
+        wasm_unsigned(limits,len(table))
+        wasm_section(out,4,limits)
+    }
     data=image.data
     heap=max(8,(len(data)+7)/8*8)
     memory=list()
@@ -486,8 +509,15 @@ func gen_wasm_module(unit:SelfProgram)->ints {
     wasm_name(exports,"_start")
     wasm_bytes(exports,"000b")
     wasm_section(out,7,exports)
+    if len(table)!=0 {
+        elements=list()
+        wasm_bytes(elements,"010041000b") // One active segment starting at table slot 0.
+        wasm_unsigned(elements,len(table))
+        for function_index in table {wasm_unsigned(elements,function_index)}
+        wasm_section(out,9,elements)
+    }
     bodies=list()
-    wasm_unsigned(bodies,11+i)
+    wasm_unsigned(bodies,total)
     wasm_append(bodies,code)
     wasm_section(out,10,bodies)
     if len(data)!=0 {

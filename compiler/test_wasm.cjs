@@ -56,6 +56,27 @@ for i in range(6) {
 show "hur"+"lé",len("♪"),"same"=="same","α"!="β",""=="",2.5*-2.0,float(5)/4.0
 show false and 1/0==0,true or 1/0==0,not false
 show -9223372036854775807-1,9223372036854775807,-7/3,-7%3
+func inc(n:int)->int {return n+1}
+func make(counter:Counter,offset:int)->func(int)->int {
+    outer=func()->func(int)->int {
+        return func(n:int)->int {return counter.increase(n)+offset}
+    }
+    return outer()
+}
+func invoke(callback:func(int)->int,n:int)->int {return callback(n)}
+first=make(value,17)
+second=make(value,17)
+plain=&inc
+show invoke(plain,4),invoke(first,3),first!=second,plain==&inc
+show invoke(second,4),value.value
+func report()->void {show "indirect void"}
+out=&report
+out()
+let boxed:Counter?=some(value)
+let missing:int?=null
+show boxed.has(),boxed.unwrap().value,missing.has(),missing.or_else(31)
+let present:int?=some(14)
+show present.or_else(1/0)
 `);
   const wasm = fs.readFileSync(compile(file, 'wasm'));
   assert.ok(WebAssembly.validate(wasm));
@@ -67,6 +88,7 @@ show -9223372036854775807-1,9223372036854775807,-7/3,-7%3
     'show 3037000500*3037000500', 'show (-9223372036854775807-1)/-1',
     'show (-9223372036854775807-1)%-1', 'show 1/0', 'show 1%0',
     'a=ints(2)\nshow a[-1]', 'a=[1]\na[1]=7', 'a=ints(-1)', 'assert false',
+    'let value:int?=null\nshow value.unwrap()',
   ].entries()) {
     const invalid = path.join(dir, `trap-${index}.tri`);
     fs.writeFileSync(invalid, statement + '\n');
@@ -80,7 +102,7 @@ show -9223372036854775807-1,9223372036854775807,-7/3,-7%3
   const rejected = run(compiler, ['check', unsupported, '--target', 'wasm']);
   assert.equal(rejected.status, 101);
   assert.match(rejected.stdout, /unsupported\.tri:1:.*WebAssembly backend does not support/);
-  console.log('Standalone WebAssembly matched native output, rejected unsupported operations, and agreed on 11 runtime traps.');
+  console.log('Standalone WebAssembly matched native output, including closures and optionals, and agreed on 12 runtime traps.');
 }
 
 verify().catch(error => {

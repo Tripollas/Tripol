@@ -14,9 +14,14 @@
 - Linked the existing desktop runtime for `events`, `game` and `ui`. Windows tests exercise a GDI frame, a message box and a text form.
 - Added an experimental WebAssembly binary backend written in TRIPOL, a JavaScript host adapter and the `tripc ir` bound AST inspector.
 - Raised native source budgets to 4 MiB per file and 8 MiB per project, and the image budget to 4 MiB. CI exercises 24,000 functions across a multi-module project.
-- Added a native Discord bridge client checked over private local pipes. The full Discord module still needs compiler support for callback use inside `scratch`.
+- Added a native Discord bridge client checked over private local pipes.
 - Added identity comparisons for callbacks of the same type. Named function references need no arena allocation.
 - Resolve untyped callback parameters from a viable overload. A local HTTP download exercises the progress callback and verifies the written bytes.
+- Preserve arena references published by a `scratch` block, including aliases, closures and resized lists. Reclaim temporary allocations on normal and exceptional exit.
+- Compile the full Discord module and exercise slash commands, Components V2, forms, embeds, event delivery and moderation in a simulated session.
+- Port the cooperative task scheduler to self and lower HTTP `async` shortcuts to hosted I/O handles. Bind contextual JSON object literals to API overloads.
+- Emit typed WebAssembly indirect calls, closure environments and optional values.
+- Load and validate locked Vault dependencies with native `pkg list`, `pkg verify` and `import vault.*`.
 
 # v0.30.0 BIBLER (experimental)
 
