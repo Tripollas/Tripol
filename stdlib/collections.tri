@@ -37,3 +37,97 @@ func equal(a:ints,b:ints)->bool {
  for i in range(len(a)) {if a[i]!=b[i] {return false}}
  return true
 }
+
+// Consolidated stack operations.
+// Bounded mutable integer stack. All operations after create reuse storage.
+func stack_create(limit=32)->ints {
+ assert limit>=1 and limit<=65535,"Invalid stack capacity"
+ return ints(limit+1)
+}
+func stack_capacity(s:ints)->int {assert len(s)>=2 and len(s)<=65536,"Invalid stack";return len(s)-1}
+func stack_size(s:ints)->int {assert s[0]>=0 and s[0]<=stack_capacity(s),"Invalid stack size";return s[0]}
+func stack_push(s:ints,value:int)->bool {
+ n=stack_size(s);if n==stack_capacity(s) {return false}
+ s[n+1]=value;s[0]=n+1;return true
+}
+func stack_peek(s:ints)->int {n=stack_size(s);assert n>0,"Empty stack";return s[n]}
+func stack_pop(s:ints)->int {v=stack_peek(s);n=stack_size(s);s[n]=0;s[0]=n-1;return v}
+func stack_clear(s:ints)->int {n=stack_size(s);s[0]=0;return n}
+
+// Consolidated queue operations.
+// Bounded integer FIFO ring. Header: read position, logical count.
+func queue_create(limit=32)->ints {
+ assert limit>=1 and limit<=65535,"Invalid queue capacity"
+ return ints(limit+2)
+}
+func queue_capacity(q:ints)->int {assert len(q)>=3 and len(q)<=65537,"Invalid queue";return len(q)-2}
+func queue_size(q:ints)->int {
+ cap=queue_capacity(q)
+ assert q[0]>=0 and q[0]<cap and q[1]>=0 and q[1]<=cap,"Invalid queue header"
+ return q[1]
+}
+func queue_push(q:ints,value:int)->bool {
+ n=queue_size(q);cap=queue_capacity(q)
+ if n==cap {return false}
+ q[2+(q[0]+n)%cap]=value;q[1]=n+1;return true
+}
+func queue_peek(q:ints)->int {assert queue_size(q)>0,"Empty queue";return q[2+q[0]]}
+func queue_pop(q:ints)->int {
+ v=queue_peek(q);q[2+q[0]]=0;q[0]=(q[0]+1)%queue_capacity(q);q[1]=q[1]-1;return v
+}
+func queue_clear(q:ints)->int {n=queue_size(q);q[0]=0;q[1]=0;return n}
+
+// Consolidated heap operations.
+// Bounded min-heap of signed integers. Operations reuse storage.
+func heap_create(limit=32)->ints {assert limit>=1 and limit<=65535,"Invalid heap capacity";return ints(limit+1)}
+func heap_capacity(h:ints)->int {assert len(h)>=2 and len(h)<=65536,"Invalid heap";return len(h)-1}
+func heap_size(h:ints)->int {assert h[0]>=0 and h[0]<=heap_capacity(h),"Invalid heap size";return h[0]}
+func heap_push(h:ints,value:int)->bool {
+ n=heap_size(h);if n==heap_capacity(h) {return false}
+ i=n+1
+ while i>1 and h[i/2]>value {h[i]=h[i/2];i/=2}
+ h[i]=value;h[0]=n+1;return true
+}
+func heap_peek(h:ints)->int {assert heap_size(h)>0,"Empty heap";return h[1]}
+func heap_pop(h:ints)->int {
+ n=heap_size(h);assert n>0,"Empty heap"
+ result=h[1];last=h[n];n-=1;h[0]=n;i=1
+ while i*2<=n {
+  child=i*2
+  if child<n and h[child+1]<h[child] {child+=1}
+  if h[child]>=last {break}
+  h[i]=h[child];i=child
+ }
+ if n>0 {h[i]=last}
+ return result
+}
+
+// Consolidated dictionary operations.
+// Fixed-capacity string->int map; 1..32 key bytes, 1..4096 slots.
+// Linear scan, no hash collisions. Row: key length, value, 32 key bytes.
+func dictionary_create(capacity=32)->ints {assert capacity>=1 and capacity<=4096,"Invalid dictionary capacity";return ints(capacity*34)}
+func dictionary_capacity(d:ints)->int {assert len(d)>=34 and len(d)%34==0 and len(d)<=139264,"Invalid dictionary";return len(d)/34}
+func dictionary_locate(d:ints,key:string)->int {
+ assert len(key)>0 and len(key)<=32,"Invalid key length"
+ for i in range(dictionary_capacity(d)) {
+  b=i*34
+  if d[b]==len(key) {
+   same=true
+   for j in range(len(key)) {if d[b+2+j]!=byte_at(key,j) {same=false;break}}
+   if same {return b}
+  }
+ }
+ return -1
+}
+func dictionary_contains(d:ints,key:string)->bool {return dictionary_locate(d,key)>=0}
+func dictionary_get(d:ints,key:string,fallback=0)->int {b=dictionary_locate(d,key);if b<0 {return fallback};return d[b+1]}
+func dictionary_size(d:ints)->int {n=0;for i in range(dictionary_capacity(d)) {if d[i*34]>0 {n+=1}};return n}
+func dictionary_set(d:ints,key:string,value:int)->bool {
+ b=dictionary_locate(d,key)
+ if b<0 {for i in range(dictionary_capacity(d)) {if d[i*34]==0 {b=i*34;break}}}
+ if b<0 {return false}
+ d[b]=len(key);d[b+1]=value
+ for j in range(len(key)) {d[b+2+j]=byte_at(key,j)}
+ return true
+}
+func dictionary_remove(d:ints,key:string)->bool {b=dictionary_locate(d,key);if b<0 {return false};d[b]=0;d[b+1]=0;return true}

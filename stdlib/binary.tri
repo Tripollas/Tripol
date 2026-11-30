@@ -32,3 +32,33 @@ func u16_be(value:int)->ints {
  assert value>=0 and value<=65535,"Value outside u16"
  a=ints(2);a[0]=value/256;a[1]=value%256;return a
 }
+
+// Consolidated buffer operations.
+// Growable integer buffer. Internal representation: [logical length, storage...].
+// Always reassign the return from push; growth returns a new backing array.
+func buffer_create(initial=4)->ints {
+ assert initial>=0 and initial<=4194303,"Invalid buffer capacity"
+ return ints(initial+1)
+}
+func buffer_capacity(b:ints)->int {assert len(b)>=1,"Invalid buffer";return len(b)-1}
+func buffer_size(b:ints)->int {cap=buffer_capacity(b);assert b[0]>=0 and b[0]<=cap,"Invalid buffer size";return b[0]}
+func buffer_push(b:ints,value:int)->ints {
+ n=buffer_size(b);cap=buffer_capacity(b)
+ if n==cap {
+  assert n<4194303,"Buffer full"
+  next=min(4194303,max(1,cap*2))
+  c=buffer_create(next)
+  for i in range(n) {c[i+1]=b[i+1]}
+  c[n+1]=value;c[0]=n+1
+  return c
+ }
+ b[n+1]=value;b[0]=n+1
+ return b
+}
+func buffer_get(b:ints,index:int)->int {assert index>=0 and index<buffer_size(b),"Buffer index out of bounds";return b[index+1]}
+func buffer_set(b:ints,index:int,value:int)->int {assert index>=0 and index<buffer_size(b),"Buffer index out of bounds";b[index+1]=value;return value}
+func buffer_pop(b:ints)->int {
+ n=buffer_size(b);assert n>0,"Empty buffer"
+ v=b[n];b[n]=0;b[0]=n-1;return v
+}
+func buffer_values(b:ints)->ints {n=buffer_size(b);a=ints(n);for i in range(n) {a[i]=b[i+1]};return a}
