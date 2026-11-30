@@ -1,0 +1,660 @@
+import tripol.network
+import tripol.json
+import tripol.errors
+import tripol.time
+// Minimal HTTP/1.0 request, no TLS, response headers/body returned together.
+func get_raw(address:int,port:int,host:string,path:string)->string {
+ assert len(host)>0 and len(path)>0,"HTTP host and path required"
+ assert byte_at(path,0)==47,"HTTP path must begin with /"
+ for i in range(len(host)) {assert byte_at(host,i)>32 and byte_at(host,i)<127,"Invalid HTTP host"}
+ for i in range(len(path)) {assert byte_at(path,i)>32 and byte_at(path,i)<127,"Invalid HTTP path"}
+ return network.exchange(address,port,"GET "+path+" HTTP/1.0\r\nHost: "+host+"\r\nConnection: close\r\n\r\n")
+}
+// Status from a raw HTTP/1.x response; rejects malformed status prefix.
+func status(response:string)->int {
+ assert len(response)>=12,"Short HTTP response"
+ assert has_prefix(response,"HTTP/1.0 ") or has_prefix(response,"HTTP/1.1 "),"Invalid HTTP version"
+ a=byte_at(response,9)-48
+ b=byte_at(response,10)-48
+ c=byte_at(response,11)-48
+ assert a>=1 and a<=5 and b>=0 and b<=9 and c>=0 and c<=9,"Invalid HTTP status"
+ return a*100+b*10+c
+}
+// Raw body after the first CRLF CRLF separator; no chunk decoding.
+func body(response:string)->string {
+ i=find_bytes(response,"\r\n\r\n")
+ assert i>=0,"Missing HTTP header separator"
+ return slice(response,i+4,len(response))
+}
+
+struct Response {
+ status:int
+ text:string
+ error:string
+ protocol:string
+ bytes:int
+ elapsed_ms:int
+ attempts:int
+ file:string
+ __headers:string=""
+ uploaded:int=0
+ upload_total:int=0
+}
+
+func Response.ok(self:Response)->bool {
+ return self.error=="" and self.status>=200 and self.status<300
+}
+
+func Response.json(self:Response)->string {
+ raw=self.text
+ end=json.value(raw,0,len(raw),0)
+ if end<0 or json.ws(raw,end,len(raw))!=len(raw) {return ""}
+ return raw
+}
+
+func Response.header(self:Response,name:string)->string {
+ lower=""
+ for i in range(len(name)) {
+  b=byte_at(name,i)
+  if b>=65 and b<=90 {b+=32}
+  lower+=utf8_char(b)
+ }
+ return json.unquote(json.get_raw_large(self.__headers,lower))
+}
+
+struct Request {
+ method:string
+ url:string
+ __headers:string_list
+ __query:string_list
+ __form:string_list
+ __files:string_list
+ __base:string=""
+ __session:int=0
+ __timeout:int=0
+ __redirect:string="none"
+ __retries:int=0
+ __bearer:string=""
+ __user:string=""
+ __password:string=""
+ __basic:bool=false
+ __key_name:string=""
+ __key_value:string=""
+ __encoding:string=""
+ __body:string=""
+ __secure:bool=false
+ __destination:string=""
+ __open_error:string=""
+}
+
+func request(method:string,url:string)->Request {
+ return Request(method,url,string_list(),string_list(),string_list(),string_list())
+}
+
+func secure_request(method:string,url:string)->Request {
+ req=request(method,url)
+ req.__secure=true
+ return req
+}
+
+func Request.__pair(self:Request,name:string,value:string)->string {
+ return "{\"name\":"+json.quote(name)+",\"value\":"+json.quote(value)+"}"
+}
+
+func Request.header(self:Request,name:string,value:string)->bool {
+ entries=self.__headers
+ entries.add(self.__pair(name,value))
+ return true
+}
+
+func Request.query(self:Request,name:string,value:string)->bool {
+ entries=self.__query
+ entries.add(self.__pair(name,value))
+ return true
+}
+
+func Request.form(self:Request,name:string,value:string)->bool {
+ entries=self.__form
+ entries.add(self.__pair(name,value))
+ return true
+}
+
+func Request.file(self:Request,name:string,path:string)->bool {
+ entries=self.__files
+ entries.add("{\"name\":"+json.quote(name)+",\"path\":"+json.quote(path)+"}")
+ return true
+}
+
+func Request.bearer(self:Request,token:string)->bool {
+ self.__bearer=token
+ self.__basic=false
+ return true
+}
+
+func Request.basic(self:Request,user:string,password:string)->bool {
+ self.__user=user
+ self.__password=password
+ self.__basic=true
+ self.__bearer=""
+ return true
+}
+
+func Request.api_key(self:Request,name:string,value:string)->bool {
+ self.__key_name=name
+ self.__key_value=value
+ return true
+}
+
+func Request.timeout(self:Request,milliseconds:int)->bool {
+ self.__timeout=milliseconds
+ return true
+}
+
+func Request.redirects(self:Request,policy="same-origin")->bool {
+ self.__redirect=policy
+ return true
+}
+
+func Request.retries(self:Request,count=1)->bool {
+ self.__retries=count
+ return true
+}
+
+func Request.text(self:Request,value:string)->bool {
+ self.__body=value
+ self.__encoding="text"
+ return true
+}
+
+func Request.json(self:Request,value:string)->bool {
+ self.__body=value
+ self.__encoding="json"
+ return true
+}
+
+func Request.json(self:Request,value:json.Object)->bool {
+ return self.json(value.encode())
+}
+
+func Request.download_to(self:Request,path:string)->bool {
+ self.__destination=path
+ return true
+}
+
+func Request.__array(self:Request,entries:string_list)->string {
+ output="["
+ for i in range(entries.size()) {
+  entry=entries.get(i)
+  assert len(output)+len(entry)+2<=65535,"HTTP metadata exceeds the TRIPOL string capacity"
+  if i>0 {output+=","}
+  output+=entry
+ }
+ return output+"]"
+}
+
+func Request.__payload(self:Request)->string {
+ body="{\"method\":"+json.quote(self.method)+",\"url\":"+json.quote(self.url)
+ if self.__base!="" {body+=",\"base\":"+json.quote(self.__base)}
+ if self.__session!=0 {body+=",\"session\":"+text(self.__session)}
+ headers=self.__headers
+ if headers.size()>0 {body+=",\"headers\":"+self.__array(self.__headers)}
+ query=self.__query
+ if query.size()>0 {body+=",\"query\":"+self.__array(self.__query)}
+ form=self.__form
+ if form.size()>0 {body+=",\"form\":"+self.__array(self.__form)}
+ files=self.__files
+ if files.size()>0 {body+=",\"files\":"+self.__array(self.__files)}
+ if self.__bearer!="" {body+=",\"bearer\":"+json.quote(self.__bearer)}
+ if self.__basic {body+=",\"basic\":true,\"user\":"+json.quote(self.__user)+",\"password\":"+json.quote(self.__password)}
+ if self.__key_name!="" {body+=",\"keyName\":"+json.quote(self.__key_name)+",\"keyValue\":"+json.quote(self.__key_value)}
+ if self.__timeout!=0 {body+=",\"timeout\":"+text(self.__timeout)}
+ if self.__redirect!="none" {body+=",\"redirect\":"+json.quote(self.__redirect)}
+ if self.__retries!=0 {body+=",\"retries\":"+text(self.__retries)}
+ if self.__secure {body+=",\"secure\":true"}
+ if self.__destination!="" {body+=",\"destination\":"+json.quote(self.__destination)}
+ if self.__encoding!="" or self.__body!="" {body+=",\"encoding\":"+json.quote(self.__encoding)+",\"body\":"+json.quote(self.__body)}
+ return body+"}"
+}
+
+func Response.__read(self:Response,raw:string)->bool {
+ n=len(raw)
+ at=json.ws(raw,0,n)
+ if at>=n or byte_at(raw,at)!=123 {return false}
+ at=json.ws(raw,at+1,n)
+ while at<n {
+  if byte_at(raw,at)==125 {return json.ws(raw,at+1,n)==n}
+  key_end=json.quoted(raw,at,n)
+  if key_end<0 {return false}
+  key=json.unquote(slice(raw,at,key_end))
+  at=json.ws(raw,key_end,n)
+  if at>=n or byte_at(raw,at)!=58 {return false}
+  at=json.ws(raw,at+1,n)
+  end=json.value(raw,at,n,1)
+  if end<0 {return false}
+  value=slice(raw,at,end)
+  if key=="status" {self.status=errors.int_or(value,0)}
+  else if key=="text" {self.text=json.unquote(value)}
+  else if key=="error" {self.error=json.unquote(value)}
+  else if key=="protocol" {self.protocol=json.unquote(value)}
+  else if key=="bytes" {self.bytes=errors.int_or(value,0)}
+  else if key=="elapsed_ms" {self.elapsed_ms=errors.int_or(value,0)}
+  else if key=="attempts" {self.attempts=errors.int_or(value,0)}
+  else if key=="file" {self.file=json.unquote(value)}
+  else if key=="headers" {self.__headers=value}
+  else if key=="uploaded" {self.uploaded=errors.int_or(value,0)}
+  else if key=="upload_total" {self.upload_total=errors.int_or(value,0)}
+  at=json.ws(raw,end,n)
+  if at>=n {return false}
+  if byte_at(raw,at)==125 {return json.ws(raw,at+1,n)==n}
+  if byte_at(raw,at)!=44 {return false}
+  at=json.ws(raw,at+1,n)
+  if at>=n or byte_at(raw,at)==125 {return false}
+ }
+ return false
+}
+
+func parse_response(raw:string)->Response {
+ if raw=="" {return Response(0,"","launcher_required","",0,0,0,"")}
+ response=Response(0,"","","",0,0,0,"")
+ if not response.__read(raw) {return Response(0,"","invalid_response","",0,0,0,"")}
+ return response
+}
+
+func Response.__read_frame(self:Response,raw:string)->bool {
+ at=1
+ n=len(raw)
+ for i in range(10) {
+  end=at
+  if i<6 {
+   number=0
+   while end<n {
+    b=byte_at(raw,end)
+    if b==10 {break}
+    digit=b-48
+    if digit<0 or digit>9 or number>922337203685477580 or (number==922337203685477580 and digit>7) {return false}
+    number=number*10+digit
+    end+=1
+   }
+   if end==at {return false}
+   if i==0 {self.status=number}
+   else if i==1 {self.bytes=number}
+   else if i==2 {self.elapsed_ms=number}
+   else if i==3 {self.attempts=number}
+   else if i==4 {self.uploaded=number}
+   else {self.upload_total=number}
+  } else {
+   while end<n and byte_at(raw,end)!=10 {end+=1}
+   if i==6 {self.protocol=slice(raw,at,end)}
+   else if i==7 {self.error=slice(raw,at,end)}
+   else if i==8 and end-at>2 {self.file=json.unquote(slice(raw,at,end))}
+   else if i==9 {self.__headers=slice(raw,at,end)}
+  }
+  if end==n {return false}
+  at=end+1
+ }
+ self.text=slice(raw,at,n)
+ return true
+}
+
+func __response(raw:string)->Response {
+ if not has_prefix(raw,"@") {return parse_response(raw)}
+ result=Response(0,"","","",0,0,0,"")
+ if not result.__read_frame(raw) {return Response(0,"","invalid_response","",0,0,0,"")}
+ return result
+}
+
+func Request.send(self:Request)->Response {
+ if not gw_host_available() {return parse_response("")}
+ if self.__open_error!="" {return Response(0,"",self.__open_error,"",0,0,0,"")}
+ return __response(http_exchange("send2",self.__payload()))
+}
+
+struct Task {
+ __id:int
+ __error:string=""
+}
+
+struct Progress {
+ bytes:int
+ total:int
+ percent:int
+ uploaded:int=0
+ upload_total:int=0
+}
+
+func Request.__plain_get(self:Request)->bool {
+ if self.method!="GET" or self.url=="" or self.__session!=0 or self.__secure or self.__base!="" {return false}
+ if self.__retries!=0 or self.__timeout!=0 or self.__redirect!="none" or self.__destination!="" {return false}
+ if self.__body!="" or self.__encoding!="" or self.__bearer!="" or self.__basic or self.__key_name!="" {return false}
+ headers=self.__headers
+ query=self.__query
+ form=self.__form
+ files=self.__files
+ return headers.size()==0 and query.size()==0 and form.size()==0 and files.size()==0
+}
+
+func Request.start(self:Request)->Task {
+ if not gw_host_available() {return Task(0,"launcher_required")}
+ if self.__open_error!="" {return Task(0,self.__open_error)}
+ raw=""
+ if self.__plain_get() {raw=http_exchange("startget",self.url)}
+ else {raw=http_exchange("start",self.__payload())}
+ id=errors.int_or(raw,0)
+ if id>0 {return Task(id)}
+ return Task(0,json.unquote(json.get_raw_large(raw,"error")))
+}
+
+func Task.poll(self:Task)->Response {
+ if self.__id<=0 {return Response(0,"",self.__error,"",0,0,0,"")}
+ raw=http_exchange("poll2",text(self.__id))
+ if raw=="0" {return Response(0,"","pending","",0,0,0,"")}
+ self.__id=0
+ self.__error="unknown_task"
+ return __response(raw)
+}
+
+func Task.await(self:Task)->Response {
+ if self.__id<=0 {return Response(0,"",self.__error,"",0,0,0,"")}
+ raw=http_exchange("await2",text(self.__id))
+ self.__id=0
+ self.__error="unknown_task"
+ return __response(raw)
+}
+
+func Task.cancel(self:Task)->bool {
+ return self.__id>0 and http_exchange("cancel",text(self.__id))=="1"
+}
+
+func Task.progress(self:Task)->Progress {
+ if self.__id<=0 {return Progress(0,-1,-1)}
+ raw=http_exchange("progress",text(self.__id))
+ done=errors.int_or(json.get_raw_large(raw,"bytes"),0)
+ total=errors.int_or(json.get_raw_large(raw,"total"),-1)
+ percent=-1
+ if total>0 {percent=done*100/total}
+ return Progress(done,total,percent,errors.int_or(json.get_raw_large(raw,"uploaded"),0),errors.int_or(json.get_raw_large(raw,"upload_total"),0))
+}
+
+struct Client {
+ __base:string=""
+ __id:int=0
+ __timeout:int=0
+ __cookies:bool=true
+ __cookie_path:string=""
+ __bearer:string=""
+ __user:string=""
+ __password:string=""
+ __basic:bool=false
+ __key_name:string=""
+ __key_value:string=""
+ __secure:bool=false
+ __redirect:string="none"
+ __retries:int=0
+}
+
+func client()->Client {return Client()}
+
+func secure_client()->Client {
+ c=client()
+ c.__secure=true
+ return c
+}
+
+func Client.base_url(self:Client,url:string)->bool {
+ self.__base=url
+ return true
+}
+
+func Client.cookies(self:Client,enabled=true)->bool {
+ if self.__id!=0 {return false}
+ self.__cookies=enabled
+ if not enabled {self.__cookie_path=""}
+ return true
+}
+
+func Client.cookie_file(self:Client,path:string)->bool {
+ if self.__id!=0 {return false}
+ self.__cookie_path=path
+ self.__cookies=true
+ return true
+}
+
+func Client.timeout(self:Client,milliseconds:int)->bool {
+ self.__timeout=milliseconds
+ return true
+}
+
+func Client.bearer(self:Client,token:string)->bool {
+ self.__bearer=token
+ self.__basic=false
+ return true
+}
+
+func Client.basic(self:Client,user:string,password:string)->bool {
+ self.__user=user
+ self.__password=password
+ self.__basic=true
+ self.__bearer=""
+ return true
+}
+
+func Client.api_key(self:Client,name:string,value:string)->bool {
+ self.__key_name=name
+ self.__key_value=value
+ return true
+}
+
+func Client.redirects(self:Client,policy="same-origin")->bool {
+ self.__redirect=policy
+ return true
+}
+
+func Client.retries(self:Client,count=1)->bool {
+ self.__retries=count
+ return true
+}
+
+func Client.__open(self:Client)->string {
+ if self.__id>0 {return ""}
+ if self.__id<0 {return "client_closed"}
+ if not gw_host_available() {return "launcher_required"}
+ payload=json.boolean(self.__cookies)
+ if self.__cookie_path!="" {
+  payload="{\"cookies\":true,\"path\":"+json.quote(self.__cookie_path)+",\"base\":"+json.quote(self.__base)+"}"
+ }
+ raw=http_exchange("open",payload)
+ self.__id=errors.int_or(raw,0)
+ if self.__id>0 {return ""}
+ problem=json.unquote(json.get_raw_large(raw,"error"))
+ if problem=="" {return "client_open"}
+ return problem
+}
+
+struct ClientMetrics {
+ in_flight:int=0
+ completed:int=0
+ failed:int=0
+ canceled:int=0
+ attempts:int=0
+ connections:int=0
+ reused:int=0
+ downloaded:int=0
+ uploaded:int=0
+ elapsed_us:int=0
+ error:string=""
+}
+
+func Client.metrics(self:Client)->ClientMetrics {
+ result=ClientMetrics()
+ result.error=self.__open()
+ if result.error!="" {return result}
+ raw=http_exchange("metrics",text(self.__id))
+ result.in_flight=errors.int_or(json.get_raw_large(raw,"in_flight"),0)
+ result.completed=errors.int_or(json.get_raw_large(raw,"completed"),0)
+ result.failed=errors.int_or(json.get_raw_large(raw,"failed"),0)
+ result.canceled=errors.int_or(json.get_raw_large(raw,"canceled"),0)
+ result.attempts=errors.int_or(json.get_raw_large(raw,"attempts"),0)
+ result.connections=errors.int_or(json.get_raw_large(raw,"connections"),0)
+ result.reused=errors.int_or(json.get_raw_large(raw,"reused"),0)
+ result.downloaded=errors.int_or(json.get_raw_large(raw,"downloaded"),0)
+ result.uploaded=errors.int_or(json.get_raw_large(raw,"uploaded"),0)
+ result.elapsed_us=errors.int_or(json.get_raw_large(raw,"elapsed_us"),0)
+ result.error=json.unquote(json.get_raw_large(raw,"error"))
+ return result
+}
+
+func Client.request(self:Client,method:string,url:string)->Request {
+ result=request(method,url)
+ result.__open_error=self.__open()
+ result.__session=self.__id
+ result.__base=self.__base
+ result.__timeout=self.__timeout
+ result.__bearer=self.__bearer
+ result.__user=self.__user
+ result.__password=self.__password
+ result.__basic=self.__basic
+ result.__key_name=self.__key_name
+ result.__key_value=self.__key_value
+ result.__secure=self.__secure
+ result.__redirect=self.__redirect
+ result.__retries=self.__retries
+ return result
+}
+
+func Client.close(self:Client)->bool {
+ ok=true
+ if self.__id>0 {ok=http_exchange("close",text(self.__id))=="1"}
+ self.__id=-1
+ return ok
+}
+
+func Client.get(self:Client,url:string)->Response {return self.request("GET",url).send()}
+func Client.delete(self:Client,url:string)->Response {return self.request("DELETE",url).send()}
+func Client.head(self:Client,url:string)->Response {return self.request("HEAD",url).send()}
+func Client.options(self:Client,url:string)->Response {return self.request("OPTIONS",url).send()}
+func Client.post(self:Client,url:string,body:string)->Response {
+ r=self.request("POST",url)
+ r.json(body)
+ return r.send()
+}
+func Client.post(self:Client,url:string,body:json.Object)->Response {return self.post(url,body.encode())}
+func Client.put(self:Client,url:string,body:string)->Response {
+ r=self.request("PUT",url)
+ r.json(body)
+ return r.send()
+}
+func Client.patch(self:Client,url:string,body:string)->Response {
+ r=self.request("PATCH",url)
+ r.json(body)
+ return r.send()
+}
+
+func get(url:string)->Response {
+ if not gw_host_available() {return parse_response("")}
+ if url=="" {return Response(0,"","invalid_url","",0,0,0,"")}
+ return __response(http_exchange("get2",url))
+}
+func delete(url:string)->Response {return request("DELETE",url).send()}
+func head(url:string)->Response {return request("HEAD",url).send()}
+func options(url:string)->Response {return request("OPTIONS",url).send()}
+func post(url:string,body:string)->Response {
+ r=request("POST",url)
+ r.json(body)
+ return r.send()
+}
+func post(url:string,body:json.Object)->Response {return post(url,body.encode())}
+func put(url:string,body:string)->Response {
+ r=request("PUT",url)
+ r.json(body)
+ return r.send()
+}
+func patch(url:string,body:string)->Response {
+ r=request("PATCH",url)
+ r.json(body)
+ return r.send()
+}
+
+func download(url:string,path:string)->Response {
+ r=request("GET",url)
+ r.download_to(path)
+ return r.send()
+}
+
+func download(url:string,path:string,callback:func(Progress)->void)->Response {
+ r=request("GET",url)
+ r.download_to(path)
+ return r.send(callback)
+}
+
+func Request.send(self:Request,callback:func(Progress)->void)->Response {
+ task=self.start()
+ previous=-1
+ uploaded=-1
+ while true {
+  progress=task.progress()
+  response=task.poll()
+  if response.error!="pending" {
+   if response.ok() {callback(Progress(response.bytes,response.bytes,100,response.uploaded,response.upload_total))}
+   return response
+  }
+  if (progress.bytes!=previous or progress.uploaded!=uploaded) and progress.percent<100 {
+   callback(progress)
+   previous=progress.bytes
+   uploaded=progress.uploaded
+  }
+  time.sleep(50)
+ }
+ return parse_response("")
+}
+
+func Task.id(self:Task)->int {return self.__id}
+
+struct TaskGroup {
+ __members:list[Task]
+}
+
+func group()->TaskGroup {
+ tasks=list([Task(0)])
+ tasks.clear()
+ return TaskGroup(tasks)
+}
+
+func TaskGroup.add(self:TaskGroup,job:Task)->bool {
+ if job.id()<=0 {return false}
+ tasks=self.__members
+ for item in tasks {
+  if item.id()==job.id() {return false}
+ }
+ tasks.add(job)
+ return true
+}
+
+func TaskGroup.cancel(self:TaskGroup)->int {
+ tasks=self.__members
+ canceled=0
+ for item in tasks {
+  if item.cancel() {canceled+=1}
+ }
+ return canceled
+}
+
+func TaskGroup.await(self:TaskGroup)->list[Response] {
+ tasks=self.__members
+ responses=list([parse_response("")])
+ responses.clear()
+ for item in tasks {responses.add(item.await())}
+ tasks.clear()
+ return responses
+}
+
+// Legacy host/path HTTPS GET; the URL overload accepts HTTP and HTTPS.
+// Windows WinHTTP HTTPS GET. OS trust store, no redirects, 2xx text body only.
+func get(host:string,path:string)->string {
+ assert len(host)>0 and len(host)<=253 and len(path)>0 and len(path)<=1024,"Invalid HTTPS host/path size"
+ assert byte_at(path,0)==47,"HTTPS path must begin with /"
+ for i in range(len(host)) {b=byte_at(host,i);assert (b>=65 and b<=90) or (b>=97 and b<=122) or (b>=48 and b<=57) or b==45 or b==46,"Invalid HTTPS host"}
+ for i in range(len(path)) {b=byte_at(path,i);assert b>32 and b<127,"Invalid HTTPS path"}
+ return https_get(host,path)
+}
+
+func get_secure(url:string)->Response {return secure_request("GET",url).send()}

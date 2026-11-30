@@ -250,3 +250,53 @@ func cumulative_product(a:ints)->ints {
  return b
 }
 func is_empty(a:ints)->bool {return len(a)==0}
+
+// Consolidated search operations.
+func search_linear(a:ints, value:int) -> int { return array_find(a,value) }
+func search_lower_bound(a:ints, value:int) -> int {
+    lo=0; hi=len(a)
+    while lo<hi {
+        mid=lo+(hi-lo)/2
+        if a[mid]<value {lo=mid+1} else {hi=mid}
+    }
+    return lo
+}
+func search_binary(a:ints, value:int) -> int {
+    i=search_lower_bound(a,value)
+    if i<len(a) and a[i]==value {return i}
+    return -1
+}
+func search_last(a:ints,value:int) -> int {
+    i=len(a)
+    while i>0 { i-=1; if a[i]==value {return i} }
+    return -1
+}
+
+// Consolidated sort operations.
+// Internal heap adjustment. Call only with an owned dynamic array.
+func sort_sift(a:ints, root:int, size:int) -> int {
+    assert root>=0 and root<len(a) and size>=0 and size<=len(a), "Invalid heap range"
+    while root*2+1<size {
+        child=root*2+1
+        if child+1<size and a[child]<a[child+1] { child+=1 }
+        if a[root]>=a[child] { return 0 }
+        tmp=a[root]; a[root]=a[child]; a[child]=tmp; root=child
+    }
+    return 0
+}
+func sort_ascending(a:ints) -> ints {
+    b=copy(a)
+    i=len(b)/2
+    while i>0 { i-=1; sort_sift(b,i,len(b)) }
+    n=len(b)
+    while n>1 { n-=1; tmp=b[0]; b[0]=b[n]; b[n]=tmp; sort_sift(b,0,n) }
+    return b
+}
+func sort_descending(a:ints) -> ints {
+    b=sort_ascending(a)
+    return reversed(b)
+}
+func sort_sorted(a:ints) -> bool {
+    for i in range(1,len(a)) { if a[i-1]>a[i] { return false } }
+    return true
+}
