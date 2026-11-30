@@ -139,17 +139,25 @@ def verify_discord_library(stage, directory, extension, target, library):
     source = directory / "discord-stdlib.tri"
     binary = directory / ("discord-stdlib" + extension)
     source.write_text('''import tripol.discord
+import tripol.http
 
-struct Seen {event:string}
-seen=Seen("")
+struct Seen {event:string; delivered:bool}
+seen=Seen("",false)
 bot=discord.bot()
 registry=discord.events()
 registry.on("RESUMED",func(event) {seen.event=event.name;return true})
+registry.on_http("refresh",func(event) {
+    response=event.http_response()
+    assert response.status==200
+    event.queue_http("HTTP response: "+response.text)
+})
+registry.on_http_delivery("refresh",func(event) {seen.delivered=event.http_delivered();return true})
 
 bot.slash("panel","Open a test panel",func(ctx) {
     panel=discord.container("#FFFFFF")
     panel.text("Testing")
     panel.button("Open","open","primary")
+    panel.button("Refresh","refresh","secondary")
     ctx.reply(panel)
 })
 bot.on_button("open",func(ctx) {
@@ -162,8 +170,13 @@ bot.on_modal("feedback",func(ctx) {
     embed.title(ctx.field("note"))
     ctx.reply(embed,true)
 })
+bot.on_button("refresh",func(ctx) {
+    request=http.request("GET","https://example.test/status")
+    assert ctx.defer_http_task(request,"refresh")>0
+    return ""
+})
 assert bot.start_with_events(registry)==1
-assert seen.event=="RESUMED"
+assert seen.event=="RESUMED" and seen.delivered
 guild=discord.guild("321")
 assert guild.member("45").kick()
 show "Discord library verified"
@@ -194,13 +207,22 @@ show "Discord library verified"
         response("710", lambda body: body["type"] == 4 and body["data"]["flags"] == 32768
                  and body["data"]["components"][0]["type"] == 17),
         poll("RESUMED", 3, {}),
-        interaction(4, "711", 3, {"component_type": 2, "custom_id": "open"}),
+        interaction(4, "713", 3, {"component_type": 2, "custom_id": "refresh"}),
+        response("713", lambda body: body["type"] == 5 and body["data"]["flags"] == 64),
+        (19, [b'startget', b'', b'https://example.test/status'], b'31'),
+        (19, [b'route', b'', lambda body: body == {"id": 31, "name": "refresh",
+              "path": "/api/v10/webhooks/890/local-only/messages/@original"}], b'1'),
+        interaction(5, "711", 3, {"component_type": 2, "custom_id": "open"}),
         response("711", lambda body: body["type"] == 9 and body["data"]["custom_id"] == "feedback"),
-        interaction(5, "712", 5, {"custom_id": "feedback", "components": [
+        interaction(6, "712", 5, {"custom_id": "feedback", "components": [
             {"type": 18, "component": {"type": 4, "custom_id": "note", "value": "Local answer"}},
         ]}),
         response("712", lambda body: body["type"] == 4 and body["data"]["flags"] == 64
                  and body["data"]["embeds"][0]["title"] == "Local answer"),
+        poll("TRIPOL_HTTP:refresh", 7, {"receipt": 31, "result": {"status": 200, "text": "ready"}}),
+        (19, [b'queue', b'', lambda body: body["id"] == 31
+              and body["body"]["content"] == "HTTP response: ready"], b'1'),
+        poll("TRIPOL_HTTP_DELIVERY:refresh", 8, {"receipt": 31, "ok": True}),
         (2, [b'', b'', b''], b'!'),
         (3, [b'', b'', b''], b'1'),
         (11, [b'/api/v10/guilds/321/members/45', token, b''], b'{}'),
@@ -208,4 +230,4 @@ show "Discord library verified"
     run_bridge(binary, cases, ["TRIPOL Discord Gateway connecting...",
                "TRIPOL Discord Gateway READY - Ctrl+C to stop.", "Discord library verified"],
                DISCORD_TOKEN=token.decode())
-    return {"library_frames_verified": len(cases)}
+    return {"library_frames_verified": len(cases), "explicit_http_continuation": True}
