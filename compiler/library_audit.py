@@ -35,8 +35,11 @@ def audit(compiler, library):
             results[module.stem] = {"verified_import": passed}
             if not passed:
                 results[module.stem]["first_diagnostic"] = executed.stdout.strip()
-    return {"target": target, "verified": sum(x["verified_import"] for x in results.values()),
-            "total": len(results), "libraries": results}
+    legacy = set("stack queue heap dictionary search sort http https bitset utf8 checksum vector matrix buffer datetime".split())
+    canonical = {name: result for name, result in results.items() if name not in legacy}
+    compatibility = {name: result for name, result in results.items() if name in legacy}
+    return {"target": target, "verified": sum(x["verified_import"] for x in canonical.values()),
+            "total": len(canonical), "libraries": canonical, "compatibility": compatibility}
 
 
 def main():

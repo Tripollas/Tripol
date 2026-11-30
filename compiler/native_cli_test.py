@@ -101,7 +101,16 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
         return run([compiler, *args], cwd=sandbox, isolated=True)
 
     assert cli("--version") == run([stage0, "--version"])
-    assert cli("libs") == run([stage0, "libs"])
+    native_catalog = cli("libs")
+    reference_catalog = run([stage0, "libs"])
+    assert native_catalog == reference_catalog, (native_catalog, reference_catalog)
+    assert sum(line.startswith("tripol.") for line in native_catalog.splitlines()) == 43
+    for module in ("game", "physics", "particles", "sprite", "camera", "animation", "canvas"):
+        retired = sandbox / ("retired-"+module+".tri")
+        retired.write_text(f"import tripol.{module}\nshow 1\n", encoding="utf-8")
+        assert not (library / (module+".tri")).exists()
+        assert invoke([stage0, "check", retired], cwd=sandbox, isolated=True).returncode != 0
+        assert invoke([compiler, "build", retired, "--stdlib", library, "-o", sandbox / ("retired"+extension)], cwd=sandbox, isolated=True).returncode != 0
     sibling = compiler.parent / "stdlib"
     sibling.mkdir()
     shutil.copy2(library / "math.tri", sibling / "math.tri")

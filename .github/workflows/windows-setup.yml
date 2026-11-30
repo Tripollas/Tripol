@@ -4,6 +4,9 @@ on:
     branches: [main-temporal]
     paths:
       - 'installer/desktop/**'
+      - 'stdlib/**'
+      - 'compiler/**'
+      - 'core/**'
       - '.github/workflows/windows-setup.yml'
   workflow_dispatch:
 permissions:
