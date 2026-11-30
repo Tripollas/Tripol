@@ -390,14 +390,15 @@ function AdaptPanel([double]$width,[double]$height){
  $pad=if($large){40}elseif($wide){26}else{2}
  $top=if($wide -and $height -ge 540){[Math]::Min(40,[Math]::Max(0,($height-480)/5))}else{0}
  $ui.Content.Margin=[Windows.Thickness]::new($pad,$top,$pad+10,4)
- $ui.Content.FontSize=if($large){16}elseif($wide){15}else{14}
+ $bodyFont=if($large){16}elseif($wide){15}else{14}
+ [Windows.Documents.TextElement]::SetFontSize($ui.Content,$bodyFont)
  $ui.Heading.FontSize=if($large){36}elseif($wide){32}else{28}
  $ui.Description.FontSize=if($wide){17}else{15}
  $ui.WelcomeMotto.FontSize=if($wide){21}else{18}
  $ui.WelcomeCode.FontSize=if($wide){20}else{15}
  $ui.CodeCard.Padding=if($wide){[Windows.Thickness]::new(24,20,24,20)}else{[Windows.Thickness]::new(14,12,14,12)}
  $ui.WelcomeFeatures.Columns=if($width -lt 440){1}else{2}
- $ui.PanelWatermark.Width=[Math]::Min(460,[Math]::Max(180,$width*.30))
+ $ui.PanelWatermark.Width=[Math]::Min(460,[Math]::Max(180,$width*0.30))
  $ui.PanelWatermark.Height=$ui.PanelWatermark.Width
 }
 $ui.BodyScroll.Add_SizeChanged({
