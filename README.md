@@ -92,7 +92,7 @@ Free and open source under [Apache 2.0](LICENSE).
 ## Mascot
 
 <div align="center">
-  <img src="assets/pol-feather-vortex.png" alt="Pol, the abstract feathered mascot of TRIPOL" width="260" />
+  <img src="assets/pol.png" alt="Pol, the abstract feathered mascot of TRIPOL" width="260" />
 
   **Meet Pol, the mascot of TRIPOL.**
 
