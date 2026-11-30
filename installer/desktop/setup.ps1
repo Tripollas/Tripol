@@ -398,8 +398,7 @@ function AdaptPanel([double]$width,[double]$height){
  $ui.WelcomeCode.FontSize=if($wide){20}else{15}
  $ui.CodeCard.Padding=if($wide){[Windows.Thickness]::new(24,20,24,20)}else{[Windows.Thickness]::new(14,12,14,12)}
  $ui.WelcomeFeatures.Columns=if($width -lt 440){1}else{2}
- $ui.PanelWatermark.Width=[Math]::Min(460,[Math]::Max(180,$width*0.30))
- $ui.PanelWatermark.Height=$ui.PanelWatermark.Width
+ # Preserve the original 320-DIP watermark at the bottom-right of the panel.
 }
 $ui.BodyScroll.Add_SizeChanged({
  param($sender,$eventArgs)
