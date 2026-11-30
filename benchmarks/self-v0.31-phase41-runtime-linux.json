@@ -1,0 +1,60 @@
+{
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "samples": 15,
+  "profile": "fast",
+  "cases": {
+    "checked_integer_loop": {
+      "output": "485049",
+      "compilers": {
+        "go_reference": {
+          "median_ms": 10.659,
+          "median_peak_rss_kib": 0,
+          "image_bytes": 656
+        },
+        "native_candidate": {
+          "median_ms": 10.722,
+          "median_peak_rss_kib": 0,
+          "image_bytes": 911
+        },
+        "native_base": {
+          "median_ms": 10.715,
+          "median_peak_rss_kib": 0,
+          "image_bytes": 911
+        }
+      }
+    },
+    "integer_array": {
+      "output": "47999055",
+      "compilers": {
+        "go_reference": {
+          "median_ms": 6.672,
+          "median_peak_rss_kib": 7808,
+          "image_bytes": 1150
+        },
+        "native_candidate": {
+          "median_ms": 7.772,
+          "median_peak_rss_kib": 7808,
+          "image_bytes": 1401
+        },
+        "native_base": {
+          "median_ms": 7.821,
+          "median_peak_rss_kib": 7808,
+          "image_bytes": 1401
+        }
+      }
+    }
+  },
+  "rss_method": "GNU time %M, separate runs",
+  "compiler_sha256": {
+    "go_reference": "6faa4197c8111a39b249a4984e66ee8a83f9c27a935229b589e14f3e29a903b3",
+    "native_candidate": "f989a739afed1a547685e1d9a263451bfde908540055493151989004e09df67a",
+    "native_base": "df88c1522ffe87eb181948fd2182e2c44cf214afb716516f6c28e1af53601409"
+  },
+  "baseline_commit": "baae5c128c9947a510e41b8b7e5a5f47c72dff7e",
+  "candidate_commit": "f7ae3e3bff4c7fe5af79de67ca3758c769863a2a",
+  "cpu": "AMD EPYC 9V74",
+  "cpu_quota": 2,
+  "go": "go version go1.23.12 linux/amd64",
+  "python": "Python 3.12.14",
+  "rss_notes": "Zero is the raw kernel observation below the accounting resolution."
+}

@@ -125,7 +125,7 @@ The TRIPOL emitter writes WASM binaries directly. The `compact` profile supports
 | CLI y editor | `tripc ir` inspecciona el AST. `pkg list`, `pkg verify` e importaciones Vault usan el compilador nativo. Los comandos de escritura de Vault, `update`, `lsp` y la distribución de producción siguen en Go. |
 | ABI y optimización / ABI and optimization | Los binarios llaman al sistema operativo mediante el ABI de la plataforma. FFI de usuario, DLL/SO arbitrarias, enlace externo y TIR universal siguen pendientes. |
 
-All 64 libraries pass the native import probe. Separate fixtures exercise selected API signatures, Discord session dispatch and the HTTP and HTTPS launcher. The Discord session simulates events, command registration, Components V2, a form, an embed and a moderation request. It does not test a real connection or the negotiation of Gateway heartbeats and reconnections. Production distribution, managed transport, automatic Discord interaction continuations and the tools identified above remain dependent on Go. [Sondas / Probes](../compiler/native_api_test.py) · [Discord](../compiler/test_discord_adapter.py) · [AST](../compiler/inspect_ir.tri)
+All 64 libraries pass the native import probe. Separate fixtures exercise selected API signatures, Discord session dispatch and the HTTP and HTTPS launcher. The Discord session simulates events, command registration, Components V2, a form, an embed and a moderation request. A real connection and Gateway heartbeat and reconnect negotiation require separate transport tests. Production distribution, managed transport, automatic Discord interaction continuations and the tools identified above remain dependent on Go. [Sondas / Probes](../compiler/native_api_test.py) · [Discord](../compiler/test_discord_adapter.py) · [AST](../compiler/inspect_ir.tri)
 
 La auditoría Linux compiló los 1.076 ejemplos y comparó 884 salidas exactas con Go. Cuatro ejemplos se compararon mediante propiedades de reloj, duración y memoria. Se registraron 182 ejemplos compilados que requieren condiciones de ejecución adicionales. Seis comparaciones quedaron pendientes por fallos de ejecución de la referencia en Linux. El informe conserva los estados de salida, diagnósticos, requisitos del catálogo y sobrecargas por entrada.
 
@@ -156,7 +156,31 @@ The initial boundary lies between the typed AST and instruction selection. `self
 
 This design keeps exceptional edges and memory effects explicit before constructing SSA. Dominance and predecessor coverage belong to the verifier. Integer traps, floating-point ordering and the lifetime of captured or temporary objects remain part of differential validation before any optimizing pass replaces the direct path.
 
-## Rendimiento medido / Measured performance
+## Rendimiento en la Fase 4.1 / Phase 4.1 performance
+
+Medianas de 15 compilaciones alternadas en Linux x86-64, AMD EPYC 9V74 con cuota de dos CPU. Cada binario se verifica después de medir la compilación. La fila de recompilación usa el árbol de cada revisión. La carga de 24.000 funciones se midió por separado con cinco compilaciones por revisión y GNU `time` para el RSS pico.
+
+Medians of 15 rotated builds on Linux x86-64, AMD EPYC 9V74 with a two-CPU quota. Each binary is checked after its compile measurement. The compiler rebuild row uses each revision's tree. The separate 24,000-function workload uses five builds per revision and GNU `time` for peak RSS.
+
+| Carga / Workload | Go `fast` | Stage 2 anterior / Previous | Stage 2 Fase 4.1 |
+| --- | ---: | ---: | ---: |
+| 24 funciones / functions | 3,216 ms | 0,911 ms | 0,906 ms |
+| 250 funciones / functions | 6,928 ms | 4,768 ms | 4,616 ms |
+| 1.500 funciones / functions | 36,883 ms | 26,803 ms | 27,640 ms |
+| Fuentes del compilador / Compiler source | 48,250 ms | 60,347 ms | 67,371 ms |
+
+Con 1.500 funciones, Stage 2 usó 13.312 KiB de RSS pico mediano y emitió 146.194 bytes. Go registró 16.972 KiB y 111.290 bytes. En la recompilación, Stage 2 aumentó de 303.807 a 347.235 bytes. La CLI portátil de Linux ocupó 402.012 bytes. El proyecto grande pasó de 596,229 a 599,490 ms y de 206.360 a 206.476 KiB de RSS. Ambas versiones generaron la misma cantidad de bytes para ese proyecto.
+
+At 1,500 functions, Stage 2 used 13,312 KiB median peak RSS and emitted 146,194 bytes. Go recorded 16,972 KiB and 111,290 bytes. The Stage 2 compiler image grew from 303,807 to 347,235 bytes. The Linux standalone CLI measured 402,012 bytes. The large project moved from 596.229 to 599.490 ms and from 206,360 to 206,476 KiB peak RSS. Its output size was identical across the two native revisions.
+
+| Ejecución / Runtime | Go `fast` | CLI anterior / Previous | CLI Fase 4.1 |
+| --- | ---: | ---: | ---: |
+| Bucle de dos millones de iteraciones / Two-million-iteration loop | 10,659 ms | 10,715 ms | 10,722 ms |
+| Arreglo de un millón de enteros / Million-element integer array | 6,672 ms | 7,821 ms | 7,772 ms |
+
+[Compilación / Compilation](../benchmarks/self-v0.31-phase41-linux.json) · [Ejecución / Runtime](../benchmarks/self-v0.31-phase41-runtime-linux.json) · [Escala / Scale fixture](../compiler/test_scale.py)
+
+## Rendimiento de la Fase 4 / Phase 4 performance
 
 Medianas de 15 compilaciones alternadas de la revisión `93a098a` en Linux x86-64, AMD EPYC 9V74 con cuota de dos CPU. Incluyen arranque y escritura. Se comprueba la salida de cada ejecutable fuera de la medición. En bootstrap, el Stage 2 base y el actual compilan sus propias fuentes. Las demás cargas usan entradas idénticas. El RSS incluye el mínimo impuesto por el proceso de medición para cargas pequeñas.
 

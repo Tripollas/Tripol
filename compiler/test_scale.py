@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import platform
 import tempfile
+import time
 
 from bootstrap import run
 
@@ -12,6 +13,7 @@ from bootstrap import run
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("compiler", type=Path)
+    parser.add_argument("--rss-tool", type=Path, help="optional GNU time executable to sample compiler RSS")
     args = parser.parse_args()
     compiler = args.compiler.resolve()
     with tempfile.TemporaryDirectory(prefix="tripol-scale-") as work:
@@ -37,12 +39,19 @@ def main():
         assert source.stat().st_size > (1 << 20) and size > (4 << 20)
         target = platform.system().lower()
         image = root / ("scale.exe" if target == "windows" else "scale")
-        run([compiler, "build", source, "--profile", "debug", "-o", image],
-            cwd=root, isolated=True)
+        build = [compiler, "build", source, "--profile", "debug", "-o", image]
+        rss = root / "peak-rss.txt"
+        if args.rss_tool:
+            build = [args.rss_tool.resolve(), "-f", "%M", "-o", rss, *build]
+        started = time.perf_counter_ns()
+        run(build, cwd=root, isolated=True)
+        compile_ms = (time.perf_counter_ns() - started) / 1_000_000
         assert image.stat().st_size > (1 << 20)
         assert run([image], cwd=root, isolated=True).strip() == "36029"
         print(json.dumps({"target": target, "functions": functions, "source_bytes": size,
-                          "image_bytes": image.stat().st_size, "output": 36029}))
+                          "image_bytes": image.stat().st_size, "output": 36029,
+                          "compile_wall_ms": round(compile_ms, 3),
+                          "compiler_peak_rss_kib": int(rss.read_text()) if args.rss_tool else None}))
 
 
 if __name__ == "__main__":
