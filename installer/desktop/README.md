@@ -10,7 +10,7 @@ Design reference: [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-
 
 ## Build and validate
 
-The Windows Setup workflow on main-temporal builds a strictly bootstrapped native tripc.exe, packages the standard library and optional editor, and embeds the offline bundle into a Go launcher. Generated bundle.zip and pol.png are build inputs, not source files. The package records SHA-256 for every file and the setup validates those hashes before writing. The artifact is unsigned: verify its checksum through the trusted Actions run. A portable archive is also produced.
+The Windows Setup workflow on main-temporal builds a strictly bootstrapped native tripc.exe, packages the standard library and optional editor, and embeds the offline bundle into a Go launcher. Generated bundle.zip and pol.png are build inputs, not source files. The package records SHA-256 for every file and the setup validates those hashes before writing. ZIP extraction uses the Windows .NET Framework API directly, validates each destination and rejects duplicate entries; Windows PowerShell 5.1 runs with its own inbox module path. The artifact is unsigned: verify its checksum through the trusted Actions run. A portable archive is also produced.
 
 Run the executable to open the bilingual wizard. Command line options:
 - --quiet --dir "C:\Users\User\AppData\Local\Programs\TRIPOL"

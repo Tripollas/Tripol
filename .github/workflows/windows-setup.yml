@@ -65,6 +65,7 @@ jobs:
             if (!$success -and $p.ExitCode -eq 0) { throw "Expected failure: $arguments" }
           }
           Setup '--validate-ui'
+          # Explicitly exercise the normal offline install under the PS7-hosted runner.
           Setup ('--quiet --no-path --dir "'+$dest+'"')
           if (!(Test-Path (Join-Path $dest 'tripc.exe'))) { throw 'Compiler missing' }
           $v=& (Join-Path $dest 'tripc.exe') --version

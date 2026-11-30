@@ -46,6 +46,33 @@ function SafeFile([string]$base,[string]$relative) {
  }
  return $target
 }
+function ExtractBundle([string]$archive,[string]$stage) {
+ # Use the .NET Framework ZIP API directly, not an autoloaded PS7 module.
+ Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem
+ New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+ $zip=[IO.Compression.ZipFile]::OpenRead($archive)
+ $seen=@{}
+ $total=[long]0
+ try {
+  if($zip.Entries.Count -gt 10000){throw 'Package contains too many entries.'}
+  foreach($entry in $zip.Entries){
+   $relative=$entry.FullName
+   if($relative.EndsWith('/')){throw "Unexpected directory entry: $relative"}
+   if($seen.ContainsKey($relative)){throw "Duplicate package entry: $relative"}
+   $seen[$relative]=$true
+   $total+=$entry.Length
+   if($total -gt 536870912){throw 'Package exceeds the 512 MiB extraction limit.'}
+   $target=SafeFile $stage $relative
+   New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+   $inputStream=$entry.Open()
+   try{
+    $outputStream=[IO.File]::Open($target,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+    try{$inputStream.CopyTo($outputStream)}finally{$outputStream.Dispose()}
+   }finally{$inputStream.Dispose()}
+   if((Get-Item -LiteralPath $target).Length -ne $entry.Length){throw "Extracted size mismatch: $relative"}
+  }
+ }finally{$zip.Dispose()}
+}
 function ReadUserPath {
  $key=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
  try{
@@ -151,7 +178,7 @@ function RunSetup {
    Progress 100 'Uninstalled; modified files and user projects preserved'
   }else{
    $stage=Join-Path $work 'package'
-   Expand-Archive -LiteralPath (Join-Path $root 'bundle.zip') -DestinationPath $stage
+   ExtractBundle (Join-Path $root 'bundle.zip') $stage
    $pkg=Get-Content -LiteralPath (Join-Path $stage 'manifest.json') -Raw | ConvertFrom-Json
    if($pkg.schema -ne 1 -or $pkg.product -ne 'TRIPOL'){throw 'Invalid package manifest.'}
    $selected=@($pkg.files | Where-Object {$_.component -eq 'compiler' -or ($_.component -eq 'examples' -and !$NoExamples)})
@@ -268,7 +295,6 @@ foreach($name in 'Language','Pol','Steps','Step0','Step1','Step2','Step3','Conte
 }
 $image=New-Object Windows.Media.Imaging.BitmapImage
 $image.BeginInit();$image.CacheOption='OnLoad';$image.UriSource=[Uri](Join-Path $root 'pol.png');$image.EndInit();$image.Freeze();$ui.Pol.Source=$image
-if($ValidateUI){Write-Output 'WPF layout and mascot loaded';exit 0}
 if([Windows.SystemParameters]::HighContrast){
  $window.Resources['Backdrop']=[Windows.SystemColors]::WindowBrush
  $window.Resources['Surface']=[Windows.SystemColors]::WindowBrush
@@ -378,6 +404,12 @@ $ui.Next.Add_Click({
 })
 $window.Add_Closing({param($sender,$e);if($script:busy){$e.Cancel=$true}})
 DisplayStep
+if($ValidateUI){
+ $script:step=1;DisplayStep
+ $script:step=2;DisplayStep
+ $script:step=3;DisplayStep
+ Write-Output 'WPF layout, mascot and wizard states loaded';exit 0
+}
 [void]$window.ShowDialog()
 if($script:done -and !$script:success){exit 1}
 exit 0
