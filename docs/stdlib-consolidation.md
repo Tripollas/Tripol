@@ -20,4 +20,4 @@ Canonical modules: 43. Retired standard modules: game, physics, particles, sprit
 - `tripol.buffer` → `tripol.binary` (functions prefixed `buffer_`)
 - `tripol.datetime` → `tripol.time`
 
-Former merged module names remain accepted as deprecated compatibility imports during the transition. The canonical functions are implemented in their new modules. Old game examples and the released website are historical and need updating before the 0.31 release. No release or main/gh-pages update is made here.
+Former merged module names remain accepted as deprecated compatibility imports during the transition. The scalar/array legacy namespaces forward to their new canonical implementations. HTTP, HTTPS and datetime retain their previous record-compatible APIs temporarily, since old programs explicitly refer to their record types. Old game examples and the released website are historical and need updating before the 0.31 release. No release or main/gh-pages update is made here.

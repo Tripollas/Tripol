@@ -13,5 +13,6 @@ func cli_catalog()->string {
 }
 
 func cli_has_library(name:string)->bool {
-    return find_bytes(cli_catalog(),"\ntripol."+name+" (")>=0
+    if find_bytes(cli_catalog(),"\ntripol."+name+" (")>=0 {return true}
+    return find_bytes("|stack|queue|heap|dictionary|search|sort|http|https|bitset|utf8|checksum|vector|matrix|buffer|datetime|","|"+name+"|")>=0
 }
