@@ -289,15 +289,16 @@ $reader=New-Object System.Xml.XmlNodeReader $markup
 $window=[Windows.Markup.XamlReader]::Load($reader)
 $reader.Close()
 $ui=@{}
-foreach($name in 'Language','Pol','BrandLogo','TitleDrag','Minimize','Maximize','MaximizeGlyph','CloseWindow','BodyScroll','Steps','StepPlate0','StepPlate1','StepPlate2','StepPlate3','Step0','Step1','Step2','Step3','Content','Kicker','Heading','Description','Welcome','WelcomeDetail','Options','FolderLabel','Browse','Destination','Install','Repair','Uninstall','PathOption','Examples','Editor','Review','Summary','Result','Progress','Status','Log','Error','Next','Back','Cancel'){
+foreach($name in 'RootLayout','Footer','PanelWatermark','WelcomePackage','FeatureNative','FeatureNativeDetail','FeatureOffline','FeatureOfflineDetail','Language','Pol','BrandLogo','TitleDrag','Minimize','Maximize','MaximizeGlyph','CloseWindow','BodyScroll','Steps','StepPlate0','StepPlate1','StepPlate2','StepPlate3','Step0','Step1','Step2','Step3','Content','Kicker','Heading','Description','Welcome','WelcomeDetail','Options','FolderLabel','Browse','Destination','Install','Repair','Uninstall','PathOption','Examples','Editor','Review','Summary','Result','Progress','Status','Log','Error','Next','Back','Cancel'){
  $ui[$name]=$window.FindName($name)
  if(!$ui[$name]){throw "Missing UI element: $name"}
 }
 $image=New-Object Windows.Media.Imaging.BitmapImage
 $image.BeginInit();$image.CacheOption='OnLoad';$image.UriSource=[Uri](Join-Path $root 'pol.png');$image.EndInit();$image.Freeze();$ui.Pol.Source=$image
 $brand=New-Object Windows.Media.Imaging.BitmapImage
-$brand.BeginInit();$brand.CacheOption='OnLoad';$brand.UriSource=[Uri](Join-Path $root 'logo.png');$brand.EndInit();$brand.Freeze();$ui.BrandLogo.Source=$brand;$window.Icon=$brand
+$brand.BeginInit();$brand.CacheOption='OnLoad';$brand.UriSource=[Uri](Join-Path $root 'logo.png');$brand.EndInit();$brand.Freeze();$ui.BrandLogo.Source=$brand;$window.Icon=$brand;$ui.PanelWatermark.Source=$brand
 if([Windows.SystemParameters]::HighContrast){
+ $ui.PanelWatermark.Visibility='Collapsed'
  $window.Resources['Backdrop']=[Windows.SystemColors]::WindowBrush
  $window.Resources['Surface']=[Windows.SystemColors]::WindowBrush
  $window.Resources['Glass']=[Windows.SystemColors]::ControlBrush
@@ -352,6 +353,19 @@ function DisplayStep {
  $ui.Kicker.Text=('{0:00} / 04' -f ($script:step+1))
  $ui.Heading.Text=$l.titles[$script:step];$ui.Description.Text=$l.descriptions[$script:step]
  $ui.WelcomeDetail.Text=$l.detail
+ if($ui.Language.SelectedIndex -eq 1){
+  $ui.FeatureNative.Text='Native compiler'
+  $ui.FeatureNativeDetail.Text='Build Windows executables with tripc.'
+  $ui.FeatureOffline.Text='Offline package'
+  $ui.FeatureOfflineDetail.Text='Compiler and standard library included.'
+  $ui.WelcomePackage.Text='Windows x64  ·  Apache 2.0  ·  Free and open source'
+ }else{
+  $ui.FeatureNative.Text='Compilador nativo'
+  $ui.FeatureNativeDetail.Text='Compila ejecutables de Windows con tripc.'
+  $ui.FeatureOffline.Text='Paquete sin conexión'
+  $ui.FeatureOfflineDetail.Text='Incluye compilador y biblioteca estándar.'
+  $ui.WelcomePackage.Text='Windows x64  ·  Apache 2.0  ·  Libre y gratuito'
+ }
  $ui.FolderLabel.Text=$l.folder;$ui.Browse.Content=$l.browse
  $ui.Install.Content=$l.install;$ui.Repair.Content=$l.repair;$ui.Uninstall.Content=$l.uninstall
  $ui.PathOption.Content=$l.path;$ui.Examples.Content=$l.examples;$ui.Editor.Content=$l.editor
@@ -440,17 +454,63 @@ $ui.TitleDrag.Add_MouseLeftButtonDown({
  }
  try{$window.DragMove()}catch [InvalidOperationException]{}
 })
+# WindowChrome may expose the invisible resize frame beyond the monitor work
+# area while maximized. Measure the actual HWND and reserve that overlap in DIPs.
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class SetupWorkArea {
+    [StructLayout(LayoutKind.Sequential)]
+    struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+    [DllImport("user32.dll", CharSet=CharSet.Auto)] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+    public static int[] Insets(IntPtr hwnd) {
+        RECT r; MONITORINFO i = new MONITORINFO();
+        i.Size=Marshal.SizeOf(typeof(MONITORINFO));
+        if (!GetWindowRect(hwnd,out r) || !GetMonitorInfo(MonitorFromWindow(hwnd,2),ref i)) return new int[4];
+        return new int[] { Math.Max(0,i.Work.Left-r.Left), Math.Max(0,i.Work.Top-r.Top),
+                           Math.Max(0,r.Right-i.Work.Right), Math.Max(0,r.Bottom-i.Work.Bottom) };
+    }
+}
+'@
+function WorkAreaMargin([int[]]$insets,[double]$scaleX,[double]$scaleY){
+ return [Windows.Thickness]::new(18+$insets[0]*$scaleX,18+$insets[1]*$scaleY,18+$insets[2]*$scaleX,18+$insets[3]*$scaleY)
+}
+function FitWorkArea {
+ $margin=[Windows.Thickness]::new(18)
+ if($window.WindowState -eq 'Maximized'){
+  $source=[Windows.PresentationSource]::FromVisual($window)
+  if($source -and $source.CompositionTarget){
+   $transform=$source.CompositionTarget.TransformFromDevice
+   $margin=WorkAreaMargin ([SetupWorkArea]::Insets($source.Handle)) $transform.M11 $transform.M22
+  }
+ }
+ if(!$ui.RootLayout.Margin.Equals($margin)){$ui.RootLayout.Margin=$margin}
+}
+$boundsTimer=New-Object Windows.Threading.DispatcherTimer
+$boundsTimer.Interval=[TimeSpan]::FromMilliseconds(60)
+$boundsTimer.Add_Tick({$boundsTimer.Stop();FitWorkArea})
+function ScheduleWorkArea {FitWorkArea;$boundsTimer.Stop();$boundsTimer.Start()}
+$window.Add_SourceInitialized({ScheduleWorkArea})
+$window.Add_SizeChanged({ScheduleWorkArea})
+$window.Add_LocationChanged({ScheduleWorkArea})
+$window.Add_Closed({$boundsTimer.Stop()})
+
 $window.Add_StateChanged({
+ ScheduleWorkArea
  $geometry=if($window.WindowState -eq 'Maximized'){'M 3,0 H12 V9 M0,3 H9 V12 H0 Z'}else{'M0,0 H11 V11 H0 Z'}
  $ui.MaximizeGlyph.Data=[Windows.Media.Geometry]::Parse($geometry)
 })
+# Animate opacity only, never transform the bounds of a hit target.
 foreach($name in 'Next','Back','Cancel','Browse','Minimize','Maximize','CloseWindow','Language','Install','Repair','Uninstall','PathOption','Examples','Editor'){
  $control=$ui[$name]
- $control.RenderTransformOrigin=[Windows.Point]::new(.5,.5)
- $control.RenderTransform=New-Object Windows.Media.ScaleTransform
- $control.Add_MouseEnter({param($sender,$e);if((MotionEnabled) -and $sender.IsEnabled){$t=$sender.RenderTransform;AnimateValue $t ([Windows.Media.ScaleTransform]::ScaleXProperty) $t.ScaleX 1.012 140;AnimateValue $t ([Windows.Media.ScaleTransform]::ScaleYProperty) $t.ScaleY 1.012 140}})
- $control.Add_MouseLeave({param($sender,$e);if(MotionEnabled){$t=$sender.RenderTransform;AnimateValue $t ([Windows.Media.ScaleTransform]::ScaleXProperty) $t.ScaleX 1 160;AnimateValue $t ([Windows.Media.ScaleTransform]::ScaleYProperty) $t.ScaleY 1 160}})
+ $control.Add_MouseEnter({param($sender,$e);if((MotionEnabled) -and $sender.IsEnabled){AnimateValue $sender ([Windows.UIElement]::OpacityProperty) $sender.Opacity .94 130}})
+ $control.Add_MouseLeave({param($sender,$e);if(MotionEnabled){AnimateValue $sender ([Windows.UIElement]::OpacityProperty) $sender.Opacity 1 150}})
 }
+
 $ui.Back.Add_Click({if($script:step -gt 0){$script:step--; $ui.Error.Visibility='Collapsed';DisplayStep}})
 $ui.Next.Add_Click({
  $ui.Error.Visibility='Collapsed'
@@ -464,9 +524,16 @@ $ui.Next.Add_Click({
 $window.Add_Closing({param($sender,$e);if($script:busy){$e.Cancel=$true}})
 DisplayStep
 if($ValidateUI){
+ $margin=WorkAreaMargin @(8,8,8,48) .8 .8
+ if([Math]::Abs($margin.Bottom-56.4) -gt .01 -or [Math]::Abs($margin.Left-24.4) -gt .01){throw 'Work area DPI inset calculation failed'}
  foreach($i in 0..3){
   $script:step=$i;DisplayStep
-  $window.Measure([Windows.Size]::new(900,680));$window.Arrange([Windows.Rect]::new(0,0,900,680));$window.UpdateLayout()
+  foreach($size in @(@{W=900;H=680},@{W=740;H=570},@{W=1600;H=900})){
+   $window.Width=$size.W;$window.Height=$size.H
+   $window.Measure([Windows.Size]::new($size.W,$size.H));$window.Arrange([Windows.Rect]::new(0,0,$size.W,$size.H));$window.UpdateLayout()
+   $footer=$ui.Footer.TranslatePoint([Windows.Point]::new(0,0),$ui.RootLayout)
+   if($ui.Footer.ActualHeight -le 0 -or $footer.Y+$ui.Footer.ActualHeight -gt $ui.RootLayout.ActualHeight+1){throw 'Footer outside layout at requested window size'}
+  }
  }
  foreach($name in 'Language','Install','PathOption','Destination','Progress','Next','CloseWindow'){
   [void]$ui[$name].ApplyTemplate()
@@ -476,7 +543,7 @@ if($ValidateUI){
  if($ui.Heading.Text -ne 'Installation'){throw 'English wizard state failed'}
  $ui.Language.SelectedIndex=0
  if(!$window.Icon -or !$ui.BrandLogo.Source -or !$ui.Pol.Source){throw 'Brand assets did not load'}
- Write-Output 'WPF custom controls, logo, mascot, both languages and wizard states loaded';exit 0
+ Write-Output 'WPF custom controls, branding, both languages, wizard states, work-area insets and footer bounds checked';exit 0
 }
 [void]$window.ShowDialog()
 if($script:done -and !$script:success){exit 1}
