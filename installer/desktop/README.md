@@ -1,0 +1,24 @@
+# TRIPOL Setup
+
+Experimental Windows x64 setup, isolated from the published installer. No changes to the compiler, its CLI, the website or existing release workflows.
+
+## Design
+
+The dark monochrome interface uses a Liquid Glass-inspired material adapted to WPF: layered translucency and restrained reflection for the navigation and action controls, an opaque reading surface, rounded controls, Pol, bilingual text, visible keyboard focus and a high-contrast fallback. Transitions are disabled when Windows disables client-area animation. This is not Apple's native Liquid Glass renderer; there is no expensive real-time optical refraction. The UI uses Windows PowerShell 5.1 and the WPF framework supplied with normal Windows 10/11 desktop installations. No browser or Electron is required.
+
+Design reference: [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), specifically the Liquid Glass style record, WPF guidance and accessibility/interaction rules. The source guidance was consulted directly; its local search CLI was not run.
+
+## Build and validate
+
+The Windows Setup workflow on main-temporal builds a strictly bootstrapped native tripc.exe, packages the standard library and optional editor, and embeds the offline bundle into a Go launcher. Generated bundle.zip and pol.png are build inputs, not source files. The package records SHA-256 for every file and the setup validates those hashes before writing. The artifact is unsigned: verify its checksum through the trusted Actions run. A portable archive is also produced.
+
+Run the executable to open the bilingual wizard. Command line options:
+- --quiet --dir "C:\Users\User\AppData\Local\Programs\TRIPOL"
+- --quiet --repair --dir "..." --no-path
+- --quiet --uninstall --dir "..."
+- --no-examples, --no-path, --vscode (optional bundled VSIX)
+- --validate-ui (parse XAML and load the mascot)
+
+The installer records owned files, avoids overwriting unmanaged compiler files, preserves modified examples and user files, restores tracked compiler files in Repair mode, and rolls back its changes on handled errors. It compiles and runs a smoke program before reporting success. The existing tripol.exe from older releases is deliberately not removed automatically. Reopen your terminal after changing user PATH.
+
+Known limits: no Windows Apps & Features registration, no automatic network update service, no Authenticode signature, no crash/power-loss transaction recovery. The optional VS Code installation is best effort and is not rolled back with the compiler. The legacy setup and release paths remain intact. Do not treat a successful bootstrap or source commit as visual validation; interactive testing on Windows 10 and 11 is still required.
