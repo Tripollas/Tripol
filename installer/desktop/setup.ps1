@@ -75,7 +75,9 @@ function BroadcastPath {
 function InvokeChecked([string]$exe,[string[]]$arguments,[string]$work,[string]$log,[int]$seconds=45) {
  # All arguments here are fixed tokens or generated local file names without spaces.
  $errlog=$log+'.err'
- $p=Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $work -RedirectStandardOutput $log -RedirectStandardError $errlog -PassThru -WindowStyle Hidden
+ $options=@{FilePath=$exe;WorkingDirectory=$work;RedirectStandardOutput=$log;RedirectStandardError=$errlog;PassThru=$true;WindowStyle='Hidden'}
+ if($arguments.Count){$options.ArgumentList=$arguments}
+ $p=Start-Process @options
  if(!$p.WaitForExit($seconds*1000)){try{$p.Kill();$p.WaitForExit()}catch{};throw 'Compiler verification timed out.'}
  if($p.ExitCode -ne 0){throw ('Verification failed: '+(Get-Content -LiteralPath $errlog -Raw))}
  return (Get-Content -LiteralPath $log -Raw)
@@ -230,7 +232,7 @@ if($Quiet){
  try{RunSetup;exit 0}catch{[Console]::Error.WriteLine($_.Exception.Message);exit 1}
 }
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Windows.Forms
-[xml]$markup=Get-Content -LiteralPath (Join-Path $root 'setup.xaml') -Raw
+[xml]$markup=Get-Content -LiteralPath (Join-Path $root 'setup.xaml') -Raw -Encoding UTF8
 $reader=New-Object System.Xml.XmlNodeReader $markup
 $window=[Windows.Markup.XamlReader]::Load($reader)
 $reader.Close()
@@ -278,6 +280,8 @@ function DisplayStep {
  $ui.FolderLabel.Text=$l.folder;$ui.Browse.Content=$l.browse
  $ui.Install.Content=$l.install;$ui.Repair.Content=$l.repair;$ui.Uninstall.Content=$l.uninstall
  $ui.PathOption.Content=$l.path;$ui.Examples.Content=$l.examples;$ui.Editor.Content=$l.editor
+ $configure=(ChosenAction) -ne 'Uninstall'
+ $ui.PathOption.IsEnabled=$configure;$ui.Examples.IsEnabled=$configure;$ui.Editor.IsEnabled=$configure
  $ui.Back.Content=$l.back;$ui.Cancel.Content=$l.cancel
  for($i=0;$i -lt 4;$i++){$ui[(@('Welcome','Options','Review','Result')[$i])].Visibility=if($i -eq $script:step){'Visible'}else{'Collapsed'}}
  $ui.Back.IsEnabled=(!$script:busy -and $script:step -gt 0 -and !$script:done)
@@ -331,6 +335,7 @@ function BeginSetup {
  }catch{$script:busy=$false;$script:done=$true;$script:success=$false;ShowError $_.Exception.Message;DisplayStep}
 }
 $ui.Language.Add_SelectionChanged({DisplayStep})
+foreach($radio in 'Install','Repair','Uninstall'){$ui[$radio].Add_Checked({DisplayStep})}
 $ui.Browse.Add_Click({
  $dialog=New-Object Windows.Forms.FolderBrowserDialog
  try{$dialog.SelectedPath=$ui.Destination.Text;if($dialog.ShowDialog() -eq 'OK'){$ui.Destination.Text=$dialog.SelectedPath}}finally{$dialog.Dispose()}

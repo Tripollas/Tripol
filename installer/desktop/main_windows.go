@@ -34,6 +34,8 @@ func run() error {
     for _, name := range []string{"bundle.zip", "setup.ps1", "setup.xaml", "pol.png"} {
         data, err := resources.ReadFile(name)
         if err != nil { return err }
+        // Windows PowerShell 5.1 requires a BOM for UTF-8 script source.
+        if name == "setup.ps1" { data = append([]byte{0xef,0xbb,0xbf},data...) }
         if err := os.WriteFile(filepath.Join(temp,name),data,0600); err != nil { return err }
     }
     root := os.Getenv("SystemRoot")
@@ -50,8 +52,8 @@ func run() error {
     if *validate { args=append(args,"-ValidateUI") }
     cmd := exec.Command(ps,args...)
     cmd.SysProcAttr=&syscall.SysProcAttr{HideWindow:true}
-    cmd.Stdout=os.Stdout
-    cmd.Stderr=os.Stderr
+    if _,err:=os.Stdout.Stat(); err==nil { cmd.Stdout=os.Stdout }
+    if _,err:=os.Stderr.Stat(); err==nil { cmd.Stderr=os.Stderr }
     return cmd.Run()
 }
 func main() {
