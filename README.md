@@ -6,7 +6,7 @@
 
 **Simple by design. Native by nature.**
 
-A free, open-source programming language designed to make native programming easy.
+A general-purpose, statically typed programming language built for clarity, native performance and maintainability.
 
 ![Release](https://img.shields.io/badge/version-0.30.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
@@ -16,22 +16,20 @@ A free, open-source programming language designed to make native programming eas
 
 ## What is TRIPOL?
 
-TRIPOL is a free, open-source, general-purpose programming language designed to make native programming simple. It combines readable syntax, static type checking and direct x86-64 compilation for Windows and Linux.
+TRIPOL is a free and open-source, general-purpose programming language designed for professional software development. It combines expressive syntax, static type checking and native compilation, with an emphasis on readable, maintainable code and efficient use of system resources.
 
-It is especially suited to Discord bots, HTTP applications, automation, command-line tools and native applications.
+TRIPOL is designed for a broad range of applications, including command-line tools, automation, bots, networked applications, data processing and native software. Its goal is to make programming approachable without limiting what individual developers and engineering teams can build.
 
 ## Why use TRIPOL?
 
-- **Easy to learn:** clean, expressive syntax with type inference and concise functions.
-- **Native by design:** compile directly to machine code without requiring a virtual machine or the Go runtime for generated native executables.
-- **Built-in tools and libraries:** work with Discord, HTTP, JSON, files, text, mathematics and more through the standard library.
-- **Safety and efficiency:** static type checking, checked array access and integer arithmetic help catch errors and prevent invalid operations.
-- **A compiler of its own:** a self-hosting compiler written in TRIPOL is under active development, alongside the reference compiler.
-- **Free and open source:** licensed under Apache 2.0, with no paid language features.
+- **Readable and expressive:** a concise syntax, type inference and structured programming make code easier to write, review and maintain.
+- **Native compilation:** generates machine code for Windows and Linux on x86-64. Native executables do not require a virtual machine.
+- **Static safety checks:** catches type errors at compile time and provides checked array access and integer arithmetic.
+- **Comprehensive standard library:** built-in modules for common programming tasks reduce the need for third-party dependencies.
+- **Compiler and tooling:** includes a command-line toolchain, editor support, documentation and a browser-based playground. A self-hosting compiler written in TRIPOL is under active development.
+- **Open source:** distributed under the Apache 2.0 license, allowing personal and commercial use under its terms. All language features are free.
 
-TRIPOL is still pre-1.0. Some APIs and development tools rely on the reference launcher, and platform support varies. See the [compiler status and compatibility notes](docs/genesis.md) for details.
-
-## Hello, TRIPOL
+## A first look
 
 ```tripol
 name = input("What is your name?")
@@ -43,9 +41,7 @@ show "Total:", sum(numbers)
 
 ## Get started
 
-The official compiler is **`tripc`**. Build it from source with `go build -o tripc ./cmd/tripc` (use `tripc.exe` on Windows). Previously published installers are unchanged; current source uses the new command names. See [component naming](docs/naming.md).
-
-Download the [experimental releases](https://github.com/Tripollas/Tripol/releases) or [build from source](docs/build.md).
+Download a [release](https://github.com/Tripollas/Tripol/releases) or follow the [build instructions](docs/build.md) to install the compiler, `tripc`.
 
 ```sh
 tripc --version
@@ -55,22 +51,20 @@ tripc run
 tripc build
 ```
 
-Learn in Spanish with `tripc learn es`, or in English with `tripc learn en`.
+Explore the [language documentation](https://tripollas.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollas.github.io/Tripol/playground/).
 
 ## Standard library
 
-The standard library contains **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.
+The current development branch includes **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.
 
-| Updated library | Functions |
-| --- | ---: |
-| [time](docs/time.md) | 17 |
-| [datetime](https://tripollas.github.io/Tripol/docs/libraries/datetime.html) | 18 |
-| [text](docs/text.md) | 50 |
-| [math](docs/math.md) | 70 |
-| [random](docs/random.md) | 41 |
-| [arrays](docs/arrays.md) | 50 |
-| [convert](docs/convert.md) | 60 |
-| [stats](docs/stats.md) | 61 |
+| Area | Selected modules |
+| --- | --- |
+| Core utilities | `text`, `convert`, `random` |
+| Data and collections | `arrays`, `json`, `collections` |
+| Mathematics and statistics | `math`, `stats` |
+| Networking | `network`, `http`, `https` |
+| Files and system utilities | `files`, `system`, `memory` |
+| Time and scheduling utilities | `time`, `datetime` |
 
 ```tripol
 import tripol.text
@@ -83,22 +77,29 @@ show math.factorial(5)
 show random.int(1, 100)
 ```
 
-These APIs are on `main`; see GitHub Releases for verified experimental downloads. TRIPOL is pre-1.0, with platform-specific features and documented runtime limits.
+Specialized integrations are available as dedicated modules. For example, [`tripol.discord`](docs/discord.md) provides APIs for developing applications that interact with the Discord platform. It is an optional library, not a requirement for using TRIPOL.
 
-## Explore
+See the [complete library reference](docs/libraries.md) for available APIs, examples and platform requirements.
+
+## Project status
+
+TRIPOL is under active development and is currently pre-1.0. API stability, compiler compatibility and platform support continue to evolve. Teams evaluating TRIPOL for production should review the [compiler status and compatibility notes](docs/genesis.md) and test their workloads against the documented capabilities.
+
+## Resources
 
 | Resource | Link |
 | --- | --- |
-| Language and standard library | [Language](docs/language.md) · [Libraries](docs/libraries.md) |
-| Discord bots and HTTP | [Discord](docs/discord.md) · [HTTP](docs/http.md) |
-| Examples and editor | [Examples](examples/) · [VS Code](vscode/) |
-| Compiler and performance | [Build](docs/build.md) · [Benchmarks](BENCHMARKS.md) |
+| Language reference | [Language](docs/language.md) |
+| Standard library | [Libraries](docs/libraries.md) |
+| Networking and integrations | [HTTP](docs/http.md) · [Discord](docs/discord.md) |
+| Examples and editor tooling | [Examples](examples/) · [VS Code](vscode/) |
+| Compiler and performance | [Build](docs/build.md) · [Compiler](docs/genesis.md) · [Benchmarks](BENCHMARKS.md) |
 | AI-ready reference | [TRIPOL-AI.md](TRIPOL-AI.md) |
-| Project | [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) |
+| Project development | [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) |
 
 ## License
 
-Free and open source under [Apache 2.0](LICENSE).
+TRIPOL is free and open source under the [Apache License 2.0](LICENSE).
 
 ## Mascot
 
@@ -107,8 +108,6 @@ Free and open source under [Apache 2.0](LICENSE).
 
   **Meet Pol, the mascot of TRIPOL.**
 
-  Pol is a curious, abstract character with a black plush body and a swirl of white feathers surrounding a dark core. Its monochrome design reflects the identity of TRIPOL and symbolizes creativity, precision and the freedom to build.
-
-  Like TRIPOL, Pol embodies a simple idea: learning to program should be approachable, while the tools behind it should be powerful.
+  Pol represents the principles behind TRIPOL: simplicity, precision and the freedom to build.
 </div>
 
