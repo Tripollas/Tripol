@@ -289,12 +289,14 @@ $reader=New-Object System.Xml.XmlNodeReader $markup
 $window=[Windows.Markup.XamlReader]::Load($reader)
 $reader.Close()
 $ui=@{}
-foreach($name in 'Language','Pol','Steps','Step0','Step1','Step2','Step3','Content','Kicker','Heading','Description','Welcome','WelcomeDetail','Options','FolderLabel','Browse','Destination','Install','Repair','Uninstall','PathOption','Examples','Editor','Review','Summary','Result','Progress','Status','Log','Error','Next','Back','Cancel'){
+foreach($name in 'Language','Pol','BrandLogo','TitleDrag','Minimize','Maximize','MaximizeGlyph','CloseWindow','BodyScroll','Steps','StepPlate0','StepPlate1','StepPlate2','StepPlate3','Step0','Step1','Step2','Step3','Content','Kicker','Heading','Description','Welcome','WelcomeDetail','Options','FolderLabel','Browse','Destination','Install','Repair','Uninstall','PathOption','Examples','Editor','Review','Summary','Result','Progress','Status','Log','Error','Next','Back','Cancel'){
  $ui[$name]=$window.FindName($name)
  if(!$ui[$name]){throw "Missing UI element: $name"}
 }
 $image=New-Object Windows.Media.Imaging.BitmapImage
 $image.BeginInit();$image.CacheOption='OnLoad';$image.UriSource=[Uri](Join-Path $root 'pol.png');$image.EndInit();$image.Freeze();$ui.Pol.Source=$image
+$brand=New-Object Windows.Media.Imaging.BitmapImage
+$brand.BeginInit();$brand.CacheOption='OnLoad';$brand.UriSource=[Uri](Join-Path $root 'logo.png');$brand.EndInit();$brand.Freeze();$ui.BrandLogo.Source=$brand;$window.Icon=$brand
 if([Windows.SystemParameters]::HighContrast){
  $window.Resources['Backdrop']=[Windows.SystemColors]::WindowBrush
  $window.Resources['Surface']=[Windows.SystemColors]::WindowBrush
@@ -311,19 +313,41 @@ $ui[$Action].IsChecked=$true
 $ui.PathOption.IsChecked=!$NoPath
 $ui.Examples.IsChecked=!$NoExamples
 $ui.Editor.IsChecked=$Editor
-$script:step=0;$script:busy=$false;$script:done=$false;$script:success=$false;$script:proc=$null
+$script:displayedStep=-1;$script:step=0;$script:busy=$false;$script:done=$false;$script:success=$false;$script:proc=$null
 $strings=@{
  es=@{steps=@('Bienvenida','Configuración','Revisión','Resultado');titles=@('Bienvenido a TRIPOL','Personaliza tu instalación','Revisa los cambios','Instalación');descriptions=@('Un lenguaje de programación libre, nativo y fácil de aprender.','Elige la ubicación y las herramientas que necesitas.','Comprueba la configuración antes de continuar.','El instalador verifica cada archivo y ejecuta un programa de prueba.');detail='Instala el compilador y su biblioteca estándar sin conexión, sin navegador y sin permisos de administrador en la ubicación predeterminada.';folder='Ubicación';browse='Explorar';install='Instalar o actualizar';repair='Reparar archivos del compilador';uninstall='Desinstalar archivos administrados';path='Agregar tripc al PATH de usuario';examples='Incluir ejemplos y documentación';editor='Instalar extensión de VS Code (si está incluida)';next='Siguiente';back='Atrás';cancel='Cancelar';go='Confirmar';finish='Finalizar';retry='Volver';ok='Operación completada';fail='No se completó la operación';busy='Procesando. No cierres el instalador.'}
  en=@{steps=@('Welcome','Configuration','Review','Result');titles=@('Welcome to TRIPOL','Customize your installation','Review changes','Installation');descriptions=@('A free, native programming language designed to be easy to learn.','Choose the location and tools you need.','Review your settings before continuing.','Setup verifies files and runs a test program.');detail='Install the compiler and standard library offline, without a browser or administrator permissions at the default location.';folder='Location';browse='Browse';install='Install or update';repair='Repair compiler files';uninstall='Uninstall managed files';path='Add tripc to user PATH';examples='Include examples and documentation';editor='Install VS Code extension (if bundled)';next='Next';back='Back';cancel='Cancel';go='Confirm';finish='Finish';retry='Back';ok='Operation completed';fail='Operation failed';busy='Working. Keep setup open.'}
 }
 function Words {if($ui.Language.SelectedIndex -eq 1){return $strings.en};return $strings.es}
 function ChosenAction {if($ui.Uninstall.IsChecked){return 'Uninstall'};if($ui.Repair.IsChecked){return 'Repair'};return 'Install'}
+function MotionEnabled {return ([Windows.SystemParameters]::ClientAreaAnimation -and ![Windows.SystemParameters]::HighContrast)}
+function AnimateValue($element,$property,[double]$from,[double]$to,[int]$ms){
+ $animation=New-Object Windows.Media.Animation.DoubleAnimation
+ $animation.From=$from;$animation.To=$to
+ $animation.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds($ms))
+ $animation.FillBehavior='Stop'
+ $ease=New-Object Windows.Media.Animation.CubicEase
+ $ease.EasingMode='EaseOut';$animation.EasingFunction=$ease
+ $element.SetValue($property,$to)
+ $element.BeginAnimation($property,$animation)
+}
+function SetProgress([double]$value){
+ $old=$ui.Progress.Value
+ if($value -eq $old){return}
+ if(MotionEnabled){AnimateValue $ui.Progress ([Windows.Controls.Primitives.RangeBase]::ValueProperty) $old $value 190}
+ else{$ui.Progress.Value=$value}
+}
+function ToggleMaximize {
+ if($window.WindowState -eq 'Maximized'){[Windows.SystemCommands]::RestoreWindow($window)}
+ else{[Windows.SystemCommands]::MaximizeWindow($window)}
+}
 function DisplayStep {
  $l=Words
  for($i=0;$i -lt 4;$i++){
   $label=$ui["Step$i"]
   $label.Text=($(if($i -lt $script:step){'✓'}elseif($i -eq $script:step){'●'}else{'○'})+'  '+$l.steps[$i])
   $label.FontWeight=if($i -eq $script:step){'SemiBold'}else{'Normal'}
+  $ui["StepPlate$i"].Background=if($i -eq $script:step){$window.Resources['Glass']}else{[Windows.Media.Brushes]::Transparent}
  }
  $ui.Kicker.Text=('{0:00} / 04' -f ($script:step+1))
  $ui.Heading.Text=$l.titles[$script:step];$ui.Description.Text=$l.descriptions[$script:step]
@@ -336,7 +360,12 @@ function DisplayStep {
  $ui.Back.Content=$l.back;$ui.Cancel.Content=$l.cancel
  for($i=0;$i -lt 4;$i++){$ui[(@('Welcome','Options','Review','Result')[$i])].Visibility=if($i -eq $script:step){'Visible'}else{'Collapsed'}}
  $ui.Back.IsEnabled=(!$script:busy -and $script:step -gt 0 -and !$script:done)
- $ui.Cancel.IsEnabled=!$script:busy;$ui.Language.IsEnabled=!$script:busy
+ $ui.Cancel.IsEnabled=!$script:busy;$ui.CloseWindow.IsEnabled=!$script:busy;$ui.Language.IsEnabled=!$script:busy
+ $english=$ui.Language.SelectedIndex -eq 1
+ $ui.Minimize.ToolTip=if($english){'Minimize'}else{'Minimizar'}
+ $ui.Maximize.ToolTip=if($english){'Maximize or restore'}else{'Maximizar o restaurar'}
+ $ui.CloseWindow.ToolTip=if($english){'Close'}else{'Cerrar'}
+ foreach($caption in 'Minimize','Maximize','CloseWindow'){[Windows.Automation.AutomationProperties]::SetName($ui[$caption],$ui[$caption].ToolTip)}
  $ui.Next.IsEnabled=!$script:busy
  $ui.Next.Content=if($script:done){if($script:success){$l.finish}else{$l.retry}}elseif($script:step -eq 2){$l.go}else{$l.next}
  if($script:step -eq 2){
@@ -346,11 +375,15 @@ function DisplayStep {
   if($mode -ne 'Uninstall'){$ui.Summary.Text+=($l.path+': '+$ui.PathOption.IsChecked+[Environment]::NewLine+$l.examples+': '+$ui.Examples.IsChecked+[Environment]::NewLine+$l.editor+': '+$ui.Editor.IsChecked)}
  }
  if($script:done){$ui.Heading.Text=if($script:success){$l.ok}else{$l.fail}}
- if([Windows.SystemParameters]::ClientAreaAnimation -and ![Windows.SystemParameters]::HighContrast -and !$script:busy){
-  $a=New-Object Windows.Media.Animation.DoubleAnimation
-  $a.From=.75;$a.To=1;$a.Duration=[Windows.Duration]::new([TimeSpan]::FromMilliseconds(160))
-  $ui.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,$a)
+ if($script:displayedStep -ne $script:step){
+  $script:displayedStep=$script:step
+  $ui.BodyScroll.ScrollToTop()
+  if(MotionEnabled){
+   AnimateValue $ui.Content ([Windows.UIElement]::OpacityProperty) .45 1 200
+   AnimateValue $ui.Content.RenderTransform ([Windows.Media.TranslateTransform]::YProperty) 10 0 230
+  }
  }
+
 }
 function ShowError([string]$s){$ui.Error.Text=$s;$ui.Error.Visibility='Visible'}
 function Literal([string]$s){return "'"+$s.Replace("'","''")+"'"}
@@ -360,14 +393,14 @@ $timer.Add_Tick({
  try{
   if(Test-Path -LiteralPath $script:progressFile){
    $line=[IO.File]::ReadAllText($script:progressFile)
-   if($line -match '^(\d+)\|(.*)$'){$ui.Progress.Value=[int]$Matches[1];$ui.Status.Text=$Matches[2]}
+   if($line -match '^(\d+)\|(.*)$'){SetProgress ([int]$Matches[1]);$ui.Status.Text=$Matches[2]}
   }
   if($script:proc.HasExited){
    $timer.Stop();$script:busy=$false;$script:done=$true;$script:success=($script:proc.ExitCode -eq 0)
    $log=@(Get-Content -LiteralPath $script:outFile -ErrorAction SilentlyContinue)+@(Get-Content -LiteralPath $script:errFile -ErrorAction SilentlyContinue)
    $ui.Log.Text=$log -join [Environment]::NewLine
    if(!$script:success){$ui.Status.Text=(Words).fail;ShowError 'See the installation log for details. You can go back and retry.'}
-   else{$ui.Progress.Value=100;$ui.Status.Text=(Words).ok}
+   else{SetProgress 100;$ui.Status.Text=(Words).ok}
    DisplayStep
   }
  }catch{ShowError $_.Exception.Message}
@@ -392,6 +425,32 @@ $ui.Browse.Add_Click({
  try{$dialog.SelectedPath=$ui.Destination.Text;if($dialog.ShowDialog() -eq 'OK'){$ui.Destination.Text=$dialog.SelectedPath}}finally{$dialog.Dispose()}
 })
 $ui.Cancel.Add_Click({$window.Close()})
+$ui.CloseWindow.Add_Click({$window.Close()})
+$ui.Minimize.Add_Click({[Windows.SystemCommands]::MinimizeWindow($window)})
+$ui.Maximize.Add_Click({ToggleMaximize})
+$ui.TitleDrag.Add_MouseLeftButtonDown({
+ param($sender,$e)
+ if($e.ClickCount -eq 2){ToggleMaximize;$e.Handled=$true;return}
+ if($window.WindowState -eq 'Maximized'){
+  $point=$window.PointToScreen($e.GetPosition($window))
+  [Windows.SystemCommands]::RestoreWindow($window)
+  $source=[Windows.PresentationSource]::FromVisual($window)
+  if($source -and $source.CompositionTarget){$point=$source.CompositionTarget.TransformFromDevice.Transform($point)}
+  $window.Left=$point.X-($window.ActualWidth/2);$window.Top=$point.Y-18
+ }
+ try{$window.DragMove()}catch [InvalidOperationException]{}
+})
+$window.Add_StateChanged({
+ $geometry=if($window.WindowState -eq 'Maximized'){'M 3,0 H12 V9 M0,3 H9 V12 H0 Z'}else{'M0,0 H11 V11 H0 Z'}
+ $ui.MaximizeGlyph.Data=[Windows.Media.Geometry]::Parse($geometry)
+})
+foreach($name in 'Next','Back','Cancel','Browse','Minimize','Maximize','CloseWindow','Language','Install','Repair','Uninstall','PathOption','Examples','Editor'){
+ $control=$ui[$name]
+ $control.RenderTransformOrigin=[Windows.Point]::new(.5,.5)
+ $control.RenderTransform=New-Object Windows.Media.ScaleTransform
+ $control.Add_MouseEnter({param($sender,$e);if((MotionEnabled) -and $sender.IsEnabled){$t=$sender.RenderTransform;AnimateValue $t ([Windows.Media.ScaleTransform]::ScaleXProperty) $t.ScaleX 1.012 140;AnimateValue $t ([Windows.Media.ScaleTransform]::ScaleYProperty) $t.ScaleY 1.012 140}})
+ $control.Add_MouseLeave({param($sender,$e);if(MotionEnabled){$t=$sender.RenderTransform;AnimateValue $t ([Windows.Media.ScaleTransform]::ScaleXProperty) $t.ScaleX 1 160;AnimateValue $t ([Windows.Media.ScaleTransform]::ScaleYProperty) $t.ScaleY 1 160}})
+}
 $ui.Back.Add_Click({if($script:step -gt 0){$script:step--; $ui.Error.Visibility='Collapsed';DisplayStep}})
 $ui.Next.Add_Click({
  $ui.Error.Visibility='Collapsed'
@@ -405,10 +464,19 @@ $ui.Next.Add_Click({
 $window.Add_Closing({param($sender,$e);if($script:busy){$e.Cancel=$true}})
 DisplayStep
 if($ValidateUI){
- $script:step=1;DisplayStep
- $script:step=2;DisplayStep
- $script:step=3;DisplayStep
- Write-Output 'WPF layout, mascot and wizard states loaded';exit 0
+ foreach($i in 0..3){
+  $script:step=$i;DisplayStep
+  $window.Measure([Windows.Size]::new(900,680));$window.Arrange([Windows.Rect]::new(0,0,900,680));$window.UpdateLayout()
+ }
+ foreach($name in 'Language','Install','PathOption','Destination','Progress','Next','CloseWindow'){
+  [void]$ui[$name].ApplyTemplate()
+  if(!$ui[$name].Template){throw "Missing control template: $name"}
+ }
+ $ui.Language.SelectedIndex=1;DisplayStep
+ if($ui.Heading.Text -ne 'Installation'){throw 'English wizard state failed'}
+ $ui.Language.SelectedIndex=0
+ if(!$window.Icon -or !$ui.BrandLogo.Source -or !$ui.Pol.Source){throw 'Brand assets did not load'}
+ Write-Output 'WPF custom controls, logo, mascot, both languages and wizard states loaded';exit 0
 }
 [void]$window.ShowDialog()
 if($script:done -and !$script:success){exit 1}

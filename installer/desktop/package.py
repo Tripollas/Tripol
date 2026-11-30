@@ -23,9 +23,19 @@ def package(native, out, root, vsix=None):
             z.writestr(name, data)
             manifest["files"].append({"path": name, "sha256": hashlib.sha256(data).hexdigest(), "component": component})
         z.writestr("manifest.json", json.dumps(manifest, indent=2))
-    from PIL import Image
+    from PIL import Image, ImageOps
     with Image.open(root / "assets/pol-feather-vortex.webp") as im:
         im.convert("RGBA").save(out / "pol.png")
+    with Image.open(root / "assets/tripol-emblem.png") as source:
+        rgba = source.convert("RGBA")
+        gray = ImageOps.grayscale(rgba)
+        logo = Image.merge("RGBA", (gray, gray, gray, rgba.getchannel("A")))
+        logo.thumbnail((512, 512), Image.Resampling.LANCZOS)
+        logo.save(out / "logo.png")
+        icon = Image.new("RGBA", (256, 256))
+        logo.thumbnail((232, 232), Image.Resampling.LANCZOS)
+        icon.alpha_composite(logo, ((256-logo.width)//2, (256-logo.height)//2))
+        icon.save(out / "tripol.ico", sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

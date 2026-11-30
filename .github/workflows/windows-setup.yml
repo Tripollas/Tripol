@@ -48,6 +48,8 @@ jobs:
           python installer/desktop/package.py native-dist --vsix tripol.vsix
           if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
           $env:CGO_ENABLED='0'
+          go run github.com/akavel/rsrc@v0.10.2 -ico installer/desktop/tripol.ico -o installer/desktop/rsrc_windows_amd64.syso
+          if ($LASTEXITCODE -ne 0) { throw 'Windows icon resource generation failed' }
           gofmt -w installer/desktop/main_windows.go
           go build -tags desktopsetup -trimpath -ldflags '-s -w -H windowsgui' -o TRIPOL-Setup-x64.exe ./installer/desktop
           if ($LASTEXITCODE -ne 0) { throw 'Setup build failed' }

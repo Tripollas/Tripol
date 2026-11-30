@@ -23,3 +23,7 @@ Run the executable to open the bilingual wizard. Command line options:
 The installer records owned files, avoids overwriting unmanaged compiler files, preserves modified examples and user files, restores tracked compiler files in Repair mode, and rolls back its changes on handled errors. It compiles and runs a smoke program before reporting success. The existing tripol.exe from older releases is deliberately not removed automatically. Reopen your terminal after changing user PATH.
 
 Known limits: no Windows Apps & Features registration, no automatic network update service, no Authenticode signature, no crash/power-loss transaction recovery. The optional VS Code installation is best effort and is not rolled back with the compiler. The legacy setup and release paths remain intact. Do not treat a successful bootstrap or source commit as visual validation; interactive testing on Windows 10 and 11 is still required.
+
+## Interface polish
+
+The window uses custom Windows chrome, official TRIPOL logo and embedded executable icon. Language selector, radio buttons, checkboxes, text fields, scrollbars and progress bar use monochrome WPF templates. Step navigation scrolls to the top on actual step changes. Short entry, hover and measured progress transitions respect Windows reduced-motion and high-contrast settings. The build uses a pinned rsrc tool to embed the icon; it is not needed on the installed machine. Native WPF rendering is required for visual review.

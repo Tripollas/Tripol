@@ -12,7 +12,7 @@ import (
     "syscall"
 )
 
-//go:embed bundle.zip setup.ps1 setup.xaml pol.png
+//go:embed bundle.zip setup.ps1 setup.xaml pol.png logo.png
 var resources embed.FS
 
 func run() error {
@@ -32,7 +32,7 @@ func run() error {
     temp, err := os.MkdirTemp("", "tripol-setup-")
     if err != nil { return err }
     defer os.RemoveAll(temp)
-    for _, name := range []string{"bundle.zip", "setup.ps1", "setup.xaml", "pol.png"} {
+    for _, name := range []string{"bundle.zip", "setup.ps1", "setup.xaml", "pol.png", "logo.png"} {
         data, err := resources.ReadFile(name)
         if err != nil { return err }
         // Windows PowerShell 5.1 requires a BOM for UTF-8 script source.
