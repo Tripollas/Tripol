@@ -96,6 +96,8 @@ try {
         }
         if (example.native) {
           row.execution = 'native-only';
+          row.required_target = example.target || 'native';
+          if (example.noteEn) row.execution_requirement = example.noteEn;
           continue;
         }
         const referenceBuild = invoke(reference, ['build', source, '--profile', 'compact', '-o', oracle], caseDir, cleanEnv);
@@ -111,6 +113,8 @@ try {
         const input = example.input == null ? '' : String(example.input) + '\n';
         const actual = invoke(image, [], candidateDir, cleanEnv, input);
         const expected = invoke(oracle, [], referenceDir, cleanEnv, input);
+        row.native_exit = actual.status;
+        row.reference_exit = expected.status;
         if (expected.status !== 0) {
           row.execution = 'reference-execution-failed';
           row.reference_status = expected.status;
@@ -141,9 +145,10 @@ try {
   fs.rmSync(workspace, { recursive: true, force: true });
 }
 
-const summary = { builds_passed: 0 };
+const summary = { builds_passed: 0, native_exits_zero: 0 };
 for (const row of rows) {
   if (row.build === 'passed') summary.builds_passed++;
+  if (row.native_exit === 0) summary.native_exits_zero++;
   summary[row.execution] = (summary[row.execution] || 0) + 1;
 }
 const report = { target, site_revision: siteRevision, examples: rows.length, summary, rows };

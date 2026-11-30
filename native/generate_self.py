@@ -11,6 +11,8 @@ clock_unix:linux clock_unix:windows clock_ms:linux clock_ms:windows clock_ns:lin
 alloc osalloc:linux osalloc:windows oscommit:linux oscommit:windows
 strlen concat text_slice input readbyte:linux readbyte:windows parseint self_ints_alloc
 append_hex source_chunks list_new list_add list_remove list_sort int_text find_bytes has_prefix has_suffix utf8_char
+scratch_keep scratch_list_add
+task_limit task_submit task_step task_await task_cancel task_timeout self_task_scope self_task_group
 source_path:linux source_path:windows file_open:linux file_open:windows
 source_read file_read file_read_limit file_chunk_read:linux file_chunk_read:windows
 file_chunk_write:linux file_chunk_write:windows file_close:linux file_close:windows
@@ -66,6 +68,8 @@ func self_native_template(name:string,target:string)->SelfTemplate {"""]
         name, sep, platform = key.partition(":")
         if name == "self_ints_alloc":
             name = "ints_alloc"
+        if name == "self_task_scope":
+            name = "task_scope"
         condition = f'name=="{name}"'
         if sep:
             condition += f' and target=="{platform}"'

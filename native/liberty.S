@@ -3438,6 +3438,69 @@ discord_delete: .short 68,69,76,69,84,69,0
  jmp 1b
 2: ret
 
+# Native self's active scratch stack is separate from the historical runtime.
+# RSI: untagged reference. RDI: heap destination address (R9D=0) or the
+# oldest scratch mark crossed by a stack assignment (R9D=1).
+# Preserve result, argument and indexed-store registers.
+.section .text.scratch_keep,"ax"
+ mov r11,[rip+scratch_state]
+ test r11,r11
+ jz .keep_done
+ cmp rsi,[rip+arena_state]
+ jae .keep_done
+ test r9d,r9d
+ jnz .keep_stack
+ mov r9,r11
+ xor r10d,r10d
+.keep_scan:
+ cmp rsi,[r9+8]
+ jb .keep_parent
+ cmp rdi,[r9+8]
+ cmovb r10,r9
+.keep_parent:
+ mov r9,[r9]
+ test r9,r9
+ jnz .keep_scan
+ test r10,r10
+ jz .keep_done
+ jmp .keep_setup
+.keep_stack:
+ cmp rsi,[rdi+8]
+ jb .keep_done
+ mov r10,rdi
+.keep_setup:
+ # Pin the prefix through the highest crossed scope. It retains the entire
+ # reachable graph, including aliases and closure captures. New allocations
+ # after the promoted prefix can still be reclaimed at each scope's exit.
+ lea r9,[rip+arena_state]
+ mov rsi,[r9]
+ mov rdi,[r9+8]
+.keep_pin:
+ mov [r11+8],rsi
+ mov [r11+16],rdi
+ cmp r11,r10
+ je .keep_done
+ mov r11,[r11]
+ jmp .keep_pin
+.keep_done:
+ ret
+
+.section .text.scratch_list_add,"ax"
+ mov r9,[rip+scratch_state]
+ test r9,r9
+ je list_add
+ mov rdx,[rax+8]
+ mov r8,[rdx]
+ cmp r8,[rax]
+ jb list_add
+ # There is no suspension between publishing the new backing and pinning it.
+ push rax
+ call list_add
+ pop rdi
+ mov rsi,[rdi+8]
+ xor r9d,r9d
+ jmp scratch_keep
+
 // A cooperative FIFO. Task records belong to the durable program arena.
 // Queue state: head, tail, queued, limit, scratch depth, running.
 .section .text.task_scope,"ax"
@@ -3622,6 +3685,42 @@ discord_delete: .short 68,69,76,69,84,69,0
 .task_wait_error:
  mov rax,[rcx+32]
  jmp guard_raise
+
+.section .text.self_task_scope,"ax"
+ mov rdx,[rip+scratch_state]
+ test rdx,rdx
+ jnz .self_task_scope_failed
+ ret
+.self_task_scope_failed:
+ mov eax,123
+ jmp guard_raise
+
+.section .text.self_task_group,"ax"
+ # Snapshot the handles so a running task cannot change join membership.
+ call task_scope
+ mov rax,[rax+8]
+ call array_copy
+ push rax
+ mov rax,[rax]
+ call list_new
+ push rax
+ push 0
+.self_task_group_item:
+ mov rcx,[rsp]
+ mov rdx,[rsp+16]
+ cmp rcx,[rdx]
+ jae .self_task_group_done
+ mov rax,[rdx+rcx*8+8]
+ call task_await
+ mov rcx,rax
+ mov rax,[rsp+8]
+ call list_add
+ inc qword ptr [rsp]
+ jmp .self_task_group_item
+.self_task_group_done:
+ mov rax,[rsp+8]
+ add rsp,24
+ ret
 
 .section .text.source_path_linux,"ax"
  # Resolve an existing path using an O_PATH handle without reading file data.

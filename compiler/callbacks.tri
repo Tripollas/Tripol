@@ -63,7 +63,6 @@ func self_binding(context:SelfAnalysis,name:string,token:int)->int {
     if source==0 {return 0}
     kind=self_slot_type(source)
     if kind==6 {self_error(context.unit.parser,token,"A fixed stack array cannot escape in a callback")}
-    self_check_scratch_read(parent,source,token)
     captures=context.captures.unwrap()
     names=captures.names
     slots=captures.slots
@@ -87,6 +86,8 @@ func self_callback_matches(fn:SelfFunction,signature:SelfSignature)->bool {
 func self_bind_function_reference(context:SelfAnalysis,id:int,name:string,token:int,expected:int)->int {
     unit=context.unit
     p=unit.parser
+    dot=find_bytes(name,".")
+    if unit.locked and dot>=0 {self_require_vault_import(unit,token,slice(name,0,dot))}
     first=self_value(unit.project.names,name)
     if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {
         first=self_value(unit.project.names,p.namespace+"."+name)
@@ -156,7 +157,6 @@ func self_bind_anonymous(context:SelfAnalysis,id:int,expected:int,token:int)->in
 func self_bind_invocation(context:SelfAnalysis,id:int,callee:int,kind:int,token:int,depth:int)->int {
     unit=context.unit
     p=unit.parser
-    if len(context.scratch_scopes)!=0 {self_error(p,token,"An indirect callback cannot run inside scratch")}
     signature=self_signature(p.types,kind)
     tree=unit.expressions
     params=signature.params

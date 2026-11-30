@@ -52,6 +52,7 @@ func self_native_trap(image:SelfImage,name:string,status:int,fatal:bool)->int {
 // Keep the native runtime's writable cells together while preserving RX code.
 func self_state_offset(name:string)->int {
     if name=="arena_state" {return 0}
+    if name=="scratch_state" {return 32}
     if name=="linux_argv" or name=="args_count" {return 48}
     if name=="linux_env" or name=="args_vector" {return 56}
     if name=="rng_state" {return 64}
@@ -63,6 +64,7 @@ func self_state_offset(name:string)->int {
     if name=="test_process_state" {return 160}
     if name=="bot_state" {return 4288}
     if name=="gw_state" {return 24880}
+    if name=="task_state" {return 90464}
     return -1
 }
 
@@ -98,6 +100,12 @@ func self_materialize(image:SelfImage)->bool {
         if name=="bounds" {self_native_trap(image,name,11,false);continue}
         if name=="text_error" {self_native_trap(image,name,13,true);continue}
         if name=="file_error" {self_native_trap(image,name,14,true);continue}
+        if name=="guard_raise" {self_label(link,name,15);continue}
+        if name=="task_invoke" {
+            self_label(link,name,len(code))
+            gen_task_invoker(image)
+            continue
+        }
         if name=="writeerr" {
             self_label(link,name,len(code))
             gen_bytes(code,"41b802000000")
@@ -171,6 +179,7 @@ func self_link_pe(image:SelfImage,raw:ints)->ints {
 
 func self_state_size(link:SelfLink)->int {
     names=link.pending_names
+    if names.contains("task_state") {return 90512}
     if names.contains("gw_state") {return 90464}
     if names.contains("bot_state") {return 24880}
     if names.contains("test_process_state") {return 4288}

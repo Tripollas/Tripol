@@ -1,0 +1,57 @@
+"""Validate scheduling, typed results, errors and scratch boundaries."""
+
+from bootstrap import native_build, run
+
+
+def verify_tasks(stage, directory, extension, target, library):
+    source = directory / "native-tasks.tri"
+    image = directory / ("native-tasks" + extension)
+    source.write_text('''import tripol.thread
+
+struct Box {value:int}
+async func increase(value:int,by=2)->int {value+=by;value}
+async func twice(value:int) {value*2}
+func promise(box:Box)->task[int] {
+    return async {box.value+=1;box.value}
+}
+box=Box(40)
+assert task_limit(8)
+first=promise(box)
+second=async {value=await first;value+1}
+assert not first.ready() and not second.ready()
+ordered=await list([second,first])
+assert ordered[0]==42 and ordered[1]==41 and box.value==41
+assert first.await()==41 and first.ready() and not first.cancel()
+assert (await increase(13))==15 and (await increase(by:3,value:12))==15
+assert (await twice(21))==42
+
+async_error=async {throw 173;return 0}
+try {show await async_error;assert false} catch caught {assert caught==173}
+void_job=async {box.value+=1}
+await void_job
+assert box.value==42
+
+dead=async {box.value+=100;box.value}
+assert dead.cancel() and dead.ready() and not dead.cancel()
+try {show await dead;assert false} catch caught {assert caught==125}
+assert task_step()
+
+expired=async {box.value+=100;box.value}
+assert expired.timeout(1)
+thread.sleep(20)
+try {show expired.await();assert false} catch caught {assert caught==126}
+assert box.value==42 and not task_step()
+
+assert task_limit(1)
+only=async {box.value}
+try {other=async {80};assert false} catch caught {assert caught==124}
+assert only.await()==42
+
+func submit()->task[int] {return async {72}}
+try {scratch {attempt=submit();assert false}} catch caught {assert caught==123}
+assert not task_step()
+show "native tasks verified"
+''', encoding="utf-8")
+    native_build(stage, source, image, target, library)
+    assert run([image], cwd=directory, isolated=True).strip() == "native tasks verified"
+    return {"ordered_join": True, "nested_wait": True, "error_and_cancellation_paths": 5}

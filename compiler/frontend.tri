@@ -42,6 +42,14 @@ struct SelfImport {
     token:int
     relative:string
     standard:bool=false
+    locked:bool=false
+}
+
+struct SelfVault {
+    names:string_list
+    versions:string_list
+    digests:string_list
+    entries:SelfSymbols
 }
 
 struct SelfProject {
@@ -54,6 +62,8 @@ struct SelfProject {
     root:string=""
     library:string=""
     total:int=0
+    uses_scratch:bool=false
+    vault:SelfVault?=null
 }
 
 struct SelfProgram {
@@ -65,6 +75,7 @@ struct SelfProgram {
     module:int
     main:int=0
     frame:int=0
+    locked:bool=false
 }
 
 func self_stmt(unit:SelfProgram,id:int)->SelfStatement {
@@ -161,6 +172,8 @@ func self_statement(unit:SelfProgram,depth:int)->int {
         }
     } else if word=="scratch" {
         row.kind=17
+        project=unit.project
+        project.uses_scratch=true
         p.cursor+=1
         row.body=self_block(unit,depth+1)
     } else if word=="try" {
@@ -263,6 +276,7 @@ func self_statements(unit:SelfProgram,depth:int)->int {
         word=self_word(p)
         if word=="" or word=="}" or word=="import" or word=="struct" {break}
         if word=="func" and self_word_at(p,p.cursor+1)!="(" {break}
+        if word=="async" and self_word_at(p,p.cursor+1)=="func" {break}
         id=self_statement(unit,depth)
         if head==0 {head=id} else {previous=self_stmt(unit,tail);previous.next=id}
         tail=id
@@ -271,7 +285,7 @@ func self_statements(unit:SelfProgram,depth:int)->int {
     return head
 }
 
-func self_function(unit:SelfProgram,anonymous=false)->int {
+func self_function(unit:SelfProgram,anonymous=false,deferred=false)->int {
     p=unit.parser
     token=p.cursor
     self_expect(p,"func")
@@ -317,6 +331,10 @@ func self_function(unit:SelfProgram,anonymous=false)->int {
     result=0
     if self_take(p,"->") {result=self_type(p)}
     body=self_block(unit,1)
+    if deferred {
+        body=self_task_function(unit,body,params,result,token)
+        if result!=0 {result=self_task_type(p.types,result)}
+    }
     functions=unit.project.functions
     prior=self_value(unit.project.names,name)
     if prior!=0 and self_fn(unit,prior).record {self_error(p,token,"Function conflicts with struct "+name)}
@@ -346,7 +364,11 @@ func self_parse_unit(source:string,path:string,project:SelfProject,namespace="")
     self_skip(p)
     while self_word(p)!="" {
         word=self_word(p)
-        if word=="func" and self_word_at(p,p.cursor+1)!="(" {
+        if word=="async" and self_word_at(p,p.cursor+1)=="func" {
+            header=false
+            p.cursor+=1
+            self_function(unit,false,true)
+        } else if word=="func" and self_word_at(p,p.cursor+1)!="(" {
             header=false
             self_function(unit)
         } else if word=="struct" {
@@ -362,10 +384,11 @@ func self_parse_unit(source:string,path:string,project:SelfProject,namespace="")
                 imports.add(SelfImport(token,relative))
                 p.cursor+=1
             } else {
-                self_expect(p,"tripol")
+                locked=self_take(p,"vault")
+                if not locked {self_expect(p,"tripol")}
                 self_expect(p,".")
                 name=self_word_at(p,self_identifier(p))
-                imports.add(SelfImport(token,name,true))
+                imports.add(SelfImport(token,name,not locked,locked))
             }
             self_end(p)
         } else {

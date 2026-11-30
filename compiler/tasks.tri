@@ -1,0 +1,211 @@
+func self_task_type(types:SelfTypes,result:int)->int {
+    typ=self_intern(types,"task["+self_type_label(types,result)+"]")
+    tasks=types.tasks
+    tasks[typ-1]=result
+    return typ
+}
+
+func self_task_result(types:SelfTypes,typ:int)->int {
+    if typ==0 {return 0}
+    tasks=types.tasks
+    return tasks[typ-1]
+}
+
+func self_task_block(unit:SelfProgram,token:int,depth:int)->int {
+    body=self_block(unit,depth+1)
+    name="@task"+text(unit.module)+"."+text(token)
+    fn=SelfFunction(token,name,string_list(0),list(0),list(0),0,body,unit.module)
+    fn.anonymous=true
+    functions=unit.project.functions
+    functions.add(fn)
+    return len(functions)
+}
+
+// Async functions keep the original call signature. The worker copies the
+// captured arguments into its own locals so it can rebind them normally.
+func self_task_function(unit:SelfProgram,body:int,params:string_list,result:int,token:int)->int {
+    tree=unit.expressions
+    rows=unit.statements
+    functions=unit.project.functions
+    aliases=list(len(params))
+    work=body
+    if result!=0 and result!=4 {self_tail_returns(unit,work)}
+    for offset in range(len(params)) {
+        index=len(params)-offset-1
+        alias=self_synthetic(unit.parser,"@argument"+text(token)+"."+text(index))
+        aliases.add(alias)
+        param=SelfStatement(2,token,params[index])
+        param.value=ast_node(tree,2,alias,0,token)
+        param.next=work
+        rows.add(param)
+        work=len(rows)
+    }
+    worker=SelfFunction(token,"@async"+text(unit.module)+"."+text(token),string_list(0),list(0),list(0),result,work,unit.module)
+    worker.anonymous=true
+    functions.add(worker)
+    submitted=SelfStatement(5,token)
+    submitted.value=ast_node(tree,84,len(functions),1,token)
+    rows.add(submitted)
+    entry=len(rows)
+    for offset in range(len(params)) {
+        index=len(params)-offset-1
+        alias=SelfStatement(2,token,self_word_at(unit.parser,aliases[offset]))
+        alias.value=ast_node(tree,2,self_synthetic(unit.parser,params[index]),0,token)
+        alias.next=entry
+        rows.add(alias)
+        entry=len(rows)
+    }
+    return entry
+}
+
+// HTTP request shortcuts submit the existing I/O operation directly. General
+// async blocks run on the cooperative scheduler and own their closure.
+func self_http_task(context:SelfAnalysis,value:int,depth:int,token:int,start_request=false)->int {
+    unit=context.unit
+    p=unit.parser
+    tree=unit.expressions
+    if ast_field(tree,value,0)!=29 {return 0}
+    receiver=ast_field(tree,value,1)
+    member=self_word_at(p,ast_field(tree,value,3))
+    first=ast_field(tree,value,2)
+    if member=="send" and first==0 {
+        if ast_field(tree,receiver,0)==2 {
+            name=self_word_at(p,ast_field(tree,receiver,1))
+            kind=self_slot_type(self_binding(context,name,token))
+            if self_type_label(p.types,kind)=="http.Request" {return self_task_method_call(context,receiver,"http.Request.start",depth,token)}
+        }
+        return 0
+    }
+    if ast_field(tree,receiver,0)!=2 or ast_field(tree,receiver,4)!=0 {return 0}
+    prefix=self_word_at(p,ast_field(tree,receiver,1))
+    if (prefix!="http" and prefix!="https") or self_value(unit.project.standard,prefix)==0 {return 0}
+    if self_binding(context,prefix,token)!=0 {return 0}
+    self_require_vault_import(unit,token,prefix)
+    if member=="request" and start_request {
+        self_check_expr(context,value,depth+1)
+        return self_task_method_call(context,value,"http.Request.start",depth,token)
+    }
+    if first==0 or ast_field(tree,first,2)!=0 {return 0}
+    label=ast_field(tree,first,4)
+    if label!=0 and self_word_at(p,label-1)!="url" {return 0}
+    method=""
+    if member=="get" {method="GET"}
+    else if member=="head" and prefix=="http" {method="HEAD"}
+    else if member=="delete" and prefix=="http" {method="DELETE"}
+    else if member=="options" and prefix=="http" {method="OPTIONS"}
+    else {return 0}
+    keyword=ast_node(tree,21,0,0,self_synthetic(p,"\""+method+"\""))
+    ast_set(tree,keyword,4,3)
+    url=ast_node(tree,10,ast_field(tree,first,1),0,token)
+    args=ast_node(tree,10,keyword,url,token)
+    request=ast_node(tree,9,0,args,token)
+    ast_set(tree,request,4,self_bind_call(context,tree,request,prefix+".request",token,depth))
+    return self_task_method_call(context,request,"http.Request.start",depth,token)
+}
+
+func self_task_method_call(context:SelfAnalysis,receiver:int,name:string,depth:int,token:int)->int {
+    tree=context.unit.expressions
+    args=ast_node(tree,10,receiver,0,token)
+    call=ast_node(tree,9,0,args,token)
+    ast_set(tree,call,4,self_bind_call(context,tree,call,name,token,depth))
+    return call
+}
+
+func self_adopt_task(unit:SelfProgram,id:int,call:int)->int {
+    tree=unit.expressions
+    for field in range(3) {ast_set(tree,id,field,ast_field(tree,call,field))}
+    return ast_field(tree,call,4)
+}
+
+func self_bind_async(context:SelfAnalysis,id:int,depth:int,token:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    block=ast_field(tree,id,1)
+    fn=self_fn(unit,block)
+    if ast_field(tree,id,2)==0 and fn.body!=0 {
+        statement=self_stmt(unit,fn.body)
+        if statement.kind==11 and statement.next==0 {
+            lowered=self_http_task(context,statement.value,depth+1,token,true)
+            if lowered!=0 {
+                fn.body=0 // No callback is used when the operation has its own handle.
+                fn.result=4
+                return self_adopt_task(unit,id,lowered)
+            }
+        }
+    }
+    callback=ast_node(tree,79,block,0,token)
+    signature=self_check_expr(context,callback,depth+1)
+    ast_set(tree,id,1,callback)
+    return self_task_type(unit.parser.types,self_signature(unit.parser.types,signature).result)
+}
+
+func self_bind_await(context:SelfAnalysis,id:int,value:int,depth:int,token:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    types=unit.parser.types
+    receiver=self_http_task(context,value,depth+1,token)
+    if receiver==0 {receiver=value}
+    typ=self_check_expr(context,receiver,depth+1)
+    result=self_task_result(types,typ)
+    ast_set(tree,id,1,receiver)
+    if result!=0 {ast_set(tree,id,0,86);return result}
+    result=self_task_result(types,self_element(types,typ))
+    if result!=0 and result!=4 {ast_set(tree,id,0,87);return self_list_type(types,result)}
+    method=self_type_label(types,typ)+".await"
+    if self_value(unit.project.names,method)==0 {return self_error(unit.parser,token,"await needs a task, a list of result tasks, or an object with await()")}
+    return self_adopt_task(unit,id,self_task_method_call(context,receiver,method,depth,token))
+}
+
+func self_task_method(context:SelfAnalysis,id:int,token:int,depth:int,result:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    name=self_word_at(p,token)
+    link=ast_field(tree,id,2)
+    operation=0
+    if name=="await" {operation=86}
+    else if name=="ready" {operation=88}
+    else if name=="cancel" {operation=89}
+    else if name=="timeout" {operation=90}
+    else {return self_error(p,token,"Unknown task method. Use await(), ready(), cancel(), or timeout(ms)")}
+    if operation==90 {
+        if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {self_error(p,token,"timeout takes one positional duration in milliseconds")}
+        value=ast_field(tree,link,1)
+        self_require(p,token,self_check_expr(context,value,depth+1),1)
+        ast_set(tree,id,2,value)
+    } else if link!=0 {self_error(p,token,name+" takes no arguments")}
+    ast_set(tree,id,0,operation)
+    if operation==86 {return result}
+    return 2
+}
+
+func gen_native_task(image:SelfImage,unit:SelfProgram,operation:int,left:int,right:int)->int {
+    code=image.code
+    gen_expression(image,unit,left)
+    if operation==84 {return self_native_call(image,"task_submit")}
+    if operation==86 {return self_native_call(image,"task_await")}
+    if operation==87 {return self_native_call(image,"self_task_group")}
+    if operation==88 {return gen_bytes(code,"48837810020f93c0480fb6c0")}
+    if operation==89 {return self_native_call(image,"task_cancel")}
+    gen_bytes(code,"50")
+    gen_expression(image,unit,right)
+    gen_bytes(code,"4889c158")
+    return self_native_call(image,"task_timeout")
+}
+
+func gen_task_invoker(image:SelfImage)->int {
+    code=image.code
+    gen_bytes(code,"554889e54883ec10488945f8")
+    failed=gen_handler(code)
+    gen_bytes(code,"488b45f84c8b500841f6c201")
+    plain=gen_jump(code,"0f84")
+    gen_bytes(code,"49d1ea41ff12")
+    invoked=gen_jump(code,"e9")
+    gen_patch(code,plain,len(code))
+    gen_bytes(code,"49d1ea41ffd2")
+    gen_patch(code,invoked,len(code))
+    gen_remove_handler(code)
+    gen_bytes(code,"488b4df84889411848c7411002000000c9c3")
+    gen_patch(code,failed,len(code))
+    return gen_bytes(code,"488b4df84889412048c7411003000000c9c3")
+}

@@ -226,11 +226,22 @@ def main():
             from native_cli_test import verify_cli
             report["native_cli"], executable = verify_cli(stage0, stage2, directory, extension, target, library)
             print("Standalone CLI passed with PATH empty", flush=True)
+            from test_vault import verify_vault
+            report["vault"] = verify_vault(stage0, executable, directory, library)
+            print("Native Vault verified the package graph and rejected tampered content", flush=True)
+            from test_scratch import verify_scratch
+            report["scratch_lifetimes"] = verify_scratch(stage2, directory, extension, target, library)
+            print("Scratch promoted live references and reclaimed transient allocations", flush=True)
+            from test_tasks import verify_tasks
+            report["native_tasks"] = verify_tasks(stage2, directory, extension, target, library)
+            print("Native tasks passed ordered joins, nested awaits, cancellation and scratch isolation", flush=True)
             from native_api_test import verify_apis
             report["native_apis"] = verify_apis(stage0, stage2, directory, extension, target, library)
-            from test_discord_adapter import verify_discord_adapter
+            from test_discord_adapter import verify_discord_adapter, verify_discord_library
             report["discord_adapter"] = verify_discord_adapter(stage2, directory, extension, target, library)
             print("Discord bridge adapter exchanged 7 local frames", flush=True)
+            report["discord_library"] = verify_discord_library(stage2, directory, extension, target, library)
+            print("Discord library passed its simulated session", flush=True)
             print(f"Verified {report['native_apis']['unique_signatures']} selected API signatures", flush=True)
             if options.native_cli:
                 from shutil import copy2

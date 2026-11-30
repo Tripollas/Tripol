@@ -126,6 +126,11 @@ func self_type_atom(p:SelfParser,depth:int)->int {
     p.cursor+=1
     types=p.types
     if word=="func" {return self_callback_annotation(p,depth)}
+    if word=="task" and self_take(p,"[") {
+        result=self_type(p,depth+1)
+        self_expect(p,"]")
+        return self_task_type(types,result)
+    }
     if word=="list" and self_take(p,"[") {
         element=self_type(p,depth+1)
         if element==4 {self_error(p,token,"A list cannot contain void")}

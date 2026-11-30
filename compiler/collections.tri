@@ -249,15 +249,28 @@ func gen_list_method(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     if kind==47 or kind==49 {return gen_find_list(image,ast_field(tree,first,4),kind==49)}
     if kind==44 {
         gen_bytes(code,"50")
-        gen_expression(image,unit,ast_field(tree,ast_field(tree,link,2),1))
+        value=ast_field(tree,ast_field(tree,link,2),1)
+        gen_expression(image,unit,value)
         gen_bytes(code,"4989c05859488b4908")
         gen_backing_address(image)
+        if self_may_publish(unit,value) {
+            gen_bytes(code,"4889d74c89c0")
+            gen_publish_reference(image,unit,value)
+        }
         return gen_bytes(code,"4c89024c89c0")
     }
     if kind==42 {
         gen_bytes(code,"59488b4908")
         gen_backing_address(image)
         return gen_bytes(code,"488b02")
+    }
+    if kind==43 and unit.project.uses_scratch {
+        if self_may_publish(unit,first) {
+            gen_bytes(code,"488b3c24")
+            gen_publish_reference(image,unit,first)
+        }
+        gen_bytes(code,"4889c158")
+        return self_native_call(image,"scratch_list_add")
     }
     gen_bytes(code,"4889c158")
     if kind==43 {return self_native_call(image,"list_add")}

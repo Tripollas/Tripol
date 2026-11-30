@@ -4,6 +4,10 @@ import tripol.encoding
 // no claim of constant-time behavior or external cryptographic audit.
 func sha256_bytes(data:ints)->ints {
  assert len(data)<=65536 and binary.valid(data),"SHA-256 input limit or invalid byte"
+ return __sha256(data)
+}
+
+func __sha256(data:ints)->ints {
  n=len(data);padded=(n+9+63)/64*64
  msg=ints(padded)
  for i in range(n) {msg[i]=data[i]}
@@ -38,7 +42,10 @@ func sha256_bytes(data:ints)->ints {
  return out
 }
 func sha256(data:ints)->string {
- digest=sha256_bytes(data);result=""
+ return __hex_digest(sha256_bytes(data))
+}
+func __hex_digest(digest:ints)->string {
+ result=""
  for b in digest {result+=encoding.hex_byte(b)}
  return result
 }

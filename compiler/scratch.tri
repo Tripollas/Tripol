@@ -2,9 +2,10 @@ func self_scratch_enter(context:SelfAnalysis,row:SelfStatement,loops:int)->int {
     protected=context.protected
     scopes=context.scratch_scopes
     self_enter_scope(context.locals)
-    row.slot=self_slot(context,row.token,1)
-    row.limit_slot=self_slot(context,row.token,1)
     row.operation=self_slot(context,row.token,1)
+    row.limit_slot=self_slot(context,row.token,1)
+    row.slot=self_slot(context,row.token,1)
+    row.bound=self_slot(context,row.token,1)
     row.index=self_slot(context,row.token,1)
     protected.add(loops)
     scopes.add(self_slot_index(row.slot))
@@ -14,18 +15,36 @@ func self_scratch_enter(context:SelfAnalysis,row:SelfStatement,loops:int)->int {
     return self_exit_scope(context.locals)
 }
 
-func self_scratch_outer(context:SelfAnalysis,slot:int)->bool {
+// Find the oldest scratch block entered after this local was declared.
+func self_scratch_destination(context:SelfAnalysis,slot:int)->int {
+    if slot==0 {return 0}
     scopes=context.scratch_scopes
-    if len(scopes)==0 or slot==0 {return false}
-    return self_captured_slot(slot) or self_slot_index(slot)<scopes[len(scopes)-1]
-}
-
-func self_check_scratch_read(context:SelfAnalysis,slot:int,token:int)->int {
-    typ=self_slot_type(slot)
-    if typ>=6 and self_scratch_outer(context,slot) {
-        self_error(context.unit.parser,token,"A scratch block cannot copy an outer aggregate reference")
+    for mark in scopes {
+        if self_slot_index(slot)<mark {return self_slot_id(mark,1)}
     }
     return 0
+}
+
+func self_may_publish(unit:SelfProgram,id:int)->bool {
+    if not unit.project.uses_scratch {return false}
+    tree=unit.expressions
+    typ=ast_field(tree,id,4)
+    if typ!=3 and typ<7 {return false}
+    kind=ast_field(tree,id,0)
+    if kind==21 or kind==70 {return false} // Static text and null need no promotion.
+    if kind==77 {return self_fn(unit,ast_field(tree,id,1)).anonymous}
+    return true
+}
+
+// RAX holds the value and RDI the destination's address or scratch mark.
+func gen_publish_reference(image:SelfImage,unit:SelfProgram,id:int,stack_mark=false)->int {
+    code=image.code
+    gen_bytes(code,"4889c6")
+    if self_signature_id(unit.parser.types,ast_field(unit.expressions,id,4))!=0 {
+        gen_bytes(code,"48d1ee") // Undo the callback tag before comparing arena addresses.
+    }
+    if stack_mark {gen_bytes(code,"41b901000000")} else {gen_bytes(code,"4531c9")}
+    return self_native_call(image,"scratch_keep")
 }
 
 func gen_arena_address(image:SelfImage)->int {
@@ -44,6 +63,12 @@ func gen_scratch(image:SelfImage,unit:SelfProgram,row:SelfStatement,stop:int,nex
     gen_store(code,row.limit_slot)
     gen_bytes(code,"488b4210")
     gen_store(code,row.operation)
+    self_fix(image.link,gen_jump(code,"488b05"),"scratch_state")
+    gen_store(code,row.bound)
+    // Keep the active mark linked even while another function or closure runs.
+    gen_bytes(code,"488d85")
+    gen_imm(code,-self_slot_index(row.bound)*8,4)
+    self_fix(image.link,gen_jump(code,"488905"),"scratch_state")
 
     handler=gen_handler(code)
     gen_statements(image,unit,row.body,stop,next)
@@ -52,8 +77,9 @@ func gen_scratch(image:SelfImage,unit:SelfProgram,row:SelfStatement,stop:int,nex
     gen_patch(code,handler,len(code))
     gen_store(code,row.index)
 
-    // Reset cursor, unallocated capacity and the input cache. Keep the
-    // committed high-water mark so future allocations can reuse its pages.
+    // Restore the parent and the current rewind point, including any promotion.
+    gen_load(code,row.bound)
+    self_fix(image.link,gen_jump(code,"488905"),"scratch_state")
     gen_arena_address(image)
     gen_load(code,row.slot)
     gen_bytes(code,"488902")

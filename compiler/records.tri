@@ -48,6 +48,8 @@ func self_type_exists(types:SelfTypes,id:int)->bool {
     if id>=1 and id<=11 {return id!=6}
     if id==0 {return false}
     if self_record_id(types,id)!=0 {return true}
+    task_result=self_task_result(types,id)
+    if task_result!=0 {return self_type_exists(types,task_result)}
     if self_signature_id(types,id)!=0 {
         signature=self_signature(types,id)
         args=signature.params
@@ -104,6 +106,13 @@ func self_check_field(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     return self_error(p,token,"Unknown field "+struct_type.name+"."+name)
 }
 
+func self_require_vault_import(unit:SelfProgram,token:int,name:string)->int {
+    if not unit.locked or name==unit.parser.namespace {return 0}
+    imports=unit.imports
+    for item in imports {if item.relative==name {return 0}}
+    return self_error(unit.parser,token,"Vault package must declare an import for "+name)
+}
+
 func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     unit=context.unit
     tree=unit.expressions
@@ -112,12 +121,15 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     if ast_field(tree,receiver,0)==2 and ast_field(tree,receiver,4)==0 {
         prefix=self_word_at(p,ast_field(tree,receiver,1))
         if self_value(unit.project.standard,prefix)!=0 and self_binding(context,prefix,token)==0 {
+            self_require_vault_import(unit,token,prefix)
             name=prefix+"."+self_word_at(p,token)
             ast_set(tree,id,0,9)
             return self_bind_call(context,tree,id,name,token,depth)
         }
     }
     parent=self_check_expr(context,receiver,depth+1)
+    task_result=self_task_result(p.types,parent)
+    if task_result!=0 {return self_task_method(context,id,token,depth,task_result)}
     optional=self_optional_element(p.types,parent)
     if optional!=0 {return self_optional_method(context,id,token,depth,optional)}
     element=self_element(p.types,parent)
@@ -150,6 +162,10 @@ func gen_field_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
     tree=unit.expressions
     gen_expression(image,unit,row.value)
     gen_binding_rcx(image,row.slot)
+    if self_may_publish(unit,row.value) {
+        gen_bytes(code,"4889cf")
+        gen_publish_reference(image,unit,row.value)
+    }
     gen_bytes(code,"488981")
     return gen_imm(code,ast_field(tree,row.index,2)*8,4)
 }

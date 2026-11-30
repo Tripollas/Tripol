@@ -14,6 +14,47 @@ func self_shape(types:SelfTypes,kind:int)->SelfShape {
     return shapes[self_dictionary_id(types,kind)-1]
 }
 
+func self_accepts_json_object(unit:SelfProgram,first:int)->bool {
+    object=self_value(unit.parser.types.lookup,"json.Object")
+    if object==0 {return false}
+    candidate=first
+    while candidate!=0 {
+        declaration=self_fn(unit,candidate)
+        parameters=declaration.types
+        for typ in parameters {if typ==object {return true}}
+        candidate=declaration.overload
+    }
+    return false
+}
+
+func self_json_object(context:SelfAnalysis,id:int,depth:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    token=ast_field(tree,id,3)
+    if self_value(unit.project.names,"json.object")==0 {
+        return self_error(unit.parser,token,"Import tripol.json to build a JSON object")
+    }
+    value=ast_node(tree,9,0,0,token)
+    typ=self_bind_call(context,tree,value,"json.object",token,depth)
+    ast_set(tree,value,4,typ)
+    entry=ast_field(tree,id,1)
+    while entry!=0 {
+        at=ast_field(tree,entry,3)
+        item=ast_node(tree,10,ast_field(tree,entry,1),0,at)
+        key=ast_node(tree,10,ast_node(tree,21,0,0,at),item,at)
+        receiver=ast_node(tree,10,value,key,at)
+        call=ast_node(tree,9,0,receiver,at)
+        self_require(unit.parser,at,self_bind_call(context,tree,call,"json.Object.with",at,depth),typ)
+        ast_set(tree,call,4,typ)
+        value=call
+        entry=ast_field(tree,entry,2)
+    }
+    ast_set(tree,id,0,9)
+    ast_set(tree,id,1,ast_field(tree,value,1))
+    ast_set(tree,id,2,ast_field(tree,value,2))
+    return typ
+}
+
 func self_dictionary_literal(context:SelfAnalysis,id:int,depth:int)->int {
     unit=context.unit
     p=unit.parser
@@ -100,6 +141,10 @@ func gen_dictionary_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->i
     gen_expression(image,unit,row.value)
     if row.operation!=1 {gen_binary(code,row.operation)}
     gen_binding_rcx(image,row.slot)
+    if self_may_publish(unit,row.value) {
+        gen_bytes(code,"4889cf")
+        gen_publish_reference(image,unit,row.value)
+    }
     gen_bytes(code,"488981")
     return gen_imm(code,ast_field(tree,row.index,2)*8,4)
 }

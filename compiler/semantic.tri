@@ -100,10 +100,13 @@ func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,
     while link!=0 {
         links.add(link)
         argument=ast_field(tree,link,1)
-        if ast_field(tree,argument,0)==79 and not self_parameters_resolved(self_fn(unit,ast_field(tree,argument,1))) {
+        expression_kind=ast_field(tree,argument,0)
+        if expression_kind==79 and not self_parameters_resolved(self_fn(unit,ast_field(tree,argument,1))) {
             // An anonymous function with omitted parameter types needs a viable signature.
             kinds.add(0)
             contextual=true
+        } else if expression_kind==75 and self_accepts_json_object(unit,first) {
+            kinds.add(-1) // Bind dictionary entries after selecting the JSON overload.
         } else {kinds.add(self_overload_argument_type(context,argument,depth+1))}
         label=ast_field(tree,link,4)
         word=""
@@ -134,7 +137,7 @@ func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,
     types=selected.types
     for i in range(len(links)) {
         parameter=layout[i]
-        if kinds[i]==0 {
+        if kinds[i]<=0 {
             argument=ast_field(tree,links[i],1)
             self_require(p,ast_field(tree,argument,3),self_check_expr(context,argument,depth+1,types[parameter]),types[parameter])
         }
@@ -237,6 +240,8 @@ func self_bind_arguments(context:SelfAnalysis,fn:SelfFunction,links:list,kinds:l
                 if single {self_error(p,at,"Callback needs a compatible parameter signature")}
                 return ints(0)
             }
+        } else if kinds[i]==-1 {
+            if self_type_label(p.types,types[position])!="json.Object" {return ints(0)}
         } else if kinds[i]==4 or types[position]!=0 and kinds[i]!=types[position] {
             if single {self_require(p,at,kinds[i],types[position])}
             return ints(0)
@@ -279,9 +284,13 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
                 if expected!=7 {self_error(p,token,"Use an index or len() with a local fixed array")}
                 ast_set(tree,id,0,83)
                 typ=7
-            } else {self_check_scratch_read(context,slot,token)}
+            }
             ast_set(tree,id,1,slot)
         }
+    } else if kind==84 {
+        typ=self_bind_async(context,id,depth,token)
+    } else if kind==85 {
+        typ=self_bind_await(context,id,ast_field(tree,id,1),depth,token)
     } else if kind==79 {
         typ=self_bind_anonymous(context,id,expected,token)
     } else if kind==80 {
@@ -321,7 +330,8 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
         typ=self_collection_length(context,id,left,token,depth)
         if ast_field(tree,id,0)!=31 {self_error(p,token,"Collection loop requires an array or list")}
     } else if kind==75 {
-        typ=self_dictionary_literal(context,id,depth)
+        if self_type_label(p.types,expected)=="json.Object" {typ=self_json_object(context,id,depth)}
+        else {typ=self_dictionary_literal(context,id,depth)}
     } else if kind==23 {
         self_error(p,token,"A fixed array literal must initialize a local variable")
     } else if kind>=4 and kind<=8 {
@@ -375,10 +385,7 @@ func self_check_assignment(context:SelfAnalysis,row:SelfStatement)->int {
     if row.kind==1 {
         binding=self_binding(context,row.name,row.token)
         if self_captured_slot(binding) {self_error(p,row.token,"Cannot rebind a captured value")}
-        binding_type=self_slot_type(binding)
-        if self_scratch_outer(context,binding) and (binding_type==3 or binding_type>=6) {
-            self_error(p,row.token,"A scratch block cannot store a reference in an outer variable")
-        }
+        row.limit_slot=self_scratch_destination(context,binding)
         if want==0 {want=self_slot_type(binding)}
     }
     typ=self_check_expr(context,row.value,0,want)
@@ -432,6 +439,7 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
             }
         } else if kind==11 {self_check_expr(context,row.value,0)
         } else if kind==5 {
+            if len(context.scratch_scopes)!=0 {self_error(p,row.token,"Return after leaving scratch. Save the result in an outer variable")}
             if len(context.protected)!=0 {self_error(p,row.token,"Return is not allowed inside try/catch/finally")}
             if not context.function_body {self_error(p,row.token,"Return is outside a function")}
             known=max(context.declared,context.result)

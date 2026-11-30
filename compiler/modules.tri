@@ -1,4 +1,5 @@
 import "frontend.tri"
+import "vault.tri"
 
 // Use canonical filesystem paths for both cycle detection and containment.
 func self_dir(path:string)->string {
@@ -49,7 +50,13 @@ func self_visit(unit:SelfProgram,depth:int)->int {
         path=""
         tag=""
         namespace=""
-        if item.standard {
+        if item.locked {
+            if unit.parser.namespace!="" and not unit.locked {self_error(unit.parser,item.token,"Standard modules cannot import project packages")}
+            namespace=item.relative
+            path=self_vault_path(unit,item)
+            tag="vault:"+namespace
+            self_set(project.standard,namespace,1)
+        } else if item.standard {
             if project.library=="" {self_error(unit.parser,item.token,"Set the standard library directory for self")}
             namespace=item.relative
             path=native_source_path(self_join_import(project.library,namespace+".tri"))
@@ -58,6 +65,7 @@ func self_visit(unit:SelfProgram,depth:int)->int {
             tag="standard:"+path
             self_set(project.standard,namespace,1)
         } else {
+            if unit.locked {self_error(unit.parser,item.token,"Vault packages require named imports")}
             path=self_import_path(unit.parser,item)
             if not has_prefix(path,project.root) {self_error(unit.parser,item.token,"Module resolves outside the project directory")}
             tag=path
@@ -68,10 +76,15 @@ func self_visit(unit:SelfProgram,depth:int)->int {
         modules=project.modules
         if depth>=64 or len(modules)>=1024 {self_error(unit.parser,item.token,"Project module limit exceeded")}
         source=native_read_source(path)
+        if item.locked {self_vault_integrity(unit,item,source)}
         project.total+=len(source)
         if project.total>8388608 {self_error(unit.parser,item.token,"Project source exceeds 8 MiB")}
         self_set(project.visits,tag,1)
         loaded=self_parse_unit(source,path,project,namespace)
+        if item.locked {
+            loaded.locked=true
+            self_vault_signatures(loaded)
+        }
         if loaded.main!=0 {
             first=self_stmt(loaded,loaded.main)
             self_error(loaded.parser,first.token,"Imported modules may contain functions only")
@@ -88,6 +101,16 @@ func self_load(path:string,library_path="")->SelfProgram {
     source=native_read_source(canonical)
     project=self_project()
     project.root=self_dir(canonical)
+    self_set_library(project,library_path)
+    project.total=len(source)
+    self_set(project.visits,canonical,1)
+    unit=self_parse_unit(source,canonical,project)
+    self_visit(unit,0)
+    self_set(project.visits,canonical,2)
+    return unit
+}
+
+func self_set_library(project:SelfProject,library_path:string)->int {
     candidate=library_path
     if candidate=="" {candidate=self_join_import(project.root,"../stdlib")}
     library=native_source_path(candidate)
@@ -99,10 +122,5 @@ func self_load(path:string,library_path="")->SelfProgram {
     } else if library_path!="" {
         self_error_at("",library_path,0,"Unable to resolve the standard library directory")
     }
-    project.total=len(source)
-    self_set(project.visits,canonical,1)
-    unit=self_parse_unit(source,canonical,project)
-    self_visit(unit,0)
-    self_set(project.visits,canonical,2)
-    return unit
+    return 0
 }

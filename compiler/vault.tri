@@ -1,0 +1,168 @@
+import "catalog.tri"
+import tripol.crypto
+import tripol.json
+
+struct SelfJsonMembers {
+    names:string_list
+    values:string_list
+}
+
+func self_vault_error(path:string,message:string)->int {
+    return self_error_at("",path,0,message)
+}
+
+func self_vault_object(raw:string,path:string,limit:int)->SelfJsonMembers {
+    names=string_list()
+    values=string_list()
+    size=len(raw)
+    start=json.ws(raw,0,size)
+    if start>=size or byte_at(raw,start)!=123 {self_vault_error(path,"Expected an object in the Vault lock")}
+    index=json.ws(raw,start+1,size)
+    if index<size and byte_at(raw,index)==125 and json.ws(raw,index+1,size)==size {return SelfJsonMembers(names,values)}
+    while index<size {
+        finish=json.quoted(raw,index,size)
+        if finish<0 {self_vault_error(path,"Invalid key in the Vault lock")}
+        name=json.unquote(slice(raw,index,finish))
+        if name=="" or names.contains(name) {self_vault_error(path,"Empty or repeated key in the Vault lock")}
+        if len(names)==limit {self_vault_error(path,"Too many entries in the Vault lock")}
+        index=json.ws(raw,finish,size)
+        if index>=size or byte_at(raw,index)!=58 {self_vault_error(path,"Expected a value in the Vault lock")}
+        index=json.ws(raw,index+1,size)
+        finish=json.value(raw,index,size,0)
+        if finish<0 {self_vault_error(path,"Invalid value in the Vault lock")}
+        names.add(name)
+        values.add(slice(raw,index,finish))
+        index=json.ws(raw,finish,size)
+        if index>=size {break}
+        if byte_at(raw,index)==125 and json.ws(raw,index+1,size)==size {return SelfJsonMembers(names,values)}
+        if byte_at(raw,index)!=44 {break}
+        index=json.ws(raw,index+1,size)
+    }
+    self_vault_error(path,"Malformed Vault lock")
+    return SelfJsonMembers(names,values)
+}
+
+func self_object_member(object:SelfJsonMembers,name:string)->string {
+    names=object.names
+    values=object.values
+    for i in range(len(names)) {if names[i]==name {return values[i]}}
+    return ""
+}
+
+func self_vault_name(name:string)->bool {
+    if len(name)==0 or len(name)>48 or cli_has_library(name) {return false}
+    for i in range(len(name)) {
+        letter=byte_at(name,i)
+        if letter>=97 and letter<=122 {continue}
+        if i==0 or (letter!=95 and (letter<48 or letter>57)) {return false}
+    }
+    return true
+}
+
+func self_vault_version(version:string)->bool {
+    if len(version)==0 or len(version)>64 {return false}
+    fields=0
+    start=0
+    for i in range(len(version)+1) {
+        letter=0
+        if i<len(version) {letter=byte_at(version,i)}
+        if letter==0 or letter==46 {
+            if i==start or (i-start>1 and byte_at(version,start)==48) {return false}
+            fields+=1
+            start=i+1
+        } else if letter<48 or letter>57 {return false}
+    }
+    return fields==3
+}
+
+func self_vault_digest(digest:string)->bool {
+    if len(digest)!=64 {return false}
+    for i in range(64) {
+        value=byte_at(digest,i)
+        if (value<48 or value>57) and (value<97 or value>102) {return false}
+    }
+    return true
+}
+
+func self_vault_read(root:string)->SelfVault {
+    lock=SelfVault(string_list(),string_list(),string_list(),self_symbols())
+    path=self_join_import(root,"tripol.lock")
+    kind=native_file_kind(path)
+    if kind==0 {return lock}
+    if kind!=2 {self_vault_error(path,"Vault lock must be a regular file")}
+    raw=native_read_source(path)
+    if len(raw)>65535 {self_vault_error(path,"Vault lock exceeds 65,535 bytes")}
+    manifest=self_vault_object(raw,path,2)
+    if self_object_member(manifest,"format")!="1" {self_vault_error(path,"Unsupported Vault lock format")}
+    packages=self_vault_object(self_object_member(manifest,"packages"),path,128)
+    names=packages.names
+    values=packages.values
+    entries=lock.entries
+    locked=lock.names
+    versions=lock.versions
+    digests=lock.digests
+    for i in range(len(names)) {
+        name=names[i]
+        entry=self_vault_object(values[i],path,2)
+        version=json.unquote(self_object_member(entry,"version"))
+        digest=json.unquote(self_object_member(entry,"sha256"))
+        if not self_vault_name(name) or not self_vault_version(version) or not self_vault_digest(digest) {
+            self_vault_error(path,"Invalid locked package entry "+name)
+        }
+        locked.add(name)
+        versions.add(version)
+        digests.add(digest)
+        self_set(entries,name,i+1)
+    }
+    locked.sort()
+    return lock
+}
+
+func self_vault_snapshot(project:SelfProject)->SelfVault {
+    if not project.vault.has() {project.vault=some(self_vault_read(project.root))}
+    return project.vault.unwrap()
+}
+
+func self_vault_path(unit:SelfProgram,item:SelfImport)->string {
+    lock=self_vault_snapshot(unit.project)
+    index=self_value(lock.entries,item.relative)
+    if index==0 {self_error(unit.parser,item.token,"Vault package is not locked: "+item.relative)}
+    digests=lock.digests
+    path=native_source_path(self_join_import(unit.project.root,".tripol/packages/"+digests[index-1]+".tri"))
+    if path=="" or not has_prefix(path,unit.project.root) or native_file_kind(path)!=2 {
+        self_error(unit.parser,item.token,"Vault package cache is missing or outside the project: "+item.relative)
+    }
+    return path
+}
+
+func self_vault_integrity(unit:SelfProgram,item:SelfImport,source:string)->int {
+    lock=self_vault_snapshot(unit.project)
+    digests=lock.digests
+    if len(source)>262144 {self_error(unit.parser,item.token,"Vault package exceeds 256 KiB: "+item.relative)}
+    windows=self_chunks(source)
+    bytes=ints(len(source))
+    for i in range(len(bytes)) {bytes[i]=self_char(windows,i)}
+    digest=crypto.__hex_digest(crypto.__sha256(bytes))
+    if digest!=digests[self_value(lock.entries,item.relative)-1] {
+        self_error(unit.parser,item.token,"Vault integrity check failed: "+item.relative)
+    }
+    return 0
+}
+
+func self_vault_scalar(kind:int)->bool {return kind>=1 and (kind<=3 or kind==5 or kind==7)}
+
+func self_vault_signatures(unit:SelfProgram)->int {
+    functions=unit.project.functions
+    count=0
+    for fn in functions {
+        if fn.module!=unit.module or fn.anonymous {continue}
+        if fn.record or not self_vault_scalar(fn.result) {self_error(unit.parser,fn.token,"Vault requires explicit scalar or ints signatures on functions")}
+        parameters=fn.types
+        for param in parameters {
+            if not self_vault_scalar(param) {self_error(unit.parser,fn.token,"Vault requires explicit scalar or ints parameters")}
+        }
+        count+=1
+    }
+    if count==0 {self_error(unit.parser,0,"Vault requires at least one function")}
+    return 0
+}

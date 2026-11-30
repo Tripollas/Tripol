@@ -115,6 +115,11 @@ func (c *compiler) builtin(e *expr) (string, bool) {
         c.require(c.expression(e.args[0]), "string")
         if e.s == "native_source_path" { a.call("source_path") } else { a.call("source_read") }
         return "string", true
+    case "native_file_kind":
+        if len(e.args) != 1 { c.err("native_file_kind expects a path") }
+        c.require(c.expression(e.args[0]), "string")
+        a.call("file_kind")
+        return "int", true
     case "read_text", "write_text", "append_text":
 		return c.fileBuiltin(e), true
 	case "len":
@@ -207,7 +212,7 @@ func (c *compiler) floatOp(op string) string {
 // Runtime sections contain hand-written x86-64, with relocations resolved by Forge.
 // Ordered dependency closure keeps unused helpers out of tiny binaries.
 func (a *asm) libertyRuntime() {
-	order := []string{"task_await", "task_step", "task_submit", "task_limit", "task_timeout", "task_cancel", "task_scope", "gw_host_start", "gw_host_poll", "gw_host_stop", "gw_open", "gw_send", "gw_receive", "gw_worker", "gw_close", "game_open", "game_running", "game_present", "game_key", "game_close", "game_error", "arena_used", "arena_committed", "array_fill", "array_fill_range", "array_equal", "array_copy", "array_copy_into", "array_find", "vector_fill", "cpu_has_avx2", "bot_slot_set", "bot_slot_get", "ui_form", "ui_form_proc", "discord_callback", "discord_edit", "discord_request", "discord_rest", "http_exchange", "gw_host_available", "discord_pipe", "discord_pipe_prepare", "discord_pipe_io", "discord_pipe_handle", "gw_abort", "env_get", "discord_error", "https_get", "https_error", "tcp_exchange", "net_connect", "net_send", "net_shutdown", "net_recv", "net_close", "net_error", "find_bytes", "clock_ms", "clock_ns", "clock_unix", "sleep_ms", "has_prefix", "has_suffix", "raw_bool", "raw_int", "raw_float", "raw_string", "print:float", "input", "source_path", "concat", "parseint", "append_hex", "source_chunks", "list_new", "list_add", "list_remove", "list_sort", "bytes_read", "bytes_write", "source_read", "file_read", "file_read_limit", "file_write", "file_append", "file_write_common", "file_open", "file_chunk_read", "file_chunk_write", "file_close", "file_error", "int_text", "text_slice", "json_quote", "utf8_char", "ints_alloc", "strlen", "alloc", "osalloc", "oscommit", "readbyte", "text_error", "float_error"}
+	order := []string{"task_await", "task_step", "task_submit", "task_limit", "task_timeout", "task_cancel", "task_scope", "gw_host_start", "gw_host_poll", "gw_host_stop", "gw_open", "gw_send", "gw_receive", "gw_worker", "gw_close", "game_open", "game_running", "game_present", "game_key", "game_close", "game_error", "arena_used", "arena_committed", "array_fill", "array_fill_range", "array_equal", "array_copy", "array_copy_into", "array_find", "vector_fill", "cpu_has_avx2", "bot_slot_set", "bot_slot_get", "ui_form", "ui_form_proc", "discord_callback", "discord_edit", "discord_request", "discord_rest", "http_exchange", "gw_host_available", "discord_pipe", "discord_pipe_prepare", "discord_pipe_io", "discord_pipe_handle", "gw_abort", "env_get", "discord_error", "https_get", "https_error", "tcp_exchange", "net_connect", "net_send", "net_shutdown", "net_recv", "net_close", "net_error", "find_bytes", "clock_ms", "clock_ns", "clock_unix", "sleep_ms", "has_prefix", "has_suffix", "raw_bool", "raw_int", "raw_float", "raw_string", "print:float", "input", "source_path", "file_kind", "concat", "parseint", "append_hex", "source_chunks", "list_new", "list_add", "list_remove", "list_sort", "bytes_read", "bytes_write", "source_read", "file_read", "file_read_limit", "file_write", "file_append", "file_write_common", "file_open", "file_chunk_read", "file_chunk_write", "file_close", "file_error", "int_text", "text_slice", "json_quote", "utf8_char", "ints_alloc", "strlen", "alloc", "osalloc", "oscommit", "readbyte", "text_error", "float_error"}
 	for _, name := range order {
 		switch name {
 		case "discord_request", "env_get":
@@ -223,7 +228,7 @@ func (a *asm) libertyRuntime() {
 			continue
 		}
 		key := name
-		if name == "discord_pipe_prepare" || name == "discord_pipe_io" || name == "gw_open" || name == "gw_send" || name == "gw_receive" || name == "gw_close" || name == "discord_request" || name == "discord_callback" || name == "discord_edit" || name == "discord_rest" || name == "env_get" || name == "oscommit" || name == "game_open" || name == "game_running" || name == "game_present" || name == "game_key" || name == "game_close" || name == "ui_form" || name == "https_get" || name == "net_connect" || name == "net_send" || name == "net_shutdown" || name == "net_recv" || name == "net_close" || name == "clock_ms" || name == "clock_ns" || name == "clock_unix" || name == "sleep_ms" || name == "osalloc" || name == "readbyte" || name == "file_open" || name == "file_chunk_read" || name == "file_chunk_write" || name == "file_close" || name == "source_path" {
+		if name == "discord_pipe_prepare" || name == "discord_pipe_io" || name == "gw_open" || name == "gw_send" || name == "gw_receive" || name == "gw_close" || name == "discord_request" || name == "discord_callback" || name == "discord_edit" || name == "discord_rest" || name == "env_get" || name == "oscommit" || name == "game_open" || name == "game_running" || name == "game_present" || name == "game_key" || name == "game_close" || name == "ui_form" || name == "https_get" || name == "net_connect" || name == "net_send" || name == "net_shutdown" || name == "net_recv" || name == "net_close" || name == "clock_ms" || name == "clock_ns" || name == "clock_unix" || name == "sleep_ms" || name == "osalloc" || name == "readbyte" || name == "file_open" || name == "file_chunk_read" || name == "file_chunk_write" || name == "file_close" || name == "source_path" || name == "file_kind" {
 			key += ":" + a.target
 		}
 		t, ok := libertyCode[key]

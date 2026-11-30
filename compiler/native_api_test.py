@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 import ssl
 import subprocess
@@ -28,6 +29,19 @@ def http_endpoint(tls=None):
 
         def log_message(self, *_args):
             pass
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            body = self.rfile.read(length)
+            if (self.path != "/parity" or self.headers.get_content_type() != "application/json"
+                    or json.loads(body) != {"name": "TRIPOL", "nested": {"active": True}}):
+                self.send_error(400)
+                return
+            body = b"json verified"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         if tls:
@@ -295,6 +309,21 @@ else {{
         if progress.percent==100 {{show "managed download finished"}}
     }})
     assert download.ok(),"Managed download failed"
+    group=http.group()
+    left=async {{http.get(url)}}
+    right=async {{http.request("GET",url)}}
+    assert group.add(left) and group.add(right)
+    responses=await group
+    assert responses.size()==2 and responses[0].ok() and responses[1].text==response.text
+    direct=await http.get(url)
+    assert direct.text==response.text
+    assert http.post(url,{{"name":"TRIPOL","nested":{{"active":true}}}}).text=="json verified"
+    client=http.client()
+    assert client.post(url,{{"name":"TRIPOL","nested":{{"active":true}}}}).text=="json verified"
+    client.close()
+    request=http.request("POST",url)
+    assert request.json({{"name":"TRIPOL","nested":{{"active":true}}}})
+    assert request.send().ok()
     secure=https.get(url)
     assert not secure.ok() and len(secure.error)>0
     show "managed HTTP and HTTPS scheme check"
@@ -303,6 +332,9 @@ else {{
             "http.get", "http.Response.ok", "http.Response.header", "http.request",
             "http.Request.start", "http.Task.id", "http.Task.await",
             "http.download(string,string,func(Progress)->void)", "https.get(string)",
+            "http.group", "http.TaskGroup.add", "http.TaskGroup.await",
+            "http.post(string,json.Object)", "http.Client.post(string,json.Object)",
+            "http.Request.json(json.Object)",
         ])
         assert run([binary], cwd=directory, isolated=True).strip() == "launcher_required"
         assert run([stage0, "net-run", binary], cwd=directory,

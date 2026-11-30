@@ -1,7 +1,7 @@
 """Exercise the generated Discord bridge client using private local pipes."""
 
+import json
 import os
-from pathlib import Path
 import struct
 import subprocess
 import tempfile
@@ -24,8 +24,13 @@ def bridge_worker(read_fd, write_fd, errors, transactions):
             for operation, arguments, response in transactions:
                 actual, *sizes = struct.unpack("<IIII", read_exact(requests, 16))
                 assert actual == operation, (actual, operation)
-                assert sizes == [len(value) for value in arguments]
-                assert [read_exact(requests, size) for size in sizes] == arguments
+                assert all(size <= 65535 for size in sizes), sizes
+                observed = [read_exact(requests, size) for size in sizes]
+                for value, expected in zip(observed, arguments):
+                    if callable(expected):
+                        assert expected(json.loads(value)), (operation, value)
+                    else:
+                        assert value == expected, (operation, value, expected)
                 replies.write(struct.pack("<I", len(response)))
                 replies.write(response)
                 replies.flush()
@@ -33,10 +38,10 @@ def bridge_worker(read_fd, write_fd, errors, transactions):
         errors.append(error)
 
 
-def run_bridge(binary, transactions):
+def run_bridge(binary, transactions, output_lines, **extra_env):
     read_request, write_request = os.pipe()
     read_response, write_response = os.pipe()
-    env = dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1")
+    env = dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1", **extra_env)
     errors = []
     with tempfile.TemporaryFile() as stdout:
         if os.name == "nt":
@@ -99,7 +104,7 @@ def run_bridge(binary, transactions):
         assert not worker.is_alive(), "local bridge fixture did not receive all frames"
         stdout.seek(0)
         output = stdout.read().decode("utf-8")
-        assert status == 0 and output.strip() == "Discord adapter", (status, output)
+        assert status == 0 and output.splitlines() == output_lines, (status, output)
 
 
 def verify_discord_adapter(stage, directory, extension, target, library):
@@ -126,5 +131,81 @@ show "Discord adapter"
         (6, [b'/api/v10/local/message', b'', b'{}'], b'edit'),
         (3, [b'', b'', b''], b'1'),
     ]
-    run_bridge(binary, cases)
+    run_bridge(binary, cases, ["Discord adapter"])
     return {"local_bridge_frames_verified": len(cases)}
+
+
+def verify_discord_library(stage, directory, extension, target, library):
+    source = directory / "discord-stdlib.tri"
+    binary = directory / ("discord-stdlib" + extension)
+    source.write_text('''import tripol.discord
+
+struct Seen {event:string}
+seen=Seen("")
+bot=discord.bot()
+registry=discord.events()
+registry.on("RESUMED",func(event) {seen.event=event.name;return true})
+
+bot.slash("panel","Open a test panel",func(ctx) {
+    panel=discord.container("#FFFFFF")
+    panel.text("Testing")
+    panel.button("Open","open","primary")
+    ctx.reply(panel)
+})
+bot.on_button("open",func(ctx) {
+    form=discord.modal("feedback","Feedback")
+    form.text("note","Note")
+    ctx.open_modal(form)
+})
+bot.on_modal("feedback",func(ctx) {
+    embed=discord.embed()
+    embed.title(ctx.field("note"))
+    ctx.reply(embed,true)
+})
+assert bot.start_with_events(registry)==1
+assert seen.event=="RESUMED"
+guild=discord.guild("321")
+assert guild.member("45").kick()
+show "Discord library verified"
+''', encoding="utf-8")
+    native_build(stage, source, binary, target, library)
+
+    def poll(name, seq, data):
+        return (2, [b'', b'', b''], json.dumps({"op": 0, "t": name, "s": seq, "d": data},
+                                              separators=(",", ":")).encode())
+
+    def interaction(seq, identifier, kind, data):
+        return poll("INTERACTION_CREATE", seq, {"type": kind, "id": identifier,
+                    "application_id": "890", "token": "local-only", "data": data})
+
+    def response(identifier, verify):
+        path = f"/api/v10/interactions/{identifier}/local-only/callback"
+        return (5, [path.encode(), b'', verify], b'{}')
+
+    token = b'fixture-token'
+    command_path = b'/api/v10/applications/890/commands'
+    cases = [
+        (4, [b'/api/v10/oauth2/applications/@me', token, b''], b'{"id":"890"}'),
+        (4, [command_path, token, b''], b'[]'),
+        (4, [command_path, token, lambda body: body["name"] == "panel"], b'{"id":"922"}'),
+        (1, [lambda body: body["op"] == 2 and body["d"]["intents"] == 1, b'', b''], b'1'),
+        poll("READY", 1, {}),
+        interaction(2, "710", 2, {"type": 1, "name": "panel"}),
+        response("710", lambda body: body["type"] == 4 and body["data"]["flags"] == 32768
+                 and body["data"]["components"][0]["type"] == 17),
+        poll("RESUMED", 3, {}),
+        interaction(4, "711", 3, {"component_type": 2, "custom_id": "open"}),
+        response("711", lambda body: body["type"] == 9 and body["data"]["custom_id"] == "feedback"),
+        interaction(5, "712", 5, {"custom_id": "feedback", "components": [
+            {"type": 18, "component": {"type": 4, "custom_id": "note", "value": "Local answer"}},
+        ]}),
+        response("712", lambda body: body["type"] == 4 and body["data"]["flags"] == 64
+                 and body["data"]["embeds"][0]["title"] == "Local answer"),
+        (2, [b'', b'', b''], b'!'),
+        (3, [b'', b'', b''], b'1'),
+        (11, [b'/api/v10/guilds/321/members/45', token, b''], b'{}'),
+    ]
+    run_bridge(binary, cases, ["TRIPOL Discord Gateway connecting...",
+               "TRIPOL Discord Gateway READY - Ctrl+C to stop.", "Discord library verified"],
+               DISCORD_TOKEN=token.decode())
+    return {"library_frames_verified": len(cases)}

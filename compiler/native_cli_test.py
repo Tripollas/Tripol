@@ -221,7 +221,8 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     assert outcome.returncode == 101 and "Add explicit callback parameter types" in outcome.stdout
     verify_project_runner(compiler, sandbox, library, target)
     result = {
-        "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt", "test", "ir (bound AST)"],
+        "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt",
+                     "test", "ir (bound AST)", "pkg list", "pkg verify"],
         "profiles": {name: len(data) for name, data in images.items()},
         "bytes": compiler.stat().st_size,
     }

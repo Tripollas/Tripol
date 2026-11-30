@@ -132,6 +132,13 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
         target=self_function(units[0],true)
         return ast_node(tree,79,target,0,token)
     }
+    if word=="async" and self_word(p)=="{" {
+        units=p.units
+        return ast_node(tree,84,self_task_block(units[0],token,depth),0,token)
+    }
+    if word=="await" and (self_kind(p)==1 or self_word(p)=="(") {
+        return ast_node(tree,85,ast_expr(p,tree,7,depth+1),0,token)
+    }
     if word=="&" {
         name=self_word_at(p,self_identifier(p))
         if self_take(p,".") {name+="."+self_word_at(p,self_identifier(p))}
