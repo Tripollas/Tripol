@@ -14,6 +14,23 @@ A free, open-source programming language designed to make native programming eas
 
 </div>
 
+## What is TRIPOL?
+
+TRIPOL is a free, open-source, general-purpose programming language designed to make native programming simple. It combines readable syntax, static type checking and direct x86-64 compilation for Windows and Linux.
+
+It is especially suited to Discord bots, HTTP applications, automation, command-line tools and native applications.
+
+## Why use TRIPOL?
+
+- **Easy to learn:** clean, expressive syntax with type inference and concise functions.
+- **Native by design:** compile directly to machine code without requiring a virtual machine or the Go runtime for generated native executables.
+- **Built-in tools and libraries:** work with Discord, HTTP, JSON, files, text, mathematics and more through the standard library.
+- **Safety and efficiency:** static type checking, checked array access and integer arithmetic help catch errors and prevent invalid operations.
+- **A compiler of its own:** a self-hosting compiler written in TRIPOL is under active development, alongside the reference compiler.
+- **Free and open source:** licensed under Apache 2.0, with no paid language features.
+
+TRIPOL is still pre-1.0. Some APIs and development tools rely on the reference launcher, and platform support varies. See the [compiler status and compatibility notes](docs/genesis.md) for details.
+
 ## Hello, TRIPOL
 
 ```tripol
@@ -23,12 +40,6 @@ show "Hello", name
 numbers = [10, 20, 30]
 show "Total:", sum(numbers)
 ```
-
-TRIPOL combines readable syntax, static type checking and direct native x86-64 compilation. Generated executables do not require a virtual machine or the Go runtime.
-
-## TRIPOL v0.31.0 development
-
-Development continues on `main`. The compiler written in TRIPOL rebuilds its own sources on Windows and Linux, with byte-identical Stage 2 and Stage 3 images on each platform. Compiler CI builds a standalone native CLI with four native code-generation profiles. The development compiler passes the 64 standard-library import probes, runs cooperative native tasks and verifies locked Vault packages. It can also emit experimental WebAssembly modules and print its bound AST with `tripc ir`. The Go reference still powers the Playground and the remaining production tools. [Native CLI, bootstrap and compatibility](docs/genesis.md)
 
 ## Get started
 
