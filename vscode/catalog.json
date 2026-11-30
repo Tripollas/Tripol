@@ -49,7 +49,15 @@
     "drop": "func arrays.drop(a:ints,count:int)->ints",
     "prefix_sum": "func arrays.prefix_sum(a:ints)->ints",
     "cumulative_product": "func arrays.cumulative_product(a:ints)->ints",
-    "is_empty": "func arrays.is_empty(a:ints)->bool"
+    "is_empty": "func arrays.is_empty(a:ints)->bool",
+    "search_linear": "func arrays.search_linear(a:ints, value:int) -> int",
+    "search_lower_bound": "func arrays.search_lower_bound(a:ints, value:int) -> int",
+    "search_binary": "func arrays.search_binary(a:ints, value:int) -> int",
+    "search_last": "func arrays.search_last(a:ints,value:int) -> int",
+    "sort_sift": "func arrays.sort_sift(a:ints, root:int, size:int) -> int",
+    "sort_ascending": "func arrays.sort_ascending(a:ints) -> ints",
+    "sort_descending": "func arrays.sort_descending(a:ints) -> ints",
+    "sort_sorted": "func arrays.sort_sorted(a:ints) -> bool"
   },
   "atomic": {
     "load": "func atomic.load(data:ints,index:int)->int",
@@ -73,7 +81,15 @@
     "u16_le": "func binary.u16_le(value:int)->ints",
     "u32_le": "func binary.u32_le(value:int)->ints",
     "read_u16_be": "func binary.read_u16_be(data:ints,offset:int)->int",
-    "u16_be": "func binary.u16_be(value:int)->ints"
+    "u16_be": "func binary.u16_be(value:int)->ints",
+    "buffer_create": "func binary.buffer_create(initial=4)->ints",
+    "buffer_capacity": "func binary.buffer_capacity(b:ints)->int",
+    "buffer_size": "func binary.buffer_size(b:ints)->int",
+    "buffer_push": "func binary.buffer_push(b:ints,value:int)->ints",
+    "buffer_get": "func binary.buffer_get(b:ints,index:int)->int",
+    "buffer_set": "func binary.buffer_set(b:ints,index:int,value:int)->int",
+    "buffer_pop": "func binary.buffer_pop(b:ints)->int",
+    "buffer_values": "func binary.buffer_values(b:ints)->ints"
   },
   "bits": {
     "mask": "func bits.mask(index:int)->int",
@@ -81,7 +97,13 @@
     "set": "func bits.set(n:int,index:int)->int",
     "clear": "func bits.clear(n:int,index:int)->int",
     "toggle": "func bits.toggle(n:int,index:int)->int",
-    "count": "func bits.count(n:int)->int"
+    "count": "func bits.count(n:int)->int",
+    "bitset_create": "func bits.bitset_create(count:int)->ints",
+    "bitset_capacity": "func bits.bitset_capacity(a:ints)->int",
+    "bitset_contains": "func bits.bitset_contains(a:ints,index:int)->bool",
+    "bitset_add": "func bits.bitset_add(a:ints,index:int)->bool",
+    "bitset_remove": "func bits.bitset_remove(a:ints,index:int)->bool",
+    "bitset_count": "func bits.bitset_count(a:ints)->int"
   },
   "bitset": {
     "create": "func bitset.create(count:int)->ints",
@@ -119,7 +141,35 @@
     "part": "func collections.part(a:ints,start:int,end:int)->ints",
     "remove_at": "func collections.remove_at(a:ints,index:int)->ints",
     "insert": "func collections.insert(a:ints,index:int,value:int)->ints",
-    "equal": "func collections.equal(a:ints,b:ints)->bool"
+    "equal": "func collections.equal(a:ints,b:ints)->bool",
+    "stack_create": "func collections.stack_create(limit=32)->ints",
+    "stack_capacity": "func collections.stack_capacity(s:ints)->int",
+    "stack_size": "func collections.stack_size(s:ints)->int",
+    "stack_push": "func collections.stack_push(s:ints,value:int)->bool",
+    "stack_peek": "func collections.stack_peek(s:ints)->int",
+    "stack_pop": "func collections.stack_pop(s:ints)->int",
+    "stack_clear": "func collections.stack_clear(s:ints)->int",
+    "queue_create": "func collections.queue_create(limit=32)->ints",
+    "queue_capacity": "func collections.queue_capacity(q:ints)->int",
+    "queue_size": "func collections.queue_size(q:ints)->int",
+    "queue_push": "func collections.queue_push(q:ints,value:int)->bool",
+    "queue_peek": "func collections.queue_peek(q:ints)->int",
+    "queue_pop": "func collections.queue_pop(q:ints)->int",
+    "queue_clear": "func collections.queue_clear(q:ints)->int",
+    "heap_create": "func collections.heap_create(limit=32)->ints",
+    "heap_capacity": "func collections.heap_capacity(h:ints)->int",
+    "heap_size": "func collections.heap_size(h:ints)->int",
+    "heap_push": "func collections.heap_push(h:ints,value:int)->bool",
+    "heap_peek": "func collections.heap_peek(h:ints)->int",
+    "heap_pop": "func collections.heap_pop(h:ints)->int",
+    "dictionary_create": "func collections.dictionary_create(capacity=32)->ints",
+    "dictionary_capacity": "func collections.dictionary_capacity(d:ints)->int",
+    "dictionary_locate": "func collections.dictionary_locate(d:ints,key:string)->int",
+    "dictionary_contains": "func collections.dictionary_contains(d:ints,key:string)->bool",
+    "dictionary_get": "func collections.dictionary_get(d:ints,key:string,fallback=0)->int",
+    "dictionary_size": "func collections.dictionary_size(d:ints)->int",
+    "dictionary_set": "func collections.dictionary_set(d:ints,key:string,value:int)->bool",
+    "dictionary_remove": "func collections.dictionary_remove(d:ints,key:string)->bool"
   },
   "colors": {
     "rgb": "func colors.rgb(r:int,g:int,b:int)->int",
@@ -206,7 +256,10 @@
   "crypto": {
     "sha256_bytes": "func crypto.sha256_bytes(data:ints)->ints",
     "sha256": "func crypto.sha256(data:ints)->string",
-    "sha256_text": "func crypto.sha256_text(value:string)->string"
+    "sha256_text": "func crypto.sha256_text(value:string)->string",
+    "adler32": "func crypto.adler32(s:string)->int",
+    "sum8": "func crypto.sum8(s:string)->int",
+    "sum16": "func crypto.sum16(s:string)->int"
   },
   "csv": {
     "escape": "func csv.escape(field:string)->string",
@@ -366,10 +419,6 @@
     "archive_minutes": "func discord.archive_minutes(duration:string)->int",
     "forum_tags": "func discord.forum_tags()->ForumTags"
   },
-  "discord.Message": {
-    "matches": "Message.matches(content:string)->bool",
-    "reply": "Message.reply(content:string)->string"
-  },
   "discord.Bot": {
     "prefix": "Bot.prefix(value:string)->bool",
     "status": "Bot.status(value:string)->bool",
@@ -395,38 +444,47 @@
     "on_autocomplete": "Bot.on_autocomplete(name:string,handler:func(Interaction)->string,guild_id=\"\")->bool",
     "preview_interaction": "Bot.preview_interaction(event:string)->string"
   },
-  "discord.GatewayEvent": {
-    "field": "GatewayEvent.field(name:string)->string",
-    "http_response": "GatewayEvent.http_response()->http.Response",
-    "http_receipt": "GatewayEvent.http_receipt()->int",
-    "complete_http": "GatewayEvent.complete_http(message:string)->bool\nGatewayEvent.complete_http(embed:Embed)->bool\nGatewayEvent.complete_http(batch:Embeds)->bool\nGatewayEvent.complete_http(layout:Components)->bool",
-    "queue_http": "GatewayEvent.queue_http(message:string)->bool\nGatewayEvent.queue_http(embed:Embed)->bool\nGatewayEvent.queue_http(layout:Components)->bool",
-    "http_delivered": "GatewayEvent.http_delivered()->bool"
+  "discord.Buttons": {
+    "button": "Buttons.button(label:string,id:string,style=1,disabled=false,emoji=\"\")->bool\nButtons.button(label:string,id:string,style:string,disabled=false,emoji=\"\")->bool",
+    "link": "Buttons.link(label:string,url:string,disabled=false,emoji=\"\")->bool",
+    "premium": "Buttons.premium(sku_id:string,disabled=false)->bool",
+    "disable": "Buttons.disable(id:string,disabled=true)->bool"
   },
-  "discord.GatewayEvents": {
-    "intent": "GatewayEvents.intent(name:string)->bool",
-    "intent_mask": "GatewayEvents.intent_mask()->int",
-    "on": "GatewayEvents.on(name:string,handler:func(GatewayEvent)->bool)->bool",
-    "on_http": "GatewayEvents.on_http(name:string,handler:func(GatewayEvent)->bool)->bool",
-    "on_http_delivery": "GatewayEvents.on_http_delivery(name:string,handler:func(GatewayEvent)->bool)->bool",
-    "preview": "GatewayEvents.preview(event:string)->bool"
+  "discord.Channel": {
+    "id": "Channel.id()->string",
+    "read": "Channel.read()->string",
+    "rename": "Channel.rename(name:string)->bool",
+    "topic": "Channel.topic(topic:string)->bool",
+    "move": "Channel.move(parent_id=\"\")->bool",
+    "delete": "Channel.delete()->bool",
+    "lock": "Channel.lock()->bool",
+    "unlock": "Channel.unlock()->bool",
+    "overwrite": "Channel.overwrite(id:string,allow=\"0\",deny=\"0\",kind=\"role\")->bool",
+    "clear_overwrite": "Channel.clear_overwrite(id:string)->bool",
+    "create_webhook": "Channel.create_webhook(name:string)->Webhook",
+    "invite": "Channel.invite(max_age=86400,max_uses=0,temporary=false,unique=true)->string",
+    "invites": "Channel.invites()->string",
+    "thread": "Channel.thread(name:string,archive=\"day\",private=false)->string",
+    "thread_from": "Channel.thread_from(message_id:string,name:string,archive=\"day\")->string",
+    "archive": "Channel.archive(enabled=true)->bool",
+    "lock_thread": "Channel.lock_thread(enabled=true)->bool",
+    "thread_member": "Channel.thread_member(user_id=\"@me\",enabled=true)->bool",
+    "post": "Channel.post(title:string,content:string,archive=\"day\")->string\nChannel.post(title:string,content:string,tags:string_list,archive=\"day\")->string",
+    "apply_tags": "Channel.apply_tags(tags:string_list)->bool",
+    "set_forum_tags": "Channel.set_forum_tags(tags:ForumTags)->bool",
+    "slowmode": "Channel.slowmode(seconds:int)->bool",
+    "delete_message": "Channel.delete_message(message_id:string)->bool",
+    "edit_message": "Channel.edit_message(message_id:string,content:string)->bool",
+    "edit_components": "Channel.edit_components(message_id:string,layout:Components)->bool",
+    "purge": "Channel.purge(message_ids:string_list)->bool",
+    "pin": "Channel.pin(message_id:string,pinned=true)->bool",
+    "react": "Channel.react(message_id:string,emoji:string,enabled=true)->bool"
   },
-  "discord.Embed": {
-    "title": "Embed.title(value:string)->bool",
-    "description": "Embed.description(value:string)->bool",
-    "footer": "Embed.footer(value:string,icon_url=\"\")->bool",
-    "color": "Embed.color(value:string)->bool",
-    "url": "Embed.url(value:string)->bool",
-    "image": "Embed.image(value:string)->bool",
-    "thumbnail": "Embed.thumbnail(value:string)->bool",
-    "field": "Embed.field(label:string,value:string,inline=false)->bool",
-    "text_size": "Embed.text_size()->int",
-    "entry": "Embed.entry()->string",
-    "payload": "Embed.payload()->string",
-    "send": "Embed.send(channel_id:string)->bool",
-    "send_files": "Embed.send_files(channel_id:string,paths:string_list)->string",
-    "author": "Embed.author(name:string,url=\"\",icon_url=\"\")->bool",
-    "timestamp": "Embed.timestamp(value:string)->bool"
+  "discord.CommandChoices": {
+    "add": "CommandChoices.add(label:string,value:string)->bool",
+    "integer": "CommandChoices.integer(label:string,value:int)->bool",
+    "number": "CommandChoices.number(label:string,value:string)->bool",
+    "payload": "CommandChoices.payload()->string"
   },
   "discord.Components": {
     "append_entry": "Components.append_entry(entry:string,weight:int)->bool",
@@ -446,6 +504,66 @@
     "send_files": "Components.send_files(channel_id:string,paths:string_list)->string",
     "select": "Components.select(menu:Select)->bool",
     "row": "Components.row(buttons:Buttons)->bool"
+  },
+  "discord.CooldownBucket": {
+    "remaining": "CooldownBucket.remaining()->int",
+    "reset": "CooldownBucket.reset()->bool"
+  },
+  "discord.Embed": {
+    "title": "Embed.title(value:string)->bool",
+    "description": "Embed.description(value:string)->bool",
+    "footer": "Embed.footer(value:string,icon_url=\"\")->bool",
+    "color": "Embed.color(value:string)->bool",
+    "url": "Embed.url(value:string)->bool",
+    "image": "Embed.image(value:string)->bool",
+    "thumbnail": "Embed.thumbnail(value:string)->bool",
+    "field": "Embed.field(label:string,value:string,inline=false)->bool",
+    "text_size": "Embed.text_size()->int",
+    "entry": "Embed.entry()->string",
+    "payload": "Embed.payload()->string",
+    "send": "Embed.send(channel_id:string)->bool",
+    "send_files": "Embed.send_files(channel_id:string,paths:string_list)->string",
+    "author": "Embed.author(name:string,url=\"\",icon_url=\"\")->bool",
+    "timestamp": "Embed.timestamp(value:string)->bool"
+  },
+  "discord.Embeds": {
+    "add": "Embeds.add(embed:Embed)->bool",
+    "payload": "Embeds.payload()->string",
+    "send": "Embeds.send(channel_id:string)->bool",
+    "send_files": "Embeds.send_files(channel_id:string,paths:string_list)->string"
+  },
+  "discord.ForumTags": {
+    "tag": "ForumTags.tag(name:string,id=\"\",moderated=false,emoji=\"\")->bool",
+    "payload": "ForumTags.payload()->string"
+  },
+  "discord.GatewayEvent": {
+    "field": "GatewayEvent.field(name:string)->string",
+    "http_response": "GatewayEvent.http_response()->http.Response",
+    "http_receipt": "GatewayEvent.http_receipt()->int",
+    "complete_http": "GatewayEvent.complete_http(message:string)->bool\nGatewayEvent.complete_http(embed:Embed)->bool\nGatewayEvent.complete_http(batch:Embeds)->bool\nGatewayEvent.complete_http(layout:Components)->bool",
+    "queue_http": "GatewayEvent.queue_http(message:string)->bool\nGatewayEvent.queue_http(embed:Embed)->bool\nGatewayEvent.queue_http(layout:Components)->bool",
+    "http_delivered": "GatewayEvent.http_delivered()->bool"
+  },
+  "discord.GatewayEvents": {
+    "intent": "GatewayEvents.intent(name:string)->bool",
+    "intent_mask": "GatewayEvents.intent_mask()->int",
+    "on": "GatewayEvents.on(name:string,handler:func(GatewayEvent)->bool)->bool",
+    "on_http": "GatewayEvents.on_http(name:string,handler:func(GatewayEvent)->bool)->bool",
+    "on_http_delivery": "GatewayEvents.on_http_delivery(name:string,handler:func(GatewayEvent)->bool)->bool",
+    "preview": "GatewayEvents.preview(event:string)->bool"
+  },
+  "discord.Guild": {
+    "member": "Guild.member(id:string)->Member",
+    "channels": "Guild.channels()->string",
+    "create_channel": "Guild.create_channel(name:string,kind=\"text\",parent_id=\"\",topic=\"\")->string",
+    "audit": "Guild.audit(limit=25,before=\"\",action=0)->string",
+    "roles": "Guild.roles()->string",
+    "move_role": "Guild.move_role(role_id:string,position:int)->bool",
+    "role_ref": "Guild.role_ref(id:string)->Role",
+    "create_role": "Guild.create_role(name:string,permissions=\"0\",color=\"\")->string",
+    "move_channel": "Guild.move_channel(channel_id:string,position:int)->bool",
+    "private_channel": "Guild.private_channel(name:string,user_id:string,parent_id=\"\")->string",
+    "invites": "Guild.invites()->string"
   },
   "discord.Interaction": {
     "reply": "Interaction.reply(content:string,ephemeral=false)->string\nInteraction.reply(embed:Embed,ephemeral=false)->string\nInteraction.reply(batch:Embeds,ephemeral=false)->string\nInteraction.reply(layout:Components,ephemeral=false)->string",
@@ -490,9 +608,20 @@
     "edit_followup": "Interaction.edit_followup(message_id:string,content:string)->bool",
     "delete_followup": "Interaction.delete_followup(message_id:string)->bool"
   },
-  "discord.CooldownBucket": {
-    "remaining": "CooldownBucket.remaining()->int",
-    "reset": "CooldownBucket.reset()->bool"
+  "discord.Member": {
+    "id": "Member.id()->string",
+    "read": "Member.read()->string",
+    "kick": "Member.kick()->bool",
+    "ban": "Member.ban(delete_message_seconds=0)->bool",
+    "unban": "Member.unban()->bool",
+    "nickname": "Member.nickname(value:string)->bool",
+    "timeout": "Member.timeout(until=\"\")->bool",
+    "role": "Member.role(role_id:string,enabled=true)->bool",
+    "dm": "Member.dm(content:string)->string"
+  },
+  "discord.Message": {
+    "matches": "Message.matches(content:string)->bool",
+    "reply": "Message.reply(content:string)->string"
   },
   "discord.Modal": {
     "add_label": "Modal.add_label(id:string,label:string,component:string,description=\"\")->bool",
@@ -506,6 +635,13 @@
     "checkbox_group": "Modal.checkbox_group(label:string,menu:Select,required=true,description=\"\")->bool",
     "checkbox": "Modal.checkbox(id:string,label:string,checked=false,description=\"\")->bool"
   },
+  "discord.Role": {
+    "id": "Role.id()->string",
+    "read": "Role.read()->string",
+    "permissions": "Role.permissions()->string",
+    "edit": "Role.edit(name=\"\",permissions=\"\",color=\"\")->bool",
+    "delete": "Role.delete()->bool"
+  },
   "discord.Select": {
     "placeholder": "Select.placeholder(value:string)->bool",
     "option": "Select.option(label:string,value:string,description=\"\",selected=false,emoji=\"\")->bool",
@@ -514,91 +650,12 @@
     "channels": "Select.channels(kinds:ints)->bool",
     "payload": "Select.payload()->string"
   },
-  "discord.Embeds": {
-    "add": "Embeds.add(embed:Embed)->bool",
-    "payload": "Embeds.payload()->string",
-    "send": "Embeds.send(channel_id:string)->bool",
-    "send_files": "Embeds.send_files(channel_id:string,paths:string_list)->string"
-  },
   "discord.SlashOptions": {
     "add": "SlashOptions.add(name:string,description:string,kind=\"string\",required=false,autocomplete=false)->bool",
     "subcommand": "SlashOptions.subcommand(name:string,description:string,options:SlashOptions)->bool",
     "group": "SlashOptions.group(name:string,description:string,subcommands:SlashOptions)->bool",
     "choose": "SlashOptions.choose(name:string,description:string,choices:CommandChoices,required=false)->bool",
     "payload": "SlashOptions.payload()->string"
-  },
-  "discord.CommandChoices": {
-    "add": "CommandChoices.add(label:string,value:string)->bool",
-    "integer": "CommandChoices.integer(label:string,value:int)->bool",
-    "number": "CommandChoices.number(label:string,value:string)->bool",
-    "payload": "CommandChoices.payload()->string"
-  },
-  "discord.Buttons": {
-    "button": "Buttons.button(label:string,id:string,style=1,disabled=false,emoji=\"\")->bool\nButtons.button(label:string,id:string,style:string,disabled=false,emoji=\"\")->bool",
-    "link": "Buttons.link(label:string,url:string,disabled=false,emoji=\"\")->bool",
-    "premium": "Buttons.premium(sku_id:string,disabled=false)->bool",
-    "disable": "Buttons.disable(id:string,disabled=true)->bool"
-  },
-  "discord.Guild": {
-    "member": "Guild.member(id:string)->Member",
-    "channels": "Guild.channels()->string",
-    "create_channel": "Guild.create_channel(name:string,kind=\"text\",parent_id=\"\",topic=\"\")->string",
-    "audit": "Guild.audit(limit=25,before=\"\",action=0)->string",
-    "roles": "Guild.roles()->string",
-    "move_role": "Guild.move_role(role_id:string,position:int)->bool",
-    "role_ref": "Guild.role_ref(id:string)->Role",
-    "create_role": "Guild.create_role(name:string,permissions=\"0\",color=\"\")->string",
-    "move_channel": "Guild.move_channel(channel_id:string,position:int)->bool",
-    "private_channel": "Guild.private_channel(name:string,user_id:string,parent_id=\"\")->string",
-    "invites": "Guild.invites()->string"
-  },
-  "discord.Role": {
-    "id": "Role.id()->string",
-    "read": "Role.read()->string",
-    "permissions": "Role.permissions()->string",
-    "edit": "Role.edit(name=\"\",permissions=\"\",color=\"\")->bool",
-    "delete": "Role.delete()->bool"
-  },
-  "discord.Member": {
-    "id": "Member.id()->string",
-    "read": "Member.read()->string",
-    "kick": "Member.kick()->bool",
-    "ban": "Member.ban(delete_message_seconds=0)->bool",
-    "unban": "Member.unban()->bool",
-    "nickname": "Member.nickname(value:string)->bool",
-    "timeout": "Member.timeout(until=\"\")->bool",
-    "role": "Member.role(role_id:string,enabled=true)->bool",
-    "dm": "Member.dm(content:string)->string"
-  },
-  "discord.Channel": {
-    "id": "Channel.id()->string",
-    "read": "Channel.read()->string",
-    "rename": "Channel.rename(name:string)->bool",
-    "topic": "Channel.topic(topic:string)->bool",
-    "move": "Channel.move(parent_id=\"\")->bool",
-    "delete": "Channel.delete()->bool",
-    "lock": "Channel.lock()->bool",
-    "unlock": "Channel.unlock()->bool",
-    "overwrite": "Channel.overwrite(id:string,allow=\"0\",deny=\"0\",kind=\"role\")->bool",
-    "clear_overwrite": "Channel.clear_overwrite(id:string)->bool",
-    "create_webhook": "Channel.create_webhook(name:string)->Webhook",
-    "invite": "Channel.invite(max_age=86400,max_uses=0,temporary=false,unique=true)->string",
-    "invites": "Channel.invites()->string",
-    "thread": "Channel.thread(name:string,archive=\"day\",private=false)->string",
-    "thread_from": "Channel.thread_from(message_id:string,name:string,archive=\"day\")->string",
-    "archive": "Channel.archive(enabled=true)->bool",
-    "lock_thread": "Channel.lock_thread(enabled=true)->bool",
-    "thread_member": "Channel.thread_member(user_id=\"@me\",enabled=true)->bool",
-    "post": "Channel.post(title:string,content:string,archive=\"day\")->string\nChannel.post(title:string,content:string,tags:string_list,archive=\"day\")->string",
-    "apply_tags": "Channel.apply_tags(tags:string_list)->bool",
-    "set_forum_tags": "Channel.set_forum_tags(tags:ForumTags)->bool",
-    "slowmode": "Channel.slowmode(seconds:int)->bool",
-    "delete_message": "Channel.delete_message(message_id:string)->bool",
-    "edit_message": "Channel.edit_message(message_id:string,content:string)->bool",
-    "edit_components": "Channel.edit_components(message_id:string,layout:Components)->bool",
-    "purge": "Channel.purge(message_ids:string_list)->bool",
-    "pin": "Channel.pin(message_id:string,pinned=true)->bool",
-    "react": "Channel.react(message_id:string,emoji:string,enabled=true)->bool"
   },
   "discord.Webhook": {
     "id": "Webhook.id()->string",
@@ -608,15 +665,16 @@
     "send": "Webhook.send(content:string)->string\nWebhook.send(embed:Embed)->string\nWebhook.send(batch:Embeds)->string\nWebhook.send(layout:Components)->string",
     "send_files": "Webhook.send_files(layout:Components,paths:string_list)->string\nWebhook.send_files(embed:Embed,paths:string_list)->string\nWebhook.send_files(content:string,paths:string_list)->string"
   },
-  "discord.ForumTags": {
-    "tag": "ForumTags.tag(name:string,id=\"\",moderated=false,emoji=\"\")->bool",
-    "payload": "ForumTags.payload()->string"
-  },
   "encoding": {
     "hex_digit": "func encoding.hex_digit(n:int) -> string",
     "hex_byte": "func encoding.hex_byte(n:int) -> string",
     "hex_int": "func encoding.hex_int(n:int) -> string",
-    "hex_text": "func encoding.hex_text(s:string) -> string"
+    "hex_text": "func encoding.hex_text(s:string) -> string",
+    "utf8_continuation": "func encoding.utf8_continuation(b:int)->bool",
+    "utf8_width_at": "func encoding.utf8_width_at(s:string,i:int)->int",
+    "utf8_valid": "func encoding.utf8_valid(s:string)->bool",
+    "utf8_count": "func encoding.utf8_count(s:string)->int",
+    "utf8_scalar_at": "func encoding.utf8_scalar_at(s:string,i:int)->int"
   },
   "env": {
     "get": "func env.get(name:string)->string"
@@ -688,35 +746,6 @@
     "download": "func http.download(url:string,path:string)->Response\nfunc http.download(url:string,path:string,callback:func(Progress)->void)->Response",
     "group": "func http.group()->TaskGroup"
   },
-  "http.Response": {
-    "ok": "Response.ok()->bool",
-    "json": "Response.json()->string",
-    "header": "Response.header(name:string)->string"
-  },
-  "http.Request": {
-    "header": "Request.header(name:string,value:string)->bool",
-    "query": "Request.query(name:string,value:string)->bool",
-    "form": "Request.form(name:string,value:string)->bool",
-    "file": "Request.file(name:string,path:string)->bool",
-    "bearer": "Request.bearer(token:string)->bool",
-    "basic": "Request.basic(user:string,password:string)->bool",
-    "api_key": "Request.api_key(name:string,value:string)->bool",
-    "timeout": "Request.timeout(milliseconds:int)->bool",
-    "redirects": "Request.redirects(policy=\"same-origin\")->bool",
-    "retries": "Request.retries(count=1)->bool",
-    "text": "Request.text(value:string)->bool",
-    "json": "Request.json(value:string)->bool\nRequest.json(value:json.Object)->bool",
-    "download_to": "Request.download_to(path:string)->bool",
-    "send": "Request.send()->Response\nRequest.send(callback:func(Progress)->void)->Response",
-    "start": "Request.start()->Task"
-  },
-  "http.Task": {
-    "poll": "Task.poll()->Response",
-    "await": "Task.await()->Response",
-    "cancel": "Task.cancel()->bool",
-    "progress": "Task.progress()->Progress",
-    "id": "Task.id()->int"
-  },
   "http.Client": {
     "base_url": "Client.base_url(url:string)->bool",
     "cookies": "Client.cookies(enabled=true)->bool",
@@ -737,6 +766,35 @@
     "post": "Client.post(url:string,body:string)->Response\nClient.post(url:string,body:json.Object)->Response",
     "put": "Client.put(url:string,body:string)->Response",
     "patch": "Client.patch(url:string,body:string)->Response"
+  },
+  "http.Request": {
+    "header": "Request.header(name:string,value:string)->bool",
+    "query": "Request.query(name:string,value:string)->bool",
+    "form": "Request.form(name:string,value:string)->bool",
+    "file": "Request.file(name:string,path:string)->bool",
+    "bearer": "Request.bearer(token:string)->bool",
+    "basic": "Request.basic(user:string,password:string)->bool",
+    "api_key": "Request.api_key(name:string,value:string)->bool",
+    "timeout": "Request.timeout(milliseconds:int)->bool",
+    "redirects": "Request.redirects(policy=\"same-origin\")->bool",
+    "retries": "Request.retries(count=1)->bool",
+    "text": "Request.text(value:string)->bool",
+    "json": "Request.json(value:string)->bool\nRequest.json(value:json.Object)->bool",
+    "download_to": "Request.download_to(path:string)->bool",
+    "send": "Request.send()->Response\nRequest.send(callback:func(Progress)->void)->Response",
+    "start": "Request.start()->Task"
+  },
+  "http.Response": {
+    "ok": "Response.ok()->bool",
+    "json": "Response.json()->string",
+    "header": "Response.header(name:string)->string"
+  },
+  "http.Task": {
+    "poll": "Task.poll()->Response",
+    "await": "Task.await()->Response",
+    "cancel": "Task.cancel()->bool",
+    "progress": "Task.progress()->Progress",
+    "id": "Task.id()->int"
   },
   "http.TaskGroup": {
     "add": "TaskGroup.add(job:Task)->bool",
@@ -855,7 +913,20 @@
     "distance3d": "func math.distance3d(x:float,y:float,z:float,u:float,v:float,w:float)->float",
     "wrap": "func math.wrap(value:float,low:float,high:float)->float",
     "move_toward": "func math.move_toward(value:float,target:float,step:float)->float",
-    "angle": "func math.angle(x:float,y:float,u:float,v:float)->float"
+    "angle": "func math.angle(x:float,y:float,u:float,v:float)->float",
+    "vector_dot2": "func math.vector_dot2(x:float,y:float,u:float,v:float)->float",
+    "vector_cross2": "func math.vector_cross2(x:float,y:float,u:float,v:float)->float",
+    "vector_length2": "func math.vector_length2(x:float,y:float)->float",
+    "vector_distance2": "func math.vector_distance2(x:float,y:float,u:float,v:float)->float",
+    "vector_normalized_x": "func math.vector_normalized_x(x:float,y:float)->float",
+    "vector_normalized_y": "func math.vector_normalized_y(x:float,y:float)->float",
+    "vector_scale": "func math.vector_scale(a:ints,k:int)->ints",
+    "matrix_size": "func math.matrix_size(rows:int,cols:int)->int",
+    "matrix_zeros": "func math.matrix_zeros(rows:int,cols:int)->ints",
+    "matrix_identity": "func math.matrix_identity(n:int)->ints",
+    "matrix_transpose": "func math.matrix_transpose(a:ints,rows:int,cols:int)->ints",
+    "matrix_add": "func math.matrix_add(a:ints,b:ints)->ints",
+    "matrix_dot": "func math.matrix_dot(a:ints,b:ints)->int"
   },
   "matrix": {
     "size": "func matrix.size(rows:int,cols:int)->int",
@@ -1123,21 +1194,75 @@
   "time": {
     "now_ms": "func time.now_ms() -> int",
     "elapsed": "func time.elapsed(start:int) -> int",
-    "sleep": "func time.sleep(ms:int) -> int\nfunc time.sleep(value:int,unit:string) -> int",
+    "sleep": "func time.sleep(ms:int) -> int\nfunc time.sleep(value:int,unit:string)->int",
     "seconds": "func time.seconds(ms:int) -> float",
     "now_ns": "func time.now_ns() -> int",
     "elapsed_ns": "func time.elapsed_ns(start:int) -> int",
-    "to_ms": "func time.to_ms(value:int,unit=\"s\") -> int",
-    "minutes": "func time.minutes(ms:int) -> float",
-    "hours": "func time.hours(ms:int) -> float",
-    "days": "func time.days(ms:int) -> float",
-    "convert": "func time.convert(ms:int,unit:string) -> float",
-    "format": "func time.format(ms:int,style=\"clock\") -> string",
-    "deadline": "func time.deadline(value:int,unit=\"ms\") -> int",
-    "remaining": "func time.remaining(until:int) -> int",
-    "expired": "func time.expired(until:int) -> bool",
-    "timer": "func time.timer() -> Timer",
-    "countdown": "func time.countdown(value:int,unit=\"ms\") -> Countdown"
+    "to_ms": "func time.to_ms(value:int,unit=\"s\")->int",
+    "minutes": "func time.minutes(ms:int)->float",
+    "hours": "func time.hours(ms:int)->float",
+    "days": "func time.days(ms:int)->float",
+    "convert": "func time.convert(ms:int,unit:string)->float",
+    "format": "func time.format(ms:int,style=\"clock\")->string",
+    "deadline": "func time.deadline(value:int,unit=\"ms\")->int",
+    "remaining": "func time.remaining(until:int)->int",
+    "expired": "func time.expired(until:int)->bool",
+    "timer": "func time.timer()->Timer",
+    "countdown": "func time.countdown(value:int,unit=\"ms\")->Countdown",
+    "leap": "func time.leap(y:int)->bool",
+    "days_in_month": "func time.days_in_month(y:int,m:int)->int",
+    "valid": "func time.valid(y:int,m:int,d:int)->bool",
+    "day_of_year": "func time.day_of_year(y:int,m:int,d:int)->int",
+    "ordinal": "func time.ordinal(y:int,m:int,d:int)->int",
+    "weekday": "func time.weekday(y:int,m:int,d:int)->int",
+    "days_between": "func time.days_between(y1:int,m1:int,d1:int,y2:int,m2:int,d2:int)->int",
+    "valid_time": "func time.valid_time(hour:int,minute:int,second:int)->bool",
+    "valid_offset": "func time.valid_offset(offset_minutes:int)->bool",
+    "create": "func time.create(year:int,month:int,day:int,hour=0,minute=0,second=0,offset_minutes=0)->DateTime",
+    "from_ordinal": "func time.from_ordinal(value:int)->DateTime",
+    "from_unix": "func time.from_unix(value:int,offset_minutes=0)->DateTime\nfunc time.from_unix(value:int,zone:string)->DateTime",
+    "parse": "func time.parse(value:string)->DateTime",
+    "timezone_offset": "func time.timezone_offset(value:int,zone:string)->int",
+    "now": "func time.now(zone=\"UTC\")->DateTime\nfunc time.now(offset_minutes:int)->DateTime",
+    "today": "func time.today(zone=\"UTC\")->DateTime\nfunc time.today(offset_minutes:int)->DateTime",
+    "utc": "func time.utc()->DateTime",
+    "unix": "func time.unix()->int"
+  },
+  "time.Countdown": {
+    "remaining": "Countdown.remaining()->int",
+    "finished": "Countdown.finished()->bool",
+    "elapsed": "Countdown.elapsed()->int",
+    "reset": "Countdown.reset()->bool"
+  },
+  "time.DateTime": {
+    "to_unix": "DateTime.to_unix()->int",
+    "format": "DateTime.format(pattern=\"YYYY-MM-DD HH:mm:ss\")->string",
+    "iso": "DateTime.iso()->string",
+    "weekday": "DateTime.weekday()->int",
+    "day_of_year": "DateTime.day_of_year()->int",
+    "is_weekend": "DateTime.is_weekend()->bool",
+    "is_leap_year": "DateTime.is_leap_year()->bool",
+    "add_days": "DateTime.add_days(days:int)->DateTime",
+    "add_months": "DateTime.add_months(months:int)->DateTime",
+    "add_years": "DateTime.add_years(years:int)->DateTime",
+    "add_seconds": "DateTime.add_seconds(seconds:int)->DateTime",
+    "add_minutes": "DateTime.add_minutes(minutes:int)->DateTime",
+    "add_hours": "DateTime.add_hours(hours:int)->DateTime",
+    "diff_days": "DateTime.diff_days(other:DateTime)->int",
+    "diff_seconds": "DateTime.diff_seconds(other:DateTime)->int",
+    "compare": "DateTime.compare(other:DateTime)->int",
+    "start_of_month": "DateTime.start_of_month()->DateTime",
+    "end_of_month": "DateTime.end_of_month()->DateTime",
+    "with_offset": "DateTime.with_offset(offset_minutes:int)->DateTime",
+    "in_zone": "DateTime.in_zone(zone:string)->DateTime"
+  },
+  "time.Timer": {
+    "elapsed": "Timer.elapsed()->int",
+    "seconds": "Timer.seconds()->float",
+    "running": "Timer.running()->bool",
+    "pause": "Timer.pause()->bool",
+    "resume": "Timer.resume()->bool",
+    "reset": "Timer.reset()->bool"
   },
   "ui": {
     "message": "func ui.message(title:string, message:string)->bool",
@@ -1172,18 +1297,79 @@
     "normalized_y": "func vector.normalized_y(x:float,y:float)->float",
     "scale": "func vector.scale(a:ints,k:int)->ints"
   },
-  "time.Timer": {
-    "elapsed": "Timer.elapsed() -> int",
-    "seconds": "Timer.seconds() -> float",
-    "running": "Timer.running() -> bool",
-    "pause": "Timer.pause() -> bool",
-    "resume": "Timer.resume() -> bool",
-    "reset": "Timer.reset() -> bool"
+  "web": {
+    "get_raw": "func web.get_raw(address:int,port:int,host:string,path:string)->string",
+    "status": "func web.status(response:string)->int",
+    "body": "func web.body(response:string)->string",
+    "request": "func web.request(method:string,url:string)->Request",
+    "secure_request": "func web.secure_request(method:string,url:string)->Request",
+    "parse_response": "func web.parse_response(raw:string)->Response",
+    "client": "func web.client()->Client",
+    "secure_client": "func web.secure_client()->Client",
+    "get": "func web.get(url:string)->Response\nfunc web.get(host:string,path:string)->string",
+    "delete": "func web.delete(url:string)->Response",
+    "head": "func web.head(url:string)->Response",
+    "options": "func web.options(url:string)->Response",
+    "post": "func web.post(url:string,body:string)->Response\nfunc web.post(url:string,body:json.Object)->Response",
+    "put": "func web.put(url:string,body:string)->Response",
+    "patch": "func web.patch(url:string,body:string)->Response",
+    "download": "func web.download(url:string,path:string)->Response\nfunc web.download(url:string,path:string,callback:func(Progress)->void)->Response",
+    "group": "func web.group()->TaskGroup",
+    "get_secure": "func web.get_secure(url:string)->Response"
   },
-  "time.Countdown": {
-    "remaining": "Countdown.remaining() -> int",
-    "finished": "Countdown.finished() -> bool",
-    "elapsed": "Countdown.elapsed() -> int",
-    "reset": "Countdown.reset() -> bool"
+  "web.Client": {
+    "base_url": "Client.base_url(url:string)->bool",
+    "cookies": "Client.cookies(enabled=true)->bool",
+    "cookie_file": "Client.cookie_file(path:string)->bool",
+    "timeout": "Client.timeout(milliseconds:int)->bool",
+    "bearer": "Client.bearer(token:string)->bool",
+    "basic": "Client.basic(user:string,password:string)->bool",
+    "api_key": "Client.api_key(name:string,value:string)->bool",
+    "redirects": "Client.redirects(policy=\"same-origin\")->bool",
+    "retries": "Client.retries(count=1)->bool",
+    "metrics": "Client.metrics()->ClientMetrics",
+    "request": "Client.request(method:string,url:string)->Request",
+    "close": "Client.close()->bool",
+    "get": "Client.get(url:string)->Response",
+    "delete": "Client.delete(url:string)->Response",
+    "head": "Client.head(url:string)->Response",
+    "options": "Client.options(url:string)->Response",
+    "post": "Client.post(url:string,body:string)->Response\nClient.post(url:string,body:json.Object)->Response",
+    "put": "Client.put(url:string,body:string)->Response",
+    "patch": "Client.patch(url:string,body:string)->Response"
+  },
+  "web.Request": {
+    "header": "Request.header(name:string,value:string)->bool",
+    "query": "Request.query(name:string,value:string)->bool",
+    "form": "Request.form(name:string,value:string)->bool",
+    "file": "Request.file(name:string,path:string)->bool",
+    "bearer": "Request.bearer(token:string)->bool",
+    "basic": "Request.basic(user:string,password:string)->bool",
+    "api_key": "Request.api_key(name:string,value:string)->bool",
+    "timeout": "Request.timeout(milliseconds:int)->bool",
+    "redirects": "Request.redirects(policy=\"same-origin\")->bool",
+    "retries": "Request.retries(count=1)->bool",
+    "text": "Request.text(value:string)->bool",
+    "json": "Request.json(value:string)->bool\nRequest.json(value:json.Object)->bool",
+    "download_to": "Request.download_to(path:string)->bool",
+    "send": "Request.send()->Response\nRequest.send(callback:func(Progress)->void)->Response",
+    "start": "Request.start()->Task"
+  },
+  "web.Response": {
+    "ok": "Response.ok()->bool",
+    "json": "Response.json()->string",
+    "header": "Response.header(name:string)->string"
+  },
+  "web.Task": {
+    "poll": "Task.poll()->Response",
+    "await": "Task.await()->Response",
+    "cancel": "Task.cancel()->bool",
+    "progress": "Task.progress()->Progress",
+    "id": "Task.id()->int"
+  },
+  "web.TaskGroup": {
+    "add": "TaskGroup.add(job:Task)->bool",
+    "cancel": "TaskGroup.cancel()->int",
+    "await": "TaskGroup.await()->list[Response]"
   }
 }

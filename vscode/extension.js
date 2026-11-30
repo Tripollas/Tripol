@@ -3,6 +3,7 @@ const vscode = require("vscode");
 const cp = require("child_process");
 const path = require("path");
 const catalog = require("./catalog.json");
+const deprecatedModules = new Set(["stack","queue","heap","dictionary","search","sort","http","https","bitset","utf8","checksum","vector","matrix","buffer","datetime"]);
 catalog.json.decode = "json.decode(YourStruct, jsonText) -> YourStruct";
 catalog.json.encode = "json.encode(YourStruct, value) -> string";
 const gatewayChoices = require("./discord-gateway.json");
@@ -41,7 +42,7 @@ function activate(context) {
    }
    const moduleMatch=line.match(/\bimport\s+tripol\.[\w]*$/);
    const member=line.match(/\b(\w+)\.\w*$/);
-   if(moduleMatch)return Object.keys(catalog).filter(n=>!n.includes(".")).map(n=>new vscode.CompletionItem(n,vscode.CompletionItemKind.Module));
+   if(moduleMatch)return Object.keys(catalog).filter(n=>!n.includes(".")&&!deprecatedModules.has(n)).map(n=>new vscode.CompletionItem(n,vscode.CompletionItemKind.Module));
    const entries=member&&members(doc,pos,member[1]);
    if(entries)return Object.entries(entries).map(([name,detail])=>{const item=new vscode.CompletionItem(name,vscode.CompletionItemKind.Function);item.detail=detail;return item;});
    return [...keyword.map(n=>new vscode.CompletionItem(n,vscode.CompletionItemKind.Keyword)),...localNames(doc).map(n=>new vscode.CompletionItem(n,vscode.CompletionItemKind.Variable))];
