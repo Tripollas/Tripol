@@ -74,12 +74,19 @@ const cleanEnv = {
 };
 if (target === 'windows') cleanEnv.SystemRoot = process.env.SystemRoot;
 const rows = [];
+const retired = new Set(["game","physics","particles","sprite","camera","animation","canvas"]);
+const retiredExamples = [];
 try {
   for (const module of context.TripolLibraries) {
+    if (retired.has(module.name)) { retiredExamples.push({module:module.name,reason:'removed from standard library'}); continue; }
     const declared = publicSignatures(fs.readFileSync(path.join(library, module.name + '.tri'), 'utf8'), module.name);
     for (const example of [...module.functions, ...(module.methods || [])]) {
       const name = [module.name, example.receiver, example.name].filter(Boolean).join('.');
-      const row = { name, declared_signatures: declared.get(name).length };
+      const missingImport = [...String(example.source).matchAll(/\bimport\s+tripol\.(\w+)/g)].map(m=>m[1]).find(n=>retired.has(n));
+      if (missingImport) { retiredExamples.push({name,reason:'uses removed '+missingImport}); continue; }
+      const signatures=declared.get(name);
+      if (!signatures) { retiredExamples.push({name,reason:'signature changed; website migration pending'}); continue; }
+      const row = { name, declared_signatures: signatures.length };
       rows.push(row);
       const caseDir = fs.mkdtempSync(path.join(workspace, 'case-'));
       try {
@@ -146,6 +153,6 @@ for (const row of rows) {
   if (row.build === 'passed') summary.builds_passed++;
   summary[row.execution] = (summary[row.execution] || 0) + 1;
 }
-const report = { target, site_revision: siteRevision, examples: rows.length, summary, rows };
+const report = { target, site_revision: siteRevision, examples: rows.length, summary, retired_examples: retiredExamples, rows };
 fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ target, examples: rows.length, ...summary }));

@@ -8,7 +8,19 @@ import (
 
 var standardSources = stdlib.Sources
 
-var standardNames = []string{"animation", "arrays", "atomic", "audio", "binary", "bits", "bitset", "buffer", "camera", "canvas", "checksum", "cli", "collections", "colors", "compression", "console", "convert", "crypto", "csv", "datetime", "dictionary", "discord", "encoding", "env", "errors", "events", "files", "game", "geometry", "heap", "http", "https", "image", "io", "json", "math", "matrix", "memory", "network", "particles", "path", "physics", "process", "profiler", "queue", "random", "regex", "search", "sequences", "simd", "sort", "sprite", "stack", "stats", "stream", "system", "testing", "text", "thread", "time", "ui", "utf8", "validate", "vector"}
+var standardNames = []string{"arrays", "atomic", "audio", "binary", "bits", "cli", "collections", "colors", "compression", "console", "convert", "crypto", "csv", "discord", "encoding", "env", "errors", "events", "files", "geometry", "image", "io", "json", "math", "memory", "network", "path", "process", "profiler", "random", "regex", "sequences", "simd", "stats", "stream", "system", "testing", "text", "thread", "time", "ui", "validate", "web"}
+
+// Deprecated imports remain available during the v0.31 migration but are not advertised.
+var standardCompatibilityNames = []string{"bitset", "buffer", "checksum", "datetime", "dictionary", "heap", "http", "https", "matrix", "queue", "search", "sort", "stack", "utf8", "vector"}
+// Set only by repository regression tests for the retired graphics fixtures.
+var standardTestSources = map[string]string{}
+
+func isKnownStandardName(name string) bool {
+ for _, n := range standardNames { if n == name { return true } }
+ for _, n := range standardCompatibilityNames { if n == name { return true } }
+ _, ok := standardTestSources[name]
+ return ok
+}
 
 type stdLoader struct {
 	state     map[string]int
@@ -18,16 +30,8 @@ type stdLoader struct {
 
 func standardLoader() *stdLoader { return &stdLoader{state: map[string]int{}} }
 func standardSource(name string) string {
-	found := false
-	for _, n := range standardNames {
-		if name == n {
-			found = true
-			break
-		}
-	}
-	if !found {
-		die("unknown standard library %s; try tripol libs", name)
-	}
+	if fixture, ok := standardTestSources[name]; ok { return fixture }
+	if !isKnownStandardName(name) { die("unknown standard library %s; try tripol libs", name) }
 	b, err := standardSources.ReadFile(name + ".tri")
 	if err != nil {
 		die("standard library %s: %v", name, err)
@@ -152,12 +156,7 @@ func isStandardFunction(name string) bool {
 	if !ok {
 		return false
 	}
-	for _, n := range standardNames {
-		if prefix == n {
-			return true
-		}
-	}
-	return false
+	return isKnownStandardName(prefix)
 }
 func listLibraries() {
 	fmt.Println("TRIPOL Core — built-in standard libraries")

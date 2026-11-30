@@ -12,7 +12,7 @@
     },
     {
       "name": "support.class.tripol",
-      "match": "\\btripol\\.(animation|arrays|atomic|audio|binary|bits|bitset|buffer|camera|canvas|checksum|cli|collections|colors|compression|console|convert|crypto|csv|datetime|dictionary|discord|encoding|env|errors|events|files|game|geometry|heap|http|https|image|io|json|math|matrix|memory|network|particles|path|physics|process|profiler|queue|random|regex|search|sequences|simd|sort|sprite|stack|stats|stream|system|testing|text|thread|time|ui|utf8|validate|vector)\\b"
+      "match": "\\btripol\\.(arrays|atomic|audio|binary|bits|bitset|buffer|checksum|cli|collections|colors|compression|console|convert|crypto|csv|datetime|dictionary|discord|encoding|env|errors|events|files|geometry|heap|http|https|image|io|json|math|matrix|memory|network|path|process|profiler|queue|random|regex|search|sequences|simd|sort|stack|stats|stream|system|testing|text|thread|time|ui|utf8|validate|vector|web)\\b"
     },
     {
       "name": "string.quoted.double.tripol",

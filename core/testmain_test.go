@@ -26,5 +26,11 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	// Keep backend regressions runnable without shipping the retired public modules.
+	for _, name := range []string{"game", "physics", "particles", "sprite", "camera", "animation", "canvas"} {
+		data, err := os.ReadFile(filepath.Join(root, "tests", "legacy-graphics", name+".tri"))
+		if err != nil { fmt.Fprintln(os.Stderr, err); os.Exit(1) }
+		standardTestSources[name] = string(data)
+	}
 	os.Exit(m.Run())
 }

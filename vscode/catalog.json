@@ -1,12 +1,4 @@
 {
-  "animation": {
-    "clamp01": "func animation.clamp01(t:float)->float",
-    "linear": "func animation.linear(a:float,b:float,t:float)->float",
-    "ease_in": "func animation.ease_in(t:float)->float",
-    "ease_out": "func animation.ease_out(t:float)->float",
-    "smoothstep": "func animation.smoothstep(t:float)->float",
-    "frame": "func animation.frame(elapsed:int,frame_ms:int,count:int)->int"
-  },
   "arrays": {
     "make": "func arrays.make(n:int, value:int) -> ints",
     "total": "func arrays.total(a:ints) -> int",
@@ -108,24 +100,6 @@
     "set": "func buffer.set(b:ints,index:int,value:int)->int",
     "pop": "func buffer.pop(b:ints)->int",
     "values": "func buffer.values(b:ints)->ints"
-  },
-  "camera": {
-    "screen": "func camera.screen(world:int,origin:int,zoom=1)->int",
-    "world": "func camera.world(screen_pos:int,origin:int,zoom=1)->int",
-    "follow": "func camera.follow(pos:int,view:int,limit:int)->int",
-    "visible": "func camera.visible(x:int,y:int,w:int,h:int,vw:int,vh:int)->bool"
-  },
-  "canvas": {
-    "size": "func canvas.size(w:int,h:int)->int",
-    "create": "func canvas.create(w:int,h:int)->ints",
-    "clear": "func canvas.clear(pixels:ints,color:int)->int",
-    "pixel": "func canvas.pixel(pixels:ints,w:int,h:int,x:int,y:int,color:int)->bool",
-    "get": "func canvas.get(pixels:ints,w:int,h:int,x:int,y:int)->int",
-    "rectangle": "func canvas.rectangle(pixels:ints,w:int,h:int,x:int,y:int,rw:int,rh:int,color:int)->int",
-    "line": "func canvas.line(p:ints,w:int,h:int,x:int,y:int,ex:int,ey:int,color:int)->int",
-    "circle": "func canvas.circle(p:ints,w:int,h:int,x:int,y:int,r:int,color:int)->int",
-    "blend": "func canvas.blend(p:ints,w:int,h:int,x:int,y:int,color:int,opacity:int)->bool",
-    "tile_map": "func canvas.tile_map(dst:ints,w:int,h:int,tiles:ints,cols:int,rows:int,palette:ints,side:int,ox:int,oy:int)->int"
   },
   "checksum": {
     "adler32": "func checksum.adler32(s:string)->int",
@@ -679,15 +653,6 @@
     "write_line": "func files.write_line(path:string, content:string) -> int",
     "append_line": "func files.append_line(path:string, content:string) -> int"
   },
-  "game": {
-    "window": "func game.window(title:string,w:int,h:int)->bool",
-    "running": "func game.running()->bool",
-    "present": "func game.present(pixels:ints,w:int,h:int)->bool",
-    "key": "func game.key(code:int)->bool",
-    "close": "func game.close()->bool",
-    "wait": "func game.wait(ms:int)->int",
-    "gl_frame": "func game.gl_frame(vertices:ints,background=0)->bool"
-  },
   "geometry": {
     "rectangle": "func geometry.rectangle(w:float,h:float)->float",
     "circle": "func geometry.circle(r:float)->float",
@@ -911,14 +876,6 @@
     "exchange": "func network.exchange(address:int,port:int,request:string)->string",
     "loopback": "func network.loopback()->int"
   },
-  "particles": {
-    "create": "func particles.create(n:int)->ints",
-    "count": "func particles.count(p:ints)->int",
-    "step": "func particles.step(p:ints)->int",
-    "alive": "func particles.alive(p:ints)->int",
-    "burst": "func particles.burst(p:ints,x:int,y:int,life=16)->int",
-    "draw": "func particles.draw(p:ints,dst:ints,w:int,h:int,ox:int,oy:int,color:int)->int"
-  },
   "path": {
     "separator": "func path.separator(b:int)->bool",
     "last_separator": "func path.last_separator(s:string)->int",
@@ -926,13 +883,6 @@
     "dirname": "func path.dirname(s:string)->string",
     "extension": "func path.extension(s:string)->string",
     "join": "func path.join(a:string,b:string)->string"
-  },
-  "physics": {
-    "overlap": "func physics.overlap(x:int,y:int,w:int,h:int,u:int,v:int,a:int,b:int)->bool",
-    "contains": "func physics.contains(x:int,y:int,w:int,h:int,px:int,py:int)->bool",
-    "clamp_position": "func physics.clamp_position(pos:int,extent:int,limit:int)->int",
-    "integrate": "func physics.integrate(pos:float,velocity:float,dt:float)->float",
-    "gravity": "func physics.gravity(velocity:float,acceleration:float,dt:float)->float"
   },
   "process": {
     "id": "func process.id()->int",
@@ -1019,14 +969,6 @@
     "ascending": "func sort.ascending(a:ints) -> ints",
     "descending": "func sort.descending(a:ints) -> ints",
     "sorted": "func sort.sorted(a:ints) -> bool"
-  },
-  "sprite": {
-    "draw_key": "func sprite.draw_key(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int,key:int)->int",
-    "draw": "func sprite.draw(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int)->int",
-    "solid": "func sprite.solid(w:int,h:int,color:int)->ints",
-    "rotate90": "func sprite.rotate90(src:ints,w:int,h:int)->ints",
-    "scale_nearest": "func sprite.scale_nearest(src:ints,w:int,h:int,nw:int,nh:int)->ints",
-    "draw_scaled": "func sprite.draw_scaled(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int,dw:int,dh:int,key=-1,opacity=100)->int"
   },
   "stack": {
     "create": "func stack.create(limit=32)->ints",

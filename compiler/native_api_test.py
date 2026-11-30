@@ -209,13 +209,12 @@ assert raised==10
         assert result.returncode == 16 and "native thread unavailable" in result.stdout
 
     _, binary = build("desktop_events", """import tripol.events
-import tripol.game
 import tripol.ui
 import tripol.time
 assert events.left()==37 and events.right()==39 and events.up()==38
 assert events.down()==40 and events.escape()==27 and events.space()==32
 assert events.mouse_x(64)==-1 and events.mouse_y(64)==-1
-assert game.wait(0)==0
+assert time.sleep(0)==0
 before=time.now_ns()
 assert time.now_ns()>=before and unix_seconds()>0
 if not events.pad_connected() {
@@ -223,16 +222,16 @@ if not events.pad_connected() {
     assert events.pad_axis(0)==-1 and events.pad_trigger(0)==-1
 }
 triangles=ints(0)
-assert not game.gl_frame(triangles)
+assert not native_gl_frame(triangles,0)
 if platform_name()=="windows" {
-    assert not game.running() and not game.key(1)
-    assert game.close()
+    assert not game_running() and not game_key(1)
+    assert game_close()
 }
 show "desktop no-window behavior"
 """, ["events.left", "events.right", "events.up", "events.down", "events.escape", "events.space",
       "events.mouse_x", "events.mouse_y", "events.pad_connected", "events.pad_buttons",
-      "events.pad_axis", "events.pad_trigger", "game.wait", "game.gl_frame"]
-      + (["game.running", "game.key", "game.close"] if target == "windows" else []))
+      "events.pad_axis", "events.pad_trigger", "time.sleep"]
+)
     assert run([binary], cwd=directory, isolated=True).strip() == "desktop no-window behavior"
 
     _, binary = build("desktop_ui_validation", 'import tripol.ui\nui.message("non-ASCII é","x")\n', [])
@@ -246,16 +245,14 @@ show "desktop no-window behavior"
 
     if target == "windows":
         title = f"TRIPOL compiler CI {os.getpid()}"
-        _, binary = build("desktop_window", f"""import tripol.game
-import tripol.canvas
-pixels=canvas.create(16,16)
-canvas.clear(pixels,65280)
-assert game.window("{title} window",128,128)
-assert game.running()
-assert game.present(pixels,16,16)
-assert game.close()
+        _, binary = build("desktop_window", f"""pixels=ints(256)
+array_fill(pixels,65280)
+assert game_open("{title} window",128,128)
+assert game_running()
+assert game_present(pixels,16,16)
+assert game_close()
 show "presented frame"
-""", ["game.window", "game.present"])
+""", [])
         assert run([binary], cwd=directory, isolated=True).strip() == "presented frame"
         _, binary = build("desktop_confirmation", f'import tripol.ui\nshow ui.confirm("{title} confirm","Confirm")\n',
                           ["ui.confirm"])

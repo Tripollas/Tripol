@@ -1,3 +1,5 @@
+> Development branch: see [standard library consolidation](stdlib-consolidation.md) for the canonical modules and migration guide. The reference below describes the previously published API.
+
 # Standard library — 55 modules
 
 Exact source and signatures: `tripc docs NAME`, `tripc libs`, or [stdlib](../stdlib). Counts include seven JSON scanner helper functions; use the documented high-level APIs for stable behavior. Modules are embedded and offline. In nano mode unused routines are eliminated; imports do not imply runtime dependencies.

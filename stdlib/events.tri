@@ -1,6 +1,5 @@
-import tripol.game
 // Key state and common Win32 virtual-key values. No global polling outside game focus.
-func pressed(key:int)->bool {return game.key(key)}
+func pressed(key:int)->bool {return game_key(key)}
 func left()->int {return 37}
 func right()->int {return 39}
 func up()->int {return 38}
@@ -17,4 +16,4 @@ func pad_trigger(trigger:int,controller=0)->int {assert controller>=0 and contro
 // Mouse coordinates in the focused game window, scaled to logical dimensions.
 func mouse_x(width:int)->int {assert width>0 and width<=2048;return native_mouse_axis(0,width)}
 func mouse_y(height:int)->int {assert height>0 and height<=2048;return native_mouse_axis(1,height)}
-func mouse_left()->bool {return game.key(1)}
+func mouse_left()->bool {return game_key(1)}
