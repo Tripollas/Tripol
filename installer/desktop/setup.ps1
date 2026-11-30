@@ -530,16 +530,32 @@ if($ValidateUI){
  foreach($i in 0..3){
   $script:step=$i;DisplayStep
   foreach($size in @(@{W=900;H=680},@{W=740;H=570},@{W=1600;H=900})){
-   $window.Width=$size.W;$window.Height=$size.H
-   $window.Measure([Windows.Size]::new($size.W,$size.H));$window.Arrange([Windows.Rect]::new(0,0,$size.W,$size.H));$window.UpdateLayout()
-   $footer=$ui.Footer.TranslatePoint([Windows.Point]::new(0,0),$ui.RootLayout)
-   if($ui.Footer.ActualHeight -le 0 -or $footer.Y+$ui.Footer.ActualHeight -gt $ui.RootLayout.ActualHeight+1){throw 'Footer outside layout at requested window size'}
+   # A Window without an HWND does not reliably arrange its ContentPresenter.
+   # Arrange the actual wizard root at the requested client size instead.
+   # Keep the tree attached so its Window resources and implicit styles resolve.
+   $ui.RootLayout.Margin=if($size.W -eq 1600){$margin}else{[Windows.Thickness]::new(18)}
+   $ui.RootLayout.InvalidateMeasure()
+   $ui.RootLayout.Measure([Windows.Size]::new($size.W,$size.H))
+   $ui.RootLayout.Arrange([Windows.Rect]::new(0,0,$size.W,$size.H))
+   $inset=$ui.RootLayout.Margin
+   $availableW=$size.W-$inset.Left-$inset.Right
+   $availableH=$size.H-$inset.Top-$inset.Bottom
+   if($ui.RootLayout.ActualHeight -gt $availableH+1 -or $ui.RootLayout.ActualWidth -gt $availableW+1){throw "Root exceeded available client area: step=$i size=$($size.W)x$($size.H) actual=$($ui.RootLayout.ActualWidth)x$($ui.RootLayout.ActualHeight) available=$availableW x $availableH"}
+   foreach($name in 'Footer','Cancel','Back','Next'){
+    $element=$ui[$name]
+    $point=$element.TranslatePoint([Windows.Point]::new(0,0),$ui.RootLayout)
+    $right=$point.X+$element.ActualWidth
+    $bottom=$point.Y+$element.ActualHeight
+    if($element.ActualHeight -le 0 -or $element.ActualWidth -le 0 -or $point.X -lt -1 -or $point.Y -lt -1 -or $right -gt $availableW+1 -or $bottom -gt $availableH+1){throw "Navigation outside client layout: $name step=$i size=$($size.W)x$($size.H) rect=$($point.X),$($point.Y),$right,$bottom available=$availableW x $availableH"}
+   }
+   Write-Output "Layout OK: step=$i size=$($size.W)x$($size.H) footer=$($ui.Footer.ActualHeight)"
   }
  }
  foreach($name in 'Language','Install','PathOption','Destination','Progress','Next','CloseWindow'){
   [void]$ui[$name].ApplyTemplate()
   if(!$ui[$name].Template){throw "Missing control template: $name"}
  }
+ $ui.RootLayout.Margin=[Windows.Thickness]::new(18)
  $ui.Language.SelectedIndex=0;DisplayStep
  if($ui.Heading.Text -ne 'Instalación'){throw 'Spanish wizard state failed'}
  $ui.Language.SelectedIndex=1;DisplayStep

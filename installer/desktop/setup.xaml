@@ -151,17 +151,19 @@
   </Border>
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border Background="{DynamicResource Glass}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="24" Padding="18" Margin="0,0,16,0">
-    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-     <StackPanel><Image x:Name="Pol" Height="126" Stretch="Uniform" AutomationProperties.Name="Pol, TRIPOL mascot"/><TextBlock Text="POL" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,8,0,20"/></StackPanel>
-     <StackPanel Grid.Row="1" x:Name="Steps">
-      <Border x:Name="StepPlate0" CornerRadius="12" Padding="10,9" Margin="0,0,0,4" Background="Transparent"><TextBlock x:Name="Step0"/></Border><Border x:Name="StepPlate1" CornerRadius="12" Padding="10,9" Margin="0,0,0,4" Background="Transparent"><TextBlock x:Name="Step1"/></Border><Border x:Name="StepPlate2" CornerRadius="12" Padding="10,9" Margin="0,0,0,4" Background="Transparent"><TextBlock x:Name="Step2"/></Border><Border x:Name="StepPlate3" CornerRadius="12" Padding="10,9" Margin="0,0,0,4" Background="Transparent"><TextBlock x:Name="Step3"/></Border>
+    <Grid><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+     <StackPanel><Image x:Name="Pol" Height="112" Stretch="Uniform" AutomationProperties.Name="Pol, TRIPOL mascot"/><TextBlock Text="POL" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,8,0,12"/></StackPanel>
+     <StackPanel x:Name="Steps">
+      <Border x:Name="StepPlate0" CornerRadius="12" Padding="10,7" Margin="0,0,0,4" Background="Transparent"><TextBlock x:Name="Step0"/></Border><Border x:Name="StepPlate1" CornerRadius="12" Padding="10,7" Margin="0,0,0,4" Background="Transparent"><TextBlock x:Name="Step1"/></Border><Border x:Name="StepPlate2" CornerRadius="12" Padding="10,7" Margin="0,0,0,4" Background="Transparent"><TextBlock x:Name="Step2"/></Border><Border x:Name="StepPlate3" CornerRadius="12" Padding="10,7" Margin="0,0,0,4" Background="Transparent"><TextBlock x:Name="Step3"/></Border>
      </StackPanel>
-     <TextBlock Grid.Row="2" Text="Apache 2.0 · Windows x64" Foreground="{DynamicResource Muted}" FontSize="12"/>
+     </StackPanel></ScrollViewer>
+     <TextBlock Grid.Row="1" Margin="0,8,0,0" Text="Apache 2.0 · Windows x64" Foreground="{DynamicResource Muted}" FontSize="12"/>
     </Grid>
    </Border>
    <Border Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="24" Padding="22,18">
     <Grid ClipToBounds="True">
-     <Image x:Name="PanelWatermark" Width="320" Height="320" MaxWidth="320" HorizontalAlignment="Right" VerticalAlignment="Bottom" Stretch="Uniform" Opacity=".035" IsHitTestVisible="False" Focusable="False"/>
+     <Canvas ClipToBounds="True" IsHitTestVisible="False"><Image x:Name="PanelWatermark" Canvas.Right="0" Canvas.Bottom="0" Width="320" Height="320" Stretch="Uniform" Opacity=".035" IsHitTestVisible="False" Focusable="False"/></Canvas>
     <ScrollViewer x:Name="BodyScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
      <StackPanel x:Name="Content" MaxWidth="760" HorizontalAlignment="Stretch" Margin="2,0,12,4"><StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
       <TextBlock x:Name="Kicker" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,12"/>
