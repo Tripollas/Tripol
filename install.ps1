@@ -6,7 +6,7 @@ $temp = Join-Path ([IO.Path]::GetTempPath()) ('tripol-' + [Guid]::NewGuid())
 New-Item -ItemType Directory -Path $temp | Out-Null
 try {
     $zip = Join-Path $temp $name
-    Invoke-WebRequest -UseBasicParsing -Uri ('https://github.com/Tripollas/Tripol/releases/download/v0.30.0/' + $name) -OutFile $zip
+    Invoke-WebRequest -UseBasicParsing -Uri ('https://github.com/tripollang/Tripol/releases/download/v0.30.0/' + $name) -OutFile $zip
     if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant() -ne $expected) { throw 'SHA-256 mismatch; no installation performed.' }
     Expand-Archive -LiteralPath $zip -DestinationPath $temp
     $exe = Join-Path $temp 'TRIPOL-v0.30-Setup-x64.exe'

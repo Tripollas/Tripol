@@ -6,7 +6,7 @@
 
 **Simple by design. Native by nature.**
 
-[Visit the website](https://tripollas.github.io/Tripol/) · [Documentation](https://tripollas.github.io/Tripol/docs/) · [Playground](https://tripollas.github.io/Tripol/playground/) · [Compiler source](https://github.com/Tripollas/Tripol/tree/main)
+[Visit the website](https://tripollang.github.io/Tripol/) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/) · [Compiler source](https://github.com/tripollang/Tripol/tree/main)
 
 </div>
 
@@ -14,7 +14,7 @@
 
 The `gh-pages` branch hosts the official static website for TRIPOL, a free experimental programming language that compiles directly to native x86-64 executables.
 
-The compiler and standard library source code live in [`main`](https://github.com/Tripollas/Tripol/tree/main).
+The compiler and standard library source code live in [`main`](https://github.com/tripollang/Tripol/tree/main).
 
 ## TRIPOL v0.30.0 experimental release
 
@@ -29,25 +29,25 @@ The official compiler name is `tripc`. Build from current source with `go build 
 
 | Platform | Distribution |
 | --- | --- |
-| Windows x64 | [Installer ZIP](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Installer.zip) |
-| Windows x64 | [Setup EXE](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Setup-x64.exe) |
-| Linux x64 | [Tarball](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Linux-x64.tar.gz) |
-| Source | [Source ZIP](https://github.com/Tripollas/Tripol/archive/refs/tags/v0.30.0.zip) |
-| VS Code | [VSIX](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/tripol-language-0.30.0.vsix) |
-| Integrity | [SHA-256 checksums](https://github.com/Tripollas/Tripol/releases/download/v0.30.0/SHA256SUMS.txt) |
+| Windows x64 | [Installer ZIP](https://github.com/tripollang/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Installer.zip) |
+| Windows x64 | [Setup EXE](https://github.com/tripollang/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Setup-x64.exe) |
+| Linux x64 | [Tarball](https://github.com/tripollang/Tripol/releases/download/v0.30.0/TRIPOL-v0.30-Linux-x64.tar.gz) |
+| Source | [Source ZIP](https://github.com/tripollang/Tripol/archive/refs/tags/v0.30.0.zip) |
+| VS Code | [VSIX](https://github.com/tripollang/Tripol/releases/download/v0.30.0/tripol-language-0.30.0.vsix) |
+| Integrity | [SHA-256 checksums](https://github.com/tripollang/Tripol/releases/download/v0.30.0/SHA256SUMS.txt) |
 
 TRIPOL 0.30 is a pre-release. Live Discord validation remains pending. The previous v0.24 downloads remain archived in downloads/. The Windows installer is unsigned. Review installation scripts and verify the checksums before running downloaded software.
 
 ## Playground / web (experimental)
 
-[Open the Playground](https://tripollas.github.io/Tripol/playground/). The v0.29 audit verified 331 examples (321 executed in WebAssembly and 10 native examples checked). Native HTTP, Discord and task scheduling require the installed compiler and launcher. See the [language guide](https://github.com/Tripollas/Tripol/blob/main/docs/language.md) for supported capabilities.
+[Open the Playground](https://tripollang.github.io/Tripol/playground/). The v0.29 audit verified 331 examples (321 executed in WebAssembly and 10 native examples checked). Native HTTP, Discord and task scheduling require the installed compiler and launcher. See the [language guide](https://github.com/tripollang/Tripol/blob/main/docs/language.md) for supported capabilities.
 
 ## Local development
 
 Clone this branch and serve it locally:
 
 ```bash
-git clone --branch gh-pages --single-branch https://github.com/Tripollas/Tripol.git
+git clone --branch gh-pages --single-branch https://github.com/tripollang/Tripol.git
 cd Tripol
 python -m http.server 8000
 ```
@@ -60,11 +60,11 @@ GitHub Pages serves the root of `gh-pages`. Keep `index.html`, `.nojekyll`, `ass
 
 ## Contributing
 
-Report issues through the [official repository](https://github.com/Tripollas/Tripol/issues). See the [contribution guide](https://github.com/Tripollas/Tripol/blob/main/CONTRIBUTING.md), [security policy](https://github.com/Tripollas/Tripol/blob/main/SECURITY.md) and [license](https://github.com/Tripollas/Tripol/blob/main/LICENSE).
+Report issues through the [official repository](https://github.com/tripollang/Tripol/issues). See the [contribution guide](https://github.com/tripollang/Tripol/blob/main/CONTRIBUTING.md), [security policy](https://github.com/tripollang/Tripol/blob/main/SECURITY.md) and [license](https://github.com/tripollang/Tripol/blob/main/LICENSE).
 
 ## Source architecture
 
-The production Go compiler is now in [`core/`](https://github.com/Tripollas/Tripol/tree/main/core); self is in `compiler/`. CLI integration tests and historical logs are in `tests/`. The root Go entry point remains compatible.
+The production Go compiler is now in [`core/`](https://github.com/tripollang/Tripol/tree/main/core); self is in `compiler/`. CLI integration tests and historical logs are in `tests/`. The root Go entry point remains compatible.
 
 
 ## AI-ready reference / Referencia para IA
