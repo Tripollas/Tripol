@@ -6,7 +6,7 @@
 
 **Simple by design. Native by nature.**
 
-A general-purpose, statically typed programming language built for clarity, native performance and maintainability.
+A programming language for building native applications, automation tools and modern software with clear syntax.
 
 ![Release](https://img.shields.io/badge/version-0.30.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
