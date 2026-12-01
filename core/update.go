@@ -15,7 +15,7 @@ import (
  "time"
 )
 
-const updateAPI = "https://api.github.com/repos/Tripollas/Tripol/releases?per_page=30"
+const updateAPI = "https://api.github.com/repos/tripollang/Tripol/releases?per_page=30"
 const updateTTL = 24*time.Hour
 const updateLimit = 64<<20
 
@@ -116,7 +116,7 @@ func updateAssetFor(r updateRelease,platform string)(updateAsset,error){
  switch platform{case "windows":name="TRIPOL-v"+short+"-Setup-x64.exe";case "windows-binary":name="TRIPOL-v"+short+"-Windows-x64.exe";case "linux":name="TRIPOL-v"+short+"-Linux-x64.tar.gz";default:return updateAsset{},fmt.Errorf("unsupported platform")}
  for _,a:=range r.Assets{
   if a.Name!=name{continue}
-  expected:="https://github.com/Tripollas/Tripol/releases/download/"+r.Tag+"/"+name
+  expected:="https://github.com/tripollang/Tripol/releases/download/"+r.Tag+"/"+name
   d:=strings.TrimPrefix(a.Digest,"sha256:");raw,e:=hex.DecodeString(d)
   if a.URL!=expected||!strings.HasPrefix(a.Digest,"sha256:")||e!=nil||len(raw)!=32||a.Size<=0||a.Size>updateLimit{return updateAsset{},fmt.Errorf("invalid official asset metadata")}
   return a,nil
@@ -181,5 +181,5 @@ func updateCLI(args []string){
   return
  }
  if runtime.GOOS=="windows"{fmt.Println("Close TRIPOL processes and run the unsigned setup EXE above to install the update.")}else{fmt.Println("Extract tripol from the archive and replace your installed compiler after closing running processes.")}
- fmt.Println("No files were installed automatically. Release:", "https://github.com/Tripollas/Tripol/releases/tag/"+r.Tag)
+ fmt.Println("No files were installed automatically. Release:", "https://github.com/tripollang/Tripol/releases/tag/"+r.Tag)
 }

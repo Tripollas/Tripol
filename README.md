@@ -10,7 +10,7 @@ A free, open-source programming language designed to make native programming eas
 
 ![Release](https://img.shields.io/badge/version-0.30.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
-[Website](https://tripollas.github.io/Tripol/) · [Documentation](https://tripollas.github.io/Tripol/docs/) · [Playground](https://tripollas.github.io/Tripol/playground/) · [Download](https://github.com/Tripollas/Tripol/releases)
+[Website](https://tripollang.github.io/Tripol/) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/) · [Download](https://github.com/tripollang/Tripol/releases)
 
 </div>
 
@@ -34,7 +34,7 @@ Development continues on `main`. The compiler written in TRIPOL rebuilds its own
 
 The official compiler is **`tripc`**. Build it from source with `go build -o tripc ./cmd/tripc` (use `tripc.exe` on Windows). Previously published installers are unchanged; current source uses the new command names. See [component naming](docs/naming.md).
 
-Download the [experimental releases](https://github.com/Tripollas/Tripol/releases) or [build from source](docs/build.md).
+Download the [experimental releases](https://github.com/tripollang/Tripol/releases) or [build from source](docs/build.md).
 
 ```sh
 tripc --version
@@ -53,7 +53,7 @@ The standard library contains **64 built-in libraries and 775 public functions**
 | Updated library | Functions |
 | --- | ---: |
 | [time](docs/time.md) | 17 |
-| [datetime](https://tripollas.github.io/Tripol/docs/libraries/datetime.html) | 18 |
+| [datetime](https://tripollang.github.io/Tripol/docs/libraries/datetime.html) | 18 |
 | [text](docs/text.md) | 50 |
 | [math](docs/math.md) | 70 |
 | [random](docs/random.md) | 41 |

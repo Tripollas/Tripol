@@ -70,12 +70,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Tripollas/Tripol.git",
+    "url": "https://github.com/tripollang/Tripol.git",
     "directory": "vscode"
   },
-  "homepage": "https://github.com/Tripollas/Tripol",
+  "homepage": "https://github.com/tripollang/Tripol",
   "bugs": {
-    "url": "https://github.com/Tripollas/Tripol/issues"
+    "url": "https://github.com/tripollang/Tripol/issues"
   },
   "main": "./extension.js",
   "activationEvents": [

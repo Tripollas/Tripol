@@ -1,13 +1,13 @@
 # Website / GitHub Pages
 
-The public website is maintained exclusively on the [gh-pages branch](https://github.com/Tripollas/Tripol/tree/gh-pages), not in main. Its public URL is https://tripollas.github.io/Tripol/.
+The public website is maintained exclusively on the [gh-pages branch](https://github.com/tripollang/Tripol/tree/gh-pages), not in main. Its public URL is https://tripollang.github.io/Tripol/.
 
 ## Local preview
 
 Clone the website branch into a separate directory:
 
 ```sh
-git clone --branch gh-pages --single-branch https://github.com/Tripollas/Tripol.git tripol-website
+git clone --branch gh-pages --single-branch https://github.com/tripollang/Tripol.git tripol-website
 cd tripol-website
 python -m http.server 8000
 ```

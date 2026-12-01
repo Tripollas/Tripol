@@ -2,13 +2,13 @@
 
 **Referencia oficial para asistentes de IA / Official reference for AI assistants**
 
-Experimental v0.30 reference (includes historical material) · Apache-2.0 · Windows and Linux x86-64. Browser support is a separate subset. [Release and downloads](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0) · [Documentation](https://tripollas.github.io/Tripol/docs/)
+Experimental v0.30 reference (includes historical material) · Apache-2.0 · Windows and Linux x86-64. Browser support is a separate subset. [Release and downloads](https://github.com/tripollang/Tripol/releases/tag/v0.28.0) · [Documentation](https://tripollang.github.io/Tripol/docs/)
 
 ## Compilador v0.31.0 en desarrollo / Development compiler v0.31.0
 
-La CLI escrita en TRIPOL se construye con el bootstrap de `main`. En Windows y Linux puede generar ELF64, PE32+ y módulos WebAssembly experimentales con `tripc build archivo.tri --target wasm --profile compact`. `tripc ir archivo.tri` muestra el AST con tipos y símbolos resueltos. El motor vigente del Playground, `pkg`, `update`, LSP, las tareas generales y la biblioteca completa de Discord siguen en la referencia Go. En la CLI nativa, `http.get_raw` usa TCP directo y las solicitudes administradas usan el lanzador explícito `tripc-go net-run`. [Guía del compilador nativo](https://github.com/Tripollas/Tripol/blob/main/docs/genesis.md)
+La CLI escrita en TRIPOL se construye con el bootstrap de `main`. En Windows y Linux puede generar ELF64, PE32+ y módulos WebAssembly experimentales con `tripc build archivo.tri --target wasm --profile compact`. `tripc ir archivo.tri` muestra el AST con tipos y símbolos resueltos. El motor vigente del Playground, `pkg`, `update`, LSP, las tareas generales y la biblioteca completa de Discord siguen en la referencia Go. En la CLI nativa, `http.get_raw` usa TCP directo y las solicitudes administradas usan el lanzador explícito `tripc-go net-run`. [Guía del compilador nativo](https://github.com/tripollang/Tripol/blob/main/docs/genesis.md)
 
-The TRIPOL-written CLI is built by the bootstrap on `main`. On Windows and Linux it can generate ELF64, PE32+ and experimental WebAssembly modules with `tripc build file.tri --target wasm --profile compact`. `tripc ir file.tri` prints the AST with resolved types and symbols. The current Playground engine, `pkg`, `update`, LSP, general tasks and the full Discord library remain in the Go reference. In the native CLI, `http.get_raw` uses direct TCP and managed requests use the explicit `tripc-go net-run` launcher. [Native compiler guide](https://github.com/Tripollas/Tripol/blob/main/docs/genesis.md)
+The TRIPOL-written CLI is built by the bootstrap on `main`. On Windows and Linux it can generate ELF64, PE32+ and experimental WebAssembly modules with `tripc build file.tri --target wasm --profile compact`. `tripc ir file.tri` prints the AST with resolved types and symbols. The current Playground engine, `pkg`, `update`, LSP, general tasks and the full Discord library remain in the Go reference. In the native CLI, `http.get_raw` uses direct TCP and managed requests use the explicit `tripc-go net-run` launcher. [Native compiler guide](https://github.com/tripollang/Tripol/blob/main/docs/genesis.md)
 
 ## Cómo usar este archivo / How to use this file
 
@@ -86,7 +86,7 @@ Task errors 122–127 mean cyclic or stalled wait, unsafe use inside `scratch`, 
 
 Los errores 122–127 corresponden a espera cíclica o bloqueada, uso no seguro en `scratch`, cola llena, cancelación, plazo vencido y anidamiento excesivo del planificador. Los identificadores y resultados permanecen en la arena del proceso. El runtime coopera en un hilo, por lo que un cálculo largo o una espera HTTP dentro de una tarea ordinaria detiene ese hilo. El lanzador HTTP tiene sus propios trabajadores de E/S concurrente. Quedan pendientes los trabajadores paralelos para tareas generales y la recuperación automática de registros terminados. La planificación de tareas nativas está disponible en Linux y Windows x86-64. WebAssembly admite closures síncronos con agregados.
 
-[Ejemplo nativo / Native example](https://github.com/Tripollas/Tripol/blob/main/examples/async_native.tri)
+[Ejemplo nativo / Native example](https://github.com/tripollang/Tripol/blob/main/examples/async_native.tri)
 
 ## Espera HTTP en callbacks / Awaiting HTTP in callbacks
 
@@ -107,7 +107,7 @@ Use this pattern in handlers registered with `slash`, `slash_with_options`, `on_
 
 Usa este patrón en callbacks registrados mediante `slash`, `slash_with_options`, `on_button`, `on_select` y `on_modal`. Envía la respuesta inicial con `ctx.respond(ctx.defer(true))` para una respuesta privada o con `ctx.respond(ctx.ack())` para actualizar el mensaje de un componente. Asigna después el resultado de un solo `await` sobre `http.get`, `https.get` o un `.send()` configurado. Termina con `ctx.edit_reply` y pasa texto, un embed o Components V2. La continuación generada recibe el resultado y el identificador de interacción. Calcula los valores que uses tras la espera a partir del resultado o en una función aparte. Si necesitas conservar otros estados o iniciar varias operaciones, puedes usar la API de continuaciones explícitas. El lanzador gestiona HTTP mientras su Gateway procesa otras interacciones y heartbeats.
 
-[Bot completo / Full example](https://github.com/Tripollas/Tripol/blob/main/examples/discord_async_dashboard.tri)
+[Bot completo / Full example](https://github.com/tripollang/Tripol/blob/main/examples/discord_async_dashboard.tri)
 
 ## Index / Índice
 
@@ -133,17 +133,17 @@ A free, experimental programming language that turns readable code directly into
 
 ![Version](https://img.shields.io/badge/version-0.28.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b) ![Status](https://img.shields.io/badge/status-experimental-orange)
 
-[Official website](https://tripollas.github.io/Tripol/) · [Online docs](https://tripollas.github.io/Tripol/docs/) · [Quick start](#quick-start) · [Language](#language) · [Libraries](#standard-library) · [Performance](#performance) · [Documentation](#documentation)
+[Official website](https://tripollang.github.io/Tripol/) · [Online docs](https://tripollang.github.io/Tripol/docs/) · [Quick start](#quick-start) · [Language](#language) · [Libraries](#standard-library) · [Performance](#performance) · [Documentation](#documentation)
 
 </div>
 
 ## Discord — v0.28.0 experimental release
 
-**0.28.0 — Discord** introduces syntax contextual inference, inline callbacks and static overloads, alongside slash commands, context menus, modals, embeds, Components V2, emojis, cooldowns, permissions and server administration. Windows and Linux support experimental Discord networking through the shared launcher, including Resume, compression, rate limits and multipart. Prolonged live validation remains pending. [Release and downloads](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0). See the bilingual guide and validation matrix for supported features and open work. [Discord guide](docs/discord.md) · [Status and evidence](docs/discord-status.md)
+**0.28.0 — Discord** introduces syntax contextual inference, inline callbacks and static overloads, alongside slash commands, context menus, modals, embeds, Components V2, emojis, cooldowns, permissions and server administration. Windows and Linux support experimental Discord networking through the shared launcher, including Resume, compression, rate limits and multipart. Prolonged live validation remains pending. [Release and downloads](https://github.com/tripollang/Tripol/releases/tag/v0.28.0). See the bilingual guide and validation matrix for supported features and open work. [Discord guide](docs/discord.md) · [Status and evidence](docs/discord-status.md)
 
 ## AI-ready reference / Referencia para IA
 
-[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 775 functions and 301 methods (1076 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollas.github.io/Tripol/TRIPOL-AI.md).
+[TRIPOL-AI.md](TRIPOL-AI.md) includes v0.28 Discord additions and the historical v0.27.1 documentation snapshot. The current online catalog has 64 modules, 775 functions and 301 methods (1076 entries). Download the Markdown and attach it to your preferred AI assistant. [Direct download](https://tripollang.github.io/Tripol/TRIPOL-AI.md).
 
 ## Why TRIPOL?
 
@@ -199,7 +199,7 @@ self is the first experimental native executable generator written in TRIPOL: it
 
 ##  (v0.24)
 
-New: `arrays.copy_into(destination, source)` reuses equal-sized storage and returns false without modifying the destination on a size mismatch. Arena now supports `--timeout SECONDS`, `copy-reuse`, and p95 in JSON. The static bilingual website is maintained separately on the [`gh-pages` branch](https://github.com/Tripollas/Tripol/tree/gh-pages); see [website documentation](docs/website.md).
+New: `arrays.copy_into(destination, source)` reuses equal-sized storage and returns false without modifying the destination on a size mismatch. Arena now supports `--timeout SECONDS`, `copy-reuse`, and p95 in JSON. The static bilingual website is maintained separately on the [`gh-pages` branch](https://github.com/tripollang/Tripol/tree/gh-pages); see [website documentation](docs/website.md).
 
 ## Repository layout
 
@@ -214,11 +214,11 @@ The small root `main.go` keeps `go build -o tripol .` compatible. Run the comple
 
 ## Community and tools
 
-[Releases](https://github.com/Tripollas/Tripol/releases) · [VS Code extension](vscode/) · [Practical projects](examples/projects/) · [Security policy](SECURITY.md) · [Release and community checklist](docs/ecosystem-release.md)
+[Releases](https://github.com/tripollang/Tripol/releases) · [VS Code extension](vscode/) · [Practical projects](examples/projects/) · [Security policy](SECURITY.md) · [Release and community checklist](docs/ecosystem-release.md)
 
 ## Quick start
 
-Install the [Windows x64 setup](https://github.com/Tripollas/Tripol/releases/download/v0.28.0/TRIPOL-v0.28-Setup-x64.exe), [Linux x64 archive](https://github.com/Tripollas/Tripol/releases/download/v0.28.0/TRIPOL-v0.28-Linux-x64.tar.gz), or [build from source](docs/build.md). The Windows installer is unsigned, per-user and configures PATH. See the [experimental v0.28.0 release](https://github.com/Tripollas/Tripol/releases/tag/v0.28.0) for all assets, including the VS Code VSIX and SHA-256 checksums. Physical Ryzen 5 3400G and Radeon Vega 11 / WebGPU validation remains pending.
+Install the [Windows x64 setup](https://github.com/tripollang/Tripol/releases/download/v0.28.0/TRIPOL-v0.28-Setup-x64.exe), [Linux x64 archive](https://github.com/tripollang/Tripol/releases/download/v0.28.0/TRIPOL-v0.28-Linux-x64.tar.gz), or [build from source](docs/build.md). The Windows installer is unsigned, per-user and configures PATH. See the [experimental v0.28.0 release](https://github.com/tripollang/Tripol/releases/tag/v0.28.0) for all assets, including the VS Code VSIX and SHA-256 checksums. Physical Ryzen 5 3400G and Radeon Vega 11 / WebGPU validation remains pending.
 
 ```cmd
 tripol --version
@@ -1547,7 +1547,7 @@ import tripol.discord
 panel = discord.components()
 panel.text("## Bienvenido")
 panel.separator()
-panel.link("Documentación", "https://tripollas.github.io/Tripol/docs/")
+panel.link("Documentación", "https://tripollang.github.io/Tripol/docs/")
 message = discord.components()
 message.container(panel, 41215)
 show message.payload()
@@ -17525,11 +17525,11 @@ ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 
 Import: `import tripol.discord`
 
-[Categorized web reference](https://tripollas.github.io/Tripol/docs/libraries/discord.html#functions). The current catalog and native guide take precedence over historical Discord R5 descriptions. Live networking remains experimental.
+[Categorized web reference](https://tripollang.github.io/Tripol/docs/libraries/discord.html#functions). The current catalog and native guide take precedence over historical Discord R5 descriptions. Live networking remains experimental.
 
 ### Getting started & connection / Primeros pasos y conexión (19)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-start)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-start)
 
 #### discord.bot
 
@@ -18024,7 +18024,7 @@ bot.start()
 
 ### Commands & context menus / Comandos y menús contextuales (55)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-commands)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-commands)
 
 #### discord.empty_interactions
 
@@ -19371,7 +19371,7 @@ Documented expected output:
 
 ### Events & messages / Eventos y mensajes (22)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-events)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-events)
 
 #### discord.event_channel
 
@@ -19912,7 +19912,7 @@ bot.start_with_events(registry)
 
 ### Embeds / Embeds (23)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-embeds)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-embeds)
 
 #### discord.embed
 
@@ -20472,7 +20472,7 @@ batch.send("123")
 
 ### Components V2 / Components V2 (16)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-components)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-components)
 
 #### discord.components
 
@@ -20862,7 +20862,7 @@ show room.edit_components("456",panel)
 
 ### Buttons & emojis / Botones y emojis (11)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-buttons)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-buttons)
 
 #### discord.button_row
 
@@ -21127,7 +21127,7 @@ true
 
 ### Select menus / Selectores (11)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-selects)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-selects)
 
 #### discord.select
 
@@ -21393,7 +21393,7 @@ true
 
 ### Forms & modals / Formularios (21)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-forms)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-forms)
 
 #### discord.modal_field_value
 
@@ -21898,7 +21898,7 @@ report.pdf 42
 
 ### Files & attachments / Archivos y adjuntos (10)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-files)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-files)
 
 #### discord.attachment_name_valid
 
@@ -22142,7 +22142,7 @@ bot.start()
 
 ### Moderation & permissions / Moderación y permisos (25)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-moderation)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-moderation)
 
 #### discord.permissions_bitset_valid
 
@@ -22707,7 +22707,7 @@ true
 
 ### Cooldowns & economy / Cooldowns y economía (7)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-economy)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-economy)
 
 #### discord.cooldown_bucket
 
@@ -22878,7 +22878,7 @@ show bucket.reset()
 
 ### Servers, channels & roles / Servidores, canales y roles (27)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-servers)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-servers)
 
 #### discord.guild
 
@@ -23479,7 +23479,7 @@ show server.private_channel("support","456")
 
 ### Webhooks & invitations / Webhooks e invitaciones (14)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-webhooks)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-webhooks)
 
 #### discord.invite_path
 
@@ -23809,7 +23809,7 @@ show hook.send_files("Report",list(["report.txt"]))
 
 ### Threads & forums / Hilos y foros (12)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-threads)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-threads)
 
 #### discord.archive_minutes
 
@@ -24093,7 +24093,7 @@ show room.set_forum_tags(tags)
 
 ### Low-level helpers & legacy API / Utilidades de bajo nivel y API clásica (21)
 
-[Web category](https://tripollas.github.io/Tripol/docs/libraries/discord.html#api-helpers)
+[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-helpers)
 
 #### discord.channel_path
 
@@ -27605,7 +27605,7 @@ New in compiler: interactive transfer progress, `tripol update --download-only` 
 
 # Public ecosystem release / Publicación
 
-Repository: https://github.com/Tripollas/Tripol
+Repository: https://github.com/tripollang/Tripol
 
 ## Release
 
@@ -27655,14 +27655,14 @@ Future private research may live in a separate TRIPOL Labs repository under inde
 
 # Website / GitHub Pages
 
-The public website is maintained exclusively on the [gh-pages branch](https://github.com/Tripollas/Tripol/tree/gh-pages), not in main. Its public URL is https://tripollas.github.io/Tripol/.
+The public website is maintained exclusively on the [gh-pages branch](https://github.com/tripollang/Tripol/tree/gh-pages), not in main. Its public URL is https://tripollang.github.io/Tripol/.
 
 ## Local preview
 
 Clone the website branch into a separate directory:
 
 ```sh
-git clone --branch gh-pages --single-branch https://github.com/Tripollas/Tripol.git tripol-website
+git clone --branch gh-pages --single-branch https://github.com/tripollang/Tripol.git tripol-website
 cd tripol-website
 python -m http.server 8000
 ```
