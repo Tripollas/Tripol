@@ -13,7 +13,7 @@ func info(ctx) {
     panel.text(&quot;Mi lenguaje de programacion&quot;)
     panel.separator()
     panel.button(&quot;Aceptar&quot;, &quot;accept&quot;, &quot;primary&quot;)
-    panel.link(&quot;GitHub&quot;, &quot;https://github.com/Tripollas/Tripol&quot;)
+    panel.link(&quot;GitHub&quot;, &quot;https://github.com/tripollang/Tripol&quot;)
     ctx.reply(panel)
 }
 
@@ -24,7 +24,7 @@ bot.on_button(&quot;accept&quot;, func(ctx) {
 })
 
 show bot.preview_interaction(&quot;{\&quot;op\&quot;:0,\&quot;t\&quot;:\&quot;INTERACTION_CREATE\&quot;,\&quot;d\&quot;:{\&quot;type\&quot;:2,\&quot;data\&quot;:{\&quot;type\&quot;:1,\&quot;name\&quot;:\&quot;info\&quot;}}}&quot;)</code></pre>
-<p><a href="https://github.com/Tripollas/Tripol/blob/main/examples/discord_simple_embeds.tri"><span data-es="Ejemplo nativo con embed">Native embed example</span></a> · <a href="https://github.com/Tripollas/Tripol/blob/main/examples/discord_simple_components.tri"><span data-es="Ejemplo nativo de Components V2">Native Components V2 example</span></a></p>
+<p><a href="https://github.com/tripollang/Tripol/blob/main/examples/discord_simple_embeds.tri"><span data-es="Ejemplo nativo con embed">Native embed example</span></a> · <a href="https://github.com/tripollang/Tripol/blob/main/examples/discord_simple_components.tri"><span data-es="Ejemplo nativo de Components V2">Native Components V2 example</span></a></p>
 <h2 id="offline"><span data-es="Ejecuta sin conexión">Run offline</span></h2>
 <p><span data-es="Este ejemplo funciona en Windows, Linux y el Playground WebAssembly. Prueba comandos locales y genera JSON sin un token.">This example runs on Windows, Linux and in the WebAssembly Playground. It tests local commands and builds JSON without a token.</span></p>
 <pre><code class="language-tripol">import tripol.discord
@@ -149,7 +149,7 @@ panel.link("Docs", "https://example.org/docs")
 message = discord.components()
 message.container(panel, 41215)
 show message.payload()</code></pre>
-<p><a href="libraries/discord.html"><span data-es="Biblioteca y métodos de Discord">Discord library and methods</span></a> · <a href="../playground/?library=discord">Playground</a> · <a href="https://github.com/Tripollas/Tripol/blob/main/docs/discord-status.md"><span data-es="Estado y evidencia">Status and evidence</span></a></p>
+<p><a href="libraries/discord.html"><span data-es="Biblioteca y métodos de Discord">Discord library and methods</span></a> · <a href="../playground/?library=discord">Playground</a> · <a href="https://github.com/tripollang/Tripol/blob/main/docs/discord-status.md"><span data-es="Estado y evidencia">Status and evidence</span></a></p>
 <h2 id="moderation"><span data-es="Moderación de miembros y bienvenida">Member moderation and welcome bot</span></h2>
 <p><span data-es="Usa los IDs numéricos de un servidor autorizado. member.kick(), member.ban(delete_message_seconds=0) y member.unban() expulsan, banean con borrado opcional de hasta siete días de mensajes o revocan el baneo. member.nickname(texto) cambia el apodo y una cadena vacía lo elimina. member.timeout(hasta) recibe una fecha ISO 8601 y member.timeout() retira el aislamiento. Discord aplica el máximo de 28 días. member.role(id, false) quita un rol y member.role(id) lo añade. Estos métodos devuelven un booleano para que el bot pueda continuar si falla la solicitud. Discord aplica los permisos y la jerarquía de roles del bot. member.dm(texto) y discord.post_message(channel_id, texto) devuelven el ID del mensaje o una cadena vacía si falla el envío.">Use the numeric IDs from an authorized server. member.kick(), member.ban(delete_message_seconds=0) and member.unban() remove a member, ban them with optional removal of up to seven days of messages, or revoke a ban. member.nickname(text) sets a nickname, and an empty string clears it. member.timeout(until) sets an ISO 8601 deadline, and member.timeout() clears it. Discord enforces the 28-day maximum. member.role(id, false) removes a role and member.role(id) adds it. These methods report success as a boolean so the bot can continue after a failed request. Discord enforces bot permissions and role hierarchy. member.dm(text) and discord.post_message(channel_id, text) return the sent message ID or an empty string if delivery fails.</span></p>
 <p><span data-es="Usa tripol new Bienvenida --template discord-welcome para enviar un saludo a un canal cuando se une una persona al servidor configurado. El README generado indica las variables de entorno, Server Members Intent y los permisos del canal. La plantilla omite bots y otros servidores y continúa recibiendo eventos si falla un envío.">Use tripol new Welcome --template discord-welcome to send a welcome to a channel when a human joins the configured server. The generated README covers the required environment variables, Server Members Intent and channel permissions. The template skips bots and other servers, and continues receiving events if a send fails.</span></p>
@@ -180,7 +180,7 @@ row.button(&quot;Inicio&quot;, &quot;home&quot;, &quot;primary&quot;)
 row.button(&quot;Cancelar&quot;, &quot;cancel&quot;, &quot;secondary&quot;, true)
 row.button(&quot;Aceptar&quot;, &quot;accept&quot;, &quot;success&quot;, false, &quot;✅&quot;)
 row.button(&quot;&quot;, &quot;delete&quot;, &quot;danger&quot;, false, &quot;🗑️&quot;)
-row.link(&quot;GitHub&quot;, &quot;https://github.com/Tripollas/Tripol&quot;, false, &quot;🔗&quot;)
+row.link(&quot;GitHub&quot;, &quot;https://github.com/tripollang/Tripol&quot;, false, &quot;🔗&quot;)
 panel.row(row)
 
 panel.premium(&quot;123456789012345678&quot;)
@@ -264,7 +264,7 @@ bot.message_menu(&quot;Ver mensaje&quot;, func(ctx) {
     ctx.reply(body, true)
 }, guild)
 bot.start()</code></pre>
-<p><a href="https://github.com/Tripollas/Tripol/blob/main/docs/discord-validation.md"><span data-es="Pasos bilingües de validación manual">Bilingual manual validation steps</span></a></p>
+<p><a href="https://github.com/tripollang/Tripol/blob/main/docs/discord-validation.md"><span data-es="Pasos bilingües de validación manual">Bilingual manual validation steps</span></a></p>
 <h3 id="cooldowns-and-permissions"><span data-es="Cooldowns y permisos de comandos">Cooldowns and command permissions</span></h3>
 <p><span data-es="Registra el comando slash y configura su cooldown y permisos efectivos. La persistencia de cooldowns y la jerarquía usan el lanzador nativo.">Register the slash command, then configure its cooldown and effective permissions. Persistent cooldowns and hierarchy checks use the native launcher.</span></p>
 <pre><code class="language-tripol">import tripol.discord
@@ -273,8 +273,8 @@ bot=discord.bot()
 bot.slash(&quot;work&quot;,&quot;Earn points&quot;,func(ctx) {ctx.reply(&quot;Done&quot;,true)})
 show bot.cooldown(&quot;work&quot;,60,&quot;user&quot;,&quot;Try again in&quot;)</code></pre>
 <p><span data-es="El bloqueo de canales conserva el permiso original en el lanzador actual. La guía de validación cubre invitaciones, webhooks, hilos privados y foros.">Channel locks preserve the original overwrite in the current launcher. The validation guide exercises invitations, webhooks, private threads and forums.</span></p>
-<p><a href="https://github.com/Tripollas/Tripol/blob/main/docs/discord-validation.md#final-polish-on-windows-and-linux--final-polish-en-windows-y-linux"><span data-es="Validación manual">Manual validation</span></a></p>
-<p><a href="https://github.com/Tripollas/Tripol/tree/main/benchmarks/discord_sdks"><span data-es="Mediciones locales reproducibles de SDK">Reproducible local SDK measurements</span></a></p>
+<p><a href="https://github.com/tripollang/Tripol/blob/main/docs/discord-validation.md#final-polish-on-windows-and-linux--final-polish-en-windows-y-linux"><span data-es="Validación manual">Manual validation</span></a></p>
+<p><a href="https://github.com/tripollang/Tripol/tree/main/benchmarks/discord_sdks"><span data-es="Mediciones locales reproducibles de SDK">Reproducible local SDK measurements</span></a></p>
 <p><span data-es="Usa bot.restrict para limitar comandos a IDs de usuario, rol, canal o servidor.">Use bot.restrict to limit commands to user, role, channel or guild IDs.</span></p>
 <h2 id="studio">Discord Studio</h2>
 <p><span data-es="En Linux x86-64, Studio mide el proceso, la conexión, los heartbeats, las reconexiones, la cola de eventos y las peticiones REST. La exportación JSON Lines contiene contadores y métricas de proceso.">On Linux x86-64, Studio samples process resources, connection state, heartbeats, reconnects, queue depth and REST calls. The JSON Lines export contains counters and process measurements.</span></p>
@@ -370,5 +370,5 @@ bot.on_modal(&quot;dash-notes&quot;,func(ctx) {
 })
 
 bot.start()
-</code></pre><p><a href="https://github.com/Tripollas/Tripol/blob/main/docs/http.md#validación-del-panel-asíncrono--async-dashboard-validation" data-es="Validación manual en un servidor privado">Manual validation in a private server</a></p></section>
+</code></pre><p><a href="https://github.com/tripollang/Tripol/blob/main/docs/http.md#validación-del-panel-asíncrono--async-dashboard-validation" data-es="Validación manual en un servidor privado">Manual validation in a private server</a></p></section>
 </article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
