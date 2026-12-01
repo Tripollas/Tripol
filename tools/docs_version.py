@@ -1,0 +1,100 @@
+"""Regenerate shared documentation release labels from docs/version.json."""
+import argparse
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
+SIDEBAR = re.compile(r'(<aside\b[^>]*\bid="doc-side"[^>]*>\s*)<div class="side-kicker"(?: data-tripol-version="sidebar")?>[^<]*</div>')
+CRUMB = re.compile(r'(<div class="crumb">(?:(?!</div>)[\s\S])*?/\s*)<span(?: data-tripol-version="published")?>\d+\.\d+(?:\.\d+)?(?: development)?</span>(?=\s*</div>)')
+SLOT = re.compile(r'(<([a-z][a-z0-9]*)\b[^>]*\bdata-tripol-version="(published|development|sidebar)"[^>]*>)[^<]*(</\2>)')
+LINK = re.compile(r'(data-tripol-release-link="([^"]+)"\s+href=")https://github\.com/tripollang/Tripol/blob/v[^/]+/[^"]+(")')
+CACHE = re.compile(r'(src="[^"]*/docs\.js)(?:\?[^"]*)?"')
+
+def load_versions(root=ROOT):
+    versions = json.loads((root / "docs/version.json").read_text(encoding="utf-8"))
+    if set(versions) != {"published", "development"} or any(not isinstance(v, str) or not re.fullmatch(VERSION, v) for v in versions.values()):
+        raise ValueError("Expected published and development semantic versions")
+    if tuple(map(int, versions["development"].split("."))) < tuple(map(int, versions["published"].split("."))):
+        raise ValueError("Development version precedes published release")
+    return versions
+
+def normalize(text, versions):
+    published = versions["published"]
+    values = dict(versions, sidebar="TRIPOL / " + published)
+    text = SIDEBAR.sub(lambda m: m[1] + '<div class="side-kicker" data-tripol-version="sidebar">' + values["sidebar"] + '</div>', text)
+    text = CRUMB.sub(lambda m: m[1] + '<span data-tripol-version="published">' + published + '</span>', text)
+    text = SLOT.sub(lambda m: m[1] + values[m[3]] + m[4], text)
+    text = LINK.sub(lambda m: m[1] + "https://github.com/tripollang/Tripol/blob/v" + published + "/" + m[2] + m[3], text)
+    text = re.sub(r'(data-tripol-release-tag="true"\s+href=")https://github\.com/tripollang/Tripol/releases/tag/v[^"]+(")', lambda m: m[1] + "https://github.com/tripollang/Tripol/releases/tag/v" + published + m[2], text)
+    return CACHE.sub(r'\g<1>?v=docs-version-r1"', text)
+
+def validate_page(text):
+    issues = []
+    if len(SIDEBAR.findall(text)) != 1 or text.count('data-tripol-version="sidebar"') != 1:
+        issues.append("missing or duplicate shared sidebar")
+    if not re.search(r'<div class="crumb">[\s\S]*?</div>', text):
+        issues.append("missing breadcrumb")
+    if re.search(r'<div class="crumb">[\s\S]*?/\s*<span>\d+\.\d+(?:\.\d+)?(?: development)?</span>\s*</div>', text):
+        issues.append("unmanaged version breadcrumb")
+    return issues
+
+def review_issues(text, versions):
+    issues = []
+    for kind, version in re.findall(r'data-tripol-reviewed-(release|development)="([^"]+)"', text):
+        expected = versions["published" if kind == "release" else "development"]
+        if version != expected:
+            issues.append(f"Review technical content for {kind} {expected} before changing its reviewed-version marker")
+    return issues
+
+def pinned_download_issues(text, published):
+    tags = re.findall(r'github\.com/tripollang/Tripol/(?:releases/download|archive/refs/tags)/v(\d+\.\d+\.\d+)', text)
+    if not tags or any(tag != published for tag in tags):
+        return [f"Pinned download links must match {published}; verify assets and SHA-256 before updating"]
+    return []
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    versions = load_versions()
+    changed, problems = [], []
+    paths = sorted((ROOT / "docs").rglob("*.html"))
+    if not paths:
+        raise SystemExit("No documentation pages found")
+    for path in paths:
+        text = path.read_bytes().decode("utf-8")
+        updated = normalize(text, versions)
+        if updated != text:
+            changed.append(str(path.relative_to(ROOT)))
+            if not args.check:
+                path.write_bytes(updated.encode("utf-8"))
+        problems.extend(f"{path.relative_to(ROOT)}: {issue}" for issue in validate_page(updated) + review_issues(updated, versions))
+    home = ROOT / "index.html"
+    original = home.read_bytes().decode("utf-8")
+    updated = normalize(original, versions)
+    if original != updated:
+        changed.append("index.html")
+        if not args.check:
+            home.write_bytes(updated.encode("utf-8"))
+    if updated.count('data-tripol-version="published"') != 2:
+        problems.append("index.html: missing shared release labels")
+    problems.extend("index.html: " + issue for issue in review_issues(updated, versions) + pinned_download_issues(updated, versions["published"]))
+    for name in ("install.sh", "install.ps1"):
+        installer = (ROOT / name).read_text(encoding="utf-8")
+        problems.extend(name + ": " + issue for issue in pinned_download_issues(installer, versions["published"]))
+        if not re.search(r"[0-9a-f]{64}", installer):
+            problems.append(name + ": missing SHA-256 pin")
+    js = (ROOT / "docs/docs.js").read_text(encoding="utf-8")
+    if re.search(r"\.side-kicker[^\n]*textContent\s*=", js) or re.search(r"\bcrumb\.textContent\s*=", js):
+        problems.append("docs.js must not override generated version labels")
+    for path in changed:
+        print(("OUT OF DATE: " if args.check else "UPDATED: ") + path)
+    for issue in problems:
+        print("ERROR: " + issue)
+    print(f"Checked {len(paths)} documentation pages; published {versions['published']}; development {versions['development']}")
+    return int(bool(problems or (args.check and changed)))
+
+if __name__ == "__main__":
+    raise SystemExit(main())

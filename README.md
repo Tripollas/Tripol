@@ -70,3 +70,9 @@ The production Go compiler is now in [`core/`](https://github.com/tripollang/Tri
 ## AI-ready reference / Referencia para IA
 
 [Download TRIPOL-AI.md](TRIPOL-AI.md) — reference for HTTP, syntax and async, including historical snapshots. Attach it to an AI assistant to ask questions or write TRIPOL code.
+
+## Documentation versioning
+
+The published and development versions are defined in `docs/version.json`. After changing the manifest, run `python tools/docs_version.py` to regenerate version labels and `python tools/docs_version.py --check` to validate them. Keep historical examples explicit; never change pinned release assets without verifying their checksums. The Documentation versions workflow checks all reference pages on every website push.
+
+When a version changes, review the build, self, update and overview content before updating their `data-tripol-reviewed-*` markers. The checker deliberately rejects stale download tags in the homepage and installer scripts; update those assets and verify their hashes separately. Historical release examples are not automatically rewritten.
