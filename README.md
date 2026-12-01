@@ -10,7 +10,7 @@ A general-purpose, statically typed programming language built for clarity, nati
 
 ![Release](https://img.shields.io/badge/version-0.30.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
-[Website](https://tripollas.github.io/Tripol/) · [Documentation](https://tripollas.github.io/Tripol/docs/) · [Playground](https://tripollas.github.io/Tripol/playground/) · [Download](https://github.com/Tripollas/Tripol/releases)
+[Website](https://tripollang.github.io/Tripol/) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/) · [Download](https://github.com/tripollang/Tripol/releases)
 
 </div>
 
@@ -41,7 +41,7 @@ show "Total:", sum(numbers)
 
 ## Get started
 
-Download a [release](https://github.com/Tripollas/Tripol/releases) or follow the [build instructions](docs/build.md) to install the compiler, `tripc`.
+Download a [release](https://github.com/tripollang/Tripol/releases) or follow the [build instructions](docs/build.md) to install the compiler, `tripc`.
 
 ```sh
 tripc --version
@@ -51,7 +51,7 @@ tripc run
 tripc build
 ```
 
-Explore the [language documentation](https://tripollas.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollas.github.io/Tripol/playground/).
+Explore the [language documentation](https://tripollang.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollang.github.io/Tripol/playground/).
 
 ## Standard library
 
