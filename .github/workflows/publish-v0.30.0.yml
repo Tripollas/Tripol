@@ -79,7 +79,7 @@ jobs:
           Exact-commit Compiler CI, Public ecosystem, Web Engine and QUANTUM X benchmark workflows passed before publication.
           Absolute floating-point results remain subject to Float64 rounding; see the library documentation. Windows installer is unsigned. Verify SHA256SUMS.txt before installing.
 
-          [Documentation](https://tripollas.github.io/Tripol/docs/) · [Source and library guides](https://github.com/Tripollas/Tripol/tree/main/docs)
+          [Documentation](https://tripollang.github.io/Tripol/docs/) · [Source and library guides](https://github.com/tripollang/Tripol/tree/main/docs)
 
           Simple by design. Native by nature.
           EOF

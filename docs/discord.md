@@ -223,7 +223,7 @@ import tripol.discord
 panel = discord.components()
 panel.text("## Bienvenido")
 panel.separator()
-panel.link("Documentación", "https://tripollas.github.io/Tripol/docs/")
+panel.link("Documentación", "https://tripollang.github.io/Tripol/docs/")
 message = discord.components()
 message.container(panel, 41215)
 show message.payload()

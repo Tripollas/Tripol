@@ -1,6 +1,6 @@
 # Public ecosystem release / Publicación
 
-Repository: https://github.com/Tripollas/Tripol
+Repository: https://github.com/tripollang/Tripol
 
 ## Release
 

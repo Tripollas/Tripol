@@ -63,7 +63,7 @@ jobs:
           ## Known limitations / Limitaciones conocidas
           Native task execution is cooperative on one program thread. General parallel workers, cancellation during CPU-bound calculations, automatic reclamation of completed task records, and multiple awaits or arbitrary local state across Discord suspension points are pending. Live Discord/provider validation on Windows and Linux and multi-hour stability tests are pending. The installer is unsigned. Verify SHA256SUMS.txt before installation.
 
-          [Documentation](https://tripollas.github.io/Tripol/docs/) · [Status and limitations](https://github.com/Tripollas/Tripol/blob/b28b8e15061ba5b91420c4057b34b1adc06276f5/docs/http-status.md) · [Benchmarks](https://github.com/Tripollas/Tripol/tree/b28b8e15061ba5b91420c4057b34b1adc06276f5/benchmarks/http_r2) · [Verified CI artifacts](https://github.com/Tripollas/Tripol/actions/runs/46192152027)
+          [Documentation](https://tripollang.github.io/Tripol/docs/) · [Status and limitations](https://github.com/tripollang/Tripol/blob/b28b8e15061ba5b91420c4057b34b1adc06276f5/docs/http-status.md) · [Benchmarks](https://github.com/tripollang/Tripol/tree/b28b8e15061ba5b91420c4057b34b1adc06276f5/benchmarks/http_r2) · [Verified CI artifacts](https://github.com/tripollang/Tripol/actions/runs/46192152027)
 
           Simple by design. Native by nature.
           EOF

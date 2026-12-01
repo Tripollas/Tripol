@@ -60,6 +60,6 @@ jobs:
           
           The Windows installer is unsigned. Verify SHA256SUMS.txt before installation.
           
-          [Documentation](https://tripollas.github.io/Tripol/docs/) · [Validation guide](https://github.com/Tripollas/Tripol/blob/e635e7d26e6b347cb216e1476bffc193179c6236/docs/discord-validation.md) · [Benchmarks](https://github.com/Tripollas/Tripol/tree/e635e7d26e6b347cb216e1476bffc193179c6236/benchmarks/discord_sdks)
+          [Documentation](https://tripollang.github.io/Tripol/docs/) · [Validation guide](https://github.com/tripollang/Tripol/blob/e635e7d26e6b347cb216e1476bffc193179c6236/docs/discord-validation.md) · [Benchmarks](https://github.com/tripollang/Tripol/tree/e635e7d26e6b347cb216e1476bffc193179c6236/benchmarks/discord_sdks)
           EOF
           gh release create v0.28.0 --target "$SOURCE_SHA" --prerelease --title 'TRIPOL v0.28.0 — DISCORD REVOLUTION' --notes-file release-notes.md TRIPOL-v0.28-Windows-x64.exe TRIPOL-v0.28-Setup-x64.exe TRIPOL-v0.28-Installer.zip TRIPOL-v0.28-Linux-x64.tar.gz tripol-language-0.28.0.vsix SHA256SUMS.txt
