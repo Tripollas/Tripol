@@ -1,4 +1,5 @@
 #include "http.hpp"
+#include "discord.hpp"
 
 #include <array>
 #include <cerrno>
@@ -247,22 +248,33 @@ void reply(Handle output, const std::string& text) {
 
 void bridge(Handle input, Handle output) {
     std::unique_ptr<tripol::HttpService> service;
+    std::unique_ptr<tripol::DiscordService> discord;
     std::array<uint8_t, 16> header{};
-    std::array<char, 8> action{};
-    std::string payload;
+    std::array<std::string, 3> args;
     while (read_full(input, header.data(), header.size(), true)) {
         auto opcode = word(header.data());
-        auto action_length = word(header.data() + 4);
-        auto middle_length = word(header.data() + 8);
-        auto payload_length = word(header.data() + 12);
-        if (opcode != 19) throw std::runtime_error("this native launcher supports HTTP and HTTPS operations");
-        if (action_length == 0 || action_length > action.size() || middle_length != 0 ||
-            payload_length == 0 || payload_length > 65535) throw std::runtime_error("invalid HTTP bridge frame");
-        read_full(input, action.data(), action_length);
-        payload.resize(payload_length);
-        read_full(input, payload.data(), payload.size());
+        if (opcode == 0 || opcode > 19) throw std::runtime_error("invalid native transport opcode");
+        for (size_t i = 0; i < args.size(); ++i) {
+            auto length = word(header.data() + 4 + i * 4);
+            if (length > 65535) throw std::runtime_error("oversized native transport frame");
+            args[i].resize(length);
+            if (length) read_full(input, args[i].data(), length);
+            if (args[i].find('\0') != std::string::npos) throw std::runtime_error("invalid native transport text");
+        }
         if (!service) service = std::make_unique<tripol::HttpService>();
-        reply(output, service->handle(std::string_view(action.data(), action_length), payload));
+        if (opcode == 19) {
+            if (args[0].empty() || args[0].size() > 8 || !args[1].empty() || args[2].empty()) {
+                throw std::runtime_error("invalid HTTP bridge frame");
+            }
+            if (args[0] == "route" || args[0] == "complete" || args[0] == "queue" || args[0] == "cancelcb") {
+                reply(output, discord ? discord->continuation(args[0], args[2]) : "0");
+            } else {
+                reply(output, service->handle(args[0], args[2]));
+            }
+        } else {
+            if (!discord) discord = std::make_unique<tripol::DiscordService>(*service);
+            reply(output, discord->handle(opcode, args));
+        }
     }
 }
 

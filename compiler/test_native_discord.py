@@ -1,0 +1,283 @@
+"""Exercise the native launcher against TLS REST and WebSocket loopback fixtures."""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import socketserver
+import ssl
+import struct
+import subprocess
+import tempfile
+from threading import Event, Thread
+import traceback
+import zlib
+
+
+def tls_context(directory):
+    cert = directory / "discord-ca.pem"
+    key = directory / "discord.key"
+    subprocess.run([os.environ.get("TRIPOL_TEST_OPENSSL", "openssl"), "req", "-x509",
+                    "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                    "-subj", "/CN=discord.com", "-addext", "subjectAltName=DNS:discord.com,DNS:gateway.discord.gg",
+                    "-keyout", key, "-out", cert], check=True, capture_output=True, timeout=15)
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.load_cert_chain(cert, key)
+    return tls, cert
+
+
+def request(stream):
+    line = stream.readline().decode("ascii").strip().split()
+    if not line:
+        return None, None
+    assert len(line) == 3, line
+    headers = {}
+    while True:
+        data = stream.readline()
+        if data == b"\r\n":
+            break
+        assert data, line
+        name, value = data.decode("ascii").split(":", 1)
+        headers[name.lower()] = value.strip()
+    return line, headers
+
+
+def response(tls, status, value, **headers):
+    reasons = {200: "OK", 204: "No Content", 429: "Too Many Requests"}
+    payload = json.dumps(value, separators=(",", ":")).encode() if value is not None else b""
+    data = f"HTTP/1.1 {status} {reasons[status]}\r\nConnection: close\r\nContent-Length: {len(payload)}\r\n"
+    for name, item in headers.items():
+        data += f"{name.replace('_', '-')}: {item}\r\n"
+    tls.sendall(data.encode() + b"\r\n" + payload)
+
+
+def exact(stream, size):
+    data = stream.read(size)
+    assert len(data) == size, (len(data), size)
+    return data
+
+
+def frame(tls, opcode, payload, final=True):
+    if len(payload) < 126:
+        length = bytes([len(payload)])
+    else:
+        length = b"\x7e" + struct.pack("!H", len(payload))
+    tls.sendall(bytes([(0x80 if final else 0) | opcode]) + length + payload)
+
+
+def client_frame(stream):
+    first, length = exact(stream, 2)
+    assert length & 128
+    length &= 127
+    if length == 126:
+        length, = struct.unpack("!H", exact(stream, 2))
+    assert length <= 65535
+    mask = exact(stream, 4)
+    payload = bytes(byte ^ mask[i % 4] for i, byte in enumerate(exact(stream, length)))
+    return first & 15, payload
+
+
+def gateway(tls, stream, headers, state):
+    assert headers["upgrade"].lower() == "websocket"
+    accept = base64.b64encode(hashlib.sha1(headers["sec-websocket-key"].encode() +
+                              b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest()).decode()
+    tls.sendall(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                 f"Sec-WebSocket-Accept: {accept}\r\n\r\n").encode())
+    compression = zlib.compressobj()
+
+    def deliver(op, data, seq=None, kind=None, fragment=False):
+        encoded = json.dumps({"op": op, "d": data, "s": seq, "t": kind}, separators=(",", ":")).encode()
+        compressed = compression.compress(encoded) + compression.flush(zlib.Z_SYNC_FLUSH)
+        if fragment:
+            split = len(compressed) // 2
+            frame(tls, 2, compressed[:split], False)
+            frame(tls, 0, compressed[split:], True)
+        else:
+            frame(tls, 2, compressed)
+
+    state["connections"] += 1
+    deliver(10, {"heartbeat_interval": 1000 if state["connections"] == 1 else 10000}, fragment=True)
+    opcode, first = client_frame(stream)
+    assert opcode == 1
+    packet = json.loads(first)
+    if state["connections"] == 1:
+        assert packet["op"] == 2 and packet["d"]["token"] == "local.native.test", packet
+        deliver(0, {"session_id": "local-session", "resume_gateway_url": "wss://gateway.discord.gg"}, 40, "READY")
+        deliver(0, {"id": "123", "name": "TRIPOL"}, 41, "GUILD_CREATE", fragment=True)
+        for beat_number in range(2):
+            opcode, data = client_frame(stream)
+            beat = json.loads(data)
+            assert opcode == 1 and beat["op"] == 1 and beat["d"] in ((None, 40, 41) if beat_number == 0 else (41,)), beat
+            state["heartbeats"] += 1
+            deliver(11, None)
+        deliver(7, None)
+    else:
+        assert packet == {"op": 6, "d": {"token": "local.native.test", "session_id": "local-session", "seq": 41}}, packet
+        state["resume"] = True
+        deliver(0, {}, 41, "GUILD_CREATE")
+        deliver(0, {}, 42, "RESUMED")
+        deliver(0, {"id": "71", "application_id": "72", "token": "token", "type": 2,
+                    "data": {"type": 1, "name": "fixture"}}, 43, "INTERACTION_CREATE", fragment=True)
+        assert state["edit_received"].wait(8), "Queued REST edit never arrived"
+        frame(tls, 8, struct.pack("!H", 4004))
+
+
+def serve(tls_config, state):
+    class Proxy(socketserver.BaseRequestHandler):
+        def handle(self):
+            self.request.settimeout(10)
+            try:
+                with self.request.makefile("rb") as plain:
+                    line, _ = request(plain)
+                    if not line:
+                        return
+                    assert line[0] == "CONNECT" and line[1] in ("discord.com:443", "gateway.discord.gg:443"), line
+                    self.request.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
+                with tls_config.wrap_socket(self.request, server_side=True) as tls, tls.makefile("rb") as data:
+                    line, headers = request(data)
+                    if line is None:
+                        return
+                    method, path, _ = line
+                    if line[1].startswith("/?v=10&"):
+                        assert line[1] == "/?v=10&encoding=json&compress=zlib-stream", line
+                        gateway(tls, data, headers, state)
+                    elif path == "/api/v10/gateway/bot":
+                        assert method == "GET" and headers.get("authorization") == "Bot local.native.test"
+                        state["discoveries"] += 1
+                        response(tls, 200, {"url": "wss://gateway.discord.gg", "session_start_limit": {"remaining": 3}})
+                    elif path == "/api/v10/guilds/123":
+                        assert method == "GET" and headers.get("authorization") == "Bot local.native.test"
+                        state["guild_attempts"] += 1
+                        if state["guild_attempts"] == 1:
+                            response(tls, 429, {"retry_after": 0.08, "global": True}, X_RateLimit_Global="true")
+                        else:
+                            response(tls, 200, {"id": "123"})
+                    elif path == "/api/v10/interactions/71/token/callback":
+                        payload = json.loads(exact(data, int(headers["content-length"])))
+                        assert method == "POST" and "authorization" not in headers and payload == {"type": 5}
+                        state["callback_received"].set()
+                        response(tls, 204, None)
+                    elif path == "/api/v10/fixture":
+                        assert method == "GET" and "authorization" not in headers
+                        assert state["callback_received"].is_set()
+                        response(tls, 200, {"message": "through the HTTP worker"})
+                    elif path == "/api/v10/webhooks/72/token/messages/@original":
+                        payload = json.loads(exact(data, int(headers["content-length"])))
+                        assert method == "PATCH" and "authorization" not in headers
+                        assert payload.get("content") == "through the HTTP worker", payload
+                        response(tls, 200, {"id": "73"})
+                        state["edit_received"].set()
+                    else:
+                        raise AssertionError(f"Unexpected REST request {line}")
+            except Exception:
+                state["errors"].append(traceback.format_exc())
+
+    return socketserver.ThreadingTCPServer(("127.0.0.1", 0), Proxy)
+
+
+PROGRAM = r"""
+import tripol.discord
+import tripol.http
+import tripol.json
+import tripol.time
+
+func command(ctx:discord.Interaction)->string {
+ assert ctx.defer_http(http.request("GET","https://discord.com/api/v10/fixture"),"local-test",false)
+ return ""
+}
+
+func complete(event:discord.GatewayEvent)->bool {
+ result=event.http_response()
+ assert result.status==200
+ content=json.unquote(json.get_raw_large(result.text,"message"))
+ assert event.queue_http(content)
+ assert not event.queue_http("duplicate")
+ return true
+}
+
+assert discord_rest(1,"/api/v10/guilds/123","local.native.test","")=="{\"id\":\"123\"}"
+assert gw_host_start("{\"op\":2,\"d\":{\"token\":\"local.native.test\",\"intents\":1}}")=="1"
+ready=false
+guilds=0
+resumed=false
+interacted=false
+edited=false
+finished=false
+until=time.now_ms()+20000
+while not finished and time.now_ms()<until {
+ scratch {
+  raw=gw_host_poll()
+  if raw=="!" {finished=true}
+  else if raw!="" {
+   typ=json.get_raw_large(raw,"t")
+   if typ=="\"READY\"" {
+    ready=true
+    time.sleep(2400)
+   }
+   if typ=="\"GUILD_CREATE\"" {guilds+=1}
+   if typ=="\"RESUMED\"" {resumed=true}
+   if typ=="\"INTERACTION_CREATE\"" {
+    assert discord.deliver_interaction(raw,"sfixture/",&command)
+    interacted=true
+   }
+   if typ=="\"TRIPOL_HTTP:local-test\"" {
+    assert discord.deliver_gateway_event(raw,"TRIPOL_HTTP:local-test",&complete)
+   }
+   if typ=="\"TRIPOL_HTTP_DELIVERY:local-test\"" {
+    edited=json.get_raw_large(json.get_raw_large(raw,"d"),"ok")=="true"
+   }
+  }
+ }
+}
+assert ready and guilds==1 and resumed and interacted and edited and finished
+assert gw_host_stop()=="1"
+show "native Discord verified"
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("compiler", type=Path)
+    parser.add_argument("launcher", type=Path)
+    args = parser.parse_args()
+    compiler = args.compiler.resolve()
+    launcher = args.launcher.resolve()
+    state = dict(connections=0, discoveries=0, heartbeats=0, guild_attempts=0,
+                 resume=False, errors=[], callback_received=Event(), edit_received=Event())
+    with tempfile.TemporaryDirectory(prefix="tripol-native-discord-") as path:
+        directory = Path(path)
+        tls, cert = tls_context(directory)
+        source = directory / "bot.tri"
+        source.write_text(PROGRAM, encoding="utf-8")
+        binary = directory / ("bot.exe" if os.name == "nt" else "bot")
+        library = Path(__file__).resolve().parents[1] / "stdlib"
+        result = subprocess.run([compiler, "build", source, "-o", binary, "--stdlib", library],
+                                capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, (result.stdout, result.stderr)
+        with serve(tls, state) as proxy:
+            thread = Thread(target=proxy.serve_forever)
+            thread.start()
+            try:
+                address = f"http://127.0.0.1:{proxy.server_address[1]}"
+                result = subprocess.run([launcher, binary], cwd=directory, capture_output=True, stdin=subprocess.DEVNULL,
+                                        env=dict(os.environ, PATH="", NO_PROXY="", no_proxy="", TRIPOL_CA_BUNDLE=str(cert),
+                                                 HTTPS_PROXY=address, https_proxy=address, WSS_PROXY=address, wss_proxy=address,
+                                                 ALL_PROXY=address, all_proxy=address),
+                                        timeout=30, text=True)
+            finally:
+                proxy.shutdown()
+                thread.join()
+        assert result.returncode == 0 and result.stdout.strip() == "native Discord verified", (
+            result.returncode, result.stdout, result.stderr, state)
+        assert not state.pop("errors"), state
+        assert state.pop("callback_received").is_set()
+        assert state.pop("edit_received").is_set()
+        assert state == dict(connections=2, discoveries=1, guild_attempts=2, heartbeats=2, resume=True), state
+    print(json.dumps(dict(path_empty=True, wss=True, zlib_stream=True, fragmentation=True,
+                          callback=True, http_continuation=True, **state)))
+
+
+if __name__ == "__main__":
+    main()

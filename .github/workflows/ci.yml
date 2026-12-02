@@ -72,7 +72,7 @@ jobs:
           node compiler/test_wasm.cjs "native-dist/$bin"
       - name: Install Linux native transport build dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev nlohmann-json3-dev
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev libnghttp2-dev zlib1g-dev nlohmann-json3-dev
       - name: Prepare Windows native transport build dependencies
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
@@ -82,14 +82,18 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-zlib
             mingw-w64-ucrt-x86_64-nlohmann-json
-      - name: Build native HTTP transport on Linux
+      - name: Build native transport on Linux
         if: runner.os == 'Linux'
         run: |
+          bash native/transport/build_curl_linux.sh "$RUNNER_TEMP/tripol-curl"
           mkdir -p transport-dist
-          bash native/transport/build.sh transport-dist/tripol-net-run
+          PKG_CONFIG_PATH="$RUNNER_TEMP/tripol-curl/lib/pkgconfig" TRIPOL_CURL_STATIC=1 \
+            bash native/transport/build.sh transport-dist/tripol-net-run
+          cp "$RUNNER_TEMP/tripol-curl/COPYING" transport-dist/curl-LICENSE.txt
           ldd transport-dist/tripol-net-run > transport-dist/DEPENDENCIES.txt
-      - name: Build and stage native HTTP transport on Windows
+      - name: Build and stage native transport on Windows
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: |
@@ -113,6 +117,14 @@ jobs:
           suffix=''
           if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
           python compiler/test_native_transport.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" --reference "./tripc$suffix" | tee "native-transport-$RUNNER_OS.json"
+      - name: Verify independent Discord with an empty PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          suffix=''
+          if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
+          python compiler/test_native_discord.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" | tee "native-discord-$RUNNER_OS.json"
+          python compiler/test_json_projection.py "native-dist/tripc$suffix"
       - name: Include transport notices in the portable artifact
         shell: bash
         run: cp LICENSE THIRD_PARTY_NOTICES.md native/transport/nlohmann-json-LICENSE.txt transport-dist/
@@ -123,6 +135,7 @@ jobs:
             transport-dist/
             native-transport-${{ runner.os }}.json
             native-ffi-${{ runner.os }}.json
+            native-discord-${{ runner.os }}.json
       - name: Audit documented native API examples
         shell: bash
         run: |

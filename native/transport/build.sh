@@ -6,10 +6,14 @@ if [[ $# != 1 ]]; then
     exit 2
 fi
 pkg-config --atleast-version=7.87.0 libcurl
-read -r -a curl_flags <<<"$(pkg-config --cflags --libs libcurl)"
+pkg_flags=()
+if [[ ${TRIPOL_CURL_STATIC:-0} == 1 ]]; then
+    pkg_flags+=(--static)
+fi
+read -r -a dependency_flags <<<"$(pkg-config "${pkg_flags[@]}" --cflags --libs libcurl zlib)"
 system_flags=()
 if [[ $(uname -s) == MINGW* || $(uname -s) == MSYS* || $(uname -s) == UCRT* ]]; then
     system_flags+=(-municode)
 fi
 "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -pthread "${system_flags[@]}" \
-    "$directory/main.cpp" "$directory/http.cpp" "$directory/cookies.cpp" "${curl_flags[@]}" -o "$1"
+    "$directory/main.cpp" "$directory/http.cpp" "$directory/cookies.cpp" "$directory/discord.cpp" "${dependency_flags[@]}" -o "$1"
