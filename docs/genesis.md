@@ -72,7 +72,7 @@ El script ejecuta los compiladores nativos con `PATH` vacío. Prueba importacion
 
 The script runs native compilers with an empty `PATH`. It tests local and standard imports, record aliasing, lists, optionals, closures, evaluation order, file I/O and exceptions. It includes 64 expressions generated from a reproducible seed, 16 invalid sources, and a native test with 1,000 local variables and more than 400 MB of cumulative allocation reused through `scratch`. The wide frame is checked directly because it exceeds the Go compiler’s slot limit. GitHub Actions stores the hashes and library audit results for both hosts.
 
-[Script de bootstrap](../compiler/bootstrap.py) · [Compiler CI](https://github.com/Tripollas/Tripol/actions/workflows/ci.yml?query=branch%3Amain)
+[Script de bootstrap](../compiler/bootstrap.py) · [Compiler CI](https://github.com/tripollang/Tripol/actions/workflows/ci.yml?query=branch%3Amain)
 
 ## Implementación y alcance / Implementation and scope
 

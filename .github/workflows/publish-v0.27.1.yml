@@ -1,8 +1,5 @@
 name: Publish QUANTUM X v0.27.1
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/publish-v0.27.1.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,8 +8,28 @@ concurrency:
   group: release-v0.27.1
   cancel-in-progress: false
 jobs:
+  release-status:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+    steps:
+      - name: Check official release history
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: v0.27.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          exists=$(gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" | jq -r --arg tag "$RELEASE_TAG" 'any(.[][]; .tag_name == $tag)')
+          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+          if [ "$exists" = true ]; then echo "$RELEASE_TAG already exists. Its artifacts are preserved."; fi
   publish:
-    if: github.ref == 'refs/heads/main'
+    needs: release-status
+    if: github.ref == 'refs/heads/main' && needs.release-status.outputs.exists == 'false'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}

@@ -192,7 +192,7 @@ import tripol.env
 panel = discord.components()
 panel.text("## Bienvenido")
 panel.separator()
-panel.link("Documentación", "https://tripollas.github.io/Tripol/docs/")
+panel.link("Documentación", "https://tripollang.github.io/Tripol/docs/")
 message = discord.components()
 message.container(panel, 5793266)
 

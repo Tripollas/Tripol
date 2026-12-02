@@ -9,7 +9,7 @@ row.button("Inicio", "home", "primary")
 row.button("Cancelar", "cancel", "secondary", true)
 row.button("Aceptar", "accept", "success", false, "✅")
 row.button("", "delete", "danger", false, "🗑️")
-row.link("GitHub", "https://github.com/Tripollas/Tripol", false, "🔗")
+row.link("GitHub", "https://github.com/tripollang/Tripol", false, "🔗")
 panel.row(row)
 
 panel.premium("123456789012345678")

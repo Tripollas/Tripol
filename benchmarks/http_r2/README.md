@@ -86,7 +86,7 @@ Seven rotated samples compare the updated worker with `8fc0852` under the same w
 | GET concurrente ×4 | 3.419 GET/s | 4.820 GET/s | 1,459 / 1,111 ms |
 | Archivos descargados y sincronizados | 753,8 MiB/s | 756,8 MiB/s | 7,071 / 10,098 ms |
 
-La ejecución de un millón de GET terminó en unos 208 segundos, con 4.805 GET/s, p95 de 1,113 ms por tanda y 17.708 KiB de RSS máximo combinado. En las muestras cortas, el RSS concurrente pasó de 13.120 a 13.648 KiB. El p95 de descarga aumentó y el objetivo experimental de 5.000 GET/s en concurrencia Linux quedó pendiente. Las comparativas con Requests, HTTPX, Fetch, Reqwest y Go incluyen p50, p95, p99, RAM, CPU, arranque y conexiones en los datos originales. Las mediciones de Windows y Linux de CI pueden consultarse por separado en [QUANTUM X benchmarks](https://github.com/Tripollas/Tripol/actions/workflows/quantum-benchmarks.yml).
+La ejecución de un millón de GET terminó en unos 208 segundos, con 4.805 GET/s, p95 de 1,113 ms por tanda y 17.708 KiB de RSS máximo combinado. En las muestras cortas, el RSS concurrente pasó de 13.120 a 13.648 KiB. El p95 de descarga aumentó y el objetivo experimental de 5.000 GET/s en concurrencia Linux quedó pendiente. Las comparativas con Requests, HTTPX, Fetch, Reqwest y Go incluyen p50, p95, p99, RAM, CPU, arranque y conexiones en los datos originales. Las mediciones de Windows y Linux de CI pueden consultarse por separado en [QUANTUM X benchmarks](https://github.com/tripollang/Tripol/actions/workflows/quantum-benchmarks.yml).
 
 [GET secuencial](results-polish-sequential-linux.json) · [GET concurrente](results-polish-concurrent-linux.json) · [Archivos](results-polish-stream-linux.json) · [Un millón de peticiones](results-polish-million-linux.json)
 

@@ -105,7 +105,7 @@ func maybeUpdateNotice(args []string){
  // Keep redirected output and automation free of notices.
  for _,f:=range []*os.File{os.Stdout,os.Stderr}{s,e:=f.Stat();if e!=nil||s.Mode()&os.ModeCharDevice==0{return}}
  r,_:=updateLookup(false,700*time.Millisecond)
- if newerVersion(r.Tag,version){fmt.Fprintf(os.Stderr,"TRIPOL update available: %s -> %s. Run: tripol update\n",version,r.Tag)}
+ if newerVersion(r.Tag,version){fmt.Fprintf(os.Stderr,"TRIPOL update available: %s -> %s. Run: tripc update\n",version,r.Tag)}
 }
 func updateAssetFor(r updateRelease,platform string)(updateAsset,error){
  if _,ok:=updateVersion(r.Tag);!ok||!strings.HasPrefix(r.Tag,"v"){return updateAsset{},fmt.Errorf("invalid release tag")}
@@ -145,7 +145,7 @@ func downloadUpdate(client *http.Client,a updateAsset,root string)(string,error)
 }
 func updateCLI(args []string){
  if len(args)>0&&args[0]=="--worker"{updateWorkerCLI(args[1:]);return}
- if len(args)>1||(len(args)==1&&args[0]!="--check"&&args[0]!="--download-only"&&args[0]!="--history"&&args[0]!="--install"&&args[0]!="--rollback"){die("usage: tripol update [--check|--download-only|--install|--rollback|--history]")}
+ if len(args)>1||(len(args)==1&&args[0]!="--check"&&args[0]!="--download-only"&&args[0]!="--history"&&args[0]!="--install"&&args[0]!="--rollback"){die("usage: tripc update [--check|--download-only|--install|--rollback|--history]")}
  if len(args)==1&&args[0]=="--rollback"{rollbackUpdate();return}
  if len(args)==1&&args[0]=="--history"{updateHistoryCLI();return}
  r,e:=updateLookup(true,8*time.Second);if e!=nil{die("update check failed: %v",e)}

@@ -20,7 +20,7 @@ import (
 const (
 	maxMessage = 65535
 	apiHost    = "https://discord.com"
-	userAgent  = "DiscordBot (https://github.com/Tripollas/Tripol, 0.28.0)"
+	userAgent  = "DiscordBot (https://github.com/tripollang/Tripol, 0.28.0)"
 	maxWait    = 15 * time.Second
 )
 
