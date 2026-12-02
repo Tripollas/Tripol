@@ -22,6 +22,10 @@
 - Port the cooperative task scheduler to self and lower HTTP `async` shortcuts to hosted I/O handles. Bind contextual JSON object literals to API overloads.
 - Emit typed WebAssembly indirect calls, closure environments and optional values.
 - Load and validate locked Vault dependencies with native `pkg list`, `pkg verify` and `import vault.*`.
+- Install and remove local Vault packages using SHA-256, full graph validation and atomic lockfile replacement.
+- Use the Windows Unicode console APIs for text input, stdout and stderr. Preserve exact UTF-8 on redirected streams and reject malformed UTF-8 sources in both compilers.
+- Read UTF-8 input from a JavaScript host in independently emitted WebAssembly modules.
+- Use the official GitHub repository for update metadata and separate maintenance CI from historical release publication.
 
 # v0.30.0 BIBLER (experimental)
 
