@@ -1,4 +1,51 @@
-# TRIPOL v0.31.0 en desarrollo · Fase 4.3
+# TRIPOL v0.31.0 en desarrollo · Fase 4.3.1
+
+`tripol-net-run` ejecuta HTTP, HTTPS, Gateway WSS de Discord, REST compatible y tareas TCP/UDP a través de pipes privados. Se conservaron el bootstrap de referencia y la distribución pública v0.30.0. / `tripol-net-run` runs HTTP, HTTPS, Discord WSS Gateway, supported REST and TCP/UDP tasks over private pipes. The reference bootstrap and the public v0.30.0 distribution remain available. [Transporte / Transport](native-transport.md)
+
+| Área / Area | Estado y evidencia / Status and evidence |
+| --- | --- |
+| Discord | El fixture simula Gateway TLS, fragmentación, zlib-stream, Resume con descarte de un duplicado, dos heartbeats durante una pausa y un 429 global. También verifica el reconocimiento de una interacción, la continuación de una petición HTTP, una única edición diferida, un webhook Components V2 y un archivo multipart binario. / The fixture exercises TLS Gateway, fragmentation, zlib-stream, Resume with a discarded duplicate, two heartbeats during a pause, a global 429, an interaction acknowledgement, one deferred edit, a Components V2 webhook and a binary multipart upload. [Fixture](../compiler/test_native_discord.py) |
+| HTTP/HTTPS | Se conservaron ALPN, cookies persistentes e interoperabilidad con el formato Go, cancelación, certificados y descargas seguras. En Linux se completaron 100.000 peticiones con dos conexiones, un pico combinado observado de 6.068 KiB y cero crecimiento de la arena al usar `scratch`. / The fixture retains ALPN, cross-launcher persistent cookies, cancellation, certificate checks and safe downloads. The Linux loopback run completed 100,000 requests using two connections, with 6,068 KiB observed combined peak RSS and zero arena growth with `scratch`. [Fixture](../compiler/test_native_transport.py) |
+| Sockets | Se verificaron datagramas de texto y binarios, IPv4 e IPv6, TCP hasta EOF, pérdida simulada, tiempo de espera, cancelación y espera cooperativa. La prueba local de Linux completó 20.000 datagramas. / Tests cover text and binary datagrams, IPv4 and IPv6, TCP to EOF, simulated packet loss, timeouts, cancellation and cooperative waits. The Linux loopback run completed 20,000 datagrams. [API](network.md) |
+| FFI | Se verificaron argumentos UTF-16LE y buffers de retorno de longitud explícita en bibliotecas C. La conversión admite pares sustitutos válidos y rechaza secuencias truncadas, NUL internos y punteros nulos con longitud positiva. / C fixtures cover UTF-16LE arguments and explicitly bounded return buffers, including valid surrogate pairs and rejection of truncated sequences, embedded NUL and null pointers with positive length. [ABI](ffi.md) |
+| JSON | La proyección conserva rangos y analiza cada objeto una vez. El despachador reutiliza el resultado. Se mantiene la validación integral, los límites de profundidad, las claves duplicadas de primera aparición y el valor nulo. / Field projection stores ranges from one parse per object. Dispatch reuses the projection. Full validation, depth limits, first-key matching and JSON null are preserved. [API](json.md) · [Fixture](../compiler/test_json_projection.py) |
+
+Para cerrar la independencia quedan las operaciones de puente de cooldown, autorización de jerarquía de moderación y restauración de permisos de canal. El compilador propio aún debe transformar callbacks de Discord con `await` en continuaciones automáticas. También quedan estructuras C por valor y retornos agregados, callbacks con capturas o desde hilos externos, sockets persistentes y DNS general. La verificación contra Discord real requiere una aplicación y un servidor autorizados.
+
+Remaining independence work covers bridge operations for cooldowns, moderation hierarchy authorization and channel permission restoration. Self still needs automatic lowering of Discord callbacks with `await`. By-value C records and aggregate returns, captured or foreign-thread callbacks, persistent sockets and general DNS remain pending. Live Discord testing requires an authorized application and server.
+
+## Rendimiento local / Local performance
+
+Siete muestras rotadas de 20.000 operaciones, con un proceso de calentamiento por adaptador y carga. Los intervalos de despacho incluyen validación JSON, proyección y callback. TRIPOL usa `GatewayEvents.preview()`. Los adaptadores Node.js usan `EventEmitter` en el mismo Node 24.22.3 y discord.js 14.25.1. TypeScript 5.9.3 ejecuta su salida JavaScript. La carga de transporte local se registra por separado. / Seven rotated samples of 20,000 operations, with one unrecorded process per adapter and workload. Dispatch includes JSON validation, field projection and the callback. The TRIPOL and Node adapters call `GatewayEvents.preview()` and `EventEmitter` respectively. Loopback transport runs are recorded separately. [Muestras y recursos / Samples and resources](../benchmarks/self-v0.31-phase431-linux.json)
+
+| Adaptador / Adapter | Eventos/s | p95 (µs) | Components V2/s | Embed + botón/s |
+| --- | ---: | ---: | ---: | ---: |
+| TRIPOL 4988aff | 26.956 | 52,068 | 941.743 | 263.482 |
+| TRIPOL Fase 4.3.1 | 119.715 | 7,704 | 1.212.226 | 257.215 |
+| JavaScript y discord.js | 621.404 | 1,482 | 167.834 | 37.885 |
+| TypeScript compilado y discord.js | 619.131 | 1,503 | 137.809 | 36.858 |
+
+El código previo validaba varias veces el sobre y el cuerpo para buscar campos. Cada `byte_at` aún comprueba el límite mediante la longitud de la cadena. La proyección reduce repeticiones. Quedan por medir una representación de cadenas con longitud disponible, tokenización SIMD y una comparación equivalente de bots conectados. / The previous path validated the envelope and body repeatedly. Each `byte_at` still checks the string length for bounds. Field projection reduces repeated scans. Length-aware strings, SIMD tokenization and equivalent connected bot measurements remain to be measured.
+
+| Compilador en Linux / Compiler on Linux | 4988aff | Fase 4.3.1 |
+| --- | ---: | ---: |
+| Compilar 1.500 funciones / Build 1,500 functions | 26,801 ms | 25,648 ms |
+| Autocompilar Stage 2 / Rebuild Stage 2 | 70,809 ms | 71,136 ms |
+| Compilar 24.000 funciones / Build 24,000 functions | 523,595 ms | 558,284 ms |
+| RSS pico en 24.000 funciones / Peak RSS at 24,000 functions | 206.384 KiB | 206.392 KiB |
+| Stage 2 | 380.934 B | 387.371 B |
+| CLI Linux | 442.302 B | 448.754 B |
+| Hola Mundo ELF / PE | 710 / 2.560 B | 710 / 2.560 B |
+
+El compilador propio contiene 7.296 líneas en `compiler/*.tri`. El adaptador ELF de Discord mide 48.195 B y el lanzador Linux con libcurl estático mide 1.438.752 B, más sus dependencias dinámicas. Se registran arranque, p50/p95/p99, CPU, RSS y tamaños del intérprete Node y de las dependencias. / Self contains 7,296 lines in `compiler/*.tri`. The Discord fixture ELF is 48,195 B, and the Linux launcher with static libcurl is 1,438,752 B plus dynamic dependencies. The data includes startup, p50/p95/p99, CPU, RSS and Node runtime and dependency sizes.
+
+El proceso separado conserva el aislamiento y reutiliza el pool HTTP. No se midió una alternativa directa mediante FFI. Las opciones variádicas de libcurl, los callbacks de escritura y la vida útil de los buffers requieren una interfaz C explícita. Tampoco se compararon IOCP y epoll. Windows usa `select` de Winsock con una cola acotada y Linux usa `curl_multi_poll`. / The separate process provides isolation and reuses the HTTP pool. A direct FFI architecture was not benchmarked. Variadic curl options, write callbacks and buffer lifetimes require an explicit C interface. IOCP and epoll were not compared. Windows uses bounded Winsock `select` and Linux uses `curl_multi_poll`.
+
+## Validación / Validation
+
+Los registros de Compiler CI incluyen las sondas de las 64 bibliotecas, la auditoría de ejemplos, los hashes de Stage 2 y Stage 3, los perfiles, Unicode, Vault, FFI y las pruebas de transporte. La validación local de WebAssembly se ejecutó con Node y Chromium 156. El detector de carreras de Go cubre las suites de referencia. / Compiler CI records all 64 library probes, the example audit, Stage 2 and 3 hashes, profiles, Unicode, Vault, FFI and transport tests. Local WebAssembly validation ran in Node and Chromium 156. The Go race detector covers the reference suites. [Compiler CI](https://github.com/tripollang/Tripol/actions/workflows/ci.yml) · [Web Engine](https://github.com/tripollang/Tripol/actions/workflows/web-engine.yml) · [Public ecosystem](https://github.com/tripollang/Tripol/actions/workflows/public-ecosystem.yml) · [QUANTUM X](https://github.com/tripollang/Tripol/actions/workflows/quantum-benchmarks.yml)
+
+## Fase 4.3 · Registro histórico
 
 El compilador propio incorpora llamadas C escalares, callbacks C síncronos y los programas HTTP pueden usar un lanzador nativo basado en libcurl. Las distribuciones de referencia y el bootstrap siguen disponibles. La v0.30.0 es la última versión publicada. [Implementación del transporte](native-transport.md) · [Referencia FFI](ffi.md)
 

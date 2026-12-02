@@ -16,9 +16,9 @@ Exact source and signatures: `tripc docs NAME`, `tripc libs`, or [stdlib](../std
 | files | 5 | Text reads/writes; 65535-byte max read |
 | http | 3 | Basic HTTP/1.0 GET, raw status and body |
 | https | 1 | Windows WinHTTP GET, public endpoint only |
-| json | 15 | Serialization, syntax validation and raw top-level value extraction |
+| json | 19 | Serialization, grammar validation, raw extraction and object projection. [JSON reference](json.md) |
 | math | 70 | Checked integer math, Float64, trigonometry, logarithms, geometry; [math](math.md) |
-| network | 3 | Blocking TCP IPv4 text exchange |
+| network | 6 | Legacy IPv4 exchange plus nonblocking TCP and UDP tasks with the native launcher. [Network reference](network.md) |
 | random | 41 | Xoshiro256++ / SplitMix64, selection, distributions, procedural values, independent generators; [random](random.md) |
 | search | 4 | Linear and binary search |
 | sort | 4 | Integer heapsort, returns copies |
@@ -35,7 +35,7 @@ Exact source and signatures: `tripc docs NAME`, `tripc libs`, or [stdlib](../std
 
 `https.get(host,path)` uses Windows WinHTTP with OS certificate verification, DNS, port 443, 5-second per-operation timeouts, no redirects, only successful 2xx responses, ASCII host/path, body <=65535 bytes without NUL. Not an HTTP general-purpose client: no custom headers, auth, POST, async, total deadline or Linux support; certificate/network errors are fatal. The new path is PE-verified, not executed on Windows in the development environment. `discord.gateway()` requests the public discovery endpoint. OMEGA adds Discord-specific authenticated REST requests and a test bot, not general authenticated HTTPS or Gateway support. See [Discord guide](discord.md).
 
-`network.exchange` is a blocking IPv4 TCP text exchange (half-close, read until EOF, <=65535 bytes); no DNS/UDP/IPv6/TLS here. `http.get_raw` is plaintext, no chunk decoding or redirects; use trusted test services, never send secrets. File operations can overwrite arbitrary accessible paths, are not atomic and do not create directories. Windows file paths are ANSI. No sandbox. For full signatures and examples consult the source directly.
+`network.exchange` is a blocking IPv4 TCP text exchange (half-close, read until EOF, up to 65,535 bytes). The development launcher supports additional [TCP and UDP tasks](network.md). `http.get_raw` is a plaintext HTTP helper. File operations can overwrite accessible paths. For full signatures consult the source directly.
 
 ## Infinity additions
 

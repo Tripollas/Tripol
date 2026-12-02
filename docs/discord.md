@@ -1,8 +1,8 @@
 # Discord — TRIPOL 0.28 development
 
-El lanzador HTTP de la v0.31 en desarrollo es independiente de Go. El Gateway administrado de Discord, sus continuaciones automáticas y las operaciones avanzadas conservan su lanzador de referencia. La prueba de latidos con consumo pausado se ejecuta contra un servidor simulado.
+Para la v0.31 en desarrollo, `tripol-net-run` ejecuta Gateway WSS, REST, interacciones, webhooks, archivos y continuaciones HTTP explícitas con las APIs documentadas. La prueba local simula una pausa en el consumo, Resume, un 429 y una interacción que difiere la respuesta y la edita al terminar una petición HTTP.
 
-The v0.31 development HTTP launcher runs without Go. Managed Discord Gateway, automatic continuations and advanced operations retain the reference launcher. The heartbeat test with paused dispatch consumption runs against a simulated server. [Estado del transporte / Transport status](native-transport.md)
+In v0.31 development, `tripol-net-run` handles WSS Gateway, REST, interactions, webhooks, uploads and explicit HTTP continuations for the documented APIs. The loopback fixture simulates paused consumption, Resume, a 429 and an interaction that defers its reply and edits it after an HTTP request finishes. [Estado del transporte / Transport status](native-transport.md)
 
 
 ## syntax bots / Bots con syntax

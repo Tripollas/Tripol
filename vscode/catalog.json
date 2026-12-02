@@ -813,7 +813,11 @@
     "valid": "func json.valid(s:string)->bool",
     "get_raw": "func json.get_raw(s:string,key:string)->string",
     "get_raw_large": "func json.get_raw_large(s:string,key:string)->string",
-    "object": "func json.object()->Object"
+    "object": "func json.object()->Object",
+    "fields": "func json.fields(s:string,keys:string_list)->Fields"
+  },
+  "json.Fields": {
+    "raw": "Fields.raw(index:int)->string"
   },
   "json.Object": {
     "set": "Object.set(key:string,value:string)->bool\nObject.set(key:string,value:int)->bool\nObject.set(key:string,value:bool)->bool\nObject.set(key:string,value:Object)->bool",
@@ -909,7 +913,19 @@
   "network": {
     "ipv4": "func network.ipv4(a:int,b:int,c:int,d:int)->int",
     "exchange": "func network.exchange(address:int,port:int,request:string)->string",
-    "loopback": "func network.loopback()->int"
+    "loopback": "func network.loopback()->int",
+    "datagram": "func network.datagram(address:string,port:int,data:string,timeout=1000)->SocketTask",
+    "datagram_hex": "func network.datagram_hex(address:string,port:int,data:string,timeout=1000)->SocketTask",
+    "tcp": "func network.tcp(address:string,port:int,data:string,timeout=5000)->SocketTask"
+  },
+  "network.SocketResult": {
+    "ok": "SocketResult.ok()->bool"
+  },
+  "network.SocketTask": {
+    "poll": "SocketTask.poll()->SocketResult",
+    "wait": "SocketTask.wait()->SocketResult",
+    "cancel": "SocketTask.cancel()->bool",
+    "close": "SocketTask.close()->bool"
   },
   "particles": {
     "create": "func particles.create(n:int)->ints",

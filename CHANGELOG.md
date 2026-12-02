@@ -1,5 +1,9 @@
 # TRIPOL v0.31.0 (development)
 
+- Add a libcurl WSS Gateway to `tripol-net-run`, with Resume, fragmented zlib-stream and an independent heartbeat worker. Reuse the HTTP worker for REST, Discord uploads, webhooks and explicit interaction continuations.
+- Add nonblocking IPv4 and IPv6 UDP and TCP exchanges with cancellation, binary UDP and cooperative waits.
+- Batch validated JSON field extraction, reuse the Gateway envelope in dispatch and serialize Components V2 with fewer intermediate strings.
+- Support borrowed UTF-16LE arguments and explicitly bounded UTF-16 return buffers on both native C ABIs.
 - Rebuilt self around a separate lexer, program AST, semantic analysis and direct native emitter.
 - Added scalar types, checked fixed arrays, local imports, exceptions, static overloads, named arguments and inferred defaults. Added source diagnostics with file, line and column.
 - Replaced the old small compiler tables with growable buffers and hash indexes. The native file driver writes ELF64 and PE32+ directly.

@@ -56,3 +56,9 @@ python3 run.py --js-only --typescript ts-build/serialize.cjs --dispatch --runs 7
 ```
 
 El adaptador TRIPOL necesita la CLI nativa de la v0.31 con `stdlib` disponible. Para comparar contra la fase previa, compila el mismo `serialize.tri` con ese compilador y sus fuentes `stdlib`, y pásalo en `--tripol-before`. [Resultados / Results](../self-v0.31-phase43-linux.json)
+
+## Fase 4.3.1 · Muestras completas / Full samples
+
+Usa `--warmup 1 --raw-samples` para descartar una ejecución corta por carga y guardar cada muestra posterior, además de las medianas. La comparación emparejada usa la revisión `4988aff` y el mismo código de prueba. El arnés lanza un proceso fresco por muestra. La carga local de despacho conserva la validación de los identificadores y el resultado del callback. Las sesiones WebSocket simuladas se verifican por separado con `compiler/test_native_discord.py`.
+
+Use `--warmup 1 --raw-samples` to discard a short run per workload and record every subsequent sample with its median. The paired comparison uses revision `4988aff` and the same fixture. Each sample runs in a fresh process. Dispatch checks the projected IDs and the callback result. The simulated WebSocket session has a separate test in `compiler/test_native_discord.py`. [Fase 4.3.1](../self-v0.31-phase431-linux.json)

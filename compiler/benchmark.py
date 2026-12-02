@@ -47,16 +47,18 @@ def main():
     parser.add_argument("--legacy", type=Path, help="optional baseline compiler/direct.tri executable")
     parser.add_argument("--reference", type=Path, help="optional baseline using the self.tri protocol")
     parser.add_argument("--reference-source", type=Path, help="self.tri from the revision of --reference")
+    parser.add_argument("--reference-library", type=Path, help="standard library from the revision of --reference")
     parser.add_argument("--native-cli", type=Path, help="standalone tripc with the compact profile")
     parser.add_argument("--stage2", type=Path, help="compiler produced by Stage 1")
     parser.add_argument("--samples", type=int, default=7)
     options = parser.parse_args()
     if options.samples < 1:
         parser.error("--samples must be positive")
-    if options.reference_source and not options.reference:
-        parser.error("--reference-source requires --reference")
+    if (options.reference_source or options.reference_library) and not options.reference:
+        parser.error("--reference-source and --reference-library require --reference")
     tripc = options.tripc.resolve()
     reference_source = options.reference_source.resolve() if options.reference_source else None
+    reference_library = options.reference_library.resolve() if options.reference_library else None
     native_cli = options.native_cli.resolve() if options.native_cli else None
     stage1 = options.stage1.resolve()
     legacy = options.legacy.resolve() if options.legacy else None
@@ -100,7 +102,8 @@ def main():
                                                 "--profile", "compact", "--stdlib", library, "-o", output])
                     elif compiler in compilers:
                         selected = reference_source if not count and compiler == "reference" else source
-                        elapsed, peak = measure([compilers[compiler]], f"{target}\n{selected}\n{output}\n{library}\n")
+                        stdlib = reference_library if compiler == "reference" and reference_library else library
+                        elapsed, peak = measure([compilers[compiler]], f"{target}\n{selected}\n{output}\n{stdlib}\n")
                     else:
                         elapsed, peak = measure([legacy], f"{source}\n{output}\n")
                     if target == "linux":

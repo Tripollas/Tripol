@@ -20,9 +20,9 @@ The license files linked above form part of these notices and must be retained w
 
 Distributions containing binaries built with the Go toolchain may include Go runtime or standard-library code. Retain the [Go license](https://go.dev/LICENSE) and any applicable component notices from the exact toolchain version used.
 
-## Native HTTP transport
+## Native network transport
 
-The optional `tripol-net-run` binary links dynamically to [libcurl](https://curl.se/libcurl/) (curl license) and the operating system C and C++ runtimes. libcurl's TLS, compression, DNS and HTTP/2 libraries depend on the distribution. The Linux artifact records the effective dependency closure. The Windows artifact includes the required MSYS2 UCRT64 DLLs, a package inventory and the license files published by those packages. System Windows DLLs are provided by Windows.
+The optional `tripol-net-run` binary uses [libcurl](https://curl.se/libcurl/) and [zlib](https://zlib.net/) for HTTP, WebSocket and zlib-stream, together with the operating system C and C++ runtimes. CI statically incorporates the pinned libcurl source on Linux and includes its license. Linux records the dynamic dependency closure in `DEPENDENCIES.txt`. Windows packages the required MSYS2 UCRT64 DLLs, their package inventory and the licenses published by those packages. [Linux build and source checksum](native/transport/build_curl_linux.sh) · [curl license](https://curl.se/docs/copyright.html) · [zlib license](https://zlib.net/zlib_license.html)
 
 [nlohmann JSON](https://github.com/nlohmann/json) is an MIT-licensed header-only build dependency for the transport. [License](native/transport/nlohmann-json-LICENSE.txt) · [curl license](https://curl.se/docs/copyright.html)
 

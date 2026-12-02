@@ -33,11 +33,24 @@ assert ffi_close(library), "No se pudo cerrar la biblioteca"
 | `bool` | `bool` y C `_Bool` / C `_Bool` and TRIPOL `bool`. |
 | `ptr` | Dirección como `int`. Abarca estructuras administradas por C y pasadas por referencia. An integer address, including pointers to C-owned structures. |
 | `utf8` | `string` prestada y terminada en NUL durante la llamada. Solo se acepta como parámetro. A NUL-terminated string borrowed for the call, available as a parameter. |
+| `utf16` | `string` convertida a un buffer UTF-16LE terminada en NUL para un parámetro `const uint16_t*`. A string converted to a NUL-terminated UTF-16LE buffer for a `const uint16_t*` parameter. |
 | `void` | Sin valor de retorno / No return value. |
 
-La firma verifica los tipos de TRIPOL. El compilador no puede verificar que el símbolo C use esa firma, que un puntero siga vivo ni que el código externo respete la propiedad de memoria. Usa bibliotecas de confianza, pasa estructuras por puntero y libera los recursos mediante la API de la biblioteca antes de cerrarla. Descarga explícitamente las bibliotecas y vacía los buffers C que necesites antes de salir. Las estructuras por valor y los argumentos de texto UTF-16 siguen pendientes.
+La firma verifica los tipos de TRIPOL. Usa bibliotecas de confianza y declara la firma C exacta. La biblioteca conserva la propiedad de los punteros que devuelve. Libera los recursos mediante su API antes de cerrarla y vacía los buffers C que necesites antes de salir. Las estructuras se pasan por puntero. La clasificación, el empaquetado y el retorno de estructuras por valor siguen pendientes.
 
-The signature checks TRIPOL's argument types. The compiler cannot verify that the C symbol uses that signature, that a pointer is live, or that foreign code respects memory ownership. Use trusted libraries, pass structures by pointer, and release foreign resources through their API before unloading the library. Unload libraries explicitly and flush any buffered C output before exiting. By-value records and UTF-16 string arguments remain pending.
+The signature checks TRIPOL argument types. Use trusted libraries and declare the exact C signature. The library owns the pointers it returns unless its API transfers ownership. Release resources through its API before unloading it and flush any buffered C output you need. Pass structures by pointer. By-value layout, classification and returns remain pending.
+
+## Buffers UTF-16 / UTF-16 buffers
+
+```tripol
+assert ffi_call(ffi_symbol(library, "check_utf16"), "bool(utf16)", "Niño東🚀")
+pointer = ffi_call(ffi_symbol(library, "greeting"), "ptr()")
+show ffi_read_utf16(pointer, 7)
+```
+
+Usa `ffi_read_utf16(pointer, units)` con el número exacto de unidades UTF-16LE legibles, sin contar un terminador. Devuelve una copia UTF-8 propiedad de TRIPOL. Una secuencia inválida, un NUL dentro de las unidades indicadas, un puntero nulo con longitud positiva o una conversión que exceda 65.535 bytes produce el error 130. El llamador garantiza que la dirección y el rango sean legibles. El buffer prestado de un argumento `utf16` dura como mínimo la llamada y se recupera con la arena que lo creó. C debe copiarlo si necesita conservarlo.
+
+Call `ffi_read_utf16(pointer, units)` with the exact number of readable UTF-16LE code units, excluding the terminator. It returns a UTF-8 copy owned by TRIPOL. Invalid sequences, embedded NUL, a null pointer with positive length, and decoded strings longer than 65,535 bytes raise error 130. The caller guarantees that the address and range are readable. The borrowed `utf16` argument lasts for the call and is reclaimed with the arena that allocated it. C must copy it for later use. [C fixture / Prueba C](../compiler/test_ffi.py)
 
 ## Callbacks síncronos / Synchronous callbacks
 

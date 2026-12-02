@@ -1,4 +1,4 @@
-# Transporte HTTP nativo / Native HTTP transport
+# Transporte nativo / Native transport
 
 La v0.31.0 en desarrollo ofrece `tripol-net-run` para ejecutar programas del compilador propio que usan `tripol.http` o `tripol.https`. El proceso nativo comparte el protocolo privado de solicitudes y respuestas con los ejecutables actuales y utiliza libcurl. El programa y las transferencias se ejecutan sin el lanzador anterior. Usa el artefacto `native-transport-Linux` o `native-transport-Windows` de Compiler CI con el artefacto `self-bootstrap` del mismo host.
 
@@ -9,9 +9,9 @@ TRIPOL v0.31.0 development includes `tripol-net-run` for programs that use `trip
 ./tripol-net-run ./client
 ```
 
-En Windows, usa `tripc.exe build client.tri -o client.exe` y ejecuta `tripol-net-run.exe client.exe`. Conserva las DLL del artefacto en el directorio del lanzador. Linux necesita libcurl 7.87 o posterior, glibc, libstdc++ y las dependencias de libcurl de la distribución. Para HTTP/2, libcurl debe anunciar esa capacidad. El árbol del código fuente requiere además un compilador C++17, pkg-config y las cabeceras de nlohmann JSON.
+En Windows, usa `tripc.exe build client.tri -o client.exe` y ejecuta `tripol-net-run.exe client.exe`. Conserva las DLL junto al lanzador. El artefacto de Linux de CI integra libcurl 8.23.0 e identifica las dependencias dinámicas en `DEPENDENCIES.txt`. Una compilación local requiere C++17, pkg-config, libcurl 7.87 o posterior, zlib y las cabeceras de nlohmann JSON. Compila libcurl con HTTP/2 y WSS para usar ambas capacidades.
 
-On Windows, run `tripc.exe build client.tri -o client.exe` and then `tripol-net-run.exe client.exe`. Keep the staged DLLs next to the launcher. Linux needs libcurl 7.87 or later, glibc, libstdc++ and the distribution's libcurl dependencies. HTTP/2 requires a libcurl build with HTTP/2 enabled. Source builds also require a C++17 toolchain, pkg-config and nlohmann JSON headers.
+On Windows, run `tripc.exe build client.tri -o client.exe` and then `tripol-net-run.exe client.exe`. Keep the staged DLLs next to the launcher. The CI Linux artifact embeds libcurl 8.23.0 and lists dynamic dependencies in `DEPENDENCIES.txt`. A local source build requires C++17, pkg-config, libcurl 7.87 or later, zlib and nlohmann JSON headers. Enable HTTP/2 and WSS in libcurl to use both features.
 
 ```sh
 bash native/transport/build.sh ./tripol-net-run
@@ -24,9 +24,9 @@ HTTP/1.1 y HTTP/2 por ALPN, DNS y conexión IPv4/IPv6, reutilización de conexio
 
 HTTP/1.1 and HTTP/2 over ALPN, DNS and IPv4/IPv6 connections, connection reuse, authorization, headers, negotiated compression, per-client session and persistent cookies, JSON, multipart and streamed downloads. Downloads publish only after completion and preserve an existing destination. Multipart progress counts file bytes. Automatic retries apply to bodyless read operations, and deadlines include retry time. Automatic redirects apply to GET and HEAD within the same origin.
 
-El lanzador permite hasta 32 clientes, 16 operaciones pendientes, 16 conexiones de transporte, 8 por host, 32 archivos por multipart y 48 KiB de salida de texto por respuesta. Si un cliente sobrepasa 512 cookies o 1 MiB de metadatos de cookies, devuelve `cookie_store_full` y vacía su almacén de sesión. Un trabajador multiplexa las operaciones de libcurl y conserva los resultados hasta que se recojan. Recoger o abandonar una tarea libera su ranura. Cancelar una descarga elimina su temporal. La arena de TRIPOL permite agrupar operaciones desechables en `scratch`; los resultados conservados por el programa tienen su propia vida útil. La API de sockets UDP sigue pendiente.
+El lanzador permite hasta 32 clientes, 16 operaciones HTTP pendientes, 16 conexiones HTTP, 8 por host, 32 archivos por multipart y 48 KiB de salida de texto por respuesta. Si un cliente sobrepasa 512 cookies o 1 MiB de metadatos de cookies, devuelve `cookie_store_full` y vacía su almacén de sesión. Un trabajador multiplexa peticiones y conserva los resultados hasta recogerlos. Recoger o abandonar una tarea libera su ranura. Cancelar una descarga elimina su temporal. Agrupa operaciones desechables en `scratch` para recuperar la arena de la aplicación.
 
-The launcher supports up to 32 clients, 16 outstanding operations, 16 transport connections, 8 per host, 32 files per multipart request and 48 KiB of inline text per response. A client that exceeds 512 cookies or 1 MiB of cookie metadata returns `cookie_store_full` and clears its session store. One worker multiplexes transfers and keeps completion data until collected. Collecting or abandoning a task releases its slot. Canceling a download removes its temporary file. Use `scratch` for disposable operations in TRIPOL's arena. Results retained by the program keep their lifetime. The public UDP sockets API remains pending.
+The launcher supports up to 32 clients, 16 outstanding HTTP operations, 16 HTTP connections, 8 per host, 32 files per multipart request and 48 KiB of inline text per response. A client that exceeds 512 cookies or 1 MiB of cookie metadata returns `cookie_store_full` and clears its session store. One worker multiplexes transfers and keeps completion data until collected. Collecting or abandoning a task releases its slot. Canceling a download removes its temporary file. Use `scratch` for disposable operations in TRIPOL's arena.
 
 ## Cookies persistentes / Persistent cookies
 
@@ -46,8 +46,18 @@ The v1 file format interoperates with the reference launcher. The store is pinne
 
 ## Seguridad y compatibilidad / Security and compatibility
 
-TLS exige certificados válidos y nombre de host. El transporte usa libcurl y su backend TLS. En Windows solicita las raíces de Windows. Configura `TRIPOL_CA_BUNDLE` con una CA de confianza cuando tu entorno lo requiera. La prueba local verifica el rechazo de un certificado no confiable y de un nombre incorrecto. Los procesos se comunican con pipes no publicados. El lanzador nativo rechaza las operaciones del Gateway de Discord. Los programas que usan Gateway administrado o continuaciones automáticas aún usan `tripc-go net-run` o la distribución de referencia correspondiente.
+TLS exige certificados válidos y nombre de host. El transporte usa libcurl y su backend TLS. En Windows solicita las raíces de Windows. Configura `TRIPOL_CA_BUNDLE` con una CA de confianza cuando tu entorno lo requiera. La prueba local verifica el rechazo de un certificado no confiable y de un nombre incorrecto. Los procesos se comunican con pipes privados.
 
-TLS requires a valid certificate and matching hostname. The transport uses libcurl and its TLS backend. On Windows it requests the Windows trust roots. Configure `TRIPOL_CA_BUNDLE` with a trusted CA when your environment requires it. The local test checks rejection of an untrusted certificate and a wrong hostname. The processes communicate through private inherited pipes. The native launcher rejects Discord Gateway operations. Programs that use managed Gateway features or automatic continuations still use `tripc-go net-run` or the corresponding reference distribution.
+TLS requires a valid certificate and matching hostname. The transport uses libcurl and its TLS backend. On Windows it requests the Windows trust roots. Configure `TRIPOL_CA_BUNDLE` with a trusted CA when your environment requires it. The local test checks rejection of an untrusted certificate and a wrong hostname. The processes communicate through private inherited pipes.
+
+## Discord y sockets / Discord and sockets
+
+El Gateway nativo usa WSS con certificados comprobados, una cola de 32 eventos, zlib-stream y una sesión con número de secuencia. Los heartbeats se producen en el trabajador del Gateway. Al saturarse la cola se conserva la última secuencia admitida para permitir Resume. REST usa el trabajador HTTP común. El controlador admite interacciones, webhooks y archivos multipart desde las APIs que usan el puente. Una respuesta 429 explícita puede reintentar una petición JSON hasta dos veces. Los archivos se abren como archivos regulares y se transmiten sin reabrir el archivo automáticamente ante un 429.
+
+The native Gateway uses certificate-validated WSS, a 32-event queue, zlib-stream and a session sequence. Its worker sends heartbeats independently of the program. A full queue leaves the last admitted sequence available for Resume. REST uses the shared HTTP worker. The bridge supports interaction responses, webhooks and multipart uploads. An explicit 429 can retry a JSON request up to twice. Regular files are streamed, and an upload that gets a 429 is left to the caller to retry.
+
+Los opcodes de cooldown persistente, autorización de jerarquía de moderación y restauración de permisos de canal siguen usando el lanzador de referencia. El transporte nativo acepta continuaciones HTTP registradas mediante `defer_http` y `queue_http`. El compilador propio conserva pendiente la transformación automática de callbacks con `await`. [Estado de Discord](discord-status.md) · [Sockets TCP y UDP](network.md)
+
+Persistent cooldown, moderation hierarchy authorization and channel permission restoration still use the reference launcher. The native transport accepts HTTP continuations registered with `defer_http` and `queue_http`. Automatic callback lowering for `await` remains pending in the self-hosted compiler. [Discord status](discord-status.md) · [TCP and UDP sockets](network.md)
 
 [Pruebas / Tests](../compiler/test_native_transport.py) · [Licencias / Licenses](../THIRD_PARTY_NOTICES.md) · [FFI](ffi.md)
