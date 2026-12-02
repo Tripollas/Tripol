@@ -55,9 +55,9 @@ def http_endpoint(tls=None):
             worker.join()
 
 
-def local_tls(directory):
+def local_tls(directory, openssl="openssl"):
     cert, key = directory / "localhost.pem", directory / "localhost.key"
-    subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+    subprocess.run([openssl, "req", "-x509", "-newkey", "rsa:2048", "-nodes",
                     "-days", "1", "-subj", "/CN=127.0.0.1",
                     "-addext", "subjectAltName=IP:127.0.0.1", "-keyout", key, "-out", cert],
                    check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)

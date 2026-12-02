@@ -1,0 +1,332 @@
+"""Exercise the C++ transport from an independently generated TRIPOL executable."""
+
+import argparse
+from contextlib import contextmanager
+from email.parser import BytesParser
+from email.policy import default
+import gzip
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+from threading import Thread
+import time
+from urllib.parse import parse_qs, urlsplit
+
+from bootstrap import run
+from native_api_test import local_tls
+
+
+BINARY = b"\x00\x01\xFFTRIPOL " * 65536
+UPLOAD = b"\x00upload\xFF" * 4096
+UTF8 = "Texto en español, 你好, 🚀"
+
+
+@contextmanager
+def endpoint(redirect_to="", family=socket.AF_INET):
+    stats = {"connections": set(), "retry": 0, "cross": 0}
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *_):
+            pass
+
+        def reply(self, content=b"", status=200, **headers):
+            self.send_response(status)
+            self.send_header("Content-Length", str(len(content)))
+            for name, value in headers.items():
+                self.send_header(name.replace("_", "-"), value)
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(content)
+
+        def do_HEAD(self):
+            self.do_GET()
+
+        def do_GET(self):
+            stats["connections"].add(self.client_address[1])
+            path = urlsplit(self.path)
+            try:
+                if path.path == "/gzip":
+                    self.reply(gzip.compress(UTF8.encode()), Content_Encoding="gzip", X_Result="yes")
+                elif path.path == "/query":
+                    assert parse_qs(path.query) == {"a": ["uno & 你好"], "n": ["2"]}
+                    self.reply(b"query")
+                elif path.path == "/set":
+                    self.reply(b"cookie set", Set_Cookie="tripol=client; Path=/")
+                elif path.path == "/cookie":
+                    self.reply(self.headers.get("Cookie", "").encode())
+                elif path.path == "/auth":
+                    self.reply(self.headers.get("Authorization", "").encode() + b" " +
+                               self.headers.get("X-API-Key", "").encode())
+                elif path.path == "/local":
+                    self.reply(status=302, Location="/gzip")
+                elif path.path == "/cross":
+                    stats["cross"] += 1
+                    self.reply(status=302, Location=redirect_to)
+                elif path.path == "/follow-retry":
+                    self.reply(status=302, Location="/retry")
+                elif path.path == "/retry":
+                    stats["retry"] += 1
+                    self.reply(b"retry", 503 if stats["retry"] == 1 else 200, Retry_After="0")
+                elif path.path == "/binary":
+                    self.reply(BINARY)
+                elif path.path == "/bad-utf8":
+                    self.reply(b"\xff")
+                elif path.path == "/interrupted":
+                    self.send_response(200)
+                    self.send_header("Content-Length", "100000")
+                    self.end_headers()
+                    self.wfile.write(b"incomplete")
+                    self.close_connection = True
+                elif path.path == "/cancel":
+                    self.send_response(200)
+                    self.send_header("Content-Length", "65536")
+                    self.end_headers()
+                    self.wfile.write(b"x" * 16384)
+                    self.wfile.flush()
+                    time.sleep(0.7)
+                    self.wfile.write(b"y" * 49152)
+                elif path.path == "/slow":
+                    time.sleep(0.7)
+                    self.reply(b"slow")
+                else:
+                    self.reply(b"OK")
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
+
+        def do_POST(self):
+            payload = self.rfile.read(int(self.headers["Content-Length"]))
+            if self.path == "/multipart":
+                mime = BytesParser(policy=default).parsebytes(
+                    b"Content-Type: " + self.headers["Content-Type"].encode() + b"\r\n\r\n" + payload)
+                received = {part.get_param("name", header="Content-Disposition"): part.get_payload(decode=True)
+                            for part in mime.iter_parts()}
+                assert received == {"meta": b"ok", "file": UPLOAD}, received.keys()
+                self.reply(b"multipart")
+            else:
+                assert self.headers.get_content_type() == "application/json"
+                assert json.loads(payload) == {"tripol": True}
+                self.reply(b"json", 201)
+
+    class Server(ThreadingHTTPServer):
+        address_family = family
+
+        def handle_error(self, request, client_address):
+            if not isinstance(sys.exception(), (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+                super().handle_error(request, client_address)
+
+    address = "::1" if family == socket.AF_INET6 else "127.0.0.1"
+    with Server((address, 0), Handler) as server:
+        worker = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+        worker.start()
+        host = f"[{address}]" if family == socket.AF_INET6 else address
+        try:
+            yield f"http://{host}:{server.server_port}", stats
+        finally:
+            server.shutdown()
+            worker.join()
+
+
+@contextmanager
+def https2(directory):
+    _, cert = local_tls(directory, os.environ.get("TRIPOL_TEST_OPENSSL", "openssl"))
+    script = directory / "https2.js"
+    script.write_text('''
+const fs = require('node:fs');
+const http2 = require('node:http2');
+const server = http2.createSecureServer({
+    cert: fs.readFileSync(process.argv[2]), key: fs.readFileSync(process.argv[3]), allowHTTP1: false,
+});
+server.on('stream', stream => { stream.respond({ ':status': 200 }); stream.end('HTTP/2 via ALPN'); });
+server.listen(0, '127.0.0.1', () => console.log(server.address().port));
+''', encoding="utf-8")
+    with subprocess.Popen(["node", script, cert, directory / "localhost.key"], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True) as daemon:
+        try:
+            port = daemon.stdout.readline().strip()
+            assert port.isdigit(), daemon.stderr.read()
+            yield f"https://127.0.0.1:{port}", cert
+        finally:
+            daemon.terminate()
+            daemon.communicate(timeout=5)
+
+
+def verify(compiler, launcher, library, stress):
+    with tempfile.TemporaryDirectory(prefix="tripol-native-net-") as work:
+        root = Path(work).resolve()
+        env = dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1", TRIPOL_STDLIB=str(library),
+                   NO_PROXY="localhost,127.0.0.1,::1", no_proxy="localhost,127.0.0.1,::1")
+        for name in ("TRIPOL_DISCORD_PIPE", "TRIPOL_DISCORD_READ", "TRIPOL_DISCORD_WRITE", "TRIPOL_CA_BUNDLE"):
+            env.pop(name, None)
+        installed = root / "transport"
+        installed.mkdir()
+        copied = installed / launcher.name
+        shutil.copy2(launcher, copied)
+        if os.name == "nt":
+            for dependency in launcher.parent.glob("*.dll"):
+                shutil.copy2(dependency, installed / dependency.name)
+
+        def execute(name, text, *, extra=None, timeout=20, check=True):
+            source = root / (name + ".tri")
+            image = root / (name + (".exe" if os.name == "nt" else ".elf"))
+            lines = text.splitlines()
+            for index, line in enumerate(lines):
+                if line.strip().startswith("assert "):
+                    lines[index] += "," + json.dumps(f"{name}.tri:{index + 1}")
+            source.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            run([compiler, "build", source, "-o", image, "--stdlib", library], cwd=root, isolated=True)
+            result = subprocess.run([copied, image], cwd=root, env=dict(env, **(extra or {})),
+                                    capture_output=True, text=True, encoding="utf-8", timeout=timeout,
+                                    stdin=subprocess.DEVNULL)
+            if check:
+                assert result.returncode == 0 and not result.stderr, result
+            return result
+
+        (root / "upload.bin").write_bytes(UPLOAD)
+        (root / "existing.bin").write_bytes(b"prior content")
+        with endpoint() as (other, other_stats), endpoint(other + "/auth") as (origin, stats):
+            result = execute("http", f'''
+import tripol.http
+import tripol.thread
+base="{origin}"
+show http.get(base+"/gzip").text
+assert http.head(base+"/gzip").header("x-result")=="yes"
+q=http.request("GET",base+"/query")
+q.query("a","uno & 你好")
+q.query("n","2")
+assert q.send().text=="query"
+assert http.post(base+"/post",{{"tripol":true}}).status==201
+
+client=http.client()
+client.base_url(base)
+assert client.get("/set").ok()
+assert client.get("/cookie").text=="tripol=client"
+assert http.client().get(base+"/cookie").text==""
+client.bearer("local-only")
+client.api_key("X-API-Key","test")
+assert client.get("/auth").text=="Bearer local-only test"
+client.basic("a","b")
+assert client.get("/auth").text=="Basic YTpi test"
+assert client.get("{other}").error=="cross_origin"
+local=client.request("GET","/local")
+local.redirects()
+redirected=local.send()
+if redirected.text!="{UTF8}" {{show redirected.status,redirected.error,redirected.text}}
+assert redirected.text=="{UTF8}"
+cross=client.request("GET","/cross")
+cross.redirects()
+assert cross.send().status==302
+assert client.metrics().reused>0
+assert client.close()
+assert client.get("/cookie").error=="client_closed"
+
+retry=http.request("GET",base+"/follow-retry")
+retry.retries()
+retry.redirects()
+result=retry.send()
+assert result.status==200 and result.attempts==2
+
+header=http.request("GET",base)
+header.header("Host","different")
+assert header.send().error=="invalid_header"
+assert http.get("file:///etc/passwd").error=="invalid_url"
+assert http.get(base+"/bad-utf8").error=="binary_body"
+assert http.get(base+"/binary").error=="body_too_large"
+assert http.get(base+"/interrupted").error=="connection"
+
+up=http.request("POST",base+"/multipart")
+up.form("meta","ok")
+up.file("file","upload.bin")
+assert up.send().text=="multipart"
+assert http.download(base+"/binary","binary.out").ok()
+assert not http.download(base+"/binary","existing.bin").ok()
+assert not http.download(base+"/interrupted","interrupted.out").ok()
+assert not http.download(base+"/interrupted","interrupted.out").ok()
+
+slow=http.request("GET",base+"/slow")
+slow.timeout(80)
+job=slow.start()
+fast=http.request("GET",base).start()
+assert fast.await().text=="OK"
+assert job.await().error=="timeout"
+long=http.request("GET",base+"/cancel")
+long.download_to("cancel.out")
+item=long.start()
+for i in range(100) {{
+    if item.progress().bytes>0 {{break}}
+    thread.sleep(5)
+}}
+assert item.progress().bytes>0
+assert item.cancel()
+assert item.await().error=="canceled"
+show "native HTTP transactions checked"
+''')
+            assert result.stdout.splitlines() == [UTF8, "native HTTP transactions checked"], result
+            assert not other_stats["connections"] and stats["retry"] == 2
+            assert (root / "binary.out").read_bytes() == BINARY
+            assert (root / "existing.bin").read_bytes() == b"prior content"
+            assert not (root / "interrupted.out").exists() and not (root / "cancel.out").exists()
+            assert not list(root.glob("*tripol-download-*"))
+            began = time.monotonic()
+            batch = execute("stress", f'''
+import tripol.http
+clients=http.client()
+clients.base_url("{origin}")
+for i in range({stress}) {{
+    a=clients.request("GET","/").start()
+    b=clients.request("GET","/").start()
+    assert a.await().ok()
+    assert b.await().ok()
+}}
+stats=clients.metrics()
+show stats.completed,stats.connections,stats.reused
+assert clients.close()
+''', timeout=max(35, stress * 0.12))
+            jobs, opened, reused = map(int, batch.stdout.split())
+            assert jobs == 2 * stress and 0 < opened <= 4 and reused >= jobs - opened
+            stress_ms = round((time.monotonic() - began) * 1000)
+
+        with https2(root) as (origin, cert):
+            untrusted = execute("untrusted", f'import tripol.https\nshow https.get("{origin}").error\n')
+            assert untrusted.stdout.strip() == "tls_certificate", untrusted
+            trusted = execute("trusted", f'''
+import tripol.https
+response=https.get("{origin}")
+assert response.ok()
+show response.protocol,response.text
+''', extra={"TRIPOL_CA_BUNDLE": str(cert)})
+            assert trusted.stdout.strip() == "HTTP/2.0 HTTP/2 via ALPN", trusted
+            hostname = execute("wrong_host", f'import tripol.https\nshow https.get("{origin.replace("127.0.0.1", "localhost")}").error\n',
+                               extra={"TRIPOL_CA_BUNDLE": str(cert)})
+            assert hostname.stdout.strip() == "tls_certificate", hostname
+
+        ipv6 = False
+        if socket.has_ipv6:
+            try:
+                with endpoint(family=socket.AF_INET6) as (origin, _):
+                    result = execute("ipv6", f'import tripol.http\nshow http.get("{origin}").text\n')
+                    assert result.stdout.strip() == "OK", result
+                    ipv6 = True
+            except OSError as e:
+                # Some CI machines disable the IPv6 loopback interface.
+                if e.errno not in (97, 99, 10047, 10049):
+                    raise
+        return {"path_empty": True, "ipv4": True, "ipv6": ipv6, "http1": True, "http2_alpn": True,
+                "certificate_rejected": True, "hostname_rejected": True, "requests": jobs,
+                "stress_connections": opened, "stress_reuse": reused, "stress_wall_ms_including_compile": stress_ms}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("compiler", type=Path)
+    parser.add_argument("launcher", type=Path)
+    parser.add_argument("--stress", type=int, default=100)
+    options = parser.parse_args()
+    print(json.dumps(verify(options.compiler.resolve(), options.launcher.resolve(),
+                            Path(__file__).resolve().parents[1] / "stdlib", options.stress)))

@@ -70,6 +70,47 @@ jobs:
           bin=tripc
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
           node compiler/test_wasm.cjs "native-dist/$bin"
+      - name: Install Linux native transport build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev nlohmann-json3-dev
+      - name: Prepare Windows native transport build dependencies
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-nlohmann-json
+      - name: Build native HTTP transport on Linux
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p transport-dist
+          bash native/transport/build.sh transport-dist/tripol-net-run
+          ldd transport-dist/tripol-net-run > transport-dist/DEPENDENCIES.txt
+      - name: Build and stage native HTTP transport on Windows
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          mkdir -p transport-dist
+          bash native/transport/build.sh transport-dist/tripol-net-run.exe
+          bash native/transport/stage_msys2.sh transport-dist/tripol-net-run.exe
+          echo "TRIPOL_TEST_OPENSSL=$(cygpath -w /ucrt64/bin/openssl.exe)" >> "$GITHUB_ENV"
+      - name: Verify independent HTTP and HTTPS with an empty PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          suffix=''
+          if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
+          python compiler/test_native_transport.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" | tee "native-transport-$RUNNER_OS.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-transport-${{ runner.os }}
+          path: |
+            transport-dist/
+            native-transport-${{ runner.os }}.json
       - name: Audit documented native API examples
         shell: bash
         run: |
