@@ -91,9 +91,11 @@ def main():
     parser.add_argument("--dispatch", action="store_true", help="also measure local GUILD_CREATE callbacks")
     parser.add_argument("--runs", type=int, default=7)
     parser.add_argument("--count", type=int, default=20000)
+    parser.add_argument("--warmup", type=int, default=0, help="unrecorded process launches per adapter and case")
+    parser.add_argument("--raw-samples", action="store_true", help="include each measured sample")
     args = parser.parse_args()
-    if args.runs < 1 or args.count < 1:
-        parser.error("--runs and --count must be positive")
+    if args.runs < 1 or args.count < 1 or args.warmup < 0:
+        parser.error("--runs and --count must be positive and --warmup must be nonnegative")
     commands = {
         "TRIPOL": [str(args.tripol.absolute())],
         "Discord.js": [args.node, str(args.javascript.absolute())],
@@ -106,6 +108,7 @@ def main():
         commands["Discord.py"] = [str(args.python.absolute()), str(ROOT / "serialize.py")]
         commands["Serenity"] = [str(args.rust.absolute())]
     results = {}
+    raw_samples = {}
     cases = ["embed_button", "components_v2"]
     if args.dispatch:
         cases.append("guild_create_dispatch")
@@ -113,6 +116,9 @@ def main():
         available = [label for label in commands if (mode == 0 or label != "Serenity") and
                      (mode != 2 or label != "Discord.py")]
         samples = {label: [] for label in available}
+        for _ in range(args.warmup):
+            for label in available:
+                measure(commands[label], min(args.count, 2000), mode)
         for run in range(args.runs):
             rotate = run % len(available)
             for label in available[rotate:] + available[:rotate]:
@@ -121,7 +127,14 @@ def main():
             label: {key: round(median(v[key] for v in rows), 3) for key in rows[0]}
             for label, rows in samples.items()
         }
-    print(json.dumps({"platform": platform.platform(), "runs": args.runs, "count": args.count, **results}, indent=2))
+        if args.raw_samples:
+            raw_samples[case] = samples
+    report = {"platform": platform.platform(), "runs": args.runs, "count": args.count, **results}
+    if args.warmup:
+        report["warmup_processes"] = args.warmup
+    if args.raw_samples:
+        report["samples"] = raw_samples
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

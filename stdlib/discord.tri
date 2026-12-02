@@ -1009,6 +1009,12 @@ func Components.append_entry(self:Components,entry:string,weight:int)->bool {
 }
 
 func Components.entries_json(self:Components)->string {
+ list=self.entries
+ count=list.size()
+ assert self.total>0 and self.total<=40 and count>0 and count<=self.total,"Invalid Discord component count"
+ entry=list[0]
+ assert len(entry)+2<=65535,"Discord component payload exceeds the TRIPOL string capacity"
+ if count==1 {return "["+entry+"]"}
  return self.__entries_between("[","]")
 }
 
