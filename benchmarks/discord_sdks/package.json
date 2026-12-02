@@ -1,5 +1,8 @@
 {
   "dependencies": {
     "discord.js": "14.25.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   }
 }

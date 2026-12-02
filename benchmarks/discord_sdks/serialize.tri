@@ -1,5 +1,6 @@
 import tripol.discord
 import tripol.time
+import tripol.sort
 
 func classic()->string {
     card=discord.embed()
@@ -20,18 +21,52 @@ func modern()->string {
     return panel.payload()
 }
 
+struct DispatchCount {total:int}
+
+func dispatch(count:int)->int {
+    fixture="{\"op\":0,\"t\":\"GUILD_CREATE\",\"s\":42,\"d\":{\"id\":\"123456789012345678\",\"name\":\"TRIPOL\",\"channel_id\":\"234567890123456789\",\"user_id\":\"345678901234567890\"}}"
+    registry=discord.events()
+    seen=DispatchCount(0)
+    registry.on("GUILD_CREATE",func(event) {
+        if event.guild_id=="123456789012345678" and event.channel_id=="234567890123456789" and event.user_id=="345678901234567890" {
+            seen.total+=event.sequence
+        }
+        return true
+    })
+    samples=ints(count)
+    started=time.now_ns()
+    for i in range(count) {
+        before=time.now_ns()
+        scratch {
+            assert registry.preview(fixture)
+        }
+        samples[i]=time.elapsed_ns(before)
+    }
+    elapsed=time.elapsed_ns(started)
+    ordered=sort.ascending(samples)
+    show elapsed,seen.total
+    show "{\"p50_ns\":"+text(ordered[(count*50+99)/100-1])+",\"p95_ns\":"+text(ordered[(count*95+99)/100-1])+",\"p99_ns\":"+text(ordered[(count*99+99)/100-1])+"}"
+    return 0
+}
+
+func benchmark(count:int,mode:int)->int {
+    if mode==2 {return dispatch(count)}
+    total=0
+    begin=time.now_ns()
+    repeat count {
+        scratch {
+            if mode==0 {total+=len(classic())}
+            else {total+=len(modern())}
+        }
+    }
+    show time.elapsed_ns(begin),total
+    if mode==0 {show classic()}
+    else {show modern()}
+    return 0
+}
+
 show "READY"
 count=input_int("")
 mode=input_int("")
-total=0
-begin=time.now_ns()
-repeat count {
-    scratch {
-        if mode==0 {total+=len(classic())}
-        else {total+=len(modern())}
-    }
-}
-show time.elapsed_ns(begin),total
-if mode==0 {show classic()}
-else {show modern()}
+benchmark(count,mode)
 input_int("")

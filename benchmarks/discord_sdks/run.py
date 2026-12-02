@@ -1,4 +1,4 @@
-"""Measure equivalent offline Discord serializers on Linux."""
+"""Measure equivalent offline Discord serialization and event dispatch on Linux."""
 import argparse
 import json
 import os
@@ -60,18 +60,22 @@ def measure(command, count, mode):
             _, status, usage = os.wait4(pid, 0)
             if status != 0:
                 raise RuntimeError(f"{command} exited with wait status {status}")
-    want = (32768, 17, 0x00A0FF, 10, "TRIPOL", []) if mode else (
-        "TRIPOL", "Discord", 0x00A0FF, "Version", "0.28", False, 1, 2, 3, "Confirm", "confirm", False)
-    if projection(mode, payload) != want or total <= 0:
-        raise ValueError(f"{command} returned a non-equivalent payload")
-    return {
+    result = {
         "startup_ms": ready / 1e6,
         "idle_rss_kib": idle,
         "peak_rss_kib": peak,
         "cpu_ms_with_startup": (usage.ru_utime + usage.ru_stime) * 1000,
-        "serialize_ms": elapsed / 1e6,
-        "payloads_per_second": count * 1e9 / elapsed,
     }
+    if mode == 2:
+        p50, p95, p99 = (payload[key] for key in ("p50_ns", "p95_ns", "p99_ns"))
+        if total != 42 * count or not 0 <= p50 <= p95 <= p99:
+            raise ValueError(f"{command} returned non-equivalent event results")
+        return {**result, "dispatch_ms": elapsed / 1e6, "events_per_second": count * 1e9 / elapsed, **payload}
+    want = (32768, 17, 0x00A0FF, 10, "TRIPOL", []) if mode else (
+        "TRIPOL", "Discord", 0x00A0FF, "Version", "0.28", False, 1, 2, 3, "Confirm", "confirm", False)
+    if projection(mode, payload) != want or total <= 0:
+        raise ValueError(f"{command} returned a non-equivalent payload")
+    return {**result, "serialize_ms": elapsed / 1e6, "payloads_per_second": count * 1e9 / elapsed}
 
 
 def main():
@@ -80,6 +84,11 @@ def main():
     parser.add_argument("--python", type=Path, default=ROOT / ".venv/bin/python")
     parser.add_argument("--rust", type=Path, default=ROOT / "serenity/target/release/tripol-discord-serializer")
     parser.add_argument("--node", default="node")
+    parser.add_argument("--javascript", type=Path, default=ROOT / "serialize.cjs")
+    parser.add_argument("--typescript", type=Path, help="CommonJS output from tsc for serialize.cts")
+    parser.add_argument("--tripol-before", type=Path, help="optional earlier TRIPOL build of the same fixture")
+    parser.add_argument("--js-only", action="store_true", help="run TRIPOL and the Node adapters")
+    parser.add_argument("--dispatch", action="store_true", help="also measure local GUILD_CREATE callbacks")
     parser.add_argument("--runs", type=int, default=7)
     parser.add_argument("--count", type=int, default=20000)
     args = parser.parse_args()
@@ -87,13 +96,22 @@ def main():
         parser.error("--runs and --count must be positive")
     commands = {
         "TRIPOL": [str(args.tripol.absolute())],
-        "Discord.js": [args.node, str(ROOT / "serialize.cjs")],
-        "Discord.py": [str(args.python.absolute()), str(ROOT / "serialize.py")],
-        "Serenity": [str(args.rust.absolute())],
+        "Discord.js": [args.node, str(args.javascript.absolute())],
     }
+    if args.tripol_before:
+        commands["TRIPOL before"] = [str(args.tripol_before.absolute())]
+    if args.typescript:
+        commands["TypeScript + Discord.js"] = [args.node, str(args.typescript.absolute())]
+    if not args.js_only:
+        commands["Discord.py"] = [str(args.python.absolute()), str(ROOT / "serialize.py")]
+        commands["Serenity"] = [str(args.rust.absolute())]
     results = {}
-    for mode, case in enumerate(("embed_button", "components_v2")):
-        available = list(commands) if mode == 0 else list(commands)[:-1]
+    cases = ["embed_button", "components_v2"]
+    if args.dispatch:
+        cases.append("guild_create_dispatch")
+    for mode, case in enumerate(cases):
+        available = [label for label in commands if (mode == 0 or label != "Serenity") and
+                     (mode != 2 or label != "Discord.py")]
         samples = {label: [] for label in available}
         for run in range(args.runs):
             rotate = run % len(available)

@@ -400,7 +400,7 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
      for i in range(events.size()) {
       name=events.get(i)
       if json.string_equals(kind,name) {
-       deliver_gateway_event(event,name,callbacks.get(i))
+       if json.get_raw_large(event,"op")=="0" {__deliver_gateway_dispatch(event,name,callbacks.get(i))}
        break
       }
      }
@@ -461,7 +461,7 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
       for i in range(events.size()) {
        name=events.get(i)
        if json.string_equals(kind,name) {
-        deliver_gateway_event(event,name,callbacks.get(i))
+        __deliver_gateway_dispatch(event,name,callbacks.get(i))
         break
        }
       }
@@ -705,8 +705,12 @@ func GatewayEvents.__bind(self:GatewayEvents,name:string,handler:func(GatewayEve
 }
 
 func deliver_gateway_event(event:string,name:string,handler:func(GatewayEvent)->bool)->bool {
- if name=="INTERACTION_CREATE" or name=="VOICE_SERVER_UPDATE" {return false}
  if json.get_raw_large(event,"op")!="0" or not json.string_equals(json.get_raw_large(event,"t"),name) {return false}
+ return __deliver_gateway_dispatch(event,name,handler)
+}
+
+func __deliver_gateway_dispatch(event:string,name:string,handler:func(GatewayEvent)->bool)->bool {
+ if name=="INTERACTION_CREATE" or name=="VOICE_SERVER_UPDATE" {return false}
  data=json.get_raw_large(event,"d")
  if len(data)<2 or byte_at(data,0)!=123 {return false}
  sequence=errors.int_or(json.get_raw_large(event,"s"),-1)
@@ -721,11 +725,12 @@ func deliver_gateway_event(event:string,name:string,handler:func(GatewayEvent)->
 }
 
 func GatewayEvents.preview(self:GatewayEvents,event:string)->bool {
+ if json.get_raw_large(event,"op")!="0" {return false}
  kind=json.get_raw_large(event,"t")
  names=self.__names
  handlers=self.__handlers
  for i in range(names.size()) {
-  if json.string_equals(kind,names[i]) {return deliver_gateway_event(event,names[i],handlers[i])}
+  if json.string_equals(kind,names[i]) {return __deliver_gateway_dispatch(event,names[i],handlers[i])}
  }
  return false
 }

@@ -40,3 +40,19 @@ El adaptador ELF de TRIPOL ocupa 38.082 B y el ejecutable de Serenity 552.368 B.
 The TRIPOL ELF adapter is 38,082 B and the Serenity executable is 552,368 B. The installed Node dependencies are 19,556,278 B and Python's test environment site packages are 32,537,691 B. These measurements cover individual components. Deployed bot size includes launchers, interpreters and other runtime dependencies and needs a separate test.
 
 Las pruebas conectadas, la latencia de comandos, el rendimiento del Gateway y la estabilidad prolongada requieren otra carga. / Connected tests, command latency, Gateway throughput and long-run stability require a separate workload. [Validación conectada / Live validation](../../docs/discord-validation.md)
+
+## Fase 4.3 · JavaScript y TypeScript
+
+Compila ambas implementaciones con la misma biblioteca discord.js. La variante TypeScript usa `serialize.cts` y se ejecuta como JavaScript en el mismo Node. El despliegue de la variante compilada excluye TypeScript y demás dependencias de compilación. La opción `--dispatch` verifica el mismo paquete Gateway `GUILD_CREATE` y el mismo acumulador en todos los adaptadores. Cada intervalo incluye el parseo de JSON, la proyección del mensaje, el despacho y el callback. Se ordenan las muestras fuera del intervalo de medición para obtener percentiles.
+
+Both Node adapters use the same discord.js version. TypeScript compiles `serialize.cts` to JavaScript and runs on the same Node. Runtime dependency size excludes the TypeScript compiler. The dispatch test validates the same `GUILD_CREATE` packet and callback result in every adapter. Each latency sample includes JSON parsing, message projection, dispatch and the callback. Samples are sorted outside the measured interval. The Node fixture uses `EventEmitter`. TRIPOL uses `GatewayEvents.preview`. Network timing and live Gateway internals are outside this fixture.
+
+```sh
+cd benchmarks/discord_sdks
+npm ci --ignore-scripts
+npx --no-install tsc serialize.cts --strict --module NodeNext --target ES2022 --skipLibCheck --outDir ts-build
+tripc build serialize.tri --profile fast -o tripol-serializer
+python3 run.py --js-only --typescript ts-build/serialize.cjs --dispatch --runs 7 --count 20000
+```
+
+El adaptador TRIPOL necesita la CLI nativa de la v0.31 con `stdlib` disponible. Para comparar contra la fase previa, compila el mismo `serialize.tri` con ese compilador y sus fuentes `stdlib`, y pásalo en `--tripol-before`. [Resultados / Results](../self-v0.31-phase43-linux.json)

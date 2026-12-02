@@ -1,4 +1,5 @@
 const readline = require('node:readline');
+const { EventEmitter } = require('node:events');
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, TextDisplayBuilder } = require('discord.js');
 
 function classic() {
@@ -17,11 +18,43 @@ function modern() {
     return JSON.stringify({ flags: 32768, components: [container.toJSON()], allowed_mentions: { parse: [] } });
 }
 
+function dispatch(count) {
+    const fixture = '{"op":0,"t":"GUILD_CREATE","s":42,"d":{"id":"123456789012345678","name":"TRIPOL","channel_id":"234567890123456789","user_id":"345678901234567890"}}';
+    const events = new EventEmitter();
+    let sum = 0;
+    events.on('GUILD_CREATE', event => {
+        if (event.guild_id === '123456789012345678' && event.channel_id === '234567890123456789' &&
+            event.user_id === '345678901234567890') sum += event.sequence;
+    });
+    const samples = new Array(count);
+    const started = process.hrtime.bigint();
+    for (let i = 0; i < count; i++) {
+        const before = process.hrtime.bigint();
+        const event = JSON.parse(fixture);
+        if (event.op === 0) events.emit(event.t, {
+            sequence: event.s, guild_id: event.d.id, channel_id: event.d.channel_id,
+            user_id: event.d.user_id, data: event.d,
+        });
+        samples[i] = Number(process.hrtime.bigint() - before);
+    }
+    const elapsed = process.hrtime.bigint() - started;
+    samples.sort((a, b) => a - b);
+    const percentile = percent => samples[Math.ceil(count * percent / 100) - 1];
+    return [elapsed, sum, { p50_ns: percentile(50), p95_ns: percentile(95), p99_ns: percentile(99) }];
+}
+
 (async () => {
     const input = readline.createInterface({ input: process.stdin })[Symbol.asyncIterator]();
     console.log('READY');
     const count = Number((await input.next()).value);
     const mode = Number((await input.next()).value);
+    if (mode === 2) {
+        const [elapsed, sum, latencies] = dispatch(count);
+        console.log(String(elapsed) + ' ' + sum);
+        console.log(JSON.stringify(latencies));
+        await input.next();
+        return;
+    }
     let sum = 0;
     const work = mode === 0 ? classic : modern;
     const start = process.hrtime.bigint();

@@ -521,3 +521,89 @@ func TestGatewayDeliversTwoThousandInteractionsInOrder(t *testing.T) {
 		t.Fatalf("unexpected termination: done %v, err %v, metrics %+v", done, err, client.Metrics())
 	}
 }
+
+func TestGatewayHeartbeatsWhileDispatchConsumerIsPaused(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+	defer cancel()
+	var target string
+	beats := make(chan struct{}, 1)
+	router := http.NewServeMux()
+	router.HandleFunc("/api/v10/gateway/bot", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, `{"url":%q,"session_start_limit":{"remaining":3}}`, target)
+	})
+	router.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		socket, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		defer socket.CloseNow()
+		send := func(payload string) bool {
+			if err := socket.Write(ctx, websocket.MessageText, []byte(payload)); err != nil {
+				t.Error(err)
+				return false
+			}
+			return true
+		}
+		if !send(`{"op":10,"d":{"heartbeat_interval":1000}}`) {
+			return
+		}
+		first := readFrame(ctx, socket, nil)
+		if first.err != nil || first.message.Op != 2 {
+			t.Errorf("expected Identify, got %+v", first)
+			return
+		}
+		if !send(fmt.Sprintf(`{"op":0,"t":"READY","s":7,"d":{"session_id":"fixture","resume_gateway_url":%q}}`, target)) {
+			return
+		}
+		for acknowledged := 0; acknowledged < 2; {
+			beat := readFrame(ctx, socket, nil)
+			if beat.err != nil || beat.message.Op != 1 {
+				t.Errorf("expected heartbeat, got %+v", beat)
+				return
+			}
+			if !send(`{"op":11,"d":null}`) {
+				return
+			}
+			if string(beat.message.Data) == "7" {
+				acknowledged++
+			}
+		}
+		if send(`{"op":0,"t":"GUILD_CREATE","s":8,"d":{}}`) {
+			beats <- struct{}{}
+		}
+		<-ctx.Done()
+	})
+	server := httptest.NewTLSServer(router)
+	defer server.Close()
+	defer cancel()
+	target = "wss" + strings.TrimPrefix(server.URL, "https")
+	client := newClient(server.Client(), server.URL)
+	defer client.Close()
+	session, err := client.startGateway(ctx, []byte(testIdentify), gatewayOptions{
+		allowURL:      func(u *url.URL) bool { return u.String() == target },
+		retryDelay:    func(int) time.Duration { return 10 * time.Millisecond },
+		helloDeadline: time.Second,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	raw, done, err := session.Poll(ctx, 2*time.Second)
+	var ready gatewayMessage
+	if err != nil || done || json.Unmarshal(raw, &ready) != nil || ready.Type != "READY" {
+		t.Fatalf("expected READY, got %q (%v, %v)", raw, done, err)
+	}
+	// Model a callback withholding further polls until the remote server has
+	// acknowledged two scheduled heartbeats.
+	select {
+	case <-beats:
+	case <-ctx.Done():
+		t.Fatal("heartbeats stalled while dispatch consumption was paused")
+	}
+	raw, done, err = session.Poll(ctx, 2*time.Second)
+	var event gatewayMessage
+	if err != nil || done || json.Unmarshal(raw, &event) != nil || event.Type != "GUILD_CREATE" {
+		t.Fatalf("expected queued dispatch, got %q (%v, %v)", raw, done, err)
+	}
+}

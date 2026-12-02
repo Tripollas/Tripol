@@ -157,6 +157,8 @@ func discordAwaitStage(handler *fn) (fn, bool) {
 	return fn{}, false
 }
 
+const discordAwaitDispatcher = "discord.deliver_gateway_event"
+
 func (c *compiler) discordAwaitDelivery(e *expr) string {
 	if c.source != "tripol.discord" || len(e.args) != 1 {
 		c.err("reserved Discord continuation dispatcher")
@@ -183,7 +185,7 @@ func (c *compiler) discordAwaitDelivery(e *expr) string {
 		a.emit(0x50)
 		c.functionReference(name)
 		a.emit(0x50)
-		a.stackCall("discord.deliver_gateway_event", 3)
+		a.stackCall(discordAwaitDispatcher, 3)
 		a.emit(0x48, 0x85, 0xc0)
 		a.j(0x85, done)
 	}
