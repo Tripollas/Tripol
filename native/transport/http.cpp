@@ -168,6 +168,7 @@ struct Request {
         form = data.value("form", Json::array());
         files = data.value("files", Json::array());
         if (!headers.is_array() || !form.is_array() || !files.is_array()) throw RequestError("invalid_request");
+        if (files.size() > 32) throw RequestError("upload_limit");
         for (const auto& item : headers) safe_header(item.at("name").get<std::string>(), item.at("value").get<std::string>());
         bearer = data.value("bearer", "");
         basic = data.value("basic", false);
@@ -567,21 +568,25 @@ void Transfer::configure() {
                 auto* node = curl_mime_addpart(mime);
                 auto name = field.at("name").get<std::string>();
                 auto value = field.at("value").get<std::string>();
-                if (!node || !valid_text(name) || curl_mime_name(node, name.c_str()) != CURLE_OK ||
+                if (!node || name.empty() || name.find_first_of("\r\n") != std::string::npos ||
+                    !valid_text(name) || curl_mime_name(node, name.c_str()) != CURLE_OK ||
                     curl_mime_data(node, value.data(), value.size()) != CURLE_OK) throw RequestError("invalid_request");
             }
             for (const auto& file : request.files) {
                 auto* node = curl_mime_addpart(mime);
                 auto name = file.at("name").get<std::string>();
                 auto path = file.at("path").get<std::string>();
-                if (!valid_text(name) || !valid_text(path) || !node) throw RequestError("upload_open");
+                if (!node || name.empty() || name.find_first_of("\r\n") != std::string::npos ||
+                    !valid_text(name) || !valid_text(path)) throw RequestError("invalid_multipart");
                 const auto file_path = fs::u8path(path);
+                const auto filename = file_path.filename().u8string();
+                if (filename.find_first_of("\r\n") != std::string::npos) throw RequestError("invalid_multipart");
                 auto upload = std::make_unique<Upload>(file_path, uploaded);
                 auto& part = *uploads.emplace_back(std::move(upload));
                 if (part.length > INT64_MAX - upload_total) throw RequestError("upload_limit");
                 upload_total += part.length;
                 if (curl_mime_name(node, name.c_str()) != CURLE_OK ||
-                    curl_mime_filename(node, file_path.filename().u8string().c_str()) != CURLE_OK ||
+                    curl_mime_filename(node, filename.c_str()) != CURLE_OK ||
                     curl_mime_type(node, "application/octet-stream") != CURLE_OK ||
                     curl_mime_data_cb(node, part.length, &Upload::read, &Upload::seek, nullptr, &part) != CURLE_OK) {
                     throw RequestError("upload_open");
@@ -772,6 +777,22 @@ struct HttpService::State {
         job.session->connections += connects;
         if (connects == 0 && ip && *ip) ++job.session->reused;
         detach(job);
+        if (job.session->share && job.response_headers.contains("set-cookie")) {
+            curl_slist* values = nullptr;
+            if (curl_easy_getinfo(job.easy, CURLINFO_COOKIELIST, &values) == CURLE_OK) {
+                std::unique_ptr<curl_slist, decltype(&curl_slist_free_all)> cookies(values, curl_slist_free_all);
+                size_t entries = 0, bytes = 0;
+                for (auto* item = values; item; item = item->next) {
+                    bytes += std::char_traits<char>::length(item->data);
+                    if (++entries > 512 || bytes > 1024 * 1024) {
+                        job.option(CURLOPT_COOKIELIST, "ALL");
+                        job.failure = "cookie_store_full";
+                        finish(job);
+                        return;
+                    }
+                }
+            }
+        }
         if (code == CURLE_OK && follow(job)) return;
         const bool transient = code == CURLE_COULDNT_CONNECT || code == CURLE_COULDNT_RESOLVE_HOST ||
                                code == CURLE_RECV_ERROR || code == CURLE_SEND_ERROR || code == CURLE_GOT_NOTHING;
