@@ -85,7 +85,7 @@ func self_materialize(image:SelfImage)->bool {
         name=names[i]
         i+=1
         if self_state_offset(name)>=0 {arena=true;continue}
-        if name=="graphics_cleanup" or has_prefix(name,"iat:") or self_value(link.offsets,name)!=0 {continue}
+        if name=="graphics_cleanup" or has_prefix(name,"iat:") or has_prefix(name,"ffi_dyn_") or self_value(link.offsets,name)!=0 {continue}
         if name=="arithmetic_error" {self_native_trap(image,name,10,false);continue}
         if name=="bounds" {self_native_trap(image,name,11,false);continue}
         if name=="text_error" {self_native_trap(image,name,13,true);continue}

@@ -1,0 +1,109 @@
+// ELF64 dynamic imports are emitted only for programs that use the loader.
+func self_dynamic_elf_required(link:SelfLink)->bool {
+    pending=link.pending_names
+    return pending.contains("ffi_dyn_open") or pending.contains("ffi_dyn_symbol") or pending.contains("ffi_dyn_close")
+}
+
+func ffi_program_header(output:ints,index:int,kind:int,flags:int,offset:int,files:int,memory:int,align:int)->int {
+    slot=64+index*56
+    genesis_put_le(output,slot,kind,4)
+    genesis_put_le(output,slot+4,flags,4)
+    genesis_put_le(output,slot+8,offset,8)
+    if kind!=1685382481 {
+        genesis_put_le(output,slot+16,4194304+offset,8)
+        genesis_put_le(output,slot+24,4194304+offset,8)
+    }
+    genesis_put_le(output,slot+32,files,8)
+    genesis_put_le(output,slot+40,memory,8)
+    genesis_put_le(output,slot+48,align,8)
+    return 0
+}
+
+func ffi_dynamic_tag(output:ints,table:int,index:int,kind:int,value:int)->int {
+    slot=table+index*16
+    genesis_put_le(output,slot,kind,8)
+    return genesis_put_le(output,slot+8,value,8)
+}
+
+func self_link_dynamic_elf(image:SelfImage)->ints {
+    link=image.link
+    code=image.code
+    base=4194304
+    loader="/lib64/ld-linux-x86-64.so.2"
+    interpreter=400
+    start=genesis_align(interpreter+len(loader)+1,8)
+    dynamic=genesis_align(start+len(code),4096)
+    strings=dynamic+160
+    // TRIPOL strings are NUL-terminated, so the dynamic string table is built
+    // from individual names rather than encoded in a single string.
+    names=string_list(["libc.so.6","dlopen","dlsym","dlclose"])
+    labels=string_list(["ffi_dyn_open","ffi_dyn_symbol","ffi_dyn_close"])
+    pending=link.pending_names
+    offsets=list()
+    cursor=1
+    for i in range(len(names)) {
+        offsets.add(cursor)
+        if i==0 or pending.contains(labels[i-1]) {cursor+=len(names[i])+1}
+    }
+    strsize=cursor
+    symbols=genesis_align(strings+strsize,8)
+    count=0
+    for label in labels {if pending.contains(label) {count+=1}}
+    hash=symbols+(count+1)*24
+    rela=genesis_align(hash+(4+count)*4,8)
+    got=rela+count*24
+    state=genesis_align(got+count*8,16)
+    output=ints(state)
+
+    output[0]=127;output[1]=69;output[2]=76;output[3]=70
+    output[4]=2;output[5]=1;output[6]=1
+    genesis_put_le(output,16,2,2)
+    genesis_put_le(output,18,62,2)
+    genesis_put_le(output,20,1,4)
+    genesis_put_le(output,24,base+start,8)
+    genesis_put_le(output,32,64,8)
+    genesis_put_le(output,52,64,2)
+    genesis_put_le(output,54,56,2)
+    genesis_put_le(output,56,6,2)
+    ffi_program_header(output,0,6,4,64,336,336,8) // PT_PHDR
+    ffi_program_header(output,1,3,4,interpreter,len(loader)+1,len(loader)+1,1)
+    ffi_program_header(output,2,1,5,0,start+len(code),start+len(code),4096)
+    ffi_program_header(output,3,1,6,dynamic,state-dynamic,state-dynamic+self_state_size(link),4096)
+    ffi_program_header(output,4,2,6,dynamic,160,160,8)
+    ffi_program_header(output,5,1685382481,6,0,0,0,16)
+    genesis_string(output,interpreter,loader)
+
+    ffi_dynamic_tag(output,dynamic,0,1,1) // DT_NEEDED libc.so.6
+    ffi_dynamic_tag(output,dynamic,1,4,base+hash)
+    ffi_dynamic_tag(output,dynamic,2,5,base+strings)
+    ffi_dynamic_tag(output,dynamic,3,6,base+symbols)
+    ffi_dynamic_tag(output,dynamic,4,10,strsize)
+    ffi_dynamic_tag(output,dynamic,5,11,24)
+    ffi_dynamic_tag(output,dynamic,6,7,base+rela)
+    ffi_dynamic_tag(output,dynamic,7,8,count*24)
+    ffi_dynamic_tag(output,dynamic,8,9,24)
+    genesis_string(output,strings+1,names[0])
+    genesis_put_le(output,hash,1,4) // One SysV hash bucket.
+    genesis_put_le(output,hash+4,count+1,4)
+    genesis_put_le(output,hash+8,1,4)
+
+    index=0
+    for i in range(len(labels)) {
+        label=labels[i]
+        if not pending.contains(label) {continue}
+        next=index+1
+        genesis_string(output,strings+offsets[i+1],names[i+1])
+        symbol=symbols+next*24
+        genesis_put_le(output,symbol,offsets[i+1],4)
+        output[symbol+4]=18 // STB_GLOBAL | STT_FUNC, undefined.
+        if next<count {genesis_put_le(output,hash+12+next*4,next+1,4)}
+        slot=got+index*8
+        genesis_put_le(output,rela+index*24,base+slot,8)
+        genesis_put_le(output,rela+index*24+8,next*4294967296+6,8) // R_X86_64_GLOB_DAT
+        self_label(link,label,slot-start)
+        index=next
+    }
+    self_apply_fixes(image,state-start)
+    for i in range(len(code)) {output[start+i]=code[i]}
+    return output
+}

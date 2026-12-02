@@ -1,0 +1,185 @@
+// Foreign calls require a literal C signature. Native pointers and handles
+// are explicit int values and must be managed by the caller.
+struct SelfFFISignature {
+    result:int
+    parameters:list
+}
+
+func self_ffi_type(name:string)->int {
+    start=0
+    end=len(name)
+    while start<end and (byte_at(name,start)==32 or byte_at(name,start)==9) {start+=1}
+    while end>start and (byte_at(name,end-1)==32 or byte_at(name,end-1)==9) {end-=1}
+    label=slice(name,start,end)
+    kinds=string_list(["i64","i32","u32","i16","u16","i8","u8","bool","f64","f32","ptr","utf8","void","u64"])
+    for i in range(len(kinds)) {if label==kinds[i] {return i+1}}
+    return 0
+}
+
+func self_ffi_signature(parser:SelfParser,token:int,raw:string)->SelfFFISignature {
+    start=find_bytes(raw,"(")
+    size=len(raw)
+    if start<=0 or size<start+2 or not has_suffix(raw,")") {
+        self_error(parser,token,"A foreign signature must look like i64(i32,f64)")
+    }
+    result=self_ffi_type(slice(raw,0,start))
+    if result==0 or result==12 {self_error(parser,token,"Unsupported C return type in foreign signature")}
+    parameters=list()
+    left=start+1
+    if left<size-1 {
+        for i in range(left,size) {
+            code=byte_at(raw,i)
+            if code==44 or i==size-1 {
+                kind=self_ffi_type(slice(raw,left,i))
+                if kind==0 or kind==13 {self_error(parser,token,"Unsupported C parameter in foreign signature")}
+                if len(parameters)==32 {self_error(parser,token,"Foreign calls support up to 32 parameters")}
+                parameters.add(kind)
+                left=i+1
+            }
+        }
+    }
+    return SelfFFISignature(result,parameters)
+}
+
+func self_ffi_value_type(kind:int)->int {
+    if kind==8 {return 2}
+    if kind==9 or kind==10 {return 5}
+    if kind==12 {return 3}
+    if kind==13 {return 4}
+    return 1
+}
+
+func self_ffi_call(context:SelfAnalysis,id:int,token:int,depth:int)->int {
+    tree=context.unit.expressions
+    parser=context.unit.parser
+    link=ast_field(tree,id,2)
+    if link==0 {return self_error(parser,token,"ffi_call requires a symbol and a literal C signature")}
+    if ast_field(tree,link,4)!=0 {return self_error(parser,token,"Foreign calls require positional arguments")}
+    value=ast_field(tree,link,1)
+    self_require(parser,ast_field(tree,link,3),self_check_expr(context,value,depth+1,1),1)
+    link=ast_field(tree,link,2)
+    if link==0 {return self_error(parser,token,"ffi_call requires a literal C signature")}
+    if ast_field(tree,link,4)!=0 {return self_error(parser,token,"Foreign calls require positional arguments")}
+    literal=ast_field(tree,link,1)
+    if ast_field(tree,literal,0)!=21 {return self_error(parser,token,"The C signature in ffi_call must be a string literal")}
+    sig=self_ffi_signature(parser,token,self_text_literal(parser,ast_field(tree,literal,3)))
+    link=ast_field(tree,link,2)
+    parameters=sig.parameters
+    for kind in parameters {
+        if link==0 {return self_error(parser,token,"Missing argument in foreign call")}
+        if ast_field(tree,link,4)!=0 {return self_error(parser,token,"Foreign calls require positional arguments")}
+        value=ast_field(tree,link,1)
+        expected=self_ffi_value_type(kind)
+        self_require(parser,ast_field(tree,link,3),self_check_expr(context,value,depth+1,expected),expected)
+        link=ast_field(tree,link,2)
+    }
+    if link!=0 {return self_error(parser,token,"Too many arguments in foreign call")}
+    ast_set(tree,id,0,197)
+    return self_ffi_value_type(sig.result)
+}
+
+func gen_ffi_narrow(code:list,kind:int)->int {
+    if kind==2 {return gen_bytes(code,"4863c0")}
+    if kind==3 {return gen_bytes(code,"89c0")}
+    if kind==4 {return gen_bytes(code,"480fbfc0")}
+    if kind==5 {return gen_bytes(code,"0fb7c0")}
+    if kind==6 {return gen_bytes(code,"480fbec0")}
+    if kind==7 {return gen_bytes(code,"0fb6c0")}
+    if kind==8 {return gen_bytes(code,"84c00f95c00fb6c0")}
+    return 0
+}
+
+func gen_ffi_float_arg(code:list,kind:int,reg:int)->int {
+    gen_bytes(code,"66480f6e")
+    code.add(192+reg*8)
+    if kind==10 {
+        gen_bytes(code,"f20f5a")
+        code.add(192+reg*9)
+    }
+    return 0
+}
+
+func gen_ffi_call(image:SelfImage,unit:SelfProgram,id:int)->int {
+    code=image.code
+    tree=unit.expressions
+    head=ast_field(tree,id,2)
+    signature=ast_field(tree,head,2)
+    literal=ast_field(tree,signature,1)
+    spec=self_ffi_signature(unit.parser,ast_field(tree,id,3),self_text_literal(unit.parser,ast_field(tree,literal,3)))
+    types=spec.parameters
+    gen_expression(image,unit,ast_field(tree,head,1))
+    gen_bytes(code,"50")
+    link=ast_field(tree,signature,2)
+    while link!=0 {
+        gen_expression(image,unit,ast_field(tree,link,1))
+        gen_bytes(code,"50")
+        link=ast_field(tree,link,2)
+    }
+
+    windows=image.link.target=="windows"
+    registers=string_list(["4889c7","4889c6","4889c2","4889c1","4989c0","4989c1"])
+    if windows {registers=string_list(["4889c1","4889c2","4989c0","4989c1"])}
+    placement=list()
+    integers=0
+    floats=0
+    spill=0
+    shadow=0
+    if windows {shadow=32}
+    for i in range(len(types)) {
+        fp=types[i]==9 or types[i]==10
+        if windows and i<4 {
+            if fp {placement.add(8+i)} else {placement.add(i)}
+        } else if not windows and fp and floats<8 {
+            placement.add(8+floats)
+            floats+=1
+        } else if not windows and not fp and integers<len(registers) {
+            placement.add(integers)
+            integers+=1
+        } else {
+            placement.add(16+spill)
+            spill+=1
+        }
+    }
+    saved=shadow+spill*8
+    // r11 is the original value stack. The foreign stack contains only ABI
+    // arguments, shadow space if required, and the original stack pointer.
+    gen_bytes(code,"4989e34883e4f04881ec")
+    gen_imm(code,genesis_align(saved+8,16),4)
+    gen_bytes(code,"4c899c24")
+    gen_imm(code,saved,4)
+    for i in range(len(types)) {
+        kind=types[i]
+        where=placement[i]
+        gen_bytes(code,"498b83")
+        gen_imm(code,(len(types)-i-1)*8,4)
+        if where<8 {
+            gen_ffi_narrow(code,kind)
+            gen_bytes(code,registers[where])
+        } else if where<16 {
+            gen_ffi_float_arg(code,kind,where-8)
+        } else {
+            gen_ffi_narrow(code,kind)
+            if kind==10 {
+                if windows {gen_bytes(code,"66480f6ee0f20f5ae4660f7ee0")}
+                else {gen_bytes(code,"664c0f6ec0f2450f5ac066440f7ec0")}
+            }
+            gen_bytes(code,"48898424")
+            gen_imm(code,shadow+(where-16)*8,4)
+        }
+    }
+    gen_bytes(code,"4d8b93")
+    gen_imm(code,len(types)*8,4)
+    gen_bytes(code,"4d85d2")
+    callable=gen_jump(code,"0f85")
+    gen_value(code,129)
+    self_fix(image.link,gen_jump(code,"e9"),"guard_raise")
+    gen_patch(code,callable,len(code))
+    if not windows {gen_value(code,floats)}
+    gen_bytes(code,"41ffd2488ba424")
+    gen_imm(code,saved,4)
+    gen_bytes(code,"4881c4")
+    gen_imm(code,(len(types)+1)*8,4)
+    if spec.result==10 {gen_bytes(code,"f30f5ac0")}
+    if spec.result==9 or spec.result==10 {return gen_bytes(code,"66480f7ec0")}
+    return gen_ffi_narrow(code,spec.result)
+}

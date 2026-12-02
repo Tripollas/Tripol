@@ -2,6 +2,7 @@
 .include "console.S"
 .include "source_utf8.S"
 .include "vault.S"
+.include "ffi.S"
 .section .text.print_float,"ax"
 # rax = IEEE754 bits; format rounded fixed six decimals, trap outside int64 scaled range.
  movq xmm0,rax

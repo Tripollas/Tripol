@@ -11,6 +11,8 @@ import "callbacks.tri"
 import "scratch.tri"
 import "tasks.tri"
 import "optimizer.tri"
+import "ffi_elf.tri"
+import "ffi.tri"
 // Direct x86-64 emission from the supported scalar language.
 func gen_reserve(code:list,count:int)->int {
  assert len(code)+count<=self_code_limit(),"Native code and data exceed the image capacity"
@@ -323,7 +325,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==31 {return gen_collection_length(image,unit,left)}
     if kind>=40 and kind<=49 {return gen_list_method(image,unit,id,kind)}
     if kind==120 {return gen_collection_sum(image,unit,left)}
-    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=196 {return gen_primitive(image,unit,id,kind)}
+    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=200 {return gen_primitive(image,unit,id,kind)}
     if kind==83 {
         gen_bytes(code,"488d85")
         gen_imm(code,-self_slot_index(left)*8,4)
@@ -680,6 +682,9 @@ func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
     }
     arena=self_materialize(image)
     if target=="linux" {self_start_linux(image,entry,start)}
+    if target=="linux" and self_dynamic_elf_required(image.link) {
+        return gen_transport_marker(self_link_dynamic_elf(image),image.link)
+    }
     raw=ints(len(code))
     if target=="windows" {return gen_transport_marker(self_link_pe(image,raw),image.link)}
     header=self_elf_header(arena)

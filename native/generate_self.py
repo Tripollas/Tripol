@@ -12,6 +12,7 @@ alloc osalloc:linux osalloc:windows oscommit:linux oscommit:windows
 strlen concat text_slice input input:windows readbyte:linux readbyte:windows parseint self_ints_alloc
 console_write console_read_line source_utf8_error
 vault_lock:linux vault_lock:windows vault_publish:linux vault_publish:windows vault_sync_dir:linux
+ffi_open:linux ffi_open:windows ffi_symbol:linux ffi_symbol:windows ffi_close:linux ffi_close:windows
 append_hex source_chunks list_new list_add list_remove list_sort int_text find_bytes has_prefix has_suffix utf8_char
 scratch_keep scratch_list_add
 task_limit task_submit task_step task_await task_cancel task_timeout self_task_scope self_task_group
