@@ -2,6 +2,7 @@ package core
 
 import (
 	"bytes"
+	pecheck "debug/pe"
 	"fmt"
 	"os"
 	"os/exec"
@@ -53,8 +54,21 @@ func TestNanoSize(t *testing.T) {
 	for _, target := range []string{"linux", "windows"} {
 		b := compile(s, target)
 		d := compileProfile(s, target, "debug")
-		if len(b) >= len(d) {
-			t.Fatalf("%s nano %d debug %d", target, len(b), len(d))
+		if target == "windows" {
+			// PE file alignment may give differently sized code the same disk size.
+			compact, err := pecheck.NewFile(bytes.NewReader(b))
+			if err != nil {
+				t.Fatal(err)
+			}
+			debug, err := pecheck.NewFile(bytes.NewReader(d))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(b) > len(d) || compact.Section(".text").VirtualSize >= debug.Section(".text").VirtualSize {
+				t.Fatalf("compact PE did not discard code: %d versus %d bytes", compact.Section(".text").VirtualSize, debug.Section(".text").VirtualSize)
+			}
+		} else if len(b) >= len(d) {
+			t.Fatalf("%s compact %d debug %d", target, len(b), len(d))
 		}
 		if !bytes.Equal(b, compile(s, target)) {
 			t.Fatal("non-deterministic")

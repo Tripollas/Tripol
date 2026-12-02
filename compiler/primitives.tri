@@ -122,6 +122,7 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="discord_await_delivery" and p.namespace=="discord" {operation=190;first=3;result=2}
     else if name=="task_step" {operation=191;result=2}
     else if name=="task_limit" {operation=192;first=1;result=2}
+    else if name=="native_utf8_error" {operation=193;first=3}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -368,6 +369,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     if kind==190 {return gen_value(code,0)}
     if kind==191 {return self_native_call(image,"task_step")}
     if kind==192 {return self_native_call(image,"task_limit")}
+    if kind==193 {return self_native_call(image,"source_utf8_error")}
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
     return 0

@@ -323,7 +323,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==31 {return gen_collection_length(image,unit,left)}
     if kind>=40 and kind<=49 {return gen_list_method(image,unit,id,kind)}
     if kind==120 {return gen_collection_sum(image,unit,left)}
-    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=192 {return gen_primitive(image,unit,id,kind)}
+    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=193 {return gen_primitive(image,unit,id,kind)}
     if kind==83 {
         gen_bytes(code,"488d85")
         gen_imm(code,-self_slot_index(left)*8,4)
@@ -616,12 +616,13 @@ func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
     if target=="linux" {
         gen_bytes(code,"4883ec20488d74241f4488064989f04989c14531d24885c0790948f7d841ba01000000b90a00000031d248f7f180c23048ffce88164885c075ee4585d2740648ffcec6062d4c89c24829f248ffc2b801000000bf010000000f054883c420c3")
     } else {
-        // Windows x64 ABI uses aligned stack and explicit WriteFile length.
-        gen_bytes(code,"554889e54883e4f04883ec60488d74245f4488064989f14531c04885c0790948f7d841b801000000b90a00000031d248f7f180c23048ffce88164885c075ee4585c0740648ffcec6062d4929f149ffc148897424304c894c2438b9f5ffffffff15000000004889c1488b5424304c8b4424384c8d4c242848c744242000000000ff1500000000c9c3")
+        gen_bytes(code,"4883ec20488d74241f4488064989f04989c14531d24885c0790948f7d841ba01000000b90a00000031d248f7f180c23048ffce88164885c075ee4585d2740648ffcec6062d4c89c24829f248ffc241b801000000")
+        self_native_call(image,"console_write")
+        gen_bytes(code,"4883c420c3")
     }
-    gen_patch(code,exit_jump,len(code));exit_start=len(code)
+    gen_patch(code,exit_jump,len(code))
     if target=="linux" {gen_bytes(code,"89c7b83c0000000f050f0b")}
-    else {gen_bytes(code,"89c14883e4f04883ec20ff15000000000f0b")}
+    else {self_fix(image.link,gen_jump(code,"89c14883e4f04883ec20ff15"),"iat:2");gen_bytes(code,"0f0b")}
     gen_patch(code,raise_jump,len(code))
     gen_bytes(code,"4d85ff")
     fatal=gen_jump(code,"0f84");gen_patch(code,fatal,10)
@@ -631,8 +632,7 @@ func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
         // RSI and RDX identify the remaining bytes. R8D is a file descriptor.
         gen_bytes(code,"4489c7b8010000000f054883f8fc74f34885c07e084801c64829c275e6c3")
     } else {
-        // Save ptr and length across GetStdHandle, then call WriteFile.
-        gen_bytes(code,"554889e54883e4f04883ec6048897424304889542438b9f6ffffff4429c1ff15000000004889c1488b5424304c8b4424384c8d4c242848c744242000000000ff1500000000c9c3")
+        self_fix(image.link,gen_jump(code,"e9"),"console_write")
     }
     image.output_text=len(code)
     // Save the output descriptor and delimiter across the body write.
@@ -678,7 +678,6 @@ func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
             i+=1
         }
     }
-    if target=="windows" {self_patch_imports(image,image.output,exit_start)}
     arena=self_materialize(image)
     if target=="linux" {self_start_linux(image,entry,start)}
     raw=ints(len(code))

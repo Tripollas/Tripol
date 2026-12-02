@@ -199,7 +199,11 @@ func printDiagnostic(d diagnostic) {
 			lines := strings.Split(string(b), "\n")
 			if d.Line <= len(lines) {
 				s := strings.TrimRight(lines[d.Line-1], "\r")
+				if d.Line == 1 {
+					s = strings.TrimPrefix(s, "\ufeff")
+				}
 				if len(s) <= 240 {
+					s = strings.ReplaceAll(strings.ToValidUTF8(s, "\ufffd"), "\x00", "\ufffd")
 					fmt.Fprintf(os.Stderr, "  %d | %s\n", d.Line, s)
 					if d.Column > 0 && d.Column <= 241 {
 						fmt.Fprintf(os.Stderr, "    | %s^\n", strings.Repeat(" ", d.Column-1))

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/bits"
 	"strings"
+	"unicode/utf8"
 )
 
 // CORE lexer: one byte-oriented scan; token text aliases the source. Preserve
@@ -11,6 +12,24 @@ import (
 func digit(b byte) bool { return b >= '0' && b <= '9' }
 func ident(b byte) bool { return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b == '_' }
 func lex(s string) []token {
+	startOfText := 0
+	if strings.HasPrefix(s, "\xef\xbb\xbf") {
+		startOfText = 3
+	}
+	if !utf8.ValidString(s) || strings.IndexByte(s, 0) >= 0 {
+		for offset := startOfText; offset < len(s); {
+			r, size := utf8.DecodeRuneInString(s[offset:])
+			if r == 0 || (r == utf8.RuneError && size == 1) {
+				prefix := s[startOfText:offset]
+				message := "invalid UTF-8 source; save this file as UTF-8"
+				if r == 0 {
+					message = "NUL byte in source; save this file as UTF-8 without NUL characters"
+				}
+				panic(diagnose("lexer", message, "", 1+strings.Count(prefix, "\n"), len(prefix)-strings.LastIndexByte(prefix, '\n')))
+			}
+			offset += size
+		}
+	}
 	capacity := len(s) / 5
 	if capacity > 8192 {
 		capacity = 8192
@@ -20,7 +39,7 @@ func lex(s string) []token {
 		ts = make([]token, 0, capacity)
 	}
 	line, col := 1, 1
-	for i := 0; i < len(s); {
+	for i := startOfText; i < len(s); {
 		start := i
 		k := ""
 		b := s[i]

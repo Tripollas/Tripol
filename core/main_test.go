@@ -63,7 +63,9 @@ func TestFormats(t *testing.T) {
 		t.Fatal(e)
 	}
 	libs, e := p.ImportedSymbols()
-	if e != nil || len(libs) != 3 || !strings.Contains(strings.Join(libs, " "), "KERNEL32.dll") {
+	want := []string{"GetStdHandle:KERNEL32.dll", "WriteFile:KERNEL32.dll", "ExitProcess:KERNEL32.dll",
+		"GetConsoleMode:KERNEL32.dll", "WriteConsoleW:KERNEL32.dll", "MultiByteToWideChar:KERNEL32.dll"}
+	if e != nil || strings.Join(libs, " ") != strings.Join(want, " ") {
 		t.Fatalf("imports %v %v", libs, e)
 	}
 	f, e := elfcheck.NewFile(bytes.NewReader(compile("show 1", "linux")))

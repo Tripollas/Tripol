@@ -1519,14 +1519,13 @@ func (a *asm) rt() {
 		}
 		if a.target == "linux" {
 			a.emit(0xb8, 1, 0, 0, 0, 0xbf, fd, 0, 0, 0, 0x0f, 0x05, 0xc3)
-		} else { // Save buffer/length across GetStdHandle, align stack, reserve Win64 shadow space.
-			a.emit(0x55, 0x48, 0x89, 0xe5, 0x48, 0x83, 0xe4, 0xf0, 0x48, 0x83, 0xec, 0x50, 0x48, 0x89, 0x74, 0x24, 0x30, 0x48, 0x89, 0x54, 0x24, 0x38, 0xb9)
-			a.u32(-10 - int(fd))
-			a.rel("iat:0", 0xff, 0x15)
-			a.emit(0x48, 0x89, 0xc1, 0x48, 0x8b, 0x54, 0x24, 0x30, 0x44, 0x8b, 0x44, 0x24, 0x38, 0x4c, 0x8d, 0x4c, 0x24, 0x40, 0x48, 0xc7, 0x44, 0x24, 0x20, 0, 0, 0, 0)
-			a.rel("iat:1", 0xff, 0x15)
-			a.emit(0xc9, 0xc3)
+		} else {
+			a.emit(0x41, 0xb8, fd, 0, 0, 0)
+			a.jmp("console_write")
 		}
+	}
+	if a.needed("console_write") {
+		a.emitLibertyTemplate("console_write", "console_write")
 	}
 	a.label("exit")
 	if a.trace {
@@ -1675,20 +1674,33 @@ func pe(a *asm) []byte {
         for len(imports) < 93 { imports = append(imports, "") }
         imports = append(imports, "GetFinalPathNameByHandleA")
     }
+    if a.needed("iat:100") {
+        for len(imports) < 100 { imports = append(imports, "") }
+        imports = append(imports, "WideCharToMultiByte")
+    }
     if a.needed("iat:108") {
         for len(imports) < 108 { imports = append(imports, "") }
         imports = append(imports, "GetFileAttributesA")
     }
-    if a.needed("iat:108") || a.needed("iat:93") || a.needed("iat:91") || a.needed("iat:75") || a.needed("gl_state") || a.needed("iat:70") || a.needed("iat:72") || a.needed("iat:74") || a.needed("iat:63") || a.needed("iat:10") || a.needed("iat:19") || a.needed("iat:20") || a.needed("iat:30") || a.needed("game_state") || a.needed("gw_state") {
+    for i, name := range []string{"GetConsoleMode", "WriteConsoleW", "MultiByteToWideChar", "ReadConsoleW"} {
+        id := 114+i
+        if !a.needed(fmt.Sprintf("iat:%d",id)) { continue }
+        for len(imports) < id { imports = append(imports, "") }
+        imports = append(imports, name)
+    }
+	count := 0
+	importNamesSize := 0
+	for _, name := range imports {
+		if name != "" {
+			count++
+			importNamesSize += align(len(name)+3, 2)
+		}
+	}
+	compactImportEnd := 40 + 16*(count+1) + align(len("KERNEL32.dll")+1, 2) + importNamesSize
+    if compactImportEnd > 472 || a.needed("iat:108") || a.needed("iat:93") || a.needed("iat:91") || a.needed("iat:75") || a.needed("gl_state") || a.needed("iat:70") || a.needed("iat:72") || a.needed("iat:74") || a.needed("iat:63") || a.needed("iat:10") || a.needed("iat:19") || a.needed("iat:20") || a.needed("iat:30") || a.needed("game_state") || a.needed("gw_state") {
 		id, iat, iatSize, importSize = networkImports(a, imports, idRVA, textRVA)
 	} else {
 		// Preserve logical IAT labels while packing only used imports.
-		count := 0
-		for _, name := range imports {
-			if name != "" {
-				count++
-			}
-		}
 		const ilt = 40
 		iat = ilt + 8*(count+1)
 		dll := iat + 8*(count+1)

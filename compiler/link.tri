@@ -30,16 +30,6 @@ func self_native_call(image:SelfImage,name:string)->int {
     return self_fix(image.link,gen_jump(image.code,"e8"),name)
 }
 
-func self_patch_imports(image:SelfImage,print_start:int,exit_start:int)->int {
-    link=image.link
-    self_fix(link,print_start+97,"iat:0")
-    self_fix(link,print_start+130,"iat:1")
-    self_fix(link,exit_start+12,"iat:2")
-    self_fix(link,image.output_raw+32,"iat:0")
-    self_fix(link,image.output_raw+65,"iat:1")
-    return 0
-}
-
 func self_native_trap(image:SelfImage,name:string,status:int,fatal:bool)->int {
     code=image.code
     self_label(image.link,name,len(code))

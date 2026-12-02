@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 // Test-only grammar oracle from v0.15, extended with the callback reference token.
@@ -62,8 +63,14 @@ func TestCoreLexerParity(t *testing.T) {
 		cases = append(cases, string(b))
 	}
 	for _, s := range cases {
-		a, ae := captureLex(oldLex, s)
 		b, be := captureLex(lex, s)
+		if !utf8.ValidString(s) || strings.IndexByte(s, 0) >= 0 {
+			if len(b) != 0 || !strings.Contains(be, "save this file as UTF-8") {
+				t.Fatalf("%q: expected encoding diagnostic, got %v %s", s, b, be)
+			}
+			continue
+		}
+		a, ae := captureLex(oldLex, s)
 		if ae != be || !reflect.DeepEqual(a, b) {
 			t.Fatalf("%q: old %v %v new %v %v", s, a, ae, b, be)
 		}

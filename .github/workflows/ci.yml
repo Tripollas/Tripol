@@ -54,6 +54,13 @@ jobs:
           bin=tripc
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
           python compiler/test_scale.py "native-dist/$bin" | tee "self-scale-${{ runner.os }}.json"
+      - name: Verify native Unicode consoles, pipes and cross builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin=tripc
+          if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
+          python compiler/test_unicode.py "./$bin" "native-dist/$bin" | tee "native-unicode-${{ runner.os }}.json"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -83,6 +90,7 @@ jobs:
             self-libraries-${{ runner.os }}.json
             self-api-examples-${{ runner.os }}.json
             self-scale-${{ runner.os }}.json
+            native-unicode-${{ runner.os }}.json
             tripc-native-${{ runner.os }}-x64.tar.gz
       - if: runner.os == 'Linux'
         run: |

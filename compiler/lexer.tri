@@ -27,7 +27,9 @@ func self_source_slice(source:string,chunks:string_list,start:int,end:int)->stri
 func self_error_at(source:string,path:string,offset:int,message:string)->int {
  line=1;column=1
  chunks=self_chunks(source)
- for i in range(offset) {
+ first=0
+ if has_prefix(source,"﻿") {first=3}
+ for i in range(first,max(first,offset)) {
   if self_char(chunks,i)==10 {line+=1;column=1}
   else {column+=1}
  }
@@ -42,7 +44,10 @@ func boot_lex(source:string,path="<source>")->list {
 func boot_tokens(source:string,chunks:string_list,path:string)->list {
  n=len(source)
  if n>4194304 {self_error_at(source,path,0,"Source exceeds 4 MiB")}
+ invalid=native_utf8_error(source)
+ if invalid>=0 {self_error_at(source,path,invalid,"Invalid UTF-8 source. Save this file as UTF-8")}
  out=list(min(16384,max(64,n/4)));i=0
+ if has_prefix(source,"﻿") {i=3}
  while i<n {
   b=self_char(chunks,i)
   start=i;kind=0

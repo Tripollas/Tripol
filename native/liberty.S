@@ -1,4 +1,6 @@
 .intel_syntax noprefix
+.include "console.S"
+.include "source_utf8.S"
 .section .text.print_float,"ax"
 # rax = IEEE754 bits; format rounded fixed six decimals, trap outside int64 scaled range.
  movq xmm0,rax
@@ -107,7 +109,7 @@
  mov rax,[rbp-40]
  leave
  ret
-.section .text.input,"ax"
+.macro input_body windows
  push rbp
  mov rbp,rsp
  sub rsp,16
@@ -121,6 +123,15 @@
  mov [rdx+16],rax
 5: mov [rbp-8],rax
  mov qword ptr [rbp-16],0
+ .if \windows
+ call console_read_line
+ cmp rax,-2
+ je 1f
+ test rax,rax
+ js text_error
+ mov [rbp-16],rax
+ jmp 3f
+ .endif
 1: mov rax,[rbp-8]
  add rax,[rbp-16]
  call readbyte
@@ -160,6 +171,11 @@
  rep movsb
  leave
  ret
+.endm
+.section .text.input,"ax"
+ input_body 0
+.section .text.input_windows,"ax"
+ input_body 1
 .section .text.parseint,"ax"
  mov rsi,rax
  xor eax,eax
@@ -392,7 +408,8 @@
  # contiguous arena tail while reading. Only the current chunk is committed.
  push rbp
  mov rbp,rsp
- sub rsp,40
+ sub rsp,48
+ mov [rbp-48],rax
  mov [rbp-32],rcx
  xor edx,edx
  call file_open
@@ -438,7 +455,7 @@
  xor eax,eax
  cld
  repne scasb
- je file_error
+ je .read_text_nul
 .read_text_reclaim:
  # No intervening allocations occur while extending the buffer.
  mov rdx,[rbp-40]
@@ -450,6 +467,21 @@
  mov rax,[rbp-16]
  leave
  ret
+.read_text_nul:
+ cmp qword ptr [rbp-32],4194305
+ jne file_error
+ mov rax,[rbp-48]
+ call strlen
+ mov rsi,[rbp-48]
+ mov rdx,rax
+ call writeerr
+ lea rsi,[rip+.read_text_encoding]
+ mov edx,.read_text_encoding_end-.read_text_encoding
+ call writeerr
+ mov eax,101
+ jmp exit
+.read_text_encoding: .ascii ": NUL byte in source. Save this file as UTF-8 without NUL characters.\n"
+.read_text_encoding_end:
 .section .text.file_write,"ax"
  mov edx,1
  jmp file_write_common
