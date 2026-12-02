@@ -1,0 +1,318 @@
+{
+  "baseline_revision": "e91d395553621940c49f47c13dd987a860feb717",
+  "candidate_revision": "fd36bb74df335d2a7da0560529e655805b3bec98",
+  "hardware": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cgroup_cpu_max": "200000 100000",
+    "os": "Debian GNU/Linux 13"
+  },
+  "go": "go1.23.12 linux/amd64",
+  "compiler": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "samples": 15,
+    "cases": {
+      "small": {
+        "source_bytes": 1371,
+        "functions": 24,
+        "compilers": {
+          "tripc": {
+            "median_ms": 3.693,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 1715
+          },
+          "stage1": {
+            "median_ms": 0.923,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 3022
+          },
+          "reference": {
+            "median_ms": 1.042,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 3022
+          },
+          "stage2": {
+            "median_ms": 1.048,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 3022
+          },
+          "native_cli_compact": {
+            "median_ms": 0.881,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 3022
+          }
+        }
+      },
+      "medium": {
+        "source_bytes": 15079,
+        "functions": 250,
+        "compilers": {
+          "tripc": {
+            "median_ms": 8.334,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 16290
+          },
+          "stage1": {
+            "median_ms": 4.179,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 24944
+          },
+          "reference": {
+            "median_ms": 4.694,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 24944
+          },
+          "stage2": {
+            "median_ms": 4.664,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 24944
+          },
+          "native_cli_compact": {
+            "median_ms": 4.401,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 24944
+          }
+        }
+      },
+      "large": {
+        "source_bytes": 94579,
+        "functions": 1500,
+        "compilers": {
+          "tripc": {
+            "median_ms": 37.532,
+            "median_peak_rss_kib": 17008,
+            "image_bytes": 111290
+          },
+          "stage1": {
+            "median_ms": 24.761,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 146194
+          },
+          "reference": {
+            "median_ms": 27.074,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 146194
+          },
+          "stage2": {
+            "median_ms": 29.188,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 146194
+          },
+          "native_cli_compact": {
+            "median_ms": 26.38,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 146194
+          }
+        }
+      },
+      "bootstrap": {
+        "source": "compiler/self.tri and imports",
+        "reference_source": "compiler/self.tri from the reference revision",
+        "compilers": {
+          "tripc": {
+            "median_ms": 56.845,
+            "median_peak_rss_kib": 21676,
+            "image_bytes": 268324
+          },
+          "stage1": {
+            "median_ms": 61.209,
+            "median_peak_rss_kib": 24704,
+            "image_bytes": 354890
+          },
+          "reference": {
+            "median_ms": 67.442,
+            "median_peak_rss_kib": 24596,
+            "image_bytes": 347235
+          },
+          "stage2": {
+            "median_ms": 67.538,
+            "median_peak_rss_kib": 24860,
+            "image_bytes": 354890
+          },
+          "native_cli_compact": {
+            "median_ms": 64.259,
+            "median_peak_rss_kib": 24472,
+            "image_bytes": 328081
+          }
+        }
+      }
+    }
+  },
+  "runtime_redirected_to_temporary_file": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "samples": 15,
+    "profile": "fast",
+    "cases": {
+      "checked_integer_loop": {
+        "compilers": {
+          "go_reference": {
+            "median_ms": 10.001,
+            "median_peak_rss_kib": 0,
+            "image_bytes": 656
+          },
+          "native_candidate": {
+            "median_ms": 10.165,
+            "median_peak_rss_kib": 0,
+            "image_bytes": 911
+          },
+          "native_base": {
+            "median_ms": 10.341,
+            "median_peak_rss_kib": 0,
+            "image_bytes": 911
+          }
+        },
+        "output": "485049"
+      },
+      "integer_array": {
+        "compilers": {
+          "go_reference": {
+            "median_ms": 6.174,
+            "median_peak_rss_kib": 7808,
+            "image_bytes": 1150
+          },
+          "native_candidate": {
+            "median_ms": 7.216,
+            "median_peak_rss_kib": 7808,
+            "image_bytes": 1401
+          },
+          "native_base": {
+            "median_ms": 7.078,
+            "median_peak_rss_kib": 7808,
+            "image_bytes": 1401
+          }
+        },
+        "output": "47999055"
+      },
+      "unicode_stdout": {
+        "compilers": {
+          "go_reference": {
+            "median_ms": 14.736,
+            "median_peak_rss_kib": 0,
+            "image_bytes": 4710
+          },
+          "native_candidate": {
+            "median_ms": 11.792,
+            "median_peak_rss_kib": 0,
+            "image_bytes": 5088
+          },
+          "native_base": {
+            "median_ms": 15.059,
+            "median_peak_rss_kib": 0,
+            "image_bytes": 5088
+          }
+        },
+        "output_bytes": 10760000,
+        "output_sha256": "854750e1ab6b0157a92f86e812afac115dceb17f63b87f6c810c1f08196fc8e5"
+      }
+    },
+    "rss_method": "GNU time %M, separate runs",
+    "compiler_sha256": {
+      "go_reference": "846d283cbfa0ca4543e7ace299647c178d959a2496bba7176f59f2ad9c4ff395",
+      "native_candidate": "98770b47f789587af853eca33d1b2a6cca37520c3483a7f9103ef54967b1f6bd",
+      "native_base": "f989a739afed1a547685e1d9a263451bfde908540055493151989004e09df67a"
+    }
+  },
+  "multi_module_scale": {
+    "baseline": {
+      "median_wall_ms": 541.521,
+      "median_peak_rss_kib": 206476,
+      "samples": [
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 828.584,
+          "compiler_peak_rss_kib": 206476
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 522.908,
+          "compiler_peak_rss_kib": 206476
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 541.521,
+          "compiler_peak_rss_kib": 206476
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 536.063,
+          "compiler_peak_rss_kib": 206476
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 922.532,
+          "compiler_peak_rss_kib": 206476
+        }
+      ]
+    },
+    "candidate": {
+      "median_wall_ms": 522.81,
+      "median_peak_rss_kib": 206360,
+      "samples": [
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 850.728,
+          "compiler_peak_rss_kib": 206360
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 587.843,
+          "compiler_peak_rss_kib": 206360
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 516.657,
+          "compiler_peak_rss_kib": 206360
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 522.81,
+          "compiler_peak_rss_kib": 206360
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 508.966,
+          "compiler_peak_rss_kib": 206360
+        }
+      ]
+    }
+  }
+}
