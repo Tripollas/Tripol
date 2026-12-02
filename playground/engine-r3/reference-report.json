@@ -3215,7 +3215,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "31900\n"
+      "output": "30968\n"
     },
     {
       "name": "time.elapsed",
@@ -3238,7 +3238,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "31947702316\n"
+      "output": "31010798603\n"
     },
     {
       "name": "time.elapsed_ns",
@@ -4487,7 +4487,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n43175\n"
+      "output": "4950\n38181\n"
     },
     {
       "name": "simd.equal",
