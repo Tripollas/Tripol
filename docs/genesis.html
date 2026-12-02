@@ -3,7 +3,10 @@
 ./tripc check demo/main.tri
 ./tripc test demo/main.tri
 ./tripc run demo/main.tri
-./tripc build demo/main.tri</code></pre><h2 id="unicode"><span data-es="Unicode en Windows y Linux">Unicode on Windows and Linux</span></h2>
+./tripc build demo/main.tri</code></pre><h2 id="native-transport"><span data-es="Transporte HTTP nativo e interoperabilidad C">Native HTTP transport and C interoperability</span></h2>
+<p><span data-es="El lanzador tripol-net-run ejecuta programas HTTP y HTTPS de la versión en desarrollo con libcurl. La CLI nativa admite llamadas C escalares mediante ffi_open, ffi_symbol, ffi_call y ffi_close.">The tripol-net-run launcher runs development HTTP and HTTPS programs with libcurl. The native CLI supports scalar C calls through ffi_open, ffi_symbol, ffi_call and ffi_close.</span></p>
+<p><a href="https://github.com/tripollang/Tripol/blob/main/docs/native-transport.md"><span data-es="Guía de compatibilidad y dependencias ↗">Compatibility and dependency guide ↗</span></a> · <a href="https://github.com/tripollang/Tripol/blob/main/docs/ffi.md"><span data-es="Referencia de FFI ↗">FFI reference ↗</span></a></p>
+<h2 id="unicode"><span data-es="Unicode en Windows y Linux">Unicode on Windows and Linux</span></h2>
 <p><span data-es="Guarda los archivos como UTF-8, con BOM inicial opcional. Al recompilar con la versión en desarrollo, los programas Windows muestran Unicode en stdout y stderr y leen Unicode con input() sin cambiar la página de códigos. Los archivos y pipes conservan los bytes UTF-8 en Windows y Linux.">Save sources as UTF-8, with an optional initial BOM. When rebuilt with the development compiler, Windows programs display Unicode on stdout and stderr and read Unicode with input() while preserving the code page. Files and pipes preserve UTF-8 bytes on Windows and Linux.</span></p>
 <h2 id="webassembly"><span data-es="WebAssembly independiente">Independent WebAssembly</span></h2>
 <p><span data-es="Los módulos emitidos por el compilador en desarrollo aceptan input() mediante un lector JavaScript. Prueba el compilador independiente con la guía técnica. El Playground público conserva el motor web actual.">Modules emitted by the development compiler support input() through a JavaScript reader. Try the independent compiler from the technical guide. The public Playground keeps its current web engine.</span></p>
