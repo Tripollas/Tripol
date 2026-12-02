@@ -1,5 +1,5 @@
 {
-  "commit": "e70623e6308666e1054ee36baecf18de6c822e40",
+  "commit": "a1af7279bc05aa692cfd89c8ec0bdc1440844da4",
   "pagesRef": "origin/gh-pages",
   "pages": 92,
   "total": 148,
@@ -668,7 +668,7 @@
       "index": 1,
       "source": "import tripol.datetime\n\nfecha = datetime.create(2024, 1, 31, hour:18)\nshow fecha.add_months(1).format(\"DD/MM/YYYY\")\nshow datetime.now(\"America/Bogota\").iso()",
       "status": "executed",
-      "output": "29/02/2024\n2026-12-01T10:19:24-05:00\n"
+      "output": "29/02/2024\n2026-12-02T09:36:29-05:00\n"
     },
     {
       "file": "docs/libraries/dictionary.html",
@@ -994,7 +994,7 @@
       "index": 1,
       "source": "import tripol.time\n\nstart = time.now_ns()\nshow time.elapsed_ns(start)",
       "status": "executed",
-      "output": "7321\n"
+      "output": "7251\n"
     },
     {
       "file": "docs/libraries/ui.html",
