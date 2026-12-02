@@ -27,7 +27,8 @@
 - Read UTF-8 input from a JavaScript host in independently emitted WebAssembly modules.
 - Use the official GitHub repository for update metadata and separate maintenance CI from historical release publication.
 - Run managed HTTP and HTTPS independently through the optional native libcurl launcher, including HTTP/2, TLS verification, pooled connections and streamed files.
-- Add optional scalar C ABI calls for Linux ELF64 and Windows PE32+.
+- Persist origin-scoped HTTP cookies in the native launcher with an atomic, reference-compatible snapshot.
+- Add optional scalar C ABI calls and synchronous named callbacks for Linux ELF64 and Windows PE32+.
 - Reuse the matched Gateway event type during Discord callback dispatch.
 
 

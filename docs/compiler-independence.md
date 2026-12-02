@@ -1,32 +1,36 @@
 # TRIPOL v0.31.0 en desarrollo · Fase 4.3
 
-El compilador propio incorpora llamadas C escalares y los programas HTTP pueden usar un lanzador nativo basado en libcurl. Las distribuciones de referencia y el bootstrap siguen disponibles. La v0.30.0 es la última versión publicada. [Implementación del transporte](native-transport.md) · [Referencia FFI](ffi.md)
+El compilador propio incorpora llamadas C escalares, callbacks C síncronos y los programas HTTP pueden usar un lanzador nativo basado en libcurl. Las distribuciones de referencia y el bootstrap siguen disponibles. La v0.30.0 es la última versión publicada. [Implementación del transporte](native-transport.md) · [Referencia FFI](ffi.md)
 
 ## Matriz actual
 
 | Área | Estado y evidencia |
 | --- | --- |
-| ABI C | Verificado con una biblioteca C en Linux y Windows x86-64, incluida compilación cruzada. La prueba usa 17 argumentos mixtos, paso por registros y pila, estrechamiento, `float`, `double`, booleanos, UTF-8, punteros a estructuras de C, error de carga, búsqueda de símbolos y cierre. Linux enlaza con glibc únicamente al invocar el cargador. Windows importa las funciones necesarias de Kernel32. Quedan pendientes estructuras por valor, callbacks de C hacia TRIPOL y parámetros de texto UTF-16. [Prueba](../compiler/test_ffi.py) |
-| HTTP/HTTPS | `tripol-net-run` eliminó el proceso Go para operaciones compatibles. Se verificaron HTTP/1.1, HTTP/2 mediante ALPN, IPv4/IPv6 según el host, certificados y nombres inválidos, autorización, redirección local, bloqueo de redirección de credenciales a otro origen, cookies de sesión, compresión gzip, JSON, multipart, cancelación, timeout, reintentos y descargas que preservan un destino existente. La paridad de cookies persistentes sigue pendiente. [Prueba](../compiler/test_native_transport.py) |
+| ABI C | Verificado con una biblioteca C en Linux y Windows x86-64, incluida compilación cruzada. La prueba usa 17 argumentos mixtos, paso por registros y pila, estrechamiento, `float`, `double`, booleanos, UTF-8, punteros a estructuras de C, error de carga, búsqueda de símbolos y cierre. Linux enlaza con glibc únicamente al invocar el cargador. Windows importa las funciones necesarias de Kernel32. También se verifican callbacks con parámetros mixtos, llamadas FFI anidadas, propagación de excepciones tras regresar de C y rechazo de callbacks desde un hilo extranjero. Quedan pendientes estructuras por valor, callbacks con capturas y parámetros de texto UTF-16. [Prueba](../compiler/test_ffi.py) |
+| HTTP/HTTPS | `tripol-net-run` eliminó el proceso Go para operaciones compatibles. Se verificaron HTTP/1.1, HTTP/2 mediante ALPN, IPv4/IPv6 según el host, certificados y nombres inválidos, autorización, redirección local, bloqueo de redirección de credenciales a otro origen, cookies de sesión, compresión gzip, JSON, multipart, cancelación, timeout, reintentos y descargas que preservan un destino existente. Las cookies persistentes usan un formato v1 con lectura y escritura cruzadas entre lanzadores. Las pruebas verifican reinicio, expiración, aislamiento por origen y bloqueo entre procesos. [Prueba](../compiler/test_native_transport.py) |
 | Transporte y memoria | Un trabajador multiplexa solicitudes con libcurl, conserva un pool compartido y acota conexiones, respuestas y tareas. Cierra archivos multipart cuando termina la transferencia, elimina temporales al fallar o cancelar y recicla ranuras al recoger. La API independiente de sockets UDP, E/S de sockets desde el planificador general y la validación prolongada del Gateway siguen pendientes. |
 | Discord | El despachador reutiliza el tipo de evento ya identificado. El Gateway administrado conserva el lanzador Go. Una prueba TLS simulada verifica dos latidos aun cuando el consumidor suspende la lectura. Permanecen las pruebas de Resume, zlib-stream, fragmentos, cierre y límites del transporte de referencia. Faltan un transporte WebSocket independiente en Linux, paridad de REST y continuaciones automáticas. La validación real requiere una aplicación y un servidor autorizados. [Regresiones](../internal/discordtransport/transport_test.go) · [Estado Discord](discord-status.md) |
 | Otras dependencias | Producción, actualización, LSP y Playground conservan su implementación de referencia. Las tareas generales de TRIPOL conservan el comportamiento de la Fase 4.2. El análisis interprocedimental de escape y alias está fuera del alcance de esta fase. |
 
 ## Perfiles, pruebas de estrés y tamaño
 
-La ejecución de las pruebas de HTTP y FFI usa `PATH` vacío y rutas explícitas al ejecutable y a sus componentes nativos. El lanzador no busca el compilador ni un proceso Go. Los programas ordinarios no enlazan libcurl ni los cargadores FFI. En la muestra local de **10.000 peticiones**, el transporte usó dos conexiones y registró 9.998 reutilizaciones. El RSS combinado máximo observado fue de 7.516 KiB. La arena de la aplicación retuvo cero bytes adicionales con `scratch`. La medición incluyó compilación local y duró 3.142 ms. [Resultados y dependencias efectivas](../benchmarks/self-v0.31-phase43-linux.json)
+La ejecución de las pruebas de HTTP y FFI usa `PATH` vacío y rutas explícitas al ejecutable y a sus componentes nativos. El lanzador no busca el compilador ni un proceso Go. Los programas ordinarios no enlazan libcurl ni los cargadores FFI. En la muestra local de **100.000 peticiones**, el transporte usó dos conexiones y registró 99.998 reutilizaciones. El RSS combinado máximo observado fue de 7.588 KiB. La arena de la aplicación retuvo cero bytes adicionales con `scratch`. La medición incluyó compilación local y duró 19.051 ms. [Resultados y dependencias efectivas](../benchmarks/self-v0.31-phase43-linux.json)
 
 | Medición local Linux | Fase 4.2 reejecutada | Fase 4.3 |
 | --- | ---: | ---: |
-| 1.500 funciones, Stage 2 | 26,181 ms | 25,768 ms |
-| Autocompilación, Stage 2 | 68,870 ms | 66,803 ms |
-| Proyecto de 24.000 funciones | 532,231 ms | 549,745 ms |
-| RSS pico mediano del proyecto grande | 206.360 KiB | 206.380 KiB |
-| Stage 2 | 354.890 B | 373.479 B |
-| CLI portátil `tripc` | 416.258 B | 434.847 B |
+| 1.500 funciones, Stage 2 | 27,312 ms | 27,502 ms |
+| Autocompilación, Stage 2 | 69,694 ms | 77,723 ms |
+| Proyecto de 24.000 funciones | 565,150 ms | 532,168 ms |
+| RSS pico mediano del proyecto grande | 206.360 KiB | 206.384 KiB |
+| Stage 2 | 354.890 B | 380.934 B |
+| CLI portátil `tripc` | 416.258 B | 442.302 B |
 | Hola Mundo ELF / PE | 710 / 2.560 B | 710 / 2.560 B |
 
-Las compilaciones usan 15 muestras rotadas, excepto el proyecto grande, con cinco muestras por versión. La FFI de prueba ocupa 8.608 B en ELF y 7.680 B en PE. El lanzador HTTP local es un componente opcional de aproximadamente 325 KB, más sus dependencias dinámicas. El árbol `compiler/*.tri` tiene 7.129 líneas. [Arnés de compilación](../compiler/benchmark.py) · [Arnés de escala](../compiler/test_scale.py)
+Las compilaciones usan 15 muestras rotadas, excepto el proyecto grande, con cinco muestras por versión. La FFI de prueba con callbacks ocupa 12.704 B en ELF y 13.312 B en PE. El lanzador HTTP local es un componente opcional de 423.536 B, más sus dependencias dinámicas. El árbol `compiler/*.tri` tiene 7.290 líneas. [Arnés de compilación](../compiler/benchmark.py) · [Arnés de escala](../compiler/test_scale.py)
+
+## HTTP local contra el lanzador de referencia
+
+El mismo ELF ejecutó 5.000 GET de loopback por muestra, de dos en dos, con los dos lanzadores. Las nueve muestras alternaron el orden. La mediana de pared, con arranque, fue de 1.066,645 ms con libcurl y 1.401,070 ms con el lanzador Go. Las medianas de CPU consumida por los procesos esperados fueron 845,529 y 1.311,479 ms respectivamente. El servidor de prueba local verificó los cuerpos de respuesta. [Arnés](../benchmarks/native_http.py) · [Mediciones](../benchmarks/self-v0.31-phase43-linux.json)
 
 ## Discord local
 

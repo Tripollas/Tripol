@@ -5,7 +5,7 @@
     "cgroup_cpu_max": "200000 100000",
     "os": "Debian GNU/Linux 13"
   },
-  "compiler_sha256": "7563110ebaf0c97b85e0106ef9aa54a3b3f01617ed3f19721fabf3d7d149e437",
+  "compiler_sha256": "a7e92f182bb47bee6e980e138fed0641e05da511d8ade9116f5462c504439ec3",
   "reference_toolchain": "go1.23.12 linux/amd64",
   "libcurl": "8.14.1",
   "compiler": {
@@ -17,27 +17,27 @@
         "functions": 24,
         "compilers": {
           "tripc": {
-            "median_ms": 3.844,
+            "median_ms": 4.092,
             "median_peak_rss_kib": 12928,
             "image_bytes": 1715
           },
           "stage1": {
-            "median_ms": 0.961,
+            "median_ms": 0.919,
             "median_peak_rss_kib": 12928,
             "image_bytes": 3022
           },
           "reference": {
-            "median_ms": 1.094,
+            "median_ms": 1.068,
             "median_peak_rss_kib": 12928,
             "image_bytes": 3022
           },
           "stage2": {
-            "median_ms": 1.014,
+            "median_ms": 0.976,
             "median_peak_rss_kib": 12928,
             "image_bytes": 3022
           },
           "native_cli_compact": {
-            "median_ms": 0.98,
+            "median_ms": 0.914,
             "median_peak_rss_kib": 12928,
             "image_bytes": 3022
           }
@@ -48,27 +48,27 @@
         "functions": 250,
         "compilers": {
           "tripc": {
-            "median_ms": 9.093,
+            "median_ms": 8.86,
             "median_peak_rss_kib": 13056,
             "image_bytes": 16290
           },
           "stage1": {
-            "median_ms": 4.248,
+            "median_ms": 4.141,
             "median_peak_rss_kib": 13056,
             "image_bytes": 24944
           },
           "reference": {
-            "median_ms": 4.872,
+            "median_ms": 4.769,
             "median_peak_rss_kib": 13056,
             "image_bytes": 24944
           },
           "stage2": {
-            "median_ms": 4.569,
+            "median_ms": 4.579,
             "median_peak_rss_kib": 13056,
             "image_bytes": 24944
           },
           "native_cli_compact": {
-            "median_ms": 5.034,
+            "median_ms": 4.323,
             "median_peak_rss_kib": 13056,
             "image_bytes": 24944
           }
@@ -79,27 +79,27 @@
         "functions": 1500,
         "compilers": {
           "tripc": {
-            "median_ms": 35.435,
-            "median_peak_rss_kib": 16912,
+            "median_ms": 36.374,
+            "median_peak_rss_kib": 16880,
             "image_bytes": 111290
           },
           "stage1": {
-            "median_ms": 23.146,
+            "median_ms": 23.149,
             "median_peak_rss_kib": 13312,
             "image_bytes": 146194
           },
           "reference": {
-            "median_ms": 26.181,
+            "median_ms": 27.312,
             "median_peak_rss_kib": 13312,
             "image_bytes": 146194
           },
           "stage2": {
-            "median_ms": 25.768,
+            "median_ms": 27.502,
             "median_peak_rss_kib": 13312,
             "image_bytes": 146194
           },
           "native_cli_compact": {
-            "median_ms": 26.384,
+            "median_ms": 25.702,
             "median_peak_rss_kib": 13312,
             "image_bytes": 146194
           }
@@ -110,29 +110,29 @@
         "reference_source": "compiler/self.tri from the reference revision",
         "compilers": {
           "tripc": {
-            "median_ms": 58.142,
-            "median_peak_rss_kib": 22104,
-            "image_bytes": 282391
+            "median_ms": 60.555,
+            "median_peak_rss_kib": 22356,
+            "image_bytes": 288198
           },
           "stage1": {
-            "median_ms": 64.738,
-            "median_peak_rss_kib": 25600,
-            "image_bytes": 373479
+            "median_ms": 64.426,
+            "median_peak_rss_kib": 25984,
+            "image_bytes": 380934
           },
           "reference": {
-            "median_ms": 68.87,
+            "median_ms": 69.694,
             "median_peak_rss_kib": 24860,
             "image_bytes": 354890
           },
           "stage2": {
-            "median_ms": 66.803,
-            "median_peak_rss_kib": 25648,
-            "image_bytes": 373479
+            "median_ms": 77.723,
+            "median_peak_rss_kib": 26040,
+            "image_bytes": 380934
           },
           "native_cli_compact": {
-            "median_ms": 69.922,
-            "median_peak_rss_kib": 25388,
-            "image_bytes": 346670
+            "median_ms": 69.815,
+            "median_peak_rss_kib": 25776,
+            "image_bytes": 354125
           }
         }
       }
@@ -140,7 +140,7 @@
   },
   "multi_module_scale": {
     "baseline": {
-      "median_wall_ms": 532.231,
+      "median_wall_ms": 565.15,
       "median_peak_rss_kib": 206360,
       "samples": [
         {
@@ -149,7 +149,16 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 1046.238,
+          "compile_wall_ms": 1007.506,
+          "compiler_peak_rss_kib": 206392
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 516.446,
           "compiler_peak_rss_kib": 206360
         },
         {
@@ -158,7 +167,7 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 532.231,
+          "compile_wall_ms": 512.669,
           "compiler_peak_rss_kib": 206360
         },
         {
@@ -167,7 +176,7 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 562.159,
+          "compile_wall_ms": 615.198,
           "compiler_peak_rss_kib": 206360
         },
         {
@@ -176,23 +185,14 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 503.948,
-          "compiler_peak_rss_kib": 206360
-        },
-        {
-          "target": "linux",
-          "functions": 24000,
-          "source_bytes": 4497975,
-          "image_bytes": 2112764,
-          "output": 36029,
-          "compile_wall_ms": 524.855,
+          "compile_wall_ms": 565.15,
           "compiler_peak_rss_kib": 206360
         }
       ]
     },
     "candidate": {
-      "median_wall_ms": 549.745,
-      "median_peak_rss_kib": 206380,
+      "median_wall_ms": 532.168,
+      "median_peak_rss_kib": 206384,
       "samples": [
         {
           "target": "linux",
@@ -200,8 +200,8 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 1042.08,
-          "compiler_peak_rss_kib": 206380
+          "compile_wall_ms": 502.865,
+          "compiler_peak_rss_kib": 206384
         },
         {
           "target": "linux",
@@ -209,8 +209,8 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 592.296,
-          "compiler_peak_rss_kib": 206380
+          "compile_wall_ms": 536.852,
+          "compiler_peak_rss_kib": 206384
         },
         {
           "target": "linux",
@@ -218,8 +218,8 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 539.488,
-          "compiler_peak_rss_kib": 206380
+          "compile_wall_ms": 532.168,
+          "compiler_peak_rss_kib": 206384
         },
         {
           "target": "linux",
@@ -227,8 +227,8 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 549.745,
-          "compiler_peak_rss_kib": 206380
+          "compile_wall_ms": 554.124,
+          "compiler_peak_rss_kib": 206384
         },
         {
           "target": "linux",
@@ -236,8 +236,8 @@
           "source_bytes": 4497975,
           "image_bytes": 2112764,
           "output": 36029,
-          "compile_wall_ms": 523.316,
-          "compiler_peak_rss_kib": 206380
+          "compile_wall_ms": 529.728,
+          "compiler_peak_rss_kib": 206384
         }
       ]
     }
@@ -250,14 +250,16 @@
     "http2_alpn": true,
     "certificate_rejected": true,
     "hostname_rejected": true,
-    "requests": 10000,
+    "requests": 100000,
+    "persistent_cookies": true,
+    "reference_cookie_interoperability": true,
     "stress_connections": 2,
-    "stress_reuse": 9998,
+    "stress_reuse": 99998,
     "stress_arena_growth_bytes": 0,
-    "stress_peak_observed_combined_rss_kib": 7516,
-    "stress_wall_ms_including_compile": 3142
+    "stress_peak_observed_combined_rss_kib": 7588,
+    "stress_wall_ms_including_compile": 19051
   },
-  "native_http_launcher_bytes": 329344,
+  "native_http_launcher_bytes": 423536,
   "native_http_runtime_shared_libraries": [
     "linux-vdso.so.1",
     "libcurl.so.4",
@@ -300,14 +302,18 @@
   "ffi": {
     "platform": "linux",
     "ffi_image_bytes": {
-      "linux": 8608,
-      "windows": 7680
+      "linux": 12704,
+      "windows": 13312
     },
     "plain_image_bytes": 710,
     "abi": true,
     "mixed_arguments": 17,
-    "signature_rejections": 5,
-    "path_empty": true
+    "signature_rejections": 6,
+    "path_empty": true,
+    "callbacks": true,
+    "nested_ffi": true,
+    "callback_errors": true,
+    "foreign_thread_rejected": true
   },
   "discord_local": {
     "node": "24.22.3",
@@ -438,6 +444,95 @@
           "p99_ns": 2675
         }
       }
+    }
+  },
+  "candidate_features_revision": "5919604",
+  "native_vs_reference_http": {
+    "libcurl": {
+      "wall_ms": 1066.64542,
+      "cpu_ms": 845.529,
+      "jobs": 5000,
+      "samples": [
+        [
+          1222.985032,
+          950.0
+        ],
+        [
+          977.556674,
+          797.1559999999997
+        ],
+        [
+          1124.216893,
+          845.529
+        ],
+        [
+          1105.770644,
+          866.2689999999991
+        ],
+        [
+          987.035031,
+          748.1280000000013
+        ],
+        [
+          838.052006,
+          705.7400000000005
+        ],
+        [
+          855.538166,
+          658.4280000000007
+        ],
+        [
+          1066.64542,
+          865.158000000001
+        ],
+        [
+          1122.80118,
+          861.6030000000023
+        ]
+      ]
+    },
+    "reference_go": {
+      "wall_ms": 1401.070452,
+      "cpu_ms": 1311.4789999999985,
+      "jobs": 5000,
+      "samples": [
+        [
+          1400.360874,
+          1289.6689999999999
+        ],
+        [
+          1416.232365,
+          1326.74
+        ],
+        [
+          1450.009754,
+          1404.275
+        ],
+        [
+          1417.186867,
+          1402.7959999999996
+        ],
+        [
+          1401.070452,
+          1304.4410000000007
+        ],
+        [
+          1401.585962,
+          1306.623
+        ],
+        [
+          1267.506191,
+          1180.6199999999976
+        ],
+        [
+          1384.182082,
+          1311.4789999999985
+        ],
+        [
+          1385.803399,
+          1329.6759999999992
+        ]
+      ]
     }
   }
 }
