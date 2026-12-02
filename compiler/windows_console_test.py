@@ -4,6 +4,7 @@ import ctypes
 from ctypes import wintypes
 import json
 import msvcrt
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -57,6 +58,9 @@ for name in ("GetConsoleCP", "GetConsoleOutputCP"):
     function = getattr(kernel, name)
     function.argtypes = []
     function.restype = wintypes.UINT
+kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                               wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+kernel.CreateFileW.restype = wintypes.HANDLE
 
 
 def win(name, *args):
@@ -68,6 +72,13 @@ def console_mode(handle):
     mode = wintypes.DWORD()
     win("GetConsoleMode", handle, ctypes.byref(mode))
     return mode.value
+
+
+def open_console(device):
+    handle = kernel.CreateFileW(device, 0xC0000000, 3, None, 3, 0, None)
+    if handle == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return os.fdopen(msvcrt.open_osfhandle(handle, os.O_RDWR | os.O_BINARY), "r+b", buffering=0)
 
 
 def write_input(handle, text):
@@ -89,7 +100,7 @@ def screen_text(handle, count):
 
 def main(writer, reader, error):
     observed = []
-    with open("CONIN$", "rb", buffering=0) as stdin, open("CONOUT$", "r+b", buffering=0) as console:
+    with open_console("CONIN$") as stdin, open_console("CONOUT$") as console:
         ih = msvcrt.get_osfhandle(stdin.fileno())
         oh = msvcrt.get_osfhandle(console.fileno())
         mode = console_mode(ih)
