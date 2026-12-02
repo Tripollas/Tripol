@@ -52,26 +52,26 @@ import tripol.network
 
 struct Flag {started:bool}
 
-assert network.datagram("not-a-number",UDP_PORT,"data").wait().error=="invalid_address"
-assert network.datagram_hex("127.0.0.1",UDP_PORT,"zz").wait().error=="invalid_data"
+assert network.datagram("not-a-number",UDP_PORT,"data").wait().error=="invalid_address", "invalid address"
+assert network.datagram_hex("127.0.0.1",UDP_PORT,"zz").wait().error=="invalid_data", "invalid hexadecimal input"
 none=network.datagram("127.0.0.1",UDP_PORT,"drop",150)
 flag=Flag(false)
 scheduler=async {flag.started=true;1}
-assert none.wait().error=="timeout"
-assert flag.started and (await scheduler)==1
+assert none.wait().error=="timeout", "packet loss deadline"
+assert flag.started and (await scheduler)==1, "cooperative wait"
 cancel=network.datagram("127.0.0.1",UDP_PORT,"drop",5000)
-assert cancel.cancel()
-assert cancel.wait().error=="canceled"
-assert cancel.poll().error=="closed"
+assert cancel.cancel(), "cancel request"
+assert cancel.wait().error=="canceled", "cancel result"
+assert cancel.poll().error=="closed", "collected task closed"
 abandon=network.datagram("127.0.0.1",UDP_PORT,"drop",5000)
-assert abandon.close()
-assert abandon.poll().error=="closed"
-assert network.datagram_hex("127.0.0.1",UDP_PORT,"0001ff").wait().data=="0001ff"
+assert abandon.close(), "abandon request"
+assert abandon.poll().error=="closed", "abandoned task closed"
+assert network.datagram_hex("127.0.0.1",UDP_PORT,"0001ff").wait().data=="0001ff", "binary UDP round trip"
 empty=network.datagram("127.0.0.1",UDP_PORT,"").wait()
-assert empty.ok() and empty.data==""
-assert network.tcp("127.0.0.1",TCP_PORT,"東京").wait().data=="utf8:東京"
-assert network.tcp("127.0.0.1",TCP_PORT,"oversized").wait().error=="data_limit"
-assert network.tcp("127.0.0.1",CLOSED_PORT,"closed",1000).wait().error=="connect"
+assert empty.ok() and empty.data=="", "empty UDP datagram"
+assert network.tcp("127.0.0.1",TCP_PORT,"東京").wait().data=="utf8:東京", "TCP UTF-8 response"
+assert network.tcp("127.0.0.1",TCP_PORT,"oversized").wait().error=="data_limit", "TCP response limit"
+assert network.tcp("127.0.0.1",CLOSED_PORT,"closed",1000).wait().error=="connect", "refused TCP connection"
 IPV6_TEST
 repeat ROUNDS {
  scratch {
@@ -81,7 +81,7 @@ repeat ROUNDS {
   }
   for index in range(queue.size()) {
    reply=queue[index].wait()
-   assert reply.ok() and reply.data=="echo"
+   assert reply.ok() and reply.data=="echo", "concurrent UDP reply"
   }
  }
 }

@@ -255,7 +255,9 @@ uint64_t task_id(std::string_view payload) {
 
 struct SocketService::State {
     SocketSystem platform;
+#ifndef _WIN32
     std::unique_ptr<CURLM, decltype(&curl_multi_cleanup)> poller{curl_multi_init(), curl_multi_cleanup};
+#endif
     std::unordered_map<uint64_t, std::unique_ptr<Job>> jobs;
     std::mutex mutex;
     std::condition_variable changed;
@@ -264,7 +266,9 @@ struct SocketService::State {
     std::thread worker;
 
     State() {
+#ifndef _WIN32
         if (!poller) throw std::bad_alloc();
+#endif
         worker = std::thread([this] { work(); });
     }
 
@@ -279,7 +283,37 @@ struct SocketService::State {
 
     void wake() {
         changed.notify_one();
+#ifndef _WIN32
         curl_multi_wakeup(poller.get());
+#endif
+    }
+
+    bool wait(std::array<curl_waitfd, slots>& sockets, unsigned count, int delay) {
+#ifdef _WIN32
+        // select reports a failed nonblocking connect in the exception set.
+        // Keep the timeout short so cancellations and new jobs are admitted.
+        fd_set reads, writes, failures;
+        FD_ZERO(&reads);
+        FD_ZERO(&writes);
+        FD_ZERO(&failures);
+        for (unsigned i = 0; i < count; ++i) {
+            auto& socket = sockets[i];
+            if (socket.events & CURL_WAIT_POLLIN) FD_SET(socket.fd, &reads);
+            if (socket.events & CURL_WAIT_POLLOUT) FD_SET(socket.fd, &writes);
+            FD_SET(socket.fd, &failures);
+        }
+        timeval timeout{0, std::min(delay, 20) * 1000L};
+        const auto ready = select(0, &reads, &writes, &failures, &timeout);
+        if (ready == SOCKET_ERROR) return false;
+        for (unsigned i = 0; i < count; ++i) {
+            auto& socket = sockets[i];
+            socket.revents = FD_ISSET(socket.fd, &reads) || FD_ISSET(socket.fd, &writes) ||
+                             FD_ISSET(socket.fd, &failures);
+        }
+        return true;
+#else
+        return curl_multi_poll(poller.get(), sockets.data(), count, delay, nullptr) == CURLM_OK;
+#endif
     }
 
     void work() {
@@ -314,13 +348,13 @@ struct SocketService::State {
             }
             guard.unlock();
             int delay = static_cast<int>(std::chrono::ceil<std::chrono::milliseconds>(deadline - now).count());
-            const auto waited = curl_multi_poll(poller.get(), ready.data(), count, delay, nullptr);
+            const bool waited = wait(ready, count, delay);
             guard.lock();
             if (stopping) return;
             for (unsigned i = 0; i < count; ++i) {
                 auto& job = *mapping[i];
                 if (job.cancel || job.drop || Clock::now() >= job.deadline) continue;
-                if (waited != CURLM_OK) job.finish("poll");
+                if (!waited) job.finish("poll");
                 else if (ready[i].revents) {
                     try { job.advance(); }
                     catch (const std::exception&) { job.finish("transport_resource"); }
