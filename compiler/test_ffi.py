@@ -60,7 +60,12 @@ def verify(compiler, cc):
         scratch = directory / ("native" + suffix)
         source.write_text(LIBRARY, encoding="ascii")
         flags = [] if host == "windows" else ["-fPIC", "-fvisibility=hidden"]
-        subprocess.run([cc, "-shared", "-O2", *flags, source, "-o", scratch], check=True, timeout=30)
+        tool_env = dict(os.environ)
+        if host == "windows" and Path(cc).is_absolute():
+            # GCC runs compiler and linker subprocesses that import UCRT64
+            # DLLs. The generated TRIPOL executable is tested separately.
+            tool_env["PATH"] = str(Path(cc).parent) + os.pathsep + tool_env.get("PATH", "")
+        subprocess.run([cc, "-shared", "-O2", *flags, source, "-o", scratch], check=True, timeout=30, env=tool_env)
         scratch.rename(library)
         program = directory / "calls.tri"
         program.write_text(f'''

@@ -27,11 +27,25 @@ UPLOAD = b"\x00upload\xFF" * 4096
 UTF8 = "Texto en español, 你好, 🚀"
 
 
+def rss_sample(*pids):
+    resident = 0
+    for pid in pids:
+        for status in Path(f"/proc/{pid}/status").read_text().splitlines():
+            if status.startswith("VmRSS:"):
+                resident += int(status.split()[1])
+                break
+    return resident
+
+
 @contextmanager
 def endpoint(redirect_to="", family=socket.AF_INET):
     stats = {"connections": set(), "retry": 0, "cross": 0}
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+
+        def setup(self):
+            super().setup()
+            self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 
         def log_message(self, *_):
             pass
@@ -172,6 +186,8 @@ def verify(compiler, launcher, library, stress):
             for dependency in launcher.parent.glob("*.dll"):
                 shutil.copy2(dependency, installed / dependency.name)
 
+        resident = []
+
         def execute(name, text, *, extra=None, timeout=20, check=True):
             source = root / (name + ".tri")
             image = root / (name + (".exe" if os.name == "nt" else ".elf"))
@@ -181,9 +197,33 @@ def verify(compiler, launcher, library, stress):
                     lines[index] += "," + json.dumps(f"{name}.tri:{index + 1}")
             source.write_text("\n".join(lines) + "\n", encoding="utf-8")
             run([compiler, "build", source, "-o", image, "--stdlib", library], cwd=root, isolated=True)
-            result = subprocess.run([copied, image], cwd=root, env=dict(env, **(extra or {})),
-                                    capture_output=True, text=True, encoding="utf-8", timeout=timeout,
-                                    stdin=subprocess.DEVNULL)
+            command = [copied, image]
+            with subprocess.Popen(command, cwd=root, env=dict(env, **(extra or {})), stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True, encoding="utf-8", stdin=subprocess.DEVNULL) as child:
+                pid = child.stdout.readline().strip() if name == "stress" else ""
+
+                def sample():
+                    while child.poll() is None:
+                        try:
+                            resident.append(rss_sample(child.pid, pid))
+                        except (ProcessLookupError, FileNotFoundError):
+                            pass
+                        time.sleep(0.01)
+
+                sampler = None
+                if pid.isdecimal() and sys.platform == "linux":
+                    sampler = Thread(target=sample)
+                    sampler.start()
+                try:
+                    stdout, stderr = child.communicate(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.communicate()
+                    raise
+                finally:
+                    if sampler:
+                        sampler.join()
+                result = subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
             if check:
                 assert result.returncode == 0 and not result.stderr, result
             return result
@@ -243,9 +283,10 @@ assert http.get(base+"/interrupted").error=="connection"
 up=http.request("POST",base+"/multipart")
 up.form("meta","ok")
 up.file("file","upload.bin")
-assert up.send().text=="multipart"
+uploaded=up.send()
+assert uploaded.text=="multipart" and uploaded.uploaded=={len(UPLOAD)} and uploaded.upload_total=={len(UPLOAD)}
 assert http.download(base+"/binary","binary.out").ok()
-assert not http.download(base+"/binary","existing.bin").ok()
+assert http.download(base+"/binary","existing.bin").error=="file_exists"
 assert not http.download(base+"/interrupted","interrupted.out").ok()
 assert not http.download(base+"/interrupted","interrupted.out").ok()
 
@@ -276,19 +317,28 @@ show "native HTTP transactions checked"
             began = time.monotonic()
             batch = execute("stress", f'''
 import tripol.http
+import tripol.memory
+import tripol.process
+show process.id()
 clients=http.client()
 clients.base_url("{origin}")
+assert clients.metrics().error==""
+before=memory.used()
 for i in range({stress}) {{
-    a=clients.request("GET","/").start()
-    b=clients.request("GET","/").start()
-    assert a.await().ok()
-    assert b.await().ok()
+    scratch {{
+        a=clients.request("GET","/").start()
+        b=clients.request("GET","/").start()
+        assert a.await().ok()
+        assert b.await().ok()
+    }}
 }}
+growth=memory.used()-before
+assert growth==0
 stats=clients.metrics()
-show stats.completed,stats.connections,stats.reused
+show stats.completed,stats.connections,stats.reused,growth
 assert clients.close()
 ''', timeout=max(35, stress * 0.12))
-            jobs, opened, reused = map(int, batch.stdout.split())
+            jobs, opened, reused, growth = map(int, batch.stdout.split())
             assert jobs == 2 * stress and 0 < opened <= 4 and reused >= jobs - opened
             stress_ms = round((time.monotonic() - began) * 1000)
 
@@ -319,14 +369,16 @@ show response.protocol,response.text
                     raise
         return {"path_empty": True, "ipv4": True, "ipv6": ipv6, "http1": True, "http2_alpn": True,
                 "certificate_rejected": True, "hostname_rejected": True, "requests": jobs,
-                "stress_connections": opened, "stress_reuse": reused, "stress_wall_ms_including_compile": stress_ms}
+                "stress_connections": opened, "stress_reuse": reused, "stress_arena_growth_bytes": growth,
+                "stress_peak_observed_combined_rss_kib": max(resident, default=None),
+                "stress_wall_ms_including_compile": stress_ms}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("compiler", type=Path)
     parser.add_argument("launcher", type=Path)
-    parser.add_argument("--stress", type=int, default=100)
+    parser.add_argument("--stress", type=int, default=1000)
     options = parser.parse_args()
     print(json.dumps(verify(options.compiler.resolve(), options.launcher.resolve(),
                             Path(__file__).resolve().parents[1] / "stdlib", options.stress)))

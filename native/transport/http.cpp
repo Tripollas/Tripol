@@ -15,6 +15,7 @@
 #include <stdexcept>
 #include <thread>
 #include <unordered_map>
+#include <vector>
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -23,6 +24,8 @@
 #include <fcntl.h>
 #include <io.h>
 #else
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #endif
 
@@ -219,6 +222,7 @@ struct Download {
     fs::path temporary;
     fs::path destination;
     std::FILE* stream = nullptr;
+    const char* error = "file_error";
 
     explicit Download(const std::string& name) : destination(fs::u8path(name)) {}
 
@@ -236,7 +240,10 @@ struct Download {
 
     bool open() {
         std::error_code issue;
-        if (fs::exists(fs::symlink_status(destination, issue))) return false;
+        if (fs::exists(fs::symlink_status(destination, issue))) {
+            error = "file_exists";
+            return false;
+        }
 #ifdef _WIN32
         static uint64_t serial = 0;  // All downloads are opened by the transport thread.
         for (int attempt = 0; attempt < 16; ++attempt) {
@@ -281,10 +288,78 @@ struct Download {
         stream = nullptr;
         if (!flushed || !closed) return false;
 #ifdef _WIN32
-        return MoveFileExW(temporary.c_str(), destination.c_str(), MOVEFILE_WRITE_THROUGH) != 0;
+        if (MoveFileExW(temporary.c_str(), destination.c_str(), MOVEFILE_WRITE_THROUGH)) return true;
+        auto issue = GetLastError();
+        if (issue == ERROR_FILE_EXISTS || issue == ERROR_ALREADY_EXISTS) error = "file_exists";
 #else
-        return link(temporary.c_str(), destination.c_str()) == 0;
+        if (link(temporary.c_str(), destination.c_str()) == 0) return true;
+        if (errno == EEXIST) error = "file_exists";
 #endif
+        return false;
+    }
+};
+
+struct Upload {
+    std::FILE* file = nullptr;
+    curl_off_t length = 0, position = 0;
+    curl_off_t& progress;
+
+    Upload(const fs::path& path, curl_off_t& sent) : progress(sent) {
+#ifdef _WIN32
+        HANDLE handle = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                                   FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
+        if (handle == INVALID_HANDLE_VALUE) throw RequestError("upload_open");
+        BY_HANDLE_FILE_INFORMATION info{};
+        if (GetFileType(handle) != FILE_TYPE_DISK || !GetFileInformationByHandle(handle, &info) ||
+            (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) ||
+            (info.nFileSizeHigh & 0x80000000U)) {
+            CloseHandle(handle);
+            throw RequestError("upload_open");
+        }
+        length = (static_cast<curl_off_t>(info.nFileSizeHigh) << 32) + info.nFileSizeLow;
+        int descriptor = _open_osfhandle(reinterpret_cast<intptr_t>(handle), _O_RDONLY | _O_BINARY);
+        if (descriptor < 0) CloseHandle(handle);
+        else {
+            file = _fdopen(descriptor, "rb");
+            if (!file) _close(descriptor);
+        }
+#else
+        int descriptor = open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
+        if (descriptor < 0) throw RequestError("upload_open");
+        struct stat info{};
+        if (fstat(descriptor, &info) == 0 && S_ISREG(info.st_mode) && info.st_size >= 0) {
+            length = info.st_size;
+            file = fdopen(descriptor, "rb");
+        }
+        if (!file) close(descriptor);
+#endif
+        if (!file) throw RequestError("upload_open");
+    }
+
+    ~Upload() { std::fclose(file); }
+
+    static size_t read(char* buffer, size_t size, size_t count, void* opaque) noexcept {
+        auto& part = *static_cast<Upload*>(opaque);
+        if (size && count > SIZE_MAX / size) return CURL_READFUNC_ABORT;
+        auto wanted = std::min<uint64_t>(size * count, part.length - part.position);
+        auto got = std::fread(buffer, 1, wanted, part.file);
+        if (got != wanted) return CURL_READFUNC_ABORT;
+        part.position += got;
+        part.progress += got;
+        return got;
+    }
+
+    static int seek(void* opaque, curl_off_t offset, int origin) noexcept {
+        auto& part = *static_cast<Upload*>(opaque);
+        if (origin != SEEK_SET || offset < 0 || offset > part.length) return CURL_SEEKFUNC_CANTSEEK;
+#ifdef _WIN32
+        if (_fseeki64(part.file, offset, SEEK_SET) != 0) return CURL_SEEKFUNC_FAIL;
+#else
+        if (fseeko(part.file, offset, SEEK_SET) != 0) return CURL_SEEKFUNC_FAIL;
+#endif
+        part.progress += offset - part.position;
+        part.position = offset;
+        return CURL_SEEKFUNC_OK;
     }
 };
 
@@ -324,7 +399,7 @@ struct Transfer {
     size_t header_bytes = 0;
     uint64_t bytes = 0;
     curl_off_t total = -1, uploaded = 0, upload_total = 0;
-    int multipart_files = 0;
+    std::vector<std::unique_ptr<Upload>> uploads;
     long status = 0;
     unsigned attempt = 0, redirects = 0;
     bool attached = false, canceled = false, abandoned = false, done = false, following = false;
@@ -357,8 +432,7 @@ struct Transfer {
         auto& job = *static_cast<Transfer*>(ctx);
         auto coding = job.response_headers.find("content-encoding");
         if (receive_total > 0 && (coding == job.response_headers.end() || *coding == "identity")) job.total = receive_total;
-        // Multipart framing bytes cannot be reported as exact file bytes.
-        if (job.multipart_files == 0) {
+        if (job.uploads.empty()) {
             job.uploaded = sent;
             job.upload_total = sent_total;
         }
@@ -376,9 +450,12 @@ size_t Transfer::write(char* data, size_t size, size_t count, void* ctx) noexcep
         if (size != 0 && count > SIZE_MAX / size) return 0;
         const size_t length = size * count;
         if (job.download && job.status >= 200 && job.status < 300) {
-            if ((!job.download->stream && !job.download->open()) ||
-                std::fwrite(data, 1, length, job.download->stream) != length) {
-                job.failure = "download_write";
+            if (!job.download->stream && !job.download->open()) {
+                job.failure = job.download->error;
+                return 0;
+            }
+            if (std::fwrite(data, 1, length, job.download->stream) != length) {
+                job.failure = "transfer_failed";
                 return 0;
             }
         } else {
@@ -497,10 +574,18 @@ void Transfer::configure() {
                 auto* node = curl_mime_addpart(mime);
                 auto name = file.at("name").get<std::string>();
                 auto path = file.at("path").get<std::string>();
-                if (!valid_text(name) || !valid_text(path) || !fs::is_regular_file(fs::u8path(path)) ||
-                    !node || curl_mime_name(node, name.c_str()) != CURLE_OK ||
-                    curl_mime_filedata(node, path.c_str()) != CURLE_OK) throw RequestError("upload_open");
-                ++multipart_files;
+                if (!valid_text(name) || !valid_text(path) || !node) throw RequestError("upload_open");
+                const auto file_path = fs::u8path(path);
+                auto upload = std::make_unique<Upload>(file_path, uploaded);
+                auto& part = *uploads.emplace_back(std::move(upload));
+                if (part.length > INT64_MAX - upload_total) throw RequestError("upload_limit");
+                upload_total += part.length;
+                if (curl_mime_name(node, name.c_str()) != CURLE_OK ||
+                    curl_mime_filename(node, file_path.filename().u8string().c_str()) != CURLE_OK ||
+                    curl_mime_type(node, "application/octet-stream") != CURLE_OK ||
+                    curl_mime_data_cb(node, part.length, &Upload::read, &Upload::seek, nullptr, &part) != CURLE_OK) {
+                    throw RequestError("upload_open");
+                }
             }
             option(CURLOPT_MIMEPOST, mime);
         } else {
@@ -621,7 +706,7 @@ struct HttpService::State {
         detach(job);
         if (job.failure.empty()) {
             if (job.download && job.status >= 200 && job.status < 300) {
-                if (!job.download->publish()) job.failure = "download_publish";
+                if (!job.download->publish()) job.failure = job.download->error;
             } else if (!valid_text(job.response)) {
                 job.failure = "binary_body";
             }
@@ -636,6 +721,7 @@ struct HttpService::State {
             curl_mime_free(job.mime);
             job.mime = nullptr;
         }
+        job.uploads.clear();
         if (job.headers) {
             curl_slist_free_all(job.headers);
             job.headers = nullptr;
