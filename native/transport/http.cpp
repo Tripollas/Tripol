@@ -1,4 +1,6 @@
 #include "http.hpp"
+#include "cookies.hpp"
+#include "staged_file.hpp"
 
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
@@ -219,87 +221,6 @@ struct Request {
     }
 };
 
-struct Download {
-    fs::path temporary;
-    fs::path destination;
-    std::FILE* stream = nullptr;
-    const char* error = "file_error";
-
-    explicit Download(const std::string& name) : destination(fs::u8path(name)) {}
-
-    ~Download() { reset(); }
-
-    void reset() noexcept {
-        if (stream) std::fclose(stream);
-        stream = nullptr;
-        if (!temporary.empty()) {
-            std::error_code ignored;
-            fs::remove(temporary, ignored);
-        }
-        temporary.clear();
-    }
-
-    bool open() {
-        std::error_code issue;
-        if (fs::exists(fs::symlink_status(destination, issue))) {
-            error = "file_exists";
-            return false;
-        }
-#ifdef _WIN32
-        static uint64_t serial = 0;  // All downloads are opened by the transport thread.
-        for (int attempt = 0; attempt < 16; ++attempt) {
-            auto candidate = destination.parent_path() / ("tripol-download-" +
-                std::to_string(GetCurrentProcessId()) + "-" + std::to_string(++serial) + ".tmp");
-            HANDLE handle = CreateFileW(candidate.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
-                                        FILE_ATTRIBUTE_NORMAL, nullptr);
-            if (handle == INVALID_HANDLE_VALUE) {
-                if (GetLastError() == ERROR_FILE_EXISTS || GetLastError() == ERROR_ALREADY_EXISTS) continue;
-                return false;
-            }
-            temporary = std::move(candidate);
-            int fd = _open_osfhandle(reinterpret_cast<intptr_t>(handle), _O_WRONLY | _O_BINARY);
-            if (fd < 0) CloseHandle(handle);
-            else {
-                stream = _fdopen(fd, "wb");
-                if (!stream) _close(fd);
-            }
-            return stream != nullptr;
-        }
-        return false;
-#else
-        auto pattern = (destination.parent_path() / ".tripol-download-XXXXXX").string();
-        int fd = mkstemp(pattern.data());
-        if (fd < 0) return false;
-        temporary = pattern;
-        stream = fdopen(fd, "wb");
-        if (!stream) close(fd);
-        return stream != nullptr;
-#endif
-    }
-
-    bool publish() {
-        if (!stream && !open()) return false;
-        bool flushed = std::fflush(stream) == 0;
-#ifdef _WIN32
-        flushed = flushed && _commit(_fileno(stream)) == 0;
-#else
-        flushed = flushed && fsync(fileno(stream)) == 0;
-#endif
-        const bool closed = std::fclose(stream) == 0;
-        stream = nullptr;
-        if (!flushed || !closed) return false;
-#ifdef _WIN32
-        if (MoveFileExW(temporary.c_str(), destination.c_str(), MOVEFILE_WRITE_THROUGH)) return true;
-        auto issue = GetLastError();
-        if (issue == ERROR_FILE_EXISTS || issue == ERROR_ALREADY_EXISTS) error = "file_exists";
-#else
-        if (link(temporary.c_str(), destination.c_str()) == 0) return true;
-        if (errno == EEXIST) error = "file_exists";
-#endif
-        return false;
-    }
-};
-
 struct Upload {
     std::FILE* file = nullptr;
     curl_off_t length = 0, position = 0;
@@ -366,16 +287,23 @@ struct Upload {
 
 struct Session {
     CURLSH* share = nullptr;
+    std::unique_ptr<CookieStore> store;
     unsigned in_flight = 0, completed = 0, failed = 0, canceled = 0, attempts = 0, connections = 0, reused = 0;
     uint64_t downloaded = 0, uploaded = 0, elapsed_us = 0;
 
-    explicit Session(bool cookies) {
-        if (!cookies) return;
+    explicit Session(bool cookies, std::unique_ptr<CookieStore> persistence = {}) : store(std::move(persistence)) {
+        if (!cookies && !store) return;
         share = curl_share_init();
         if (!share) throw std::bad_alloc();
         if (curl_share_setopt(share, CURLSHOPT_SHARE, CURL_LOCK_DATA_COOKIE) != CURLSHE_OK) {
             curl_share_cleanup(share);
             throw RequestError("client_open");
+        }
+        try {
+            if (store) store->load(share);
+        } catch (...) {
+            curl_share_cleanup(share);
+            throw;
         }
     }
 
@@ -395,7 +323,7 @@ struct Transfer {
     curl_slist* headers = nullptr;
     curl_mime* mime = nullptr;
     Json response_headers = Json::object();
-    std::unique_ptr<Download> download;
+    std::unique_ptr<StagedFile> download;
     std::string response, failure, protocol;
     size_t header_bytes = 0;
     uint64_t bytes = 0;
@@ -407,7 +335,7 @@ struct Transfer {
     Clock::time_point start = Clock::now(), due = start, finished = start;
 
     Transfer(Request q, std::shared_ptr<Session> owner) : request(std::move(q)), session(std::move(owner)) {
-        if (!request.destination.empty()) download = std::make_unique<Download>(request.destination);
+        if (!request.destination.empty()) download = std::make_unique<StagedFile>(fs::u8path(request.destination));
     }
 
     ~Transfer() {
@@ -791,6 +719,11 @@ struct HttpService::State {
                         return;
                     }
                 }
+                if (job.session->store && !job.session->store->save(values)) {
+                    job.failure = "cookie_store_write";
+                    finish(job);
+                    return;
+                }
             }
         }
         if (code == CURLE_OK && follow(job)) return;
@@ -940,7 +873,9 @@ struct HttpService::State {
             Request request(plain ? Json{{"method", "GET"}, {"url", payload}} : decode(payload));
             auto session = sessions.find(request.session);
             if (request.session && session == sessions.end()) return error("client_closed");
-            auto job = std::make_unique<Transfer>(std::move(request), session == sessions.end() ? anonymous : session->second);
+            auto owner = session == sessions.end() ? anonymous : session->second;
+            if (owner->store && !owner->store->allows(request.original_origin)) return error("cookie_store_origin");
+            auto job = std::make_unique<Transfer>(std::move(request), std::move(owner));
             auto id = ++next;
             auto& item = *transfers.emplace(id, std::move(job)).first->second;
             ++item.session->in_flight;
@@ -955,10 +890,28 @@ struct HttpService::State {
         if (action == "open") {
             if (sessions.size() == 32) return error("client_limit");
             auto settings = decode(payload);
-            if (settings.is_object() && !settings.value("path", "").empty()) return error("cookie_store_unsupported");
+            std::unique_ptr<CookieStore> store;
+            if (settings.is_object()) {
+                auto path = settings.value("path", "");
+                if (!path.empty()) {
+                    const auto base = settings.value("base", "");
+                    Url url(curl_url(), curl_url_cleanup);
+                    if (!url) throw std::bad_alloc();
+                    std::string scope;
+                    try {
+                        if (!has_http_scheme(base)) return error("cookie_store_requires_base");
+                        set_url(url.get(), base);
+                        scope = origin(url.get());
+                    } catch (const RequestError&) {
+                        return error("cookie_store_requires_base");
+                    }
+                    store = std::make_unique<CookieStore>(path, scope, part(url.get(), CURLUPART_HOST),
+                                                          part(url.get(), CURLUPART_SCHEME) == "https");
+                }
+            }
             auto id = ++next;
             sessions.emplace(id, std::make_shared<Session>(settings.is_boolean() ? settings.get<bool>() :
-                                                            settings.value("cookies", false)));
+                                                            settings.value("cookies", false), std::move(store)));
             return std::to_string(id);
         }
         auto id = number(payload);
@@ -967,9 +920,12 @@ struct HttpService::State {
             if (action == "metrics") return session == sessions.end() ? error("client_closed") : session->second->metrics();
             if (session == sessions.end()) return "0";
             for (auto& item : transfers) if (item.second->request.session == id) item.second->canceled = true;
+            auto& store = session->second->store;
+            const bool saved = !store || store->flush();
+            store.reset();
             sessions.erase(session);
             wake();
-            return "1";
+            return saved ? "1" : "0";
         }
 
         if (action != "abandon" && action != "cancel" && action != "progress" &&
@@ -1006,6 +962,8 @@ HttpService::~HttpService() = default;
 std::string HttpService::handle(std::string_view action, std::string_view payload) {
     try {
         return state->handle(action, payload);
+    } catch (const CookieError& e) {
+        return error(e.what());
     } catch (const RequestError& e) {
         return error(e.what());
     } catch (const Json::exception&) {

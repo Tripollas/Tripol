@@ -12,4 +12,4 @@ if [[ $(uname -s) == MINGW* || $(uname -s) == MSYS* || $(uname -s) == UCRT* ]]; 
     system_flags+=(-municode)
 fi
 "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -pthread "${system_flags[@]}" \
-    "$directory/main.cpp" "$directory/http.cpp" "${curl_flags[@]}" -o "$1"
+    "$directory/main.cpp" "$directory/http.cpp" "$directory/cookies.cpp" "${curl_flags[@]}" -o "$1"

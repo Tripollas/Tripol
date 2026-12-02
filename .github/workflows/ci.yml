@@ -112,7 +112,7 @@ jobs:
           set -euo pipefail
           suffix=''
           if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
-          python compiler/test_native_transport.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" | tee "native-transport-$RUNNER_OS.json"
+          python compiler/test_native_transport.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" --reference "./tripc$suffix" | tee "native-transport-$RUNNER_OS.json"
       - name: Include transport notices in the portable artifact
         shell: bash
         run: cp LICENSE THIRD_PARTY_NOTICES.md native/transport/nlohmann-json-LICENSE.txt transport-dist/

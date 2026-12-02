@@ -75,6 +75,14 @@ def endpoint(redirect_to="", family=socket.AF_INET):
                     self.reply(b"cookie set", Set_Cookie="tripol=client; Path=/")
                 elif path.path == "/cookie":
                     self.reply(self.headers.get("Cookie", "").encode())
+                elif path.path == "/persist":
+                    self.send_response(200)
+                    self.send_header("Content-Length", "0")
+                    self.send_header("Set-Cookie", "durable=kept; Max-Age=3600; HttpOnly; Path=/")
+                    self.send_header("Set-Cookie", "temporary=memory; Path=/")
+                    self.end_headers()
+                elif path.path == "/expire":
+                    self.reply(Set_Cookie="durable=; Max-Age=0; Path=/")
                 elif path.path == "/auth":
                     self.reply(self.headers.get("Authorization", "").encode() + b" " +
                                self.headers.get("X-API-Key", "").encode())
@@ -171,7 +179,7 @@ server.listen(0, '127.0.0.1', () => console.log(server.address().port));
             daemon.communicate(timeout=5)
 
 
-def verify(compiler, launcher, library, stress):
+def verify(compiler, launcher, library, stress, reference=None):
     with tempfile.TemporaryDirectory(prefix="tripol-native-net-") as work:
         root = Path(work).resolve()
         env = dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1", TRIPOL_STDLIB=str(library),
@@ -188,7 +196,7 @@ def verify(compiler, launcher, library, stress):
 
         resident = []
 
-        def execute(name, text, *, extra=None, timeout=20, check=True):
+        def compile_program(name, text):
             source = root / (name + ".tri")
             image = root / (name + (".exe" if os.name == "nt" else ".elf"))
             lines = text.splitlines()
@@ -197,7 +205,11 @@ def verify(compiler, launcher, library, stress):
                     lines[index] += "," + json.dumps(f"{name}.tri:{index + 1}")
             source.write_text("\n".join(lines) + "\n", encoding="utf-8")
             run([compiler, "build", source, "-o", image, "--stdlib", library], cwd=root, isolated=True)
-            command = [copied, image]
+            return image
+
+        def execute(name, text, *, extra=None, timeout=20, check=True, engine=None):
+            image = compile_program(name, text)
+            command = [*(engine or [copied]), image]
             with subprocess.Popen(command, cwd=root, env=dict(env, **(extra or {})), stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE, text=True, encoding="utf-8", stdin=subprocess.DEVNULL) as child:
                 pid = child.stdout.readline().strip() if name == "stress" else ""
@@ -342,6 +354,77 @@ assert clients.close()
             assert jobs == 2 * stress and 0 < opened <= 4 and reused >= jobs - opened
             stress_ms = round((time.monotonic() - began) * 1000)
 
+            def cookies(url, filename):
+                return f'''import tripol.http
+c=http.client()
+c.base_url("{url}")
+assert c.cookie_file("{filename}")
+'''
+
+            setup = cookies(origin, "cookie-state.json")
+            execute("cookie_write", setup + '''assert c.get("/persist").ok()
+text=c.get("/cookie").text
+assert has_prefix(text,"durable=kept") or has_suffix(text,"durable=kept")
+assert c.close()
+''')
+            snapshot = root / "cookie-state.json"
+            stored = json.loads(snapshot.read_bytes())
+            assert stored["Version"] == 1 and [entry["Name"] for entry in stored["Cookies"]] == ["durable"]
+            assert stored["Cookies"][0]["HttpOnly"]
+            if os.name == "posix":
+                assert snapshot.stat().st_mode & 0o777 == 0o600
+            verify_loaded = '''assert c.get("/cookie").text=="durable=kept"
+assert c.close()
+'''
+            execute("cookie_read", setup + verify_loaded)
+            execute("cookie_bad_origin", cookies(other, "cookie-state.json") +
+                    '''assert c.get("/cookie").error=="cookie_store_origin"
+''')
+            damaged = root / "damaged.json"
+            damaged.write_bytes(b'{"Version":1,"Cookies":')
+            if os.name == "posix":
+                damaged.chmod(0o600)
+            execute("cookie_bad_format", cookies(origin, damaged.name) +
+                    'assert c.get("/cookie").error=="cookie_store_format"\n')
+            assert damaged.read_bytes() == b'{"Version":1,"Cookies":'
+            if os.name == "posix":
+                link = root / "symlink.json"
+                link.symlink_to(snapshot)
+                execute("cookie_bad_file", cookies(origin, link.name) +
+                        'assert c.get("/cookie").error=="cookie_store_file"\n')
+                snapshot.chmod(0o644)
+                execute("cookie_bad_mode", setup + 'assert c.get("/cookie").error=="cookie_store_file"\n')
+                snapshot.chmod(0o600)
+
+            holder = compile_program("cookie_holder", setup + '''assert c.get("/cookie").ok()
+show "LOCKED"
+input()
+assert c.close()
+''')
+            with subprocess.Popen([copied, holder], cwd=root, env=env, stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8") as child:
+                try:
+                    assert child.stdout.readline().strip() == "LOCKED"
+                    locked = setup + 'assert c.get("/cookie").error=="cookie_store_locked"\n'
+                    execute("cookie_locked", locked)
+                    if reference:
+                        execute("cookie_locked_reference", locked, engine=[reference, "net-run"])
+                finally:
+                    _, stderr = child.communicate("\n", timeout=10)
+                assert child.returncode == 0 and not stderr, stderr
+
+            if reference:
+                execute("cookie_go_reads_native", setup + verify_loaded, engine=[reference, "net-run"])
+                go_setup = cookies(origin, "go-cookie-state.json")
+                execute("cookie_go_writes", go_setup + 'assert c.get("/persist").ok()\nassert c.close()\n',
+                        engine=[reference, "net-run"])
+                execute("cookie_native_reads_go", go_setup + verify_loaded)
+
+            execute("cookie_expire", setup + 'assert c.get("/expire").ok()\nassert c.close()\n')
+            assert json.loads(snapshot.read_bytes())["Cookies"] == []
+            execute("cookie_after_expiry", setup + 'assert c.get("/cookie").text==""\nassert c.close()\n')
+            assert not list(root.glob("*tripol-cookies-*"))
+
         with https2(root) as (origin, cert):
             untrusted = execute("untrusted", f'import tripol.https\nshow https.get("{origin}").error\n')
             assert untrusted.stdout.strip() == "tls_certificate", untrusted
@@ -369,6 +452,7 @@ show response.protocol,response.text
                     raise
         return {"path_empty": True, "ipv4": True, "ipv6": ipv6, "http1": True, "http2_alpn": True,
                 "certificate_rejected": True, "hostname_rejected": True, "requests": jobs,
+                "persistent_cookies": True, "reference_cookie_interoperability": reference is not None,
                 "stress_connections": opened, "stress_reuse": reused, "stress_arena_growth_bytes": growth,
                 "stress_peak_observed_combined_rss_kib": max(resident, default=None),
                 "stress_wall_ms_including_compile": stress_ms}
@@ -379,6 +463,8 @@ if __name__ == "__main__":
     parser.add_argument("compiler", type=Path)
     parser.add_argument("launcher", type=Path)
     parser.add_argument("--stress", type=int, default=1000)
+    parser.add_argument("--reference", type=Path, help="optional Go CLI for two-way cookie file compatibility")
     options = parser.parse_args()
     print(json.dumps(verify(options.compiler.resolve(), options.launcher.resolve(),
-                            Path(__file__).resolve().parents[1] / "stdlib", options.stress)))
+                            Path(__file__).resolve().parents[1] / "stdlib", options.stress,
+                            options.reference.resolve() if options.reference else None)))
