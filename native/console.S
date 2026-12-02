@@ -165,7 +165,7 @@
  mov qword ptr [rsp+40],4
  mov qword ptr [rsp+48],0
  mov qword ptr [rsp+56],0
- call qword ptr [rip+iat100]   # WideCharToMultiByte
+ call qword ptr [rip+iat95]    # WideCharToMultiByte
  test eax,eax
  jz .cr_fail
  mov rcx,[rsp+72]

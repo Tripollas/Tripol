@@ -1674,8 +1674,8 @@ func pe(a *asm) []byte {
         for len(imports) < 93 { imports = append(imports, "") }
         imports = append(imports, "GetFinalPathNameByHandleA")
     }
-    if a.needed("iat:100") {
-        for len(imports) < 100 { imports = append(imports, "") }
+    if a.needed("iat:95") {
+        for len(imports) < 95 { imports = append(imports, "") }
         imports = append(imports, "WideCharToMultiByte")
     }
     if a.needed("iat:108") {

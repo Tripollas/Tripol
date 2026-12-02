@@ -96,6 +96,10 @@ def main(reference, native):
             check_redirected(messages, root / f"{name}-stderr.output", b"", b"", ERROR)
             reader = build(compiler, echo, root / f"{name}-input{ext}", host, "compact")
             check_redirected(reader, root / f"{name}-input.output", input_bytes, echo_expected)
+            win_reader = reader if host == "windows" else build(
+                compiler, echo, root / f"{name}-input-cross.exe", "windows", "compact")
+            image = win_reader.read_bytes()
+            assert b"WideCharToMultiByte\0" in image and b"GetACP\0" not in image, win_reader
             for case, payload in invalid.items():
                 bad = root / f"{case}.tri"
                 bad.write_bytes(payload)
