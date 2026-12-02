@@ -1,11 +1,11 @@
 {
   "modules": 64,
-  "functions": 775,
-  "methods": 301,
+  "functions": 779,
+  "methods": 307,
   "summary": {
-    "native compiled": 1076,
-    "web executed": 894,
-    "web native-only": 182
+    "native compiled": 1086,
+    "web executed": 896,
+    "web native-only": 190
   },
   "rows": [
     {
@@ -2528,6 +2528,12 @@
       "output": "{}\n"
     },
     {
+      "name": "json.fields",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
+    },
+    {
       "name": "matrix.size",
       "native": "compiled",
       "web": "executed",
@@ -3215,7 +3221,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "30968\n"
+      "output": "26182\n"
     },
     {
       "name": "time.elapsed",
@@ -3238,7 +3244,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "31010798603\n"
+      "output": "26224816194\n"
     },
     {
       "name": "time.elapsed_ns",
@@ -4462,6 +4468,21 @@
       "output": "2130706433\n"
     },
     {
+      "name": "network.datagram",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.datagram_hex",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.tcp",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
       "name": "process.id",
       "native": "compiled",
       "web": "native-only"
@@ -4487,7 +4508,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n38181\n"
+      "output": "4950\n31588\n"
     },
     {
       "name": "simd.equal",
@@ -4752,6 +4773,12 @@
       "native": "compiled",
       "web": "executed",
       "output": "{\"n\":42}\n"
+    },
+    {
+      "name": "json.Fields.raw",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
     },
     {
       "name": "stats.LinearModel.predict",
@@ -6281,6 +6308,31 @@
     },
     {
       "name": "http.TaskGroup.await",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketTask.poll",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketTask.wait",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketTask.cancel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketTask.close",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketResult.ok",
       "native": "compiled",
       "web": "native-only"
     }
