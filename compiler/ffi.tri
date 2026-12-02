@@ -18,7 +18,7 @@ func self_ffi_type(name:string)->int {
     while start<end and (byte_at(name,start)==32 or byte_at(name,start)==9) {start+=1}
     while end>start and (byte_at(name,end-1)==32 or byte_at(name,end-1)==9) {end-=1}
     label=slice(name,start,end)
-    kinds=string_list(["i64","i32","u32","i16","u16","i8","u8","bool","f64","f32","ptr","utf8","void","u64"])
+    kinds=string_list(["i64","i32","u32","i16","u16","i8","u8","bool","f64","f32","ptr","utf8","void","u64","utf16"])
     for i in range(len(kinds)) {if label==kinds[i] {return i+1}}
     return 0
 }
@@ -30,6 +30,7 @@ func self_ffi_signature(parser:SelfParser,token:int,raw:string)->SelfFFISignatur
         self_error(parser,token,"A foreign signature must look like i64(i32,f64)")
     }
     result=self_ffi_type(slice(raw,0,start))
+    if result==15 {self_error(parser,token,"Use a ptr return and ffi_read_utf16(pointer, units) for bounded UTF-16")}
     if result==0 or result==12 {self_error(parser,token,"Unsupported C return type in foreign signature")}
     parameters=list()
     left=start+1
@@ -51,7 +52,7 @@ func self_ffi_signature(parser:SelfParser,token:int,raw:string)->SelfFFISignatur
 func self_ffi_value_type(kind:int)->int {
     if kind==8 {return 2}
     if kind==9 or kind==10 {return 5}
-    if kind==12 {return 3}
+    if kind==12 or kind==15 {return 3}
     if kind==13 {return 4}
     return 1
 }
@@ -112,7 +113,7 @@ func self_ffi_callback(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     types=spec.parameters
     params=list()
     for kind in types {
-        if kind==12 {return self_error(parser,token,"Pass foreign strings to callbacks as explicit ptr values")}
+        if kind==12 or kind==15 {return self_error(parser,token,"Pass foreign strings to callbacks as explicit ptr values")}
         params.add(self_ffi_value_type(kind))
     }
     expected=self_callback_type(parser.types,params,self_ffi_value_type(spec.result))
@@ -171,8 +172,9 @@ func gen_ffi_call(image:SelfImage,unit:SelfProgram,id:int)->int {
     gen_expression(image,unit,ast_field(tree,head,1))
     gen_bytes(code,"50")
     link=ast_field(tree,signature,2)
-    while link!=0 {
+    for kind in types {
         gen_expression(image,unit,ast_field(tree,link,1))
+        if kind==15 {self_native_call(image,"ffi_encode_utf16")}
         gen_bytes(code,"50")
         link=ast_field(tree,link,2)
     }

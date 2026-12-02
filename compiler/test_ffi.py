@@ -37,6 +37,13 @@ API double mixed(int32_t a, double b, int8_t c, float d, uint16_t e,
 }
 API float fraction(double x, int16_t y) { return (float) (x + y); }
 API bool unicode_text(const char* name) { return strcmp(name, "Ni\xc3\xb1o") == 0; }
+static const uint16_t utf16_greeting[] = { 0x004e, 0x0069, 0x00f1, 0x006f, 0x6771, 0xd83d, 0xde80, 0 };
+static const uint16_t utf16_invalid[] = { 0xd83d, 0x41, 0 };
+API bool check_utf16(const uint16_t* value) {
+    return memcmp(value, utf16_greeting, sizeof utf16_greeting) == 0;
+}
+API const uint16_t* greeting(void) { return utf16_greeting; }
+API const uint16_t* broken_utf16(void) { return utf16_invalid; }
 API void store(int64_t n) { counter = n; }
 API int64_t read_counter(void) { return counter; }
 API int8_t negative(void) { return -9; }
@@ -124,6 +131,15 @@ value=ffi_call(mix,"f64(i32, f64,i8,f32,u16,f64,u32,f32,i64,f64,u64,f64,i16,f64,
 show value
 assert ffi_call(ffi_symbol(lib,"fraction"),"f32(f64,i16)",12.25,-5)==7.25,"C float"
 assert ffi_call(ffi_symbol(lib,"unicode_text"),"bool(utf8)","Niño"),"UTF-8 parameter"
+assert ffi_call(ffi_symbol(lib,"check_utf16"),"bool(utf16)","Niño東🚀"),"UTF-16 argument"
+greeting=ffi_call(ffi_symbol(lib,"greeting"),"ptr()")
+assert ffi_read_utf16(greeting,7)=="Niño東🚀","UTF-16 reply"
+assert ffi_read_utf16(0,0)=="","empty UTF-16 buffer"
+invalid=ffi_call(ffi_symbol(lib,"broken_utf16"),"ptr()")
+try {{show ffi_read_utf16(invalid,2);assert false}} catch code {{assert code==130}}
+try {{show ffi_read_utf16(greeting,6);assert false}} catch code {{assert code==130}}
+try {{show ffi_read_utf16(greeting,8);assert false}} catch code {{assert code==130}}
+try {{show ffi_read_utf16(0,1);assert false}} catch code {{assert code==130}}
 ffi_call(ffi_symbol(lib,"store"),"void(i64)",71)
 assert ffi_call(ffi_symbol(lib,"read_counter"),"i64()")==71,"void and nullary"
 assert ffi_call(ffi_symbol(lib,"negative"),"i8()")==-9,"signed result"
@@ -173,6 +189,7 @@ show "C ABI verified"
             ('show ffi_call(0,"i64(i32)",2.5)', "Expected"),
             ('show ffi_call(0,"i64(i32,)",1)', "Unsupported C parameter"),
             ('show ffi_callback(func(n:int){n+1},"i64(i64)")', "named function"),
+            ('show ffi_call(0,"utf16()")', "ffi_read_utf16"),
         ):
             invalid.write_text(text + "\n", encoding="utf-8")
             measured = invoke([compiler, "check", invalid], cwd=directory, isolated=True)
@@ -184,7 +201,7 @@ show "C ABI verified"
         data = image.read_bytes()
         assert b"libc.so.6\0" not in data and b"LoadLibraryExW\0" not in data
         return {"platform": host, "ffi_image_bytes": sizes, "plain_image_bytes": len(data), "abi": True,
-                "mixed_arguments": 17, "signature_rejections": 6, "path_empty": True,
+                "mixed_arguments": 17, "signature_rejections": 7, "path_empty": True, "bounded_utf16": True,
                 "callbacks": True, "nested_ffi": True, "callback_errors": True, "foreign_thread_rejected": True}
 
 
