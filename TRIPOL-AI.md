@@ -6,9 +6,9 @@ Experimental v0.30 reference (includes historical material) · Apache-2.0 · Win
 
 ## Compilador v0.31.0 en desarrollo / Development compiler v0.31.0
 
-La CLI escrita en TRIPOL se construye con el bootstrap de `main`. Emite ELF64, PE32+ y módulos WebAssembly experimentales con `tripc build archivo.tri --target wasm --profile compact`. La versión nativa compila las 64 bibliotecas, ejecuta `async` y `await` con un planificador cooperativo y admite `import vault.nombre` y los comandos locales `pkg add`, `pkg remove`, `pkg list` y `pkg verify`. `scratch` conserva las referencias que se guardan en una región de mayor duración y recupera el espacio temporal restante. Para HTTP y HTTPS administrados, ejecuta el binario compilado con el lanzador nativo `tripol-net-run` de la Fase 4.3. El Gateway administrado de Discord en Linux y las continuaciones automáticas siguen usando `tripc-go net-run`. Las cookies persistentes usan el formato v1 compatible con el lanzador de referencia. La CLI nativa admite llamadas C escalares con `ffi_open`, `ffi_symbol`, `ffi_call` y `ffi_close`, y callbacks C síncronos sin capturas con `ffi_callback`. Los módulos WebAssembly independientes admiten `input()` mediante un lector JavaScript del host. El Playground, `update` y LSP siguen usando Go. Los programas de Windows recompilados con la versión en desarrollo usan las API Unicode de consola y conservan los bytes UTF-8 en archivos y pipes. Guarda los fuentes como UTF-8, con BOM inicial opcional. [Guía del compilador nativo](https://github.com/tripollang/Tripol/blob/main/docs/genesis.md)
+La CLI escrita en TRIPOL se construye con el bootstrap de `main`. Emite ELF64, PE32+ y módulos WebAssembly experimentales con `tripc build archivo.tri --target wasm --profile compact`. La versión nativa compila las 64 bibliotecas, ejecuta `async` y `await` con un planificador cooperativo y admite `import vault.nombre` y los comandos locales `pkg add`, `pkg remove`, `pkg list` y `pkg verify`. `scratch` conserva las referencias que se guardan en una región de mayor duración y recupera el espacio temporal restante. Para HTTP, HTTPS, Gateway WSS de Discord, REST compatible y sockets TCP/UDP, ejecuta el binario compilado con `tripol-net-run`. El transporte admite continuaciones HTTP explícitas. La transformación automática de callbacks con `await` y las operaciones de puente para cooldown, jerarquía de moderación y restauración de permisos conservan la ruta de referencia. Las cookies persistentes usan el formato v1 compatible con el lanzador de referencia. La CLI nativa admite llamadas C escalares con `ffi_open`, `ffi_symbol`, `ffi_call` y `ffi_close`, y callbacks C síncronos sin capturas con `ffi_callback`. `ffi_read_utf16(pointer, units)` copia un retorno UTF-16LE de longitud conocida. `json.fields(documento, claves)` valida un objeto una vez y recupera valores por índice. Los módulos WebAssembly independientes admiten `input()` mediante un lector JavaScript del host. El Playground, `update` y LSP siguen usando Go. Los programas de Windows recompilados con la versión en desarrollo usan las API Unicode de consola y conservan los bytes UTF-8 en archivos y pipes. Guarda los fuentes como UTF-8, con BOM inicial opcional. [Guía del compilador nativo](https://github.com/tripollang/Tripol/blob/main/docs/genesis.md)
 
-The TRIPOL-written CLI is built by the bootstrap on `main`. It emits ELF64, PE32+ and experimental WebAssembly modules with `tripc build file.tri --target wasm --profile compact`. The native compiler builds all 64 libraries, runs `async` and `await` on a cooperative scheduler, and supports `import vault.name` and the local commands `pkg add`, `pkg remove`, `pkg list` and `pkg verify`. `scratch` retains references stored in a longer-lived region and reclaims the remaining temporary space. For managed HTTP and HTTPS, run the compiled binary with the Phase 4.3 native `tripol-net-run` launcher. The managed Linux Discord Gateway and automatic continuations still use `tripc-go net-run`. Persistent cookies use the v1 format shared with the reference launcher. The native CLI supports scalar C calls with `ffi_open`, `ffi_symbol`, `ffi_call` and `ffi_close`, plus synchronous C callbacks for named functions with `ffi_callback`. Independent WebAssembly modules support `input()` through a JavaScript host reader. The Playground, `update` and LSP still use Go. Windows programs rebuilt with the development compiler use the Unicode console APIs and preserve UTF-8 bytes in files and pipes. Save source as UTF-8 with an optional initial BOM. [Native compiler guide](https://github.com/tripollang/Tripol/blob/main/docs/genesis.md)
+The TRIPOL-written CLI is built by the bootstrap on `main`. It emits ELF64, PE32+ and experimental WebAssembly modules with `tripc build file.tri --target wasm --profile compact`. The native compiler builds all 64 libraries, runs `async` and `await` on a cooperative scheduler, and supports `import vault.name` and the local commands `pkg add`, `pkg remove`, `pkg list` and `pkg verify`. `scratch` retains references stored in a longer-lived region and reclaims the remaining temporary space. For HTTP, HTTPS, Discord WSS Gateway, supported REST and TCP/UDP sockets, run the compiled binary with `tripol-net-run`. The transport supports explicit HTTP continuations. Automatic lowering of `await` callbacks and bridge operations for cooldowns, moderation hierarchy and permission restoration retain the reference path. Persistent cookies use the v1 format shared with the reference launcher. The native CLI supports scalar C calls with `ffi_open`, `ffi_symbol`, `ffi_call` and `ffi_close`, plus synchronous C callbacks for named functions with `ffi_callback`. `ffi_read_utf16(pointer, units)` copies a bounded UTF-16LE return buffer. `json.fields(document, keys)` validates an object once and retrieves indexed values. Independent WebAssembly modules support `input()` through a JavaScript host reader. The Playground, `update` and LSP still use Go. Windows programs rebuilt with the development compiler use the Unicode console APIs and preserve UTF-8 bytes in files and pipes. Save source as UTF-8 with an optional initial BOM. [Native compiler guide](https://github.com/tripollang/Tripol/blob/main/docs/genesis.md)
 
 ## Cómo usar este archivo / How to use this file
 
@@ -11900,7 +11900,7 @@ Documented expected output:
 
 ---
 
-## tripol.json — 18 functions + 3 methods
+## tripol.json — 19 functions + 4 methods
 
 Import: `import tripol.json`
 
@@ -12457,6 +12457,37 @@ Expected / Resultado
 ```text
 {"n":42}
 ```
+
+### json.fields
+
+`func json.fields(s:string,keys:string_list) -> Fields`
+
+Valida el objeto una vez y conserva los rangos de las claves solicitadas.
+
+Validate an object once and retain ranges for the requested keys.
+
+```tripol
+import tripol.json
+
+projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
+show projected.raw(0)
+```
+
+### json.Fields.raw
+
+`func json.Fields.raw(index:int) -> string`
+
+Lee el valor JSON crudo en el índice de un selector, empezando desde cero.
+
+Read the raw JSON value at a zero-based selector index.
+
+```tripol
+import tripol.json
+
+projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
+show projected.raw(0)
+```
+
 
 ## tripol.matrix — 6 functions
 
@@ -26984,7 +27015,7 @@ show memory.available()
 
 ---
 
-## tripol.network — 3 functions
+## tripol.network — 6 functions + 5 methods
 
 Import: `import tripol.network`
 
@@ -27054,6 +27085,160 @@ Documented expected output:
 ```
 
 ---
+
+### network.datagram
+
+`func network.datagram(address:string,port:int,data:string,timeout=1000) -> SocketTask`
+
+Envía un datagrama UTF-8 y espera una respuesta del mismo destino.
+
+Send a UTF-8 datagram and await a reply from the same peer.
+
+Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
+
+Run with tripol-net-run and a loopback fixture on port 9000.
+
+```tripol
+import tripol.network
+
+job = network.datagram("127.0.0.1", 9000, "ping", 500)
+show job.wait().data
+```
+
+### network.datagram_hex
+
+`func network.datagram_hex(address:string,port:int,data:string,timeout=1000) -> SocketTask`
+
+Intercambia datagramas binarios en hexadecimal minúsculo.
+
+Exchange binary datagrams represented as lowercase hexadecimal.
+
+Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
+
+Run with tripol-net-run and a loopback fixture on port 9000.
+
+```tripol
+import tripol.network
+
+job = network.datagram_hex("127.0.0.1", 9000, "0001ff", 500)
+show job.wait().data
+```
+
+### network.tcp
+
+`func network.tcp(address:string,port:int,data:string,timeout=5000) -> SocketTask`
+
+Escribe en un socket TCP, cierra la escritura y lee texto UTF-8 hasta EOF.
+
+Write to a TCP socket, half-close and read a UTF-8 reply until EOF.
+
+Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
+
+Run with tripol-net-run and a loopback fixture on port 9000.
+
+```tripol
+import tripol.network
+
+job = network.tcp("127.0.0.1", 9000, "ping", 500)
+show job.wait().data
+```
+
+### network.SocketTask.poll
+
+`func network.SocketTask.poll() -> SocketResult`
+
+Consulta una vez y recoge el resultado final cuando esté disponible.
+
+Check the task once and consume its final result when available.
+
+Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
+
+Run with tripol-net-run and a loopback fixture on port 9000.
+
+```tripol
+import tripol.network
+
+job = network.datagram("127.0.0.1", 9000, "ping", 500)
+show job.poll().error
+```
+
+### network.SocketTask.wait
+
+`func network.SocketTask.wait() -> SocketResult`
+
+Recoge el resultado y permite que el planificador ejecute otras tareas.
+
+Collect the result while allowing the scheduler to run other tasks.
+
+Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
+
+Run with tripol-net-run and a loopback fixture on port 9000.
+
+```tripol
+import tripol.network
+
+job = network.datagram("127.0.0.1", 9000, "ping", 500)
+show job.wait().data
+```
+
+### network.SocketTask.cancel
+
+`func network.SocketTask.cancel() -> bool`
+
+Solicita la cancelación y deja el resultado disponible para recogerlo.
+
+Request cancellation and keep the result available to collect.
+
+Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
+
+Run with tripol-net-run and a loopback fixture on port 9000.
+
+```tripol
+import tripol.network
+
+job = network.datagram("127.0.0.1", 9000, "ping", 500)
+show job.cancel()
+```
+
+### network.SocketTask.close
+
+`func network.SocketTask.close() -> bool`
+
+Abandona el intercambio y libera su ranura.
+
+Abandon the exchange and release its queue slot.
+
+Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
+
+Run with tripol-net-run and a loopback fixture on port 9000.
+
+```tripol
+import tripol.network
+
+job = network.datagram("127.0.0.1", 9000, "ping", 500)
+show job.close()
+```
+
+### network.SocketResult.ok
+
+`func network.SocketResult.ok() -> bool`
+
+Comprueba si el resultado fue correcto.
+
+Check whether the result succeeded.
+
+Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
+
+Run with tripol-net-run and a loopback fixture on port 9000.
+
+```tripol
+import tripol.network
+
+job = network.datagram("127.0.0.1", 9000, "ping", 500)
+reply = job.wait()
+show reply.ok()
+```
+
 
 ## tripol.process — 3 functions
 

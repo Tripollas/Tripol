@@ -176,4 +176,13 @@ bonus = 3
 adjusted = func(points:int) { points + bonus }
 bonus = 10
 show adjusted(7)
-</code></pre></article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
+</code></pre>
+<section class="function-card" id="fields"><h3>json.fields <a href="#fields" aria-label="Permalink">#</a></h3><p><span data-es="Valida el objeto una vez y conserva los rangos de las claves solicitadas.">Validate an object once and retain ranges for the requested keys.</span></p><pre class="signature"><code>func json.fields(s:string,keys:string_list) -&gt; Fields</code></pre><pre><code class="language-tripol">import tripol.json
+
+projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
+show projected.raw(0)</code></pre></section>
+<section class="function-card" id="Fields.raw"><h3>json.Fields.raw <a href="#Fields.raw" aria-label="Permalink">#</a></h3><p><span data-es="Lee el valor JSON crudo en el índice de un selector, empezando desde cero.">Read the raw JSON value at a zero-based selector index.</span></p><pre class="signature"><code>func json.Fields.raw(index:int) -&gt; string</code></pre><pre><code class="language-tripol">import tripol.json
+
+projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
+show projected.raw(0)</code></pre></section>
+</article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
