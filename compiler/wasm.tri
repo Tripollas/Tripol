@@ -11,6 +11,7 @@ struct SelfWasm {
     callback_targets:list
     callback_types:ints
     callback_shapes:list
+    reads_input:bool
 }
 
 struct SelfWasmFrame {
@@ -38,15 +39,15 @@ func wasm_literal(image:SelfWasm,out:list,value:string)->int {
 }
 
 func wasm_arithmetic(out:list,kind:int,typ:int)->int {
-    if typ==3 {return wasm_call(out,9)}
+    if typ==3 {return wasm_private_call(out,9)}
     if kind==7 {out.add(127);return 0}
-    if kind==8 {return wasm_call(out,4)}
-    return wasm_call(out,kind-3)
+    if kind==8 {return wasm_private_call(out,4)}
+    return wasm_private_call(out,kind-3)
 }
 
 func wasm_compare(out:list,kind:int,typ:int)->int {
     if typ==3 {
-        wasm_call(out,10)
+        wasm_private_call(out,10)
         if kind==13 {wasm_bytes(out,"50ad")}
         return 0
     }
@@ -74,16 +75,18 @@ func wasm_address(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,i
         typ=ast_field(tree,parent,4)
         if typ!=6 and typ!=7 {return wasm_fail(unit,ast_field(tree,id,3),"this index")}
         wasm_expression(image,frame,out,unit,ast_field(tree,id,2))
-        wasm_call(out,8)
+        wasm_private_call(out,8)
     }
     return 0
 }
+
+func wasm_first_user()->int {return 13}
 
 func wasm_function_index(image:SelfWasm,target:int)->int {
     ids=image.indices
     if ids[target-1]==0 {
         pending=image.queue
-        ids[target-1]=12+len(pending)
+        ids[target-1]=wasm_first_user()+len(pending)
         pending.add(target)
     }
     return ids[target-1]
@@ -159,7 +162,7 @@ func wasm_sum(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,item:
     // The preceding check proved the index valid for this immutable handle.
     wasm_bytes(out,"42017c4203867c")
     wasm_i64_load(out)
-    wasm_call(out,1)
+    wasm_private_call(out,1)
     wasm_set(out,result)
     wasm_get(out,cursor)
     wasm_bytes(out,"42017c")
@@ -167,6 +170,49 @@ func wasm_sum(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,item:
     wasm_bytes(out,"0c000b0b")
     wasm_get(out,result)
     frame.used=base
+    return 0
+}
+
+func wasm_input(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,arguments:int)->int {
+    image.reads_input=true
+    if arguments!=0 {
+        wasm_i32(out,3)
+        wasm_expression(image,frame,out,unit,ast_field(unit.expressions,arguments,1))
+        wasm_i32(out,10)
+        wasm_call(out,0)
+    }
+    length=wasm_save_temp(frame)
+    address=wasm_save_temp(frame)
+    wasm_i32(out,0)
+    wasm_i32(out,0)
+    wasm_call(out,1)
+    out.add(173) // i64.extend_i32_u
+    wasm_tee(out,length)
+    wasm_i64(out,4096)
+    out.add(86) // i64.gt_u
+    wasm_guard(out)
+    wasm_get(out,length)
+    wasm_i64(out,8)
+    out.add(124)
+    wasm_private_call(out,5)
+    wasm_tee(out,address)
+    out.add(167) // i32.wrap_i64
+    wasm_get(out,length)
+    wasm_i64_store(out)
+    wasm_get(out,length)
+    wasm_bytes(out,"50450440") // If the line is nonempty, copy it into the new allocation.
+    wasm_get(out,address)
+    wasm_i64(out,8)
+    wasm_bytes(out,"7ca7")
+    wasm_get(out,length)
+    out.add(167)
+    wasm_call(out,1)
+    wasm_get(out,length)
+    wasm_bytes(out,"a747") // Trap if the host reports fewer or more bytes than measured.
+    wasm_guard(out)
+    out.add(11)
+    wasm_get(out,address)
+    frame.used=length
     return 0
 }
 
@@ -180,7 +226,7 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
     if kind==1 or kind==11 or kind==26 {return wasm_i64(out,left)}
     if kind==2 or kind==24 or kind==83 {
         wasm_binding(out,unit,left,token)
-        if kind==83 {wasm_call(out,7)}
+        if kind==83 {wasm_private_call(out,7)}
         return 0
     }
     if kind==21 {return wasm_literal(image,out,self_text_literal(unit.parser,token))}
@@ -188,6 +234,7 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
     if kind>=70 and kind<=74 {return wasm_optional(image,frame,out,unit,id,kind)}
     if kind==77 {return wasm_callback(image,frame,out,unit,left,token)}
     if kind==78 {return wasm_indirect(image,frame,out,unit,left,right)}
+    if kind==59 {return wasm_input(image,frame,out,unit,right)}
     if kind==22 or kind==28 {
         wasm_address(image,frame,out,unit,id)
         return wasm_i64_load(out)
@@ -200,7 +247,7 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
     }
     if kind==30 and typ==7 {
         wasm_expression(image,frame,out,unit,left)
-        return wasm_call(out,6)
+        return wasm_private_call(out,6)
     }
     if kind==27 {
         wasm_expression(image,frame,out,unit,left)
@@ -213,7 +260,7 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
         }
         wasm_i64(out,0)
         wasm_expression(image,frame,out,unit,left)
-        return wasm_call(out,2)
+        return wasm_private_call(out,2)
     }
     if kind==18 {
         wasm_expression(image,frame,out,unit,left)
@@ -248,7 +295,7 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
     if kind==113 {
         first=ast_field(tree,right,1)
         wasm_expression(image,frame,out,unit,first)
-        return wasm_call(out,7)
+        return wasm_private_call(out,7)
     }
     if kind==101 {
         first=ast_field(tree,right,1)
@@ -268,7 +315,7 @@ func wasm_assignment(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
         return wasm_set(out,slot)
     }
     wasm_i64(out,row.limit_slot)
-    wasm_call(out,6)
+    wasm_private_call(out,6)
     wasm_set(out,slot)
     link=ast_field(tree,row.value,1)
     position=8
@@ -307,7 +354,7 @@ func wasm_loop(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,row:
         index=wasm_slot(unit,row.slot,row.token)
         wasm_get(out,index)
         wasm_i64(out,1)
-        wasm_call(out,1)
+        wasm_private_call(out,1)
         wasm_set(out,index)
     } else {
         wasm_statements(image,frame,out,unit,row.body,1,0)
@@ -402,7 +449,7 @@ func wasm_body(image:SelfWasm,unit:SelfProgram,id:int,body:list)->int {
         if fn.record {
             slots=params+1
             wasm_i64(ops,params*8)
-            wasm_call(ops,5)
+            wasm_private_call(ops,5)
             wasm_set(ops,params)
             for i in range(params) {
                 wasm_get(ops,params)
@@ -432,7 +479,7 @@ func gen_wasm_module(unit:SelfProgram)->ints {
     suffix_types=list()
     suffix_funcs=list()
     count=len(unit.project.functions)
-    image=SelfWasm(ints(count),list(),list(),ints(count),list(),ints(514),list())
+    image=SelfWasm(ints(count),list(),list(),ints(count),list(),ints(514),list(),false)
     wasm_function_type(types,2,true)
     wasm_function_type(types,1,true)
     wasm_function_type(types,0,false)
@@ -464,23 +511,33 @@ func gen_wasm_module(unit:SelfProgram)->ints {
     for j in range(i) {wasm_unsigned(suffix_funcs,4+len(shapes)+j)}
     table=list()
     wrappers=wasm_callback_exports(image,unit,code,suffix_funcs,table,i)
+    input_type=4+i+len(shapes)
     total=11+i+wrappers
+    if not image.reads_input {total+=1}
     out=list()
     wasm_bytes(out,"0061736d01000000")
     type_section=list()
-    wasm_unsigned(type_section,4+i+len(shapes))
+    wasm_unsigned(type_section,input_type+1)
     wasm_bytes(type_section,"60037f7e7f00") // print(kind: i32, value: i64, delimiter: i32)
     wasm_append(type_section,types)
     wasm_append(type_section,suffix_types)
+    wasm_bytes(type_section,"60027f7f017f") // read_line(destination: i32, length: i32) -> i32
     wasm_section(out,1,type_section)
     imports=list()
-    imports.add(1)
+    if image.reads_input {imports.add(2)} else {imports.add(1)}
     wasm_name(imports,"tripol")
     wasm_name(imports,"print")
     wasm_bytes(imports,"0000")
+    if image.reads_input {
+        wasm_name(imports,"tripol")
+        wasm_name(imports,"read_line")
+        imports.add(0)
+        wasm_unsigned(imports,input_type)
+    }
     wasm_section(out,2,imports)
     function_section=list()
     wasm_unsigned(function_section,total)
+    if not image.reads_input {wasm_unsigned(function_section,input_type)}
     wasm_append(function_section,funcs)
     wasm_append(function_section,suffix_funcs)
     wasm_section(out,3,function_section)
@@ -507,7 +564,7 @@ func gen_wasm_module(unit:SelfProgram)->ints {
     wasm_name(exports,"memory")
     wasm_bytes(exports,"0200")
     wasm_name(exports,"_start")
-    wasm_bytes(exports,"000b")
+    wasm_opcode(exports,0,wasm_first_user()-1)
     wasm_section(out,7,exports)
     if len(table)!=0 {
         elements=list()
@@ -518,6 +575,7 @@ func gen_wasm_module(unit:SelfProgram)->ints {
     }
     bodies=list()
     wasm_unsigned(bodies,total)
+    if not image.reads_input {wasm_bytes(bodies,"0300000b")} // Unreachable read_line slot for print-only hosts.
     wasm_append(bodies,code)
     wasm_section(out,10,bodies)
     if len(data)!=0 {

@@ -54,4 +54,22 @@ show "native tasks verified"
 ''', encoding="utf-8")
     native_build(stage, source, image, target, library)
     assert run([image], cwd=directory, isolated=True).strip() == "native tasks verified"
-    return {"ordered_join": True, "nested_wait": True, "error_and_cancellation_paths": 5}
+
+    stress = directory / "native-task-stress.tri"
+    stress_image = directory / ("native-task-stress" + extension)
+    stress.write_text('''import tripol.memory
+assert task_limit(4)
+total=0
+start=memory.used()
+for i in range(20000) {
+    first=async {i+1}
+    second=async {value=await first;value+1}
+    total+=await second
+}
+assert total==200030000 and not task_step()
+show memory.used()-start
+''', encoding="utf-8")
+    native_build(stage, stress, stress_image, target, library)
+    growth = int(run([stress_image], cwd=directory, isolated=True).strip())
+    return {"ordered_join": True, "nested_wait": True, "error_and_cancellation_paths": 5,
+            "stress_completed_tasks": 40000, "stress_arena_growth_bytes": growth}

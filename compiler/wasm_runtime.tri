@@ -1,6 +1,6 @@
 import "wasm_binary.tri"
 
-// Function indices 1..10 are private to the module emitted by wasm.tri.
+// Private helper ordinals 1..10 follow the two host function slots.
 // 1 add, 2 subtract, 3 multiply, 4 remainder, 5 allocate, 6 create array,
 // 7 copy array, 8 element address, 9 concatenate text, 10 compare text.
 func wasm_checked_add(out:list,subtract:bool)->int {
@@ -67,7 +67,7 @@ func wasm_array_constructor(out:list)->int {
     wasm_bytes(body,"200042017c420386")
     // Multiply by eight using a left shift. A previous unsigned bound
     // excludes negative counts and guarantees a representable size.
-    wasm_call(body,5)
+    wasm_private_call(body,5)
     wasm_tee(body,1)
     body.add(167)
     wasm_get(body,0)
@@ -83,7 +83,7 @@ func wasm_array_snapshot(out:list)->int {
     wasm_get(body,0)
     wasm_i64_load(body)
     wasm_tee(body,1)
-    wasm_call(body,6)
+    wasm_private_call(body,6)
     wasm_tee(body,2)
     wasm_bytes(body,"a72000a7200142017c420386a7")
     wasm_memory_copy(body)
@@ -118,7 +118,7 @@ func wasm_text_concat(out:list)->int {
     body.add(86)
     wasm_guard(body)
     wasm_bytes(body,"200442087c")
-    wasm_call(body,5)
+    wasm_private_call(body,5)
     wasm_tee(body,5)
     wasm_bytes(body,"a72004")
     wasm_i64_store(body)

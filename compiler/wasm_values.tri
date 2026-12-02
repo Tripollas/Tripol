@@ -20,7 +20,7 @@ func wasm_optional(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,
     if kind==71 {
         wasm_set(out,temp)
         wasm_i64(out,8)
-        wasm_call(out,5)
+        wasm_private_call(out,5)
         address=wasm_save_temp(frame)
         wasm_tee(out,address)
         out.add(167)
@@ -75,7 +75,7 @@ func wasm_callback(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,
     if fn.captures.has() {environment=fn.captures.unwrap();captures=environment.slots}
     address=wasm_save_temp(frame)
     wasm_i64(out,(len(captures)+1)*8)
-    wasm_call(out,5)
+    wasm_private_call(out,5)
     wasm_tee(out,address)
     out.add(167)
     wasm_i64(out,index)
@@ -131,7 +131,7 @@ func wasm_callback_exports(image:SelfWasm,unit:SelfProgram,bodies:list,types:lis
         // Named functions keep their direct ABI. A table stub discards the
         // environment slot used by every indirect call.
         count=len(fn.params)
-        table.add(12+direct+wrappers)
+        table.add(wasm_first_user()+direct+wrappers)
         wasm_unsigned(types,wasm_callback_type(image,count,fn.result!=4))
         stub=list()
         wasm_locals(stub,0)

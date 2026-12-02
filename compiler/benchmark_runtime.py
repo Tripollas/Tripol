@@ -22,6 +22,8 @@ show x
 for i in range(len(data)) {data[i]=i%97}
 show sum(data)
 """,
+    "unicode_stdout": 'for i in range(2500) {show ' +
+                      json.dumps('a' * 1023 + '🚀 Español 你好 👩🏽‍💻 e\u0301 ' * 80, ensure_ascii=False) + '}\n',
 }
 
 
@@ -63,7 +65,13 @@ def main():
                 rotate = sample % len(labels)
                 for label in labels[rotate:] + labels[:rotate]:
                     cases[label].append(measure([str(images[label])]))
-            result = {"output": next(iter(observations.values())).strip(), "compilers": {}}
+            observed = next(iter(observations.values())).encode("utf-8")
+            result = {"compilers": {}}
+            if len(observed) <= 256:
+                result["output"] = observed.decode().strip()
+            else:
+                result["output_bytes"] = len(observed)
+                result["output_sha256"] = hashlib.sha256(observed).hexdigest()
             for label, values in cases.items():
                 durations, _ = zip(*values)
                 peaks = []

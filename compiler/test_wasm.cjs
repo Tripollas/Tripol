@@ -13,8 +13,8 @@ const executableSuffix = process.platform === 'win32' ? '.exe' : '';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tripol-self-wasm-'));
 const env = { ...process.env, PATH: '', TRIPOL_STDLIB: library, TRIPOL_NO_UPDATE: '1' };
 
-function run(program, args) {
-  return spawnSync(program, args, { cwd: dir, env, encoding: 'utf8', timeout: 10000 });
+function run(program, args, input) {
+  return spawnSync(program, args, { cwd: dir, env, input, encoding: 'utf8', timeout: 10000 });
 }
 
 function compile(file, target) {
@@ -80,9 +80,25 @@ show present.or_else(1/0)
 `);
   const wasm = fs.readFileSync(compile(file, 'wasm'));
   assert.ok(WebAssembly.validate(wasm));
+  assert.deepEqual(WebAssembly.Module.imports(new WebAssembly.Module(wasm)).map(item => item.name), ['print']);
   const oracle = run(compile(file, 'host'), []);
   assert.equal(oracle.status, 0, oracle.stderr + oracle.stdout);
   assert.equal(await runTripolWasm(wasm), oracle.stdout.replace(/\r\n/g, '\n'));
+  const reader = path.join(dir, 'reader.tri');
+  fs.writeFileSync(reader, 'func read(){input("¿Texto?")}\nfunc invoke(callback:func()->string){callback()}\nshow invoke(&read)\nshow len(input())\nshow input()\n');
+  const input = fs.readFileSync(compile(reader, 'wasm'));
+  const lines = ['\uFEFFNiño 你好 e\u0301 👩🏽‍💻', 'a'.repeat(4092) + '🚀'];
+  const nativeInput = run(compile(reader, 'host'), [], lines.join('\r\n') + '\r\n');
+  assert.equal(nativeInput.status, 0, nativeInput.stderr);
+  assert.equal(await runTripolWasm(input, null, { readLine: () => lines.shift() }), nativeInput.stdout);
+  assert.equal(await runTripolWasm(input), '¿Texto?\n\n0\n\n');
+  for (const invalidLine of ['a'.repeat(4093) + '🚀', '\uD800', 'another\nline', 'a\0b', 7]) {
+    await assert.rejects(runTripolWasm(input, null, { readLine: () => invalidLine }));
+  }
+  for (const read_line of [() => -1, () => 4097, (dest) => dest === 0 ? 1 : 0]) {
+    const badHost = await WebAssembly.instantiate(input, { tripol: { print() {}, read_line } });
+    assert.throws(() => badHost.instance.exports._start(), WebAssembly.RuntimeError);
+  }
   for (const [index, statement] of [
     'show 9223372036854775807+1', 'show (-9223372036854775807-1)-1',
     'show 3037000500*3037000500', 'show (-9223372036854775807-1)/-1',
@@ -98,11 +114,11 @@ show present.or_else(1/0)
     assert.notEqual(run(compile(invalid, 'host'), []).status, 0);
   }
   const unsupported = path.join(dir, 'unsupported.tri');
-  fs.writeFileSync(unsupported, 'show input()\n');
+  fs.writeFileSync(unsupported, 'show input_int()\n');
   const rejected = run(compiler, ['check', unsupported, '--target', 'wasm']);
   assert.equal(rejected.status, 101);
   assert.match(rejected.stdout, /unsupported\.tri:1:.*WebAssembly backend does not support/);
-  console.log('Standalone WebAssembly matched native output, including closures and optionals, and agreed on 12 runtime traps.');
+  console.log('Standalone WebAssembly matched native output and UTF-8 input, including closures and optionals, and agreed on 12 runtime traps.');
 }
 
 verify().catch(error => {
