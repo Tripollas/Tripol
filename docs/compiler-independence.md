@@ -1,4 +1,47 @@
-# TRIPOL v0.31.0 en desarrollo · Fase 4.2
+# TRIPOL v0.31.0 en desarrollo · Fase 4.3
+
+El compilador propio incorpora llamadas C escalares y los programas HTTP pueden usar un lanzador nativo basado en libcurl. Las distribuciones de referencia y el bootstrap siguen disponibles. La v0.30.0 es la última versión publicada. [Implementación del transporte](native-transport.md) · [Referencia FFI](ffi.md)
+
+## Matriz actual
+
+| Área | Estado y evidencia |
+| --- | --- |
+| ABI C | Verificado con una biblioteca C en Linux y Windows x86-64, incluida compilación cruzada. La prueba usa 17 argumentos mixtos, paso por registros y pila, estrechamiento, `float`, `double`, booleanos, UTF-8, punteros a estructuras de C, error de carga, búsqueda de símbolos y cierre. Linux enlaza con glibc únicamente al invocar el cargador. Windows importa las funciones necesarias de Kernel32. Quedan pendientes estructuras por valor, callbacks de C hacia TRIPOL y parámetros de texto UTF-16. [Prueba](../compiler/test_ffi.py) |
+| HTTP/HTTPS | `tripol-net-run` eliminó el proceso Go para operaciones compatibles. Se verificaron HTTP/1.1, HTTP/2 mediante ALPN, IPv4/IPv6 según el host, certificados y nombres inválidos, autorización, redirección local, bloqueo de redirección de credenciales a otro origen, cookies de sesión, compresión gzip, JSON, multipart, cancelación, timeout, reintentos y descargas que preservan un destino existente. La paridad de cookies persistentes sigue pendiente. [Prueba](../compiler/test_native_transport.py) |
+| Transporte y memoria | Un trabajador multiplexa solicitudes con libcurl, conserva un pool compartido y acota conexiones, respuestas y tareas. Cierra archivos multipart cuando termina la transferencia, elimina temporales al fallar o cancelar y recicla ranuras al recoger. La API independiente de sockets UDP, E/S de sockets desde el planificador general y la validación prolongada del Gateway siguen pendientes. |
+| Discord | El despachador reutiliza el tipo de evento ya identificado. El Gateway administrado conserva el lanzador Go. Una prueba TLS simulada verifica dos latidos aun cuando el consumidor suspende la lectura. Permanecen las pruebas de Resume, zlib-stream, fragmentos, cierre y límites del transporte de referencia. Faltan un transporte WebSocket independiente en Linux, paridad de REST y continuaciones automáticas. La validación real requiere una aplicación y un servidor autorizados. [Regresiones](../internal/discordtransport/transport_test.go) · [Estado Discord](discord-status.md) |
+| Otras dependencias | Producción, actualización, LSP y Playground conservan su implementación de referencia. Las tareas generales de TRIPOL conservan el comportamiento de la Fase 4.2. El análisis interprocedimental de escape y alias está fuera del alcance de esta fase. |
+
+## Perfiles, pruebas de estrés y tamaño
+
+La ejecución de las pruebas de HTTP y FFI usa `PATH` vacío y rutas explícitas al ejecutable y a sus componentes nativos. El lanzador no busca el compilador ni un proceso Go. Los programas ordinarios no enlazan libcurl ni los cargadores FFI. En la muestra local de **10.000 peticiones**, el transporte usó dos conexiones y registró 9.998 reutilizaciones. El RSS combinado máximo observado fue de 7.516 KiB. La arena de la aplicación retuvo cero bytes adicionales con `scratch`. La medición incluyó compilación local y duró 3.142 ms. [Resultados y dependencias efectivas](../benchmarks/self-v0.31-phase43-linux.json)
+
+| Medición local Linux | Fase 4.2 reejecutada | Fase 4.3 |
+| --- | ---: | ---: |
+| 1.500 funciones, Stage 2 | 26,181 ms | 25,768 ms |
+| Autocompilación, Stage 2 | 68,870 ms | 66,803 ms |
+| Proyecto de 24.000 funciones | 532,231 ms | 549,745 ms |
+| RSS pico mediano del proyecto grande | 206.360 KiB | 206.380 KiB |
+| Stage 2 | 354.890 B | 373.479 B |
+| CLI portátil `tripc` | 416.258 B | 434.847 B |
+| Hola Mundo ELF / PE | 710 / 2.560 B | 710 / 2.560 B |
+
+Las compilaciones usan 15 muestras rotadas, excepto el proyecto grande, con cinco muestras por versión. La FFI de prueba ocupa 8.608 B en ELF y 7.680 B en PE. El lanzador HTTP local es un componente opcional de aproximadamente 325 KB, más sus dependencias dinámicas. El árbol `compiler/*.tri` tiene 7.129 líneas. [Arnés de compilación](../compiler/benchmark.py) · [Arnés de escala](../compiler/test_scale.py)
+
+## Discord local
+
+La carga de evento local analiza el mismo paquete `GUILD_CREATE`, convierte los identificadores y llama a un callback. TRIPOL usa `GatewayEvents.preview`. Los adaptadores Node usan `EventEmitter` y cargan discord.js para las pruebas de Components V2 y embeds. La comparación de despacho mide el código local con JSON y callbacks. La latencia de Discord real, el Gateway, la compresión y la ejecución prolongada de bots requieren cargas separadas.
+
+| Adaptador | Eventos/s | p50 / p95 / p99 (µs) | Components V2/s | RSS reposo del caso de eventos |
+| --- | ---: | ---: | ---: | ---: |
+| TRIPOL Fase 4.2 | 23.384 | 41,297 / 72,866 / 143,898 | 978.948 | 56 KiB |
+| TRIPOL Fase 4.3 | 26.511 | 34,895 / 62,937 / 131,075 | 906.433 | 56 KiB |
+| JavaScript y discord.js | 701.934 | 0,932 / 1,973 / 2,585 | 150.222 | 75.596 KiB |
+| TypeScript compilado y discord.js | 630.867 | 0,932 / 2,084 / 2,675 | 143.767 | 75.308 KiB |
+
+El despacho TRIPOL mejoró en la muestra y fue más lento que ambos adaptadores Node. Components V2 tuvo una mediana menor en la versión anterior de TRIPOL para el tiempo de serialización. Los resultados registran arranque, CPU, RSS pico y tamaños de los adaptadores. [Metodología](../benchmarks/discord_sdks/README.md) · [Datos](../benchmarks/self-v0.31-phase43-linux.json)
+
+## Fase 4.2 · Registro histórico
 
 La base `e91d395` incluye los cambios de la migración a `tripollang/Tripol`. Antes de cambiar el compilador, la compilación estricta confirmó 64 sondas, 1.076 ejemplos compilables y Stage 2 y Stage 3 idénticos. La última versión distribuida sigue siendo la vista previa v0.30.0. [Base de validación](https://github.com/tripollang/Tripol/actions/runs/46700797814) · [Versión distribuida](https://github.com/tripollang/Tripol/releases/tag/v0.30.0)
 

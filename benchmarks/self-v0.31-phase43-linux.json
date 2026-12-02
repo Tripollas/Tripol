@@ -1,0 +1,443 @@
+{
+  "baseline_revision": "85d5e48f5cc2cf6ca9886a246c7d2455ec5e008a",
+  "hardware": {
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "cgroup_cpu_max": "200000 100000",
+    "os": "Debian GNU/Linux 13"
+  },
+  "compiler_sha256": "7563110ebaf0c97b85e0106ef9aa54a3b3f01617ed3f19721fabf3d7d149e437",
+  "reference_toolchain": "go1.23.12 linux/amd64",
+  "libcurl": "8.14.1",
+  "compiler": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "samples": 15,
+    "cases": {
+      "small": {
+        "source_bytes": 1371,
+        "functions": 24,
+        "compilers": {
+          "tripc": {
+            "median_ms": 3.844,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 1715
+          },
+          "stage1": {
+            "median_ms": 0.961,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 3022
+          },
+          "reference": {
+            "median_ms": 1.094,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 3022
+          },
+          "stage2": {
+            "median_ms": 1.014,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 3022
+          },
+          "native_cli_compact": {
+            "median_ms": 0.98,
+            "median_peak_rss_kib": 12928,
+            "image_bytes": 3022
+          }
+        }
+      },
+      "medium": {
+        "source_bytes": 15079,
+        "functions": 250,
+        "compilers": {
+          "tripc": {
+            "median_ms": 9.093,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 16290
+          },
+          "stage1": {
+            "median_ms": 4.248,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 24944
+          },
+          "reference": {
+            "median_ms": 4.872,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 24944
+          },
+          "stage2": {
+            "median_ms": 4.569,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 24944
+          },
+          "native_cli_compact": {
+            "median_ms": 5.034,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 24944
+          }
+        }
+      },
+      "large": {
+        "source_bytes": 94579,
+        "functions": 1500,
+        "compilers": {
+          "tripc": {
+            "median_ms": 35.435,
+            "median_peak_rss_kib": 16912,
+            "image_bytes": 111290
+          },
+          "stage1": {
+            "median_ms": 23.146,
+            "median_peak_rss_kib": 13312,
+            "image_bytes": 146194
+          },
+          "reference": {
+            "median_ms": 26.181,
+            "median_peak_rss_kib": 13312,
+            "image_bytes": 146194
+          },
+          "stage2": {
+            "median_ms": 25.768,
+            "median_peak_rss_kib": 13312,
+            "image_bytes": 146194
+          },
+          "native_cli_compact": {
+            "median_ms": 26.384,
+            "median_peak_rss_kib": 13312,
+            "image_bytes": 146194
+          }
+        }
+      },
+      "bootstrap": {
+        "source": "compiler/self.tri and imports",
+        "reference_source": "compiler/self.tri from the reference revision",
+        "compilers": {
+          "tripc": {
+            "median_ms": 58.142,
+            "median_peak_rss_kib": 22104,
+            "image_bytes": 282391
+          },
+          "stage1": {
+            "median_ms": 64.738,
+            "median_peak_rss_kib": 25600,
+            "image_bytes": 373479
+          },
+          "reference": {
+            "median_ms": 68.87,
+            "median_peak_rss_kib": 24860,
+            "image_bytes": 354890
+          },
+          "stage2": {
+            "median_ms": 66.803,
+            "median_peak_rss_kib": 25648,
+            "image_bytes": 373479
+          },
+          "native_cli_compact": {
+            "median_ms": 69.922,
+            "median_peak_rss_kib": 25388,
+            "image_bytes": 346670
+          }
+        }
+      }
+    }
+  },
+  "multi_module_scale": {
+    "baseline": {
+      "median_wall_ms": 532.231,
+      "median_peak_rss_kib": 206360,
+      "samples": [
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 1046.238,
+          "compiler_peak_rss_kib": 206360
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 532.231,
+          "compiler_peak_rss_kib": 206360
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 562.159,
+          "compiler_peak_rss_kib": 206360
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 503.948,
+          "compiler_peak_rss_kib": 206360
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 524.855,
+          "compiler_peak_rss_kib": 206360
+        }
+      ]
+    },
+    "candidate": {
+      "median_wall_ms": 549.745,
+      "median_peak_rss_kib": 206380,
+      "samples": [
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 1042.08,
+          "compiler_peak_rss_kib": 206380
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 592.296,
+          "compiler_peak_rss_kib": 206380
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 539.488,
+          "compiler_peak_rss_kib": 206380
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 549.745,
+          "compiler_peak_rss_kib": 206380
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 523.316,
+          "compiler_peak_rss_kib": 206380
+        }
+      ]
+    }
+  },
+  "native_http_loopback": {
+    "path_empty": true,
+    "ipv4": true,
+    "ipv6": true,
+    "http1": true,
+    "http2_alpn": true,
+    "certificate_rejected": true,
+    "hostname_rejected": true,
+    "requests": 10000,
+    "stress_connections": 2,
+    "stress_reuse": 9998,
+    "stress_arena_growth_bytes": 0,
+    "stress_peak_observed_combined_rss_kib": 7516,
+    "stress_wall_ms_including_compile": 3142
+  },
+  "native_http_launcher_bytes": 329344,
+  "native_http_runtime_shared_libraries": [
+    "linux-vdso.so.1",
+    "libcurl.so.4",
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "libnghttp3.so.9",
+    "libnghttp2.so.14",
+    "libidn2.so.0",
+    "librtmp.so.1",
+    "libssh2.so.1",
+    "libpsl.so.5",
+    "libssl.so.3",
+    "libcrypto.so.3",
+    "libgssapi_krb5.so.2",
+    "libldap.so.2",
+    "liblber.so.2",
+    "libzstd.so.1",
+    "libbrotlidec.so.1",
+    "libz.so.1",
+    "libm.so.6",
+    "/lib64/ld-linux-x86-64.so.2",
+    "libunistring.so.5",
+    "libgnutls.so.30",
+    "libhogweed.so.6",
+    "libnettle.so.8",
+    "libgmp.so.10",
+    "libkrb5.so.3",
+    "libk5crypto.so.3",
+    "libcom_err.so.2",
+    "libkrb5support.so.0",
+    "libsasl2.so.2",
+    "libbrotlicommon.so.1",
+    "libp11-kit.so.0",
+    "libtasn1.so.6",
+    "libkeyutils.so.1",
+    "libresolv.so.2",
+    "libffi.so.8"
+  ],
+  "ffi": {
+    "platform": "linux",
+    "ffi_image_bytes": {
+      "linux": 8608,
+      "windows": 7680
+    },
+    "plain_image_bytes": 710,
+    "abi": true,
+    "mixed_arguments": 17,
+    "signature_rejections": 5,
+    "path_empty": true
+  },
+  "discord_local": {
+    "node": "24.22.3",
+    "discord_js": "14.25.1",
+    "typescript": "5.9.3",
+    "offline_adapters_bytes": {
+      "tripol_executable": 43819,
+      "node_executable": 126951512,
+      "production_node_modules_reported_by_du_sb": 19556288,
+      "javascript": 3001,
+      "typescript_compiled": 4466
+    },
+    "results": {
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "runs": 7,
+      "count": 20000,
+      "embed_button": {
+        "TRIPOL": {
+          "startup_ms": 0.571,
+          "idle_rss_kib": 56,
+          "peak_rss_kib": 64,
+          "cpu_ms_with_startup": 76.286,
+          "serialize_ms": 76.541,
+          "payloads_per_second": 261297.966
+        },
+        "Discord.js": {
+          "startup_ms": 386.046,
+          "idle_rss_kib": 75736,
+          "peak_rss_kib": 99536,
+          "cpu_ms_with_startup": 1148.602,
+          "serialize_ms": 538.248,
+          "payloads_per_second": 37157.584
+        },
+        "TRIPOL before": {
+          "startup_ms": 0.421,
+          "idle_rss_kib": 56,
+          "peak_rss_kib": 64,
+          "cpu_ms_with_startup": 85.378,
+          "serialize_ms": 85.547,
+          "payloads_per_second": 233790.894
+        },
+        "TypeScript + Discord.js": {
+          "startup_ms": 368.27,
+          "idle_rss_kib": 75480,
+          "peak_rss_kib": 99356,
+          "cpu_ms_with_startup": 1143.863,
+          "serialize_ms": 543.052,
+          "payloads_per_second": 36828.919
+        }
+      },
+      "components_v2": {
+        "TRIPOL": {
+          "startup_ms": 0.408,
+          "idle_rss_kib": 56,
+          "peak_rss_kib": 64,
+          "cpu_ms_with_startup": 22.316,
+          "serialize_ms": 22.065,
+          "payloads_per_second": 906433.041
+        },
+        "Discord.js": {
+          "startup_ms": 398.039,
+          "idle_rss_kib": 75524,
+          "peak_rss_kib": 95520,
+          "cpu_ms_with_startup": 690.056,
+          "serialize_ms": 133.136,
+          "payloads_per_second": 150222.344
+        },
+        "TRIPOL before": {
+          "startup_ms": 0.443,
+          "idle_rss_kib": 56,
+          "peak_rss_kib": 64,
+          "cpu_ms_with_startup": 20.748,
+          "serialize_ms": 20.43,
+          "payloads_per_second": 978948.256
+        },
+        "TypeScript + Discord.js": {
+          "startup_ms": 388.462,
+          "idle_rss_kib": 75640,
+          "peak_rss_kib": 95328,
+          "cpu_ms_with_startup": 700.83,
+          "serialize_ms": 139.114,
+          "payloads_per_second": 143767.378
+        }
+      },
+      "guild_create_dispatch": {
+        "TRIPOL": {
+          "startup_ms": 0.419,
+          "idle_rss_kib": 56,
+          "peak_rss_kib": 376,
+          "cpu_ms_with_startup": 754.428,
+          "dispatch_ms": 754.415,
+          "events_per_second": 26510.593,
+          "p50_ns": 34895,
+          "p95_ns": 62937,
+          "p99_ns": 131075
+        },
+        "Discord.js": {
+          "startup_ms": 398.257,
+          "idle_rss_kib": 75596,
+          "peak_rss_kib": 77272,
+          "cpu_ms_with_startup": 571.515,
+          "dispatch_ms": 28.493,
+          "events_per_second": 701934.426,
+          "p50_ns": 932,
+          "p95_ns": 1973,
+          "p99_ns": 2585
+        },
+        "TRIPOL before": {
+          "startup_ms": 0.562,
+          "idle_rss_kib": 56,
+          "peak_rss_kib": 376,
+          "cpu_ms_with_startup": 859.406,
+          "dispatch_ms": 855.298,
+          "events_per_second": 23383.658,
+          "p50_ns": 41297,
+          "p95_ns": 72866,
+          "p99_ns": 143898
+        },
+        "TypeScript + Discord.js": {
+          "startup_ms": 394.837,
+          "idle_rss_kib": 75308,
+          "peak_rss_kib": 77220,
+          "cpu_ms_with_startup": 563.23,
+          "dispatch_ms": 31.702,
+          "events_per_second": 630867.064,
+          "p50_ns": 932,
+          "p95_ns": 2084,
+          "p99_ns": 2675
+        }
+      }
+    }
+  }
+}

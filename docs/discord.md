@@ -1,5 +1,10 @@
 # Discord — TRIPOL 0.28 development
 
+El lanzador HTTP de la v0.31 en desarrollo es independiente de Go. El Gateway administrado de Discord, sus continuaciones automáticas y las operaciones avanzadas conservan su lanzador de referencia. La prueba de latidos con consumo pausado se ejecuta contra un servidor simulado.
+
+The v0.31 development HTTP launcher runs without Go. Managed Discord Gateway, automatic continuations and advanced operations retain the reference launcher. The heartbeat test with paused dispatch consumption runs against a simulated server. [Estado del transporte / Transport status](native-transport.md)
+
+
 ## syntax bots / Bots con syntax
 
 Use `bot.slash("info", "Informacion del bot", info)` to infer the signature of `func info(ctx)`. End the callback with `ctx.reply(value)` to return the payload. The accepted values are strings, a single embed, an embed batch and Components V2. Only a returned payload or an explicit `ctx.respond(payload)` sends the initial response. An earlier expression whose result is discarded builds a payload without sending it.

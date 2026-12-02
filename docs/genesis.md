@@ -1,6 +1,6 @@
 # self en TRIPOL v0.31.0 / self in TRIPOL v0.31.0
 
-[Informe de independencia de la Fase 4.2 / Phase 4.2 independence report](compiler-independence.md)
+[Informe de independencia / Compiler independence report](compiler-independence.md)
 
 `self` puede recompilar su propio código fuente en Windows y Linux x86-64. El compilador de referencia `tripc` en Go genera Stage 1. Stage 1 compila `compiler/self.tri` e importaciones reales para generar Stage 2, y Stage 2 recompila los mismos archivos para generar Stage 3. Verificamos los ejecutables nativos y exigimos SHA-256 idénticos para las dos últimas generaciones en cada plataforma.
 
@@ -104,7 +104,7 @@ The script runs native compilers with an empty `PATH`. It tests local and standa
 | --- | --- |
 | Frontend y tipos | TRIPOL. Lexer, AST de programa, símbolos dinámicos y resolución de tipos. Incluye listas anidadas, arreglos de enteros, estructuras, campos, métodos, diccionarios de forma estática, opcionales y closures con capturas escalares o por referencia. La inferencia es monomórfica y usa llamadas o un tipo esperado de callback. Algunas sobrecargas y referencias recursivas requieren anotaciones explícitas. |
 | Memoria | Los arreglos comprueban sus límites. Los alias de listas comparten un identificador estable. El compilador identifica escrituras de referencias y emite comprobaciones de vida útil. `scratch` conserva lo que se publica fuera de la región y recupera el espacio temporal restante. |
-| Backend | TRIPOL genera instrucciones, resuelve relocaciones relativas y escribe ELF64 y PE32+. Linux separa código ejecutable y estado de arena. Windows construye grupos de importaciones por DLL, comprueba las páginas al ampliar la pila y respeta Microsoft x64 en las llamadas al sistema. La sección `.reloc` permite ASLR y la prueba ocupa la base preferida para comprobar que el cargador aplica el ajuste. Las funciones TRIPOL usan una convención interna. El ABI público y el enlazado general de código externo siguen pendientes. |
+| Backend | TRIPOL genera instrucciones, resuelve relocaciones relativas y escribe ELF64 y PE32+. Linux separa código ejecutable y estado de arena. Windows construye grupos de importaciones por DLL, comprueba las páginas al ampliar la pila y respeta Microsoft x64 en las llamadas al sistema. La sección `.reloc` permite ASLR y la prueba ocupa la base preferida para comprobar que el cargador aplica el ajuste. Las funciones TRIPOL usan una convención interna. La Fase 4.3 incorpora llamadas C escalares optativas para ELF y PE. [Referencia FFI](ffi.md) |
 | Runtime | Las rutinas nativas compartidas se mantienen en `native/liberty.S`. La representación generada contiene instrucciones y relocaciones para el linker de `self`. La ejecución de las etapas usa esas rutinas. La regeneración de plantillas es una tarea de mantenimiento externa al bootstrap. |
 | Biblioteca estándar | Se cargan archivos `.tri` reales bajo `tripol.*` y sus dependencias, con nombres calificados y comprobación de rutas. La auditoría compila todas las declaraciones del módulo importado, ejecuta la sonda y guarda el primer diagnóstico cuando un módulo falla. La sonda de importación cubre la capacidad de compilar el módulo. Las pruebas diferenciales ejercitan APIs seleccionadas. |
 
@@ -144,7 +144,7 @@ The TRIPOL emitter writes WASM binaries directly. The `compact` profile supports
 | Área / Area | Evidencia y alcance / Evidence and scope |
 | --- | --- |
 | Biblioteca estándar / Standard library | 64 de 64 bibliotecas pasan la sonda de importación. Las firmas que se ejecutan se cuentan por separado. Los gráficos, diálogos y controladores conservan su alcance de plataforma. |
-| HTTP y HTTPS | `http.get_raw` trabaja por TCP directo. El arnés prueba TLS, descargas, grupos de tareas y sobrecargas JSON contra servidores locales con el lanzador explícito `tripc-go net-run`. La paridad del transporte administrado independiente sigue pendiente. |
+| HTTP y HTTPS | `http.get_raw` trabaja por TCP directo. El proceso nativo `tripol-net-run` ofrece HTTP/1.1 y HTTP/2, TLS, tareas, descargas y multipart. Las cookies persistentes requieren el lanzador de referencia. [Transporte nativo](native-transport.md) |
 | Discord | La biblioteca compila y completa una sesión simulada con eventos, sincronización de comandos, Components V2, formularios, embeds, moderación y una continuación HTTP explícita que edita la respuesta. El Gateway administrado y las continuaciones automáticas de interacción siguen dependiendo de Go. |
 | CLI y editor | `tripc ir` inspecciona el AST. Las importaciones Vault y `pkg list`, `pkg verify`, `pkg add` y `pkg remove` usan el compilador nativo. `update`, `lsp` y la distribución de producción siguen en Go. |
 | ABI y optimización / ABI and optimization | Los binarios llaman al sistema operativo mediante el ABI de la plataforma. FFI de usuario, DLL/SO arbitrarias, enlace externo y TIR universal siguen pendientes. |

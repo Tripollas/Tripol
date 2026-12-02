@@ -1,5 +1,7 @@
 # TRIPOL v0.28 — Discord
 
+En la v0.31 en desarrollo, el Gateway administrado y las continuaciones automáticas de Discord siguen usando el lanzador de referencia. La Fase 4.3 verificó los latidos con el consumidor pausado en una sesión simulada y midió el despacho local. / In v0.31 development, managed Gateway and automatic continuations still use the reference launcher. Phase 4.3 verified heartbeats with paused dispatch consumption in a simulated session and measured local dispatch. [Estado y mediciones](compiler-independence.md)
+
 Estado de desarrollo frente al prompt maestro. «Completo» indica una capacidad delimitada con implementación y pruebas. «Experimental» indica una ruta implementada con validación local o con alcance reducido. Las pruebas TLS y Gateway usan un servidor local. Las pruebas reales de administración, mensajes y voz requieren un servidor privado autorizado.
 
 | Área | Funcionalidad | Estado | Evidencia |

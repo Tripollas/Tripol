@@ -26,6 +26,10 @@
 - Use the Windows Unicode console APIs for text input, stdout and stderr. Preserve exact UTF-8 on redirected streams and reject malformed UTF-8 sources in both compilers.
 - Read UTF-8 input from a JavaScript host in independently emitted WebAssembly modules.
 - Use the official GitHub repository for update metadata and separate maintenance CI from historical release publication.
+- Run managed HTTP and HTTPS independently through the optional native libcurl launcher, including HTTP/2, TLS verification, pooled connections and streamed files.
+- Add optional scalar C ABI calls for Linux ELF64 and Windows PE32+.
+- Reuse the matched Gateway event type during Discord callback dispatch.
+
 
 # v0.30.0 BIBLER (experimental)
 

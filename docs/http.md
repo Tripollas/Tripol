@@ -1,5 +1,7 @@
 # TRIPOL v0.29 HTTP
 
+En la v0.31 en desarrollo, usa `tripol-net-run` para ejecutar programas HTTP/HTTPS con el transporte independiente. / For v0.31 development, use `tripol-net-run` to execute generated HTTP/HTTPS programs with the independent transport. [Guía bilingüe / Bilingual guide](native-transport.md)
+
 ## Primeros pasos / Getting started
 
 Importa `tripol.http` para crear peticiones HTTP y HTTPS. Usa `tripol.https` si el cliente debe rechazar URLs sin TLS. `tripol run` activa el transporte del lanzador en Windows y Linux x86-64. En Windows puedes ejecutar un PE compilado con `tripol net-run archivo.exe`. En Linux, las compilaciones que enlazan el puente se empaquetan con el lanzador.

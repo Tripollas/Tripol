@@ -1,5 +1,7 @@
 # Estado de HTTP / HTTP status
 
+La v0.31 en desarrollo incorpora un lanzador HTTP/HTTPS nativo optativo basado en libcurl. La guía documenta los dos protocolos, el soporte verificado, las dependencias y las diferencias con el lanzador de referencia. / The v0.31 development build adds an optional native HTTP/HTTPS launcher based on libcurl. The guide describes both protocols, verified coverage, dependencies and differences from the reference launcher. [Fase 4.3](native-transport.md)
+
 | Área | Estado | Evidencia |
 | --- | --- | --- |
 | HTTP y HTTPS | Verificados siete verbos, autenticación, encabezados, JSON, formularios, certificados inválidos, HTTP/2 y compresión Gzip, Brotli y Zstd | [Transporte local](../internal/httptransport/http_test.go), [ejemplo nativo](../core/http_transport_test.go) |
