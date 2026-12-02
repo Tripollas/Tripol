@@ -222,7 +222,7 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     verify_project_runner(compiler, sandbox, library, target)
     result = {
         "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt",
-                     "test", "ir (bound AST)", "pkg list", "pkg verify"],
+                     "test", "ir (bound AST)", "pkg list", "pkg verify", "pkg add", "pkg remove"],
         "profiles": {name: len(data) for name, data in images.items()},
         "bytes": compiler.stat().st_size,
     }

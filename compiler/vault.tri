@@ -135,14 +135,20 @@ func self_vault_path(unit:SelfProgram,item:SelfImport)->string {
     return path
 }
 
+func self_vault_bytes(source:string)->ints {
+    windows=self_chunks(source)
+    bytes=ints(len(source))
+    for i in range(len(bytes)) {bytes[i]=self_char(windows,i)}
+    return bytes
+}
+
+func self_vault_hash(bytes:ints)->string {return crypto.__hex_digest(crypto.__sha256(bytes))}
+
 func self_vault_integrity(unit:SelfProgram,item:SelfImport,source:string)->int {
     lock=self_vault_snapshot(unit.project)
     digests=lock.digests
     if len(source)>262144 {self_error(unit.parser,item.token,"Vault package exceeds 256 KiB: "+item.relative)}
-    windows=self_chunks(source)
-    bytes=ints(len(source))
-    for i in range(len(bytes)) {bytes[i]=self_char(windows,i)}
-    digest=crypto.__hex_digest(crypto.__sha256(bytes))
+    digest=self_vault_hash(self_vault_bytes(source))
     if digest!=digests[self_value(lock.entries,item.relative)-1] {
         self_error(unit.parser,item.token,"Vault integrity check failed: "+item.relative)
     }

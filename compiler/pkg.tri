@@ -1,0 +1,136 @@
+func cli_pkg_validate(root:string,lock:SelfVault,library:string)->int {
+    source=""
+    names=lock.names
+    for name in names {source+="import vault."+name+"\n"}
+    project=self_project()
+    project.root=root
+    project.vault=some(lock)
+    self_set_library(project,library)
+    unit=self_parse_unit(source,root+"tripol.lock",project)
+    self_visit(unit,0)
+    return self_check(unit)
+}
+
+func cli_pkg_directory(path:string)->int {
+    if native_file_kind(path)==0 {native_create_dir(path)}
+    if native_file_kind(path)!=1 {return cli_error("Vault directory must be a regular directory: "+path)}
+    return 0
+}
+
+func cli_pkg_publish(directory:string,path:string,bytes:ints,replace:bool)->int {
+    temporary=cli_subpath(directory,"pkg-"+text(process_id())+"-"+text(monotonic_ns())+".tmp")
+    if write_new_bytes(temporary,bytes)!=len(bytes) {return cli_error("Could not stage Vault data at "+temporary)}
+    status=native_vault_publish(temporary,path,replace,directory)
+    if status==0 {
+        native_delete_file(temporary)
+        return cli_error("Could not publish Vault data at "+path)
+    }
+    if status==2 {return cli_error("Vault data is visible but the directory could not be flushed: "+path)}
+    return 0
+}
+
+func cli_pkg_entry(lock:SelfVault,name:string,version:string,digest:string)->int {
+    names=lock.names
+    versions=lock.versions
+    digests=lock.digests
+    names.add(name)
+    versions.add(version)
+    digests.add(digest)
+    self_set(lock.entries,name,len(versions))
+    return 0
+}
+
+func cli_pkg_manifest(lock:SelfVault)->string {
+    names=lock.names
+    versions=lock.versions
+    digests=lock.digests
+    manifest="{\"format\":1,\"packages\":{"
+    for i in range(len(names)) {
+        name=names[i]
+        index=self_value(lock.entries,name)-1
+        if i!=0 {manifest+=","}
+        manifest+="\n  \""+name+"\":{\"version\":\""+versions[index]+"\",\"sha256\":\""+digests[index]+"\"}"
+    }
+    return manifest+"\n}}\n"
+}
+
+func cli_pkg_change(root:string,add:bool,name:string,file:string,version:string)->int {
+    if not self_vault_name(name) {return cli_error("Invalid Vault package name "+name)}
+    if add and not self_vault_version(version) {return cli_error("Invalid Vault version. Use X.Y.Z")}
+    metadata=cli_subpath(root,".tripol")
+    cli_pkg_directory(metadata)
+    guard=cli_subpath(metadata,"transaction.lock")
+    kind=native_file_kind(guard)
+    if (kind!=0 and kind!=2) or not native_vault_lock(guard) {
+        return cli_error("Cannot lock Vault for writing. Check permissions or retry after the active tripc pkg command ends")
+    }
+    current=self_vault_read(root)
+    entries=current.names
+    existing=self_value(current.entries,name)
+    if not add and existing==0 {return cli_error("Vault package is not locked: "+name)}
+    if add and existing==0 and len(entries)==128 {return cli_error("Vault package limit")}
+    versions=current.versions
+    digests=current.digests
+    next=SelfVault(string_list(),string_list(),string_list(),self_symbols())
+    for item in entries {
+        if item==name {continue}
+        index=self_value(current.entries,item)-1
+        cli_pkg_entry(next,item,versions[index],digests[index])
+    }
+    if add {
+        if native_file_kind(file)!=2 {return cli_error("Vault source must be a regular file: "+file)}
+        source=native_read_source(file)
+        if len(source)>262144 {return cli_error("Vault package exceeds 256 KiB: "+name)}
+        bytes=self_vault_bytes(source)
+        digest=self_vault_hash(bytes)
+        if existing!=0 and versions[existing-1]==version and digests[existing-1]!=digest {
+            return cli_error("Version already locked to different content. Increment the version")
+        }
+        cache=cli_subpath(metadata,"packages")
+        cli_pkg_directory(cache)
+        path=cli_subpath(cache,digest+".tri")
+        kind=native_file_kind(path)
+        if kind==0 {cli_pkg_publish(cache,path,bytes,false)}
+        else if kind!=2 or native_read_source(path)!=source {return cli_error("Vault cache integrity failure: "+path)}
+        if not native_vault_sync_dir(metadata) {return cli_error("Could not flush Vault metadata at "+metadata)}
+        cli_pkg_entry(next,name,version,digest)
+    }
+    names=next.names
+    names.sort()
+    cli_pkg_validate(root,next,cli_library())
+    cli_pkg_publish(root,cli_subpath(root,"tripol.lock"),self_vault_bytes(cli_pkg_manifest(next)),true)
+    if add {show "Locked "+name+" "+version}
+    else {show "Removed "+name}
+    return 0
+}
+
+func cli_pkg(total:int)->int {
+    operation=""
+    if total>=2 {operation=native_arg_at(2)}
+    root=cli_subpath(native_source_path("."),"")
+    if operation=="add" and total==6 and native_arg_at(5)=="--version" {
+        return cli_pkg_change(root,true,native_arg_at(3),native_arg_at(4),native_arg_at(6))
+    }
+    if operation=="remove" and total==3 {return cli_pkg_change(root,false,native_arg_at(3),"","")}
+    if operation=="list" and total==2 {
+        lock=self_vault_read(root)
+        names=lock.names
+        versions=lock.versions
+        digests=lock.digests
+        for name in names {
+            index=self_value(lock.entries,name)-1
+            show name+" "+versions[index]+" sha256:"+digests[index]
+        }
+        show len(names),"local packages"
+        return 0
+    }
+    if operation=="verify" and (total==2 or (total==4 and native_arg_at(3)=="--stdlib")) {
+        library=cli_library()
+        if total==4 {library=native_arg_at(4)}
+        lock=self_vault_read(root)
+        cli_pkg_validate(root,lock,library)
+        show "Verified",len(lock.names),"locked packages"
+        return 0
+    }
+    return cli_error("Usage: tripc pkg list | verify [--stdlib DIR] | add NAME FILE.tri --version X.Y.Z | remove NAME")
+}

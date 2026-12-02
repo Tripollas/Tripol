@@ -5,6 +5,7 @@ import "format.tri"
 import "project_tests.tri"
 import "wasm.tri"
 import "inspect_ir.tri"
+import "pkg.tri"
 
 func cli_error(message:string)->int {
     self_error_at("","tripc",0,message)
@@ -24,6 +25,7 @@ func cli_help()->int {
     show "tripc ir [FILE.tri] [--stdlib DIR]"
     show "tripc test [FILE.tri|DIRECTORY]"
     show "tripc pkg list | tripc pkg verify [--stdlib DIR]"
+    show "tripc pkg add NAME FILE.tri --version X.Y.Z | tripc pkg remove NAME"
     return 0
 }
 
@@ -218,41 +220,6 @@ func cli_format(total:int)->int {
     path=native_source_path(source)
     if path=="" {return cli_error("Could not resolve source file "+source)}
     return self_format(native_read_source(path),source)
-}
-
-func cli_pkg(total:int)->int {
-    if total!=2 and total!=4 {return cli_error("Usage: tripc pkg list | tripc pkg verify [--stdlib DIR]")}
-    operation=native_arg_at(2)
-    root=cli_subpath(native_source_path("."),"")
-    lock=self_vault_read(root)
-    names=lock.names
-    if operation=="list" and total==2 {
-        versions=lock.versions
-        digests=lock.digests
-        for name in names {
-            index=self_value(lock.entries,name)-1
-            show name+" "+versions[index]+" sha256:"+digests[index]
-        }
-        show len(names),"local packages"
-        return 0
-    }
-    if operation!="verify" {return cli_error("Native Vault supports list and verify. Use the reference CLI for package changes")}
-    library=cli_library()
-    if total==4 {
-        if native_arg_at(3)!="--stdlib" {return cli_error("Usage: tripc pkg verify [--stdlib DIR]")}
-        library=native_arg_at(4)
-    }
-    source=""
-    for name in names {source+="import vault."+name+"\n"}
-    project=self_project()
-    project.root=root
-    project.vault=some(lock)
-    self_set_library(project,library)
-    unit=self_parse_unit(source,root+"tripol.lock",project)
-    self_visit(unit,0)
-    self_check(unit)
-    show "Verified",len(names),"locked packages"
-    return 0
 }
 
 func cli_main(total:int)->int {
