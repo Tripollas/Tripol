@@ -325,7 +325,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==31 {return gen_collection_length(image,unit,left)}
     if kind>=40 and kind<=49 {return gen_list_method(image,unit,id,kind)}
     if kind==120 {return gen_collection_sum(image,unit,left)}
-    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=200 {return gen_primitive(image,unit,id,kind)}
+    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=201 {return gen_primitive(image,unit,id,kind)}
     if kind==83 {
         gen_bytes(code,"488d85")
         gen_imm(code,-self_slot_index(left)*8,4)

@@ -5,6 +5,13 @@ struct SelfFFISignature {
     parameters:list
 }
 
+struct SelfFFILayout {
+    placement:list
+    floats:int
+    spills:int
+    shadow:int
+}
+
 func self_ffi_type(name:string)->int {
     start=0
     end=len(name)
@@ -89,6 +96,60 @@ func gen_ffi_narrow(code:list,kind:int)->int {
     return 0
 }
 
+func self_ffi_callback(context:SelfAnalysis,id:int,token:int,depth:int)->int {
+    unit=context.unit
+    parser=unit.parser
+    tree=unit.expressions
+    head=ast_field(tree,id,2)
+    if head==0 {return self_error(parser,token,"Use ffi_callback(&name, \"i64(i64)\")")}
+    signature=ast_field(tree,head,2)
+    if signature==0 or ast_field(tree,signature,2)!=0 or ast_field(tree,head,4)!=0 or ast_field(tree,signature,4)!=0 {
+        return self_error(parser,token,"A foreign callback requires a function reference and a literal C signature")
+    }
+    literal=ast_field(tree,signature,1)
+    if ast_field(tree,literal,0)!=21 {return self_error(parser,token,"The C signature in ffi_callback must be a string literal")}
+    spec=self_ffi_signature(parser,token,self_text_literal(parser,ast_field(tree,literal,3)))
+    types=spec.parameters
+    params=list()
+    for kind in types {
+        if kind==12 {return self_error(parser,token,"Pass foreign strings to callbacks as explicit ptr values")}
+        params.add(self_ffi_value_type(kind))
+    }
+    expected=self_callback_type(parser.types,params,self_ffi_value_type(spec.result))
+    value=ast_field(tree,head,1)
+    self_require(parser,token,self_check_expr(context,value,depth+1,expected),expected)
+    if ast_field(tree,value,0)!=77 or self_fn(unit,ast_field(tree,value,1)).anonymous {
+        return self_error(parser,token,"Use a named function without captures in ffi_callback")
+    }
+    ast_set(tree,id,0,201)
+    return 1
+}
+
+func gen_ffi_layout(types:list,windows:bool)->SelfFFILayout {
+    placement=list()
+    integers=0
+    floats=0
+    spills=0
+    shadow=0
+    if windows {shadow=32}
+    for i in range(len(types)) {
+        fp=types[i]==9 or types[i]==10
+        if windows and i<4 {
+            if fp {placement.add(8+i)} else {placement.add(i)}
+        } else if not windows and fp and floats<8 {
+            placement.add(8+floats)
+            floats+=1
+        } else if not windows and not fp and integers<6 {
+            placement.add(integers)
+            integers+=1
+        } else {
+            placement.add(16+spills)
+            spills+=1
+        }
+    }
+    return SelfFFILayout(placement,floats,spills,shadow)
+}
+
 func gen_ffi_float_arg(code:list,kind:int,reg:int)->int {
     gen_bytes(code,"66480f6e")
     code.add(192+reg*8)
@@ -119,33 +180,35 @@ func gen_ffi_call(image:SelfImage,unit:SelfProgram,id:int)->int {
     windows=image.link.target=="windows"
     registers=string_list(["4889c7","4889c6","4889c2","4889c1","4989c0","4989c1"])
     if windows {registers=string_list(["4889c1","4889c2","4989c0","4989c1"])}
-    placement=list()
-    integers=0
-    floats=0
-    spill=0
-    shadow=0
-    if windows {shadow=32}
-    for i in range(len(types)) {
-        fp=types[i]==9 or types[i]==10
-        if windows and i<4 {
-            if fp {placement.add(8+i)} else {placement.add(i)}
-        } else if not windows and fp and floats<8 {
-            placement.add(8+floats)
-            floats+=1
-        } else if not windows and not fp and integers<len(registers) {
-            placement.add(integers)
-            integers+=1
-        } else {
-            placement.add(16+spill)
-            spill+=1
-        }
-    }
-    saved=shadow+spill*8
+    layout=gen_ffi_layout(types,windows)
+    placement=layout.placement
+    shadow=layout.shadow
+    saved=shadow+layout.spills*8
+    // Validate before changing the active callback state.
+    gen_bytes(code,"4883bc24")
+    gen_imm(code,len(types)*8,4)
+    gen_bytes(code,"00")
+    callable=gen_jump(code,"0f85")
+    gen_value(code,129)
+    self_fix(image.link,gen_jump(code,"e9"),"guard_raise")
+    gen_patch(code,callable,len(code))
     // r11 is the original value stack. The foreign stack contains only ABI
-    // arguments, shadow space if required, and the original stack pointer.
+    // arguments, shadow space, and the previous state for a nested call.
     gen_bytes(code,"4989e34883e4f04881ec")
-    gen_imm(code,genesis_align(saved+8,16),4)
+    gen_imm(code,genesis_align(saved+24,16),4)
     gen_bytes(code,"4c899c24")
+    gen_imm(code,saved,4)
+    self_native_call(image,"ffi_thread_id")
+    self_fix(image.link,gen_jump(code,"488b15"),"ffi_owner")
+    gen_bytes(code,"48899424")
+    gen_imm(code,saved+8,4)
+    self_fix(image.link,gen_jump(code,"488b15"),"ffi_failure")
+    gen_bytes(code,"48899424")
+    gen_imm(code,saved+16,4)
+    self_fix(image.link,gen_jump(code,"488905"),"ffi_owner")
+    gen_bytes(code,"31d2")
+    self_fix(image.link,gen_jump(code,"488915"),"ffi_failure")
+    gen_bytes(code,"4c8b9c24")
     gen_imm(code,saved,4)
     for i in range(len(types)) {
         kind=types[i]
@@ -169,17 +232,108 @@ func gen_ffi_call(image:SelfImage,unit:SelfProgram,id:int)->int {
     }
     gen_bytes(code,"4d8b93")
     gen_imm(code,len(types)*8,4)
-    gen_bytes(code,"4d85d2")
-    callable=gen_jump(code,"0f85")
-    gen_value(code,129)
-    self_fix(image.link,gen_jump(code,"e9"),"guard_raise")
-    gen_patch(code,callable,len(code))
-    if not windows {gen_value(code,floats)}
-    gen_bytes(code,"41ffd2488ba424")
+    if not windows {gen_value(code,layout.floats)}
+    gen_bytes(code,"41ffd2")
+    self_fix(image.link,gen_jump(code,"4c8b15"),"ffi_failure")
+    gen_bytes(code,"488b9424")
+    gen_imm(code,saved+8,4)
+    self_fix(image.link,gen_jump(code,"488915"),"ffi_owner")
+    gen_bytes(code,"488b9424")
+    gen_imm(code,saved+16,4)
+    self_fix(image.link,gen_jump(code,"488915"),"ffi_failure")
+    gen_bytes(code,"488ba424")
     gen_imm(code,saved,4)
     gen_bytes(code,"4881c4")
     gen_imm(code,(len(types)+1)*8,4)
+    gen_bytes(code,"4d85d2")
+    success=gen_jump(code,"0f84")
+    gen_bytes(code,"4c89d0")
+    self_fix(image.link,gen_jump(code,"e9"),"guard_raise")
+    gen_patch(code,success,len(code))
     if spec.result==10 {gen_bytes(code,"f30f5ac0")}
     if spec.result==9 or spec.result==10 {return gen_bytes(code,"66480f7ec0")}
     return gen_ffi_narrow(code,spec.result)
+}
+
+func gen_ffi_vector_frame(code:list,save:bool)->int {
+    // Microsoft x64 preserves XMM6-XMM15, even across nested TRIPOL calls.
+    for reg in range(6,16) {
+        if reg>=8 {gen_bytes(code,"f344")} else {gen_bytes(code,"f3")}
+        if save {gen_bytes(code,"0f7f")} else {gen_bytes(code,"0f6f")}
+        code.add(133+reg%8*8)
+        gen_imm(code,-56-(reg-5)*16,4)
+    }
+    return 0
+}
+
+func gen_ffi_callback(image:SelfImage,unit:SelfProgram,id:int)->int {
+    code=image.code
+    tree=unit.expressions
+    head=ast_field(tree,id,2)
+    callback=ast_field(tree,head,1)
+    signature=ast_field(tree,head,2)
+    literal=ast_field(tree,signature,1)
+    spec=self_ffi_signature(unit.parser,ast_field(tree,id,3),self_text_literal(unit.parser,ast_field(tree,literal,3)))
+    types=spec.parameters
+    target=ast_field(tree,callback,1)
+    windows=image.link.target=="windows"
+    layout=gen_ffi_layout(types,windows)
+    placement=layout.placement
+    registers=string_list(["4889f8","4889f0","4889d0","4889c8","4c89c0","4c89c8"])
+    if windows {registers=string_list(["4889c8","4889d0","4c89c0","4c89c8"])}
+
+    address=gen_jump(code,"488d05")
+    skip=gen_jump(code,"e9")
+    gen_patch(code,address,len(code))
+    // rbp identifies the original foreign frame. Save all nonvolatile integer registers.
+    gen_bytes(code,"554889e55341544155415641575756")
+    if windows {
+        gen_bytes(code,"4881eca0000000")
+        gen_ffi_vector_frame(code,true)
+    }
+    failed=gen_handler(code)
+    for i in range(len(types)) {
+        where=placement[i]
+        kind=types[i]
+        if where<8 {gen_bytes(code,registers[where])}
+        else if where<16 {
+            gen_bytes(code,"66480f7e")
+            code.add(192+(where-8)*8)
+        } else {
+            gen_bytes(code,"488b85")
+            gen_imm(code,16+layout.shadow+(where-16)*8,4)
+        }
+        if kind==10 {gen_bytes(code,"660f6ec0f30f5ac066480f7ec0")}
+        else {gen_ffi_narrow(code,kind)}
+        gen_bytes(code,"50")
+    }
+    self_native_call(image,"ffi_thread_id")
+    self_fix(image.link,gen_jump(code,"483b05"),"ffi_owner")
+    wrong_thread=gen_jump(code,"0f85")
+    self_fix(image.link,gen_jump(code,"488b05"),"ffi_failure")
+    gen_bytes(code,"4885c0")
+    pending=gen_jump(code,"0f85")
+    gen_live_function(image,target)
+    gen_call(code,20+(target-1)*5)
+    normal=gen_jump(code,"e9")
+    gen_patch(code,wrong_thread,len(code))
+    gen_patch(code,pending,len(code))
+    gen_bytes(code,"31c0")
+    gen_patch(code,normal,len(code))
+    gen_bytes(code,"4881c4")
+    gen_imm(code,len(types)*8,4)
+    gen_remove_handler(code)
+    finish=gen_jump(code,"e9")
+    gen_patch(code,failed,len(code))
+    self_fix(image.link,gen_jump(code,"488905"),"ffi_failure")
+    gen_bytes(code,"31c0")
+    gen_patch(code,finish,len(code))
+    if spec.result==9 or spec.result==10 {gen_ffi_float_arg(code,spec.result,0)}
+    else {gen_ffi_narrow(code,spec.result)}
+    if windows {
+        gen_ffi_vector_frame(code,false)
+        gen_bytes(code,"4881c4a0000000")
+    }
+    gen_bytes(code,"5e5f415f415e415d415c5bc9c3")
+    return gen_patch(code,skip,len(code))
 }

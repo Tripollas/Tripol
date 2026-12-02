@@ -55,6 +55,8 @@ func self_state_offset(name:string)->int {
     if name=="bot_state" {return 4288}
     if name=="gw_state" {return 24880}
     if name=="task_state" {return 90464}
+    if name=="ffi_owner" {return 90512}
+    if name=="ffi_failure" {return 90520}
     return -1
 }
 
@@ -169,6 +171,7 @@ func self_link_pe(image:SelfImage,raw:ints)->ints {
 
 func self_state_size(link:SelfLink)->int {
     names=link.pending_names
+    if names.contains("ffi_owner") {return 90528}
     if names.contains("task_state") {return 90512}
     if names.contains("gw_state") {return 90464}
     if names.contains("bot_state") {return 24880}

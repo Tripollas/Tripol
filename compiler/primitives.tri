@@ -130,6 +130,7 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="ffi_open" {operation=198;first=3}
     else if name=="ffi_symbol" {operation=199;first=1;second=3}
     else if name=="ffi_close" {operation=200;first=1;result=2}
+    else if name=="ffi_callback" {return self_ffi_callback(context,id,token,depth)}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -152,6 +153,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     code=image.code
     tree=unit.expressions
     if kind==197 {return gen_ffi_call(image,unit,id)}
+    if kind==201 {return gen_ffi_callback(image,unit,id)}
     if kind==63 {return gen_text(code,image.link.target)}
     if kind==109 {return gen_text(code,compiler_version())}
     link=ast_field(tree,id,2)

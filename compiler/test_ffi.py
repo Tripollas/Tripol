@@ -17,8 +17,11 @@ LIBRARY = r'''
 #include <string.h>
 
 #ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 #define API __declspec(dllexport)
 #else
+#include <pthread.h>
 #define API __attribute__((visibility("default")))
 #endif
 
@@ -44,6 +47,42 @@ struct Point { int32_t x; double y; };
 static struct Point point = { 4, 6.5 };
 API const struct Point* point_handle(void) { return &point; }
 API double point_sum(const struct Point* p) { return p->x + p->y; }
+
+typedef int64_t (*Unary)(int64_t);
+typedef int64_t (*Binary)(intptr_t, int64_t);
+typedef float (*MixedCallback)(int32_t, float, int64_t, double, int16_t, float, uint8_t);
+API float callback_mixed(MixedCallback fn) { return fn(-3, 1.5f, 5, 2.75, -7, 3.25f, 11); }
+API int64_t callback_twice(Unary fn) {
+    int64_t first = fn(3);
+    return first * 10 + fn(4);
+}
+API int64_t callback_nested(Binary fn, intptr_t symbol) { return fn(symbol, 7); }
+API int64_t increment(int64_t value) { return value + 1; }
+
+struct Worker { Unary fn; int64_t result; };
+#ifdef _WIN32
+static DWORD WINAPI foreign_call(void* context) {
+#else
+static void* foreign_call(void* context) {
+#endif
+    struct Worker* worker = context;
+    worker->result = worker->fn(3);
+    return 0;
+}
+API int64_t callback_other_thread(Unary fn) {
+    struct Worker worker = { fn, -1 };
+#ifdef _WIN32
+    HANDLE thread = CreateThread(NULL, 0, foreign_call, &worker, 0, NULL);
+    if (!thread) return -2;
+    WaitForSingleObject(thread, INFINITE);
+    CloseHandle(thread);
+#else
+    pthread_t thread;
+    if (pthread_create(&thread, NULL, foreign_call, &worker) != 0) return -2;
+    pthread_join(thread, NULL);
+#endif
+    return worker.result;
+}
 '''
 
 
@@ -59,7 +98,7 @@ def verify(compiler, cc):
         # finished library separately and exercise UTF-8 in the FFI loader.
         scratch = directory / ("native" + suffix)
         source.write_text(LIBRARY, encoding="ascii")
-        flags = [] if host == "windows" else ["-fPIC", "-fvisibility=hidden"]
+        flags = [] if host == "windows" else ["-fPIC", "-fvisibility=hidden", "-pthread"]
         tool_env = dict(os.environ)
         if host == "windows" and Path(cc).is_absolute():
             # GCC runs compiler and linker subprocesses that import UCRT64
@@ -69,6 +108,12 @@ def verify(compiler, cc):
         scratch.rename(library)
         program = directory / "calls.tri"
         program.write_text(f'''
+func mixed_callback(a:int,b:float,c:int,d:float,e:int,f:float,g:int)->float {{
+    return float(a+c+e+g)+b*2.0+d*4.0+f*6.0
+}}
+func twice(n:int)->int {{return n*2}}
+func fails(n:int)->int {{if n>0 {{throw 173}};return n}}
+func nested(symbol:int,n:int)->int {{return ffi_call(symbol,"i64(i64)",n)*2}}
 assert ffi_open("native{suffix}")==0,"relative path"
 assert ffi_open({json.dumps(str(scratch))})==0,"load error"
 lib=ffi_open({json.dumps(str(library), ensure_ascii=False)})
@@ -87,6 +132,16 @@ ptr=ffi_call(ffi_symbol(lib,"handle"),"ptr()")
 assert ffi_call(ffi_symbol(lib,"read_pointer"),"i64(ptr)",ptr)==71,"pointer roundtrip"
 point=ffi_call(ffi_symbol(lib,"point_handle"),"ptr()")
 assert ffi_call(ffi_symbol(lib,"point_sum"),"f64(ptr)",point)==10.5,"opaque C struct by reference"
+mixed_cb=ffi_callback(&mixed_callback,"f32(i32,f32,i64,f64,i16,f32,u8)")
+assert ffi_call(ffi_symbol(lib,"callback_mixed"),"f32(ptr)",mixed_cb)==39.5,"mixed C callback"
+binary_cb=ffi_callback(&nested,"i64(ptr,i64)")
+assert ffi_call(ffi_symbol(lib,"callback_nested"),"i64(ptr,ptr)",binary_cb,ffi_symbol(lib,"increment"))==16,"nested foreign call"
+loop=ffi_symbol(lib,"callback_twice")
+fail_cb=ffi_callback(&fails,"i64(i64)")
+try {{show ffi_call(loop,"i64(ptr)",fail_cb);assert false}} catch code {{assert code==173,"callback exception"}}
+unary_cb=ffi_callback(&twice,"i64(i64)")
+assert ffi_call(loop,"i64(ptr)",unary_cb)==68,"callback after exception"
+assert ffi_call(ffi_symbol(lib,"callback_other_thread"),"i64(ptr)",fail_cb)==0,"foreign-thread callback rejected"
 try {{show ffi_call(0,"i64()");assert false}} catch code {{assert code==129}}
 assert ffi_close(lib),"release"
 assert not ffi_close(0),"zero handle"
@@ -117,6 +172,7 @@ show "C ABI verified"
             ('show ffi_call(0,"i64(i32,i16)",1)', "Missing argument"),
             ('show ffi_call(0,"i64(i32)",2.5)', "Expected"),
             ('show ffi_call(0,"i64(i32,)",1)', "Unsupported C parameter"),
+            ('show ffi_callback(func(n:int){n+1},"i64(i64)")', "named function"),
         ):
             invalid.write_text(text + "\n", encoding="utf-8")
             measured = invoke([compiler, "check", invalid], cwd=directory, isolated=True)
@@ -128,7 +184,8 @@ show "C ABI verified"
         data = image.read_bytes()
         assert b"libc.so.6\0" not in data and b"LoadLibraryExW\0" not in data
         return {"platform": host, "ffi_image_bytes": sizes, "plain_image_bytes": len(data), "abi": True,
-                "mixed_arguments": 17, "signature_rejections": 5, "path_empty": True}
+                "mixed_arguments": 17, "signature_rejections": 6, "path_empty": True,
+                "callbacks": True, "nested_ffi": True, "callback_errors": True, "foreign_thread_rejected": True}
 
 
 if __name__ == "__main__":

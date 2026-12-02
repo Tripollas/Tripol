@@ -139,3 +139,18 @@
 .ffi_no_close_windows:
  xor eax,eax
  ret
+
+.section .text.ffi_thread_id_linux,"ax"
+ mov eax,186                  # gettid
+ syscall
+ ret
+
+.section .text.ffi_thread_id_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ call qword ptr [rip+iat123]   # GetCurrentThreadId
+ mov eax,eax
+ leave
+ ret
