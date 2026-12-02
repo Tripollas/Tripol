@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import socket
 import socketserver
+import struct
 import subprocess
 import tempfile
 from threading import Thread
@@ -47,6 +48,17 @@ class IPv6TCP(socketserver.TCPServer):
     address_family = socket.AF_INET6
 
 
+class Reset(socketserver.BaseRequestHandler):
+    def handle(self):
+        layout = "hh" if os.name == "nt" else "ii"
+        self.request.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack(layout, 1, 0))
+
+
+class ResetTCP(socketserver.TCPServer):
+    def shutdown_request(self, request):
+        self.close_request(request)
+
+
 PROGRAM = r"""
 import tripol.network
 
@@ -71,7 +83,11 @@ empty=network.datagram("127.0.0.1",UDP_PORT,"").wait()
 assert empty.ok() and empty.data=="", "empty UDP datagram"
 assert network.tcp("127.0.0.1",TCP_PORT,"東京").wait().data=="utf8:東京", "TCP UTF-8 response"
 assert network.tcp("127.0.0.1",TCP_PORT,"oversized").wait().error=="data_limit", "TCP response limit"
-assert network.tcp("127.0.0.1",CLOSED_PORT,"closed",1000).wait().error=="connect", "refused TCP connection"
+refusal=network.tcp("127.0.0.1",CLOSED_PORT,"closed",6000).wait()
+show refusal.error
+assert refusal.error=="connect" REFUSAL_ALTERNATIVE,"refused TCP connection"
+reset=network.tcp("127.0.0.1",RESET_PORT,"interrupted").wait()
+assert reset.error=="connect" or reset.error=="send" or reset.error=="shutdown" or reset.error=="receive","TCP reset"
 IPV6_TEST
 repeat ROUNDS {
  scratch {
@@ -100,8 +116,10 @@ def main():
         directory = Path(path)
         udp = start(fixtures, socketserver.UDPServer, Datagram, "127.0.0.1")
         tcp = start(fixtures, socketserver.TCPServer, Stream, "127.0.0.1")
-        closed = fixtures.enter_context(socket.socket(socket.AF_INET, socket.SOCK_STREAM))
-        closed.bind(("127.0.0.1", 0))
+        reset = start(fixtures, ResetTCP, Reset, "127.0.0.1")
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as closed:
+            closed.bind(("127.0.0.1", 0))
+            closed_port = closed.getsockname()[1]
         ipv6 = False
         ipv6_code = ""
         if socket.has_ipv6:
@@ -115,7 +133,11 @@ def main():
                 ipv6_code = f'assert network.datagram("::1",{udp6},"IPv6").wait().data=="IPv6"\n'
                 ipv6_code += f'assert network.tcp("::1",{tcp6},"IPv6").wait().data=="utf8:IPv6"'
         program = PROGRAM.replace("IPV6_TEST", ipv6_code).replace("UDP_PORT", str(udp)).replace("TCP_PORT", str(tcp))
-        program = program.replace("CLOSED_PORT", str(closed.getsockname()[1])).replace("ROUNDS", str(options.rounds))
+        program = program.replace("CLOSED_PORT", str(closed_port)).replace("ROUNDS", str(options.rounds))
+        program = program.replace("RESET_PORT", str(reset))
+        # A refused loopback connect can surface after the client deadline on Windows.
+        alternate = 'or refusal.error=="timeout"' if os.name == "nt" else ''
+        program = program.replace("REFUSAL_ALTERNATIVE", alternate)
         source = directory / "sockets.tri"
         source.write_text(program, encoding="utf-8")
         binary = directory / ("sockets.exe" if os.name == "nt" else "sockets")
@@ -124,11 +146,12 @@ def main():
         run_env = dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1")
         result = subprocess.run([options.launcher.resolve(), binary], cwd=directory, env=run_env,
                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=45, text=True)
-        assert result.returncode == 0 and result.stdout.strip() == "native sockets verified", (
+        lines = result.stdout.splitlines()
+        assert result.returncode == 0 and len(lines) == 2 and lines[1] == "native sockets verified", (
             result.returncode, result.stdout, result.stderr)
         print(json.dumps(dict(path_empty=True, ipv4=True, ipv6=ipv6, packets=options.rounds * 8,
                               binary=True, udp_loss=True, tcp_eof=True, tcp_limit=True,
-                              cancel=True, cooperative_wait=True)))
+                              cancel=True, cooperative_wait=True, tcp_reset=True, closed_port_result=lines[0])))
 
 
 if __name__ == "__main__":

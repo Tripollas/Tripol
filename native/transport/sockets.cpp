@@ -35,6 +35,9 @@ using namespace std::chrono_literals;
 constexpr size_t limit = 8192;
 constexpr size_t slots = 16;
 constexpr std::string_view hex_digits = "0123456789abcdef";
+#ifdef _WIN32
+constexpr short connect_failed = 8;
+#endif
 
 #ifdef _WIN32
 constexpr int send_flags = 0;
@@ -307,8 +310,9 @@ struct SocketService::State {
         if (ready == SOCKET_ERROR) return false;
         for (unsigned i = 0; i < count; ++i) {
             auto& socket = sockets[i];
-            socket.revents = FD_ISSET(socket.fd, &reads) || FD_ISSET(socket.fd, &writes) ||
-                             FD_ISSET(socket.fd, &failures);
+            socket.revents = (FD_ISSET(socket.fd, &reads) ? CURL_WAIT_POLLIN : 0) |
+                             (FD_ISSET(socket.fd, &writes) ? CURL_WAIT_POLLOUT : 0) |
+                             (FD_ISSET(socket.fd, &failures) ? connect_failed : 0);
         }
         return true;
 #else
@@ -355,6 +359,9 @@ struct SocketService::State {
                 auto& job = *mapping[i];
                 if (job.cancel || job.drop || Clock::now() >= job.deadline) continue;
                 if (!waited) job.finish("poll");
+#ifdef _WIN32
+                else if (job.state == JobState::Connecting && (ready[i].revents & connect_failed)) job.finish("connect");
+#endif
                 else if (ready[i].revents) {
                     try { job.advance(); }
                     catch (const std::exception&) { job.finish("transport_resource"); }
