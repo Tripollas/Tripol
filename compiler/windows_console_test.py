@@ -12,6 +12,7 @@ import sys
 import traceback
 
 from test_unicode import CONSOLE_TEXT, ERROR
+from windows_pseudoconsole_test import transcript
 
 
 class Coord(ctypes.Structure):
@@ -138,7 +139,11 @@ def main(writer, reader, error):
             assert kernel.GetConsoleCP() == page and kernel.GetConsoleOutputCP() == page
             observed.append({"code_page": page, "stdout_and_stderr_console": True, "utf8_input_bytes": len(expected),
                              "rocket_in_console_cells": "🚀" in rendered})
-    return {"code_pages": observed}
+    terminal = transcript(writer, 0)
+    diagnostic = transcript(error, 12)
+    assert "¡Hola, TRIPOL!".encode() in terminal and "🚀".encode() in terminal, terminal
+    assert ERROR.encode() in diagnostic, diagnostic
+    return {"code_pages": observed, "conpty_stdout_and_stderr_non_bmp": True}
 
 
 if __name__ == "__main__":
