@@ -368,7 +368,8 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
     event=gw_host_poll()
     if event=="!" {done=true}
     else if len(event)>0 {
-     kind=json.get_raw_large(event,"t")
+     envelope=__gateway_fields(event)
+     kind=envelope.raw(1)
      if kind=="\"READY\"" or kind=="\"RESUMED\"" {
       bot_slot_set(38,"ready")
       if not greeted and kind=="\"READY\"" {
@@ -400,7 +401,7 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
      for i in range(events.size()) {
       name=events.get(i)
       if json.string_equals(kind,name) {
-       if json.get_raw_large(event,"op")=="0" {__deliver_gateway_dispatch(event,name,callbacks.get(i))}
+       if envelope.raw(0)=="0" {__deliver_gateway_dispatch(envelope,name,callbacks.get(i))}
        break
       }
      }
@@ -422,17 +423,18 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
    event=gw_receive(100)
    if event=="!" {done=true;show "Gateway closed or receive failed."}
    else if len(event)>0 {
-    op=errors.int_or(json.get_raw_large(event,"op"),-1)
+    envelope=__gateway_fields(event)
+    op=errors.int_or(envelope.raw(0),-1)
     if op==10 and interval==0 {
-     d=json.get_raw_large(event,"d")
+     d=envelope.raw(3)
      interval=errors.int_or(json.get_raw_large(d,"heartbeat_interval"),0)
      if interval<1000 or interval>300000 {gw_abort()}
      next_heartbeat=time.now_ms()+time.now_ns()%interval
      gw_send(identify_payload(intents))
     } else if op==0 {
-     seq=errors.int_or(json.get_raw_large(event,"s"),-1)
+     seq=errors.int_or(envelope.raw(2),-1)
      if seq>=0 {sequence=seq}
-     kind=json.get_raw_large(event,"t")
+     kind=envelope.raw(1)
      if kind=="\"READY\"" and not ready {
       ready=true;bot_slot_set(38,"ready")
       show "TRIPOL Discord Gateway READY - Ctrl+C to stop."
@@ -461,7 +463,7 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
       for i in range(events.size()) {
        name=events.get(i)
        if json.string_equals(kind,name) {
-        __deliver_gateway_dispatch(event,name,callbacks.get(i))
+        __deliver_gateway_dispatch(envelope,name,callbacks.get(i))
         break
        }
       }
@@ -705,32 +707,37 @@ func GatewayEvents.__bind(self:GatewayEvents,name:string,handler:func(GatewayEve
 }
 
 func deliver_gateway_event(event:string,name:string,handler:func(GatewayEvent)->bool)->bool {
- if json.get_raw_large(event,"op")!="0" or not json.string_equals(json.get_raw_large(event,"t"),name) {return false}
- return __deliver_gateway_dispatch(event,name,handler)
+ envelope=__gateway_fields(event)
+ if envelope.raw(0)!="0" or not json.string_equals(envelope.raw(1),name) {return false}
+ return __deliver_gateway_dispatch(envelope,name,handler)
 }
 
-func __deliver_gateway_dispatch(event:string,name:string,handler:func(GatewayEvent)->bool)->bool {
+func __gateway_fields(event:string)->json.Fields {return json.fields(event,list(["op","t","s","d"]))}
+
+func __deliver_gateway_dispatch(envelope:json.Fields,name:string,handler:func(GatewayEvent)->bool)->bool {
  if name=="INTERACTION_CREATE" or name=="VOICE_SERVER_UPDATE" {return false}
- data=json.get_raw_large(event,"d")
+ data=envelope.raw(3)
  if len(data)<2 or byte_at(data,0)!=123 {return false}
- sequence=errors.int_or(json.get_raw_large(event,"s"),-1)
- guild_id=event_id(json.get_raw_large(data,"guild_id"))
- if guild_id=="" and (name=="GUILD_CREATE" or name=="GUILD_DELETE" or name=="GUILD_UPDATE") {guild_id=event_id(json.get_raw_large(data,"id"))}
- channel_id=event_id(json.get_raw_large(data,"channel_id"))
- if channel_id=="" and (has_prefix(name,"CHANNEL_") or has_prefix(name,"THREAD_")) {channel_id=event_id(json.get_raw_large(data,"id"))}
- user_id=event_id(json.get_raw_large(data,"user_id"))
- if user_id=="" {user_id=event_id(json.get_raw_large(json.get_raw_large(data,"user"),"id"))}
- if user_id=="" {user_id=event_id(json.get_raw_large(json.get_raw_large(data,"author"),"id"))}
+ sequence=errors.int_or(envelope.raw(2),-1)
+ fields=json.fields(data,list(["id","guild_id","channel_id","user_id","user","author"]))
+ guild_id=event_id(fields.raw(1))
+ if guild_id=="" and (name=="GUILD_CREATE" or name=="GUILD_DELETE" or name=="GUILD_UPDATE") {guild_id=event_id(fields.raw(0))}
+ channel_id=event_id(fields.raw(2))
+ if channel_id=="" and (has_prefix(name,"CHANNEL_") or has_prefix(name,"THREAD_")) {channel_id=event_id(fields.raw(0))}
+ user_id=event_id(fields.raw(3))
+ if user_id=="" {user_id=event_id(json.get_raw_large(fields.raw(4),"id"))}
+ if user_id=="" {user_id=event_id(json.get_raw_large(fields.raw(5),"id"))}
  return handler(GatewayEvent(name,sequence,guild_id,channel_id,user_id,data))
 }
 
 func GatewayEvents.preview(self:GatewayEvents,event:string)->bool {
- if json.get_raw_large(event,"op")!="0" {return false}
- kind=json.get_raw_large(event,"t")
+ envelope=__gateway_fields(event)
+ if envelope.raw(0)!="0" {return false}
+ kind=envelope.raw(1)
  names=self.__names
  handlers=self.__handlers
  for i in range(names.size()) {
-  if json.string_equals(kind,names[i]) {return __deliver_gateway_dispatch(event,names[i],handlers[i])}
+  if json.string_equals(kind,names[i]) {return __deliver_gateway_dispatch(envelope,names[i],handlers[i])}
  }
  return false
 }
@@ -1002,15 +1009,20 @@ func Components.append_entry(self:Components,entry:string,weight:int)->bool {
 }
 
 func Components.entries_json(self:Components)->string {
+ return self.__entries_between("[","]")
+}
+
+func Components.__entries_between(self:Components,prefix:string,suffix:string)->string {
  list=self.entries
  assert self.total>0 and self.total<=40 and list.size()>0 and list.size()<=self.total,"Invalid Discord component count"
- body="["
+ body=prefix
+ tail=len(suffix)
  for i in range(list.size()) {
   if i>0 {body+=","}
-  assert len(body)+len(list[i])+1<=65535,"Discord component payload exceeds the TRIPOL string capacity"
+  assert len(body)+len(list[i])+tail<=65535,"Discord component payload exceeds the TRIPOL string capacity"
   body+=list[i]
  }
- return body+"]"
+ return body+suffix
 }
 
 func Components.append_text(self:Components,entry:string,weight:int,characters:int)->bool {
@@ -1089,16 +1101,11 @@ func Components.container(self:Components,children:Components,accent=-1,spoiler=
 }
 
 func Components.payload(self:Components)->string {
- body=self.entries_json()
- prefix="{\"flags\":32768,\"components\":"
- suffix=",\"allowed_mentions\":{\"parse\":[]}}"
  if self.__root_accent>=0 {
-  wrapper="[{\"type\":17,\"accent_color\":"+text(self.__root_accent)+",\"components\":"
-  assert len(prefix)+len(wrapper)+len(body)+len(suffix)+2<=65535,"Discord component payload exceeds the TRIPOL string capacity"
-  return prefix+wrapper+body+"}]"+suffix
+  prefix="{\"flags\":32768,\"components\":[{\"type\":17,\"accent_color\":"+text(self.__root_accent)+",\"components\":["
+  return self.__entries_between(prefix,"]}],\"allowed_mentions\":{\"parse\":[]}}")
  }
- assert len(prefix)+len(body)+len(suffix)<=65535,"Discord component payload exceeds the TRIPOL string capacity"
- return prefix+body+suffix
+ return self.__entries_between("{\"flags\":32768,\"components\":[","],\"allowed_mentions\":{\"parse\":[]}}")
 }
 
 func Components.send(self:Components,channel_id:string)->bool {

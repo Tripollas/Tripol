@@ -1,6 +1,6 @@
 import tripol.utf8
 import tripol.errors
-// Small JSON writer; input strings must be valid UTF-8. No general parser yet.
+// JSON writer and bounded grammar scanner. Input strings must be valid UTF-8.
 func quote(s:string) -> string {return json_quote(s)}
 func integer(n:int) -> string {return text(n)}
 func boolean(b:bool) -> string {if b {return "true"}; return "false"}
@@ -48,7 +48,17 @@ func quoted(s:string,i:int,n:int)->int {
 func string_equals(raw:string,value:string)->bool {
  n=len(raw)
  size=len(value)
- if size>512 or n<size+2 or n>size*6+2 or quoted(raw,0,n)!=n {return false}
+ if size>512 or n<size+2 or n>size*6+2 {return false}
+ if n==size+2 and byte_at(raw,0)==34 and byte_at(raw,n-1)==34 {
+  ascii=true
+  for i in range(size) {
+   b=byte_at(raw,i+1)
+   if b==92 or b>=128 {ascii=false;break}
+   if b<32 or b==34 or b!=byte_at(value,i) {return false}
+  }
+  if ascii {return true}
+ }
+ if quoted(raw,0,n)!=n {return false}
  at=1
  pos=0
  end=n-1
@@ -205,11 +215,11 @@ func get_raw_large(s:string,key:string)->string {
  if i>=n or byte_at(s,i)!=123 {return ""}
  i=ws(s,i+1,n)
  wanted=quote(key)
- found=""
+ begin=0; stop=0
  while i<n {
   end=quoted(s,i,n)
   if end<0 {return ""}
-  match=found=="" and end-i==len(wanted)
+  match=stop==0 and end-i==len(wanted)
   if match {
    for j in range(end-i) {
     if byte_at(s,i+j)!=byte_at(wanted,j) {match=false;break}
@@ -220,17 +230,87 @@ func get_raw_large(s:string,key:string)->string {
   i=ws(s,i+1,n)
   end=value(s,i,n,1)
   if end<0 {return ""}
-  if match {found=slice(s,i,end)}
+  if match {begin=i;stop=end}
   i=ws(s,end,n)
   if i>=n {return ""}
   if byte_at(s,i)==125 {
-   if ws(s,i+1,n)==n {return found}
+   if ws(s,i+1,n)==n and stop>0 {return slice(s,begin,stop)}
    return ""
   }
   if byte_at(s,i)!=44 {return ""}
   i=ws(s,i+1,n)
  }
  return ""
+}
+
+// A validated object projection retains the source and copies only requested values.
+struct Fields {
+ __source:string
+ __ranges:ints
+}
+
+func Fields.raw(self:Fields,index:int)->string {
+ ranges=self.__ranges
+ if index<0 or index>=len(ranges)/2 or self.__source=="" {return ""}
+ begin=ranges[index*2]
+ end=ranges[index*2+1]
+ if end==0 {return ""}
+ return slice(self.__source,begin,end)
+}
+
+func __field_key(s:string,begin:int,width:int,key:string)->bool {
+ for i in range(width) {if byte_at(s,begin+i)!=byte_at(key,i) {return false}}
+ return true
+}
+
+// Match the same quoted key spelling and first-occurrence rule as get_raw_large.
+func fields(s:string,keys:string_list)->Fields {
+ size=keys.size()
+ assert size<=64,"JSON projection supports up to 64 fields"
+ ranges=ints(size*2)
+ invalid=Fields("",ranges)
+ n=len(s)
+ if n>65535 {return invalid}
+ i=ws(s,0,n)
+ if i>=n or byte_at(s,i)!=123 {return invalid}
+ i=ws(s,i+1,n)
+ if i<n and byte_at(s,i)==125 and ws(s,i+1,n)==n {return Fields(s,ranges)}
+ quoted_keys=string_list(size)
+ widths=ints(size)
+ for j in range(size) {
+  if len(keys[j])<=512 {
+   key=quote(keys[j])
+   quoted_keys.add(key)
+   widths[j]=len(key)
+  }
+  else {quoted_keys.add("")}
+ }
+ while i<n {
+  key_begin=i
+  key_end=quoted(s,i,n)
+  if key_end<0 {return invalid}
+  i=ws(s,key_end,n)
+  if i>=n or byte_at(s,i)!=58 {return invalid}
+  begin=ws(s,i+1,n)
+  end=value(s,begin,n,1)
+  if end<0 {return invalid}
+  width=key_end-key_begin
+  for j in range(size) {
+   if widths[j]==width and ranges[j*2+1]==0 and __field_key(s,key_begin,width,quoted_keys[j]) {
+    ranges[j*2]=begin
+    ranges[j*2+1]=end
+   }
+  }
+  i=ws(s,end,n)
+  if i>=n {return invalid}
+  if byte_at(s,i)==125 {
+   if ws(s,i+1,n)==n {return Fields(s,ranges)}
+   return invalid
+  }
+  if byte_at(s,i)!=44 {return invalid}
+  i=ws(s,i+1,n)
+ }
+ return invalid
 }
 
 // A JSON object builder shared by files, API requests and other consumers.
