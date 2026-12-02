@@ -1,5 +1,6 @@
 """Regenerate shared documentation release labels from docs/version.json."""
 import argparse
+from html import unescape
 import json
 import re
 from pathlib import Path
@@ -11,6 +12,12 @@ CRUMB = re.compile(r'(<div class="crumb">(?:(?!</div>)[\s\S])*?/\s*)<span(?: dat
 SLOT = re.compile(r'(<([a-z][a-z0-9]*)\b[^>]*\bdata-tripol-version="(published|development|sidebar)"[^>]*>)[^<]*(</\2>)')
 LINK = re.compile(r'(data-tripol-release-link="([^"]+)"\s+href=")https://github\.com/tripollang/Tripol/blob/v[^/]+/[^"]+(")')
 CACHE = re.compile(r'(src="[^"]*/docs\.js)(?:\?[^"]*)?"')
+CLI_BLOCK = re.compile(r'<code\b[^>]*\bdata-tripol-cli="([^"]+)"[^>]*>(.*?)</code>', re.S)
+OLD_REPOSITORY = re.compile(r'https://(?:github\.com/Tripollas/Tripol|api\.github\.com/repos/Tripollas/Tripol|tripollas\.github\.io/Tripol)\b')
+CLI_DIALECTS = {
+    "published": ("tripol", {"nano", "balanced", "turbo", "debug"}),
+    "development": ("tripc", {"compact", "balanced", "fast", "debug"}),
+}
 
 def load_versions(root=ROOT):
     versions = json.loads((root / "docs/version.json").read_text(encoding="utf-8"))
@@ -48,6 +55,27 @@ def review_issues(text, versions):
             issues.append(f"Review technical content for {kind} {expected} before changing its reviewed-version marker")
     return issues
 
+def cli_issues(text):
+    issues = []
+    for dialect, block in CLI_BLOCK.findall(text):
+        if dialect not in CLI_DIALECTS:
+            issues.append(f"Unknown CLI version marker {dialect}")
+            continue
+        command, profiles = CLI_DIALECTS[dialect]
+        for line in unescape(block).splitlines():
+            invocation = re.match(r'\s*(?:(?:\./|\.\\)?)(tripol|tripc)(?:\.exe)?(?=\s|$)', line)
+            if not invocation:
+                continue
+            if invocation[1] != command:
+                issues.append(f"Use {command} in {dialect} examples: {line}")
+            profile = re.search(r'(?:^|\s)--profile(?:\s+|=)(\S+)', line)
+            if profile and profile[1] not in profiles:
+                issues.append(f"Unknown {dialect} profile {profile[1]}")
+    return issues
+
+def repository_issues(text):
+    return ["Replace the obsolete repository URL with the official tripollang URL"] if OLD_REPOSITORY.search(text) else []
+
 def pinned_download_issues(text, published):
     tags = re.findall(r'github\.com/tripollang/Tripol/(?:releases/download|archive/refs/tags)/v(\d+\.\d+\.\d+)', text)
     if not tags or any(tag != published for tag in tags):
@@ -70,7 +98,8 @@ def main():
             changed.append(str(path.relative_to(ROOT)))
             if not args.check:
                 path.write_bytes(updated.encode("utf-8"))
-        problems.extend(f"{path.relative_to(ROOT)}: {issue}" for issue in validate_page(updated) + review_issues(updated, versions))
+        issues = validate_page(updated) + review_issues(updated, versions) + cli_issues(updated) + repository_issues(updated)
+        problems.extend(f"{path.relative_to(ROOT)}: {issue}" for issue in issues)
     home = ROOT / "index.html"
     original = home.read_bytes().decode("utf-8")
     updated = normalize(original, versions)
@@ -80,10 +109,11 @@ def main():
             home.write_bytes(updated.encode("utf-8"))
     if updated.count('data-tripol-version="published"') != 2:
         problems.append("index.html: missing shared release labels")
-    problems.extend("index.html: " + issue for issue in review_issues(updated, versions) + pinned_download_issues(updated, versions["published"]))
+    issues = review_issues(updated, versions) + pinned_download_issues(updated, versions["published"]) + repository_issues(updated)
+    problems.extend("index.html: " + issue for issue in issues)
     for name in ("install.sh", "install.ps1"):
         installer = (ROOT / name).read_text(encoding="utf-8")
-        problems.extend(name + ": " + issue for issue in pinned_download_issues(installer, versions["published"]))
+        problems.extend(name + ": " + issue for issue in pinned_download_issues(installer, versions["published"]) + repository_issues(installer))
         if not re.search(r"[0-9a-f]{64}", installer):
             problems.append(name + ": missing SHA-256 pin")
     js = (ROOT / "docs/docs.js").read_text(encoding="utf-8")

@@ -3,7 +3,7 @@
 <p><span data-es="Esta guía distingue la versión publicada del compilador en desarrollo.">This guide distinguishes the published release from the compiler under development.</span></p>
 <h2 id="published-release"><span data-es="Versión publicada">Published release</span> <span data-tripol-version="published">0.30.0</span></h2>
 <p><span data-es="La versión experimental publicada utiliza el comando tripol. Genera ejecutables nativos x86-64 para Windows y Linux sin una máquina virtual.">The published experimental release uses the tripol command. It generates native x86-64 executables for Windows and Linux without a virtual machine.</span></p>
-<pre><code class="language-sh">tripol --version
+<pre><code class="language-sh" data-tripol-cli="published">tripol --version
 tripol new Hello
 cd Hello
 tripol run
@@ -24,12 +24,12 @@ tripol build</code></pre>
 </tbody></table>
 <h3 id="profile-commands"><span data-es="Seleccionar un perfil">Selecting a profile</span></h3>
 <p><span data-es="Con la versión publicada, utiliza tripol y los nombres de perfiles correspondientes.">For the published release, use tripol with the corresponding profile names.</span></p>
-<pre><code class="language-sh">tripol build main.tri --profile nano
+<pre><code class="language-sh" data-tripol-cli="published">tripol build main.tri --profile nano
 tripol build main.tri --profile balanced
 tripol build main.tri --profile turbo
 tripol build main.tri --profile debug</code></pre>
 <p><span data-es="Con el compilador en desarrollo, utiliza tripc.">For the development compiler, use tripc.</span></p>
-<pre><code class="language-sh">tripc build main.tri --profile compact
+<pre><code class="language-sh" data-tripol-cli="development">tripc build main.tri --profile compact
 tripc build main.tri --profile balanced
 tripc build main.tri --profile fast
 tripc build main.tri --profile debug</code></pre>

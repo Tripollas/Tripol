@@ -1,5 +1,5 @@
 import unittest
-from docs_version import normalize, validate_page, review_issues, pinned_download_issues
+from docs_version import cli_issues, normalize, pinned_download_issues, repository_issues, review_issues, validate_page
 
 class VersionTests(unittest.TestCase):
     def test_legacy_and_future_release(self):
@@ -31,6 +31,16 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(review_issues('<article data-tripol-reviewed-release="0.31.0">', v), [])
         self.assertTrue(pinned_download_issues('https://github.com/tripollang/Tripol/releases/download/v0.30.0/a.zip', v["published"]))
         self.assertEqual(pinned_download_issues('https://github.com/tripollang/Tripol/releases/download/v0.31.0/a.zip', v["published"]), [])
+
+    def test_marked_cli_uses_the_right_version(self):
+        self.assertEqual(cli_issues('<code data-tripol-cli="development">./tripc build --profile=fast</code>'), [])
+        self.assertEqual(cli_issues('<code data-tripol-cli="published">tripol.exe build --profile turbo</code>'), [])
+        self.assertEqual(len(cli_issues('<code data-tripol-cli="development">tripol build --profile nano</code>')), 2)
+        self.assertTrue(cli_issues('<code data-tripol-cli="unknown">tripc build</code>'))
+
+    def test_repository_reference(self):
+        self.assertEqual(repository_issues('https://github.com/tripollang/Tripol/releases/tag/v0.28.0'), [])
+        self.assertTrue(repository_issues('https://api.github.com/repos/Tripollas/Tripol/releases'))
 
 if __name__ == "__main__":
     unittest.main()
