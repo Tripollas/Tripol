@@ -280,7 +280,8 @@ void bridge(Handle input, Handle output) {
             }
             if (args[0] == "route" || args[0] == "complete" || args[0] == "queue" || args[0] == "cancelcb") {
                 reply(output, discord ? discord->continuation(args[0], args[2]) : "0");
-            } else if (args[0] == "netstart" || args[0] == "netpoll" || args[0] == "netstop" || args[0] == "netdrop") {
+            } else if (args[0] == "netstart" || args[0] == "netready" || args[0] == "netpoll" ||
+                       args[0] == "netstop" || args[0] == "netdrop") {
                 if (!sockets) sockets = std::make_unique<tripol::SocketService>();
                 reply(output, sockets->handle(args[0], args[2]));
             } else {

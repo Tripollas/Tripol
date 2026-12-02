@@ -63,13 +63,11 @@ func SocketTask.poll(self:SocketTask)->SocketResult {
 }
 
 func SocketTask.wait(self:SocketTask)->SocketResult {
- answer=SocketResult("","pending")
+ id=self.__socket_id
+ if id<=0 {return self.poll()}
  done=false
  while not done {
-  scratch {
-   result=self.poll()
-   if result.error!="pending" {answer=result;done=true}
-  }
+  scratch {done=http_exchange("netready",text(id))!="0"}
   if not done {
    stepped=false
    // The scheduler deliberately rejects suspension inside an outer scratch.
@@ -77,7 +75,7 @@ func SocketTask.wait(self:SocketTask)->SocketResult {
    if not stepped {time.sleep(2)}
   }
  }
- return answer
+ return self.poll()
 }
 
 func SocketTask.cancel(self:SocketTask)->bool {

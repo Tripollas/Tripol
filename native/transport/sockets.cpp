@@ -342,6 +342,7 @@ struct SocketService::State {
         auto found = jobs.find(task_id(payload));
         if (found == jobs.end()) return result("closed");
         auto& job = *found->second;
+        if (action == "netready") return job.state == JobState::Done ? "1" : "0";
         if (action == "netstop" || action == "netdrop") {
             if (action == "netstop" && job.state == JobState::Done) return "0";
             job.cancel = true;
