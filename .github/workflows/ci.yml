@@ -125,6 +125,13 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
           python compiler/test_native_discord.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" | tee "native-discord-$RUNNER_OS.json"
           python compiler/test_json_projection.py "native-dist/tripc$suffix"
+      - name: Verify native UDP and TCP with an empty PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          suffix=''
+          if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
+          python compiler/test_native_sockets.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" | tee "native-sockets-$RUNNER_OS.json"
       - name: Include transport notices in the portable artifact
         shell: bash
         run: cp LICENSE THIRD_PARTY_NOTICES.md native/transport/nlohmann-json-LICENSE.txt transport-dist/
@@ -136,6 +143,7 @@ jobs:
             native-transport-${{ runner.os }}.json
             native-ffi-${{ runner.os }}.json
             native-discord-${{ runner.os }}.json
+            native-sockets-${{ runner.os }}.json
       - name: Audit documented native API examples
         shell: bash
         run: |

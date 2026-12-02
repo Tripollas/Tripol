@@ -1,3 +1,7 @@
+import tripol.errors
+import tripol.json
+import tripol.time
+
 // IPv4 in network byte order, represented as an unsigned 32-bit value in int64.
 func ipv4(a:int,b:int,c:int,d:int)->int {
  assert a>=0 and a<=255 and b>=0 and b<=255 and c>=0 and c<=255 and d>=0 and d<=255,"Invalid IPv4 octet"
@@ -6,3 +10,84 @@ func ipv4(a:int,b:int,c:int,d:int)->int {
 // One TCP request, half-close writes, read text until peer closes.
 func exchange(address:int,port:int,request:string)->string {return tcp_exchange(address,port,request)}
 func loopback()->int {return 2130706433}
+
+struct SocketResult {
+ data:string
+ error:string
+}
+
+func SocketResult.ok(self:SocketResult)->bool {return self.error==""}
+
+struct SocketTask {
+ __socket_id:int
+ __socket_error:string=""
+}
+
+func __socket_start(kind:string,address:string,port:int,data:string,timeout:int,hex:bool)->SocketTask {
+ if not gw_host_available() {return SocketTask(0,"native_launcher_required")}
+ limit=8192
+ if hex {limit*=2}
+ if len(data)>limit {return SocketTask(0,"data_limit")}
+ if len(address)>45 or port<1 or port>65535 or timeout<1 or timeout>60000 {return SocketTask(0,"invalid_limits")}
+ request="{\"kind\":"+json.quote(kind)+",\"address\":"+json.quote(address)+",\"port\":"+text(port)+",\"data\":"+json.quote(data)+",\"timeout\":"+text(timeout)+",\"hex\":"+json.boolean(hex)+"}"
+ raw=http_exchange("netstart",request)
+ id=errors.int_or(raw,0)
+ if id>0 {return SocketTask(id)}
+ why=json.unquote(json.get_raw_large(raw,"error"))
+ if why=="" {why="native_launcher_required"}
+ return SocketTask(0,why)
+}
+
+func datagram(address:string,port:int,data:string,timeout=1000)->SocketTask {
+ return __socket_start("udp",address,port,data,timeout,false)
+}
+
+func datagram_hex(address:string,port:int,data:string,timeout=1000)->SocketTask {
+ return __socket_start("udp",address,port,data,timeout,true)
+}
+
+func tcp(address:string,port:int,data:string,timeout=5000)->SocketTask {
+ return __socket_start("tcp",address,port,data,timeout,false)
+}
+
+func SocketTask.poll(self:SocketTask)->SocketResult {
+ if self.__socket_id<=0 {return SocketResult("",self.__socket_error)}
+ raw=http_exchange("netpoll",text(self.__socket_id))
+ if raw=="0" {return SocketResult("","pending")}
+ self.__socket_id=0
+ self.__socket_error="closed"
+ fields=json.fields(raw,list(["data","error"]))
+ why=fields.raw(1)
+ if why=="" {return SocketResult("","transport_protocol")}
+ return SocketResult(json.unquote(fields.raw(0)),json.unquote(why))
+}
+
+func SocketTask.wait(self:SocketTask)->SocketResult {
+ answer=SocketResult("","pending")
+ done=false
+ while not done {
+  scratch {
+   result=self.poll()
+   if result.error!="pending" {answer=result;done=true}
+  }
+  if not done {
+   stepped=false
+   // The scheduler deliberately rejects suspension inside an outer scratch.
+   try {stepped=task_step()} catch code {if code!=123 {throw code}}
+   if not stepped {time.sleep(2)}
+  }
+ }
+ return answer
+}
+
+func SocketTask.cancel(self:SocketTask)->bool {
+ return self.__socket_id>0 and http_exchange("netstop",text(self.__socket_id))=="1"
+}
+
+func SocketTask.close(self:SocketTask)->bool {
+ if self.__socket_id<=0 {return false}
+ closed=http_exchange("netdrop",text(self.__socket_id))=="1"
+ self.__socket_id=0
+ self.__socket_error="closed"
+ return closed
+}

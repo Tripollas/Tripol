@@ -1,0 +1,135 @@
+"""Verify native UDP and TCP with local sockets and an empty runtime PATH."""
+
+import argparse
+from contextlib import ExitStack
+import json
+import os
+from pathlib import Path
+import socket
+import socketserver
+import subprocess
+import tempfile
+from threading import Thread
+
+from bootstrap import run
+
+
+class Datagram(socketserver.BaseRequestHandler):
+    def handle(self):
+        data, sock = self.request
+        if data != b"drop":
+            sock.sendto(data, self.client_address)
+
+
+class Stream(socketserver.BaseRequestHandler):
+    def handle(self):
+        with self.request.makefile("rb") as reader:
+            incoming = reader.read(9000)
+        value = b"x" * 8193 if incoming == b"oversized" else b"utf8:" + incoming
+        for off in range(0, len(value), 524):
+            self.request.sendall(value[off:off + 524])
+
+
+def start(stack, server_type, handler, address):
+    server = stack.enter_context(server_type((address, 0), handler))
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    stack.callback(worker.join, 5)
+    stack.callback(server.shutdown)
+    return server.server_address[1]
+
+
+class IPv6UDP(socketserver.UDPServer):
+    address_family = socket.AF_INET6
+
+
+class IPv6TCP(socketserver.TCPServer):
+    address_family = socket.AF_INET6
+
+
+PROGRAM = r"""
+import tripol.network
+
+struct Flag {started:bool}
+
+assert network.datagram("not-a-number",UDP_PORT,"data").wait().error=="invalid_address"
+assert network.datagram_hex("127.0.0.1",UDP_PORT,"zz").wait().error=="invalid_data"
+none=network.datagram("127.0.0.1",UDP_PORT,"drop",150)
+flag=Flag(false)
+scheduler=async {flag.started=true;1}
+assert none.wait().error=="timeout"
+assert flag.started and (await scheduler)==1
+cancel=network.datagram("127.0.0.1",UDP_PORT,"drop",5000)
+assert cancel.cancel()
+assert cancel.wait().error=="canceled"
+assert cancel.poll().error=="closed"
+abandon=network.datagram("127.0.0.1",UDP_PORT,"drop",5000)
+assert abandon.close()
+assert abandon.poll().error=="closed"
+assert network.datagram_hex("127.0.0.1",UDP_PORT,"0001ff").wait().data=="0001ff"
+empty=network.datagram("127.0.0.1",UDP_PORT,"").wait()
+assert empty.ok() and empty.data==""
+assert network.tcp("127.0.0.1",TCP_PORT,"東京").wait().data=="utf8:東京"
+assert network.tcp("127.0.0.1",TCP_PORT,"oversized").wait().error=="data_limit"
+assert network.tcp("127.0.0.1",CLOSED_PORT,"closed",1000).wait().error=="connect"
+IPV6_TEST
+repeat ROUNDS {
+ scratch {
+  queue=list([network.datagram("127.0.0.1",UDP_PORT,"echo")])
+  repeat 7 {
+   queue.add(network.datagram("127.0.0.1",UDP_PORT,"echo"))
+  }
+  for index in range(queue.size()) {
+   reply=queue[index].wait()
+   assert reply.ok() and reply.data=="echo"
+  }
+ }
+}
+show "native sockets verified"
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("compiler", type=Path)
+    parser.add_argument("launcher", type=Path)
+    parser.add_argument("--rounds", type=int, default=250)
+    options = parser.parse_args()
+    assert options.rounds > 0
+    with tempfile.TemporaryDirectory(prefix="tripol-native-sockets-") as path, ExitStack() as fixtures:
+        directory = Path(path)
+        udp = start(fixtures, socketserver.UDPServer, Datagram, "127.0.0.1")
+        tcp = start(fixtures, socketserver.TCPServer, Stream, "127.0.0.1")
+        closed = fixtures.enter_context(socket.socket(socket.AF_INET, socket.SOCK_STREAM))
+        closed.bind(("127.0.0.1", 0))
+        ipv6 = False
+        ipv6_code = ""
+        if socket.has_ipv6:
+            try:
+                udp6 = start(fixtures, IPv6UDP, Datagram, "::1")
+                tcp6 = start(fixtures, IPv6TCP, Stream, "::1")
+            except OSError:
+                pass
+            else:
+                ipv6 = True
+                ipv6_code = f'assert network.datagram("::1",{udp6},"IPv6").wait().data=="IPv6"\n'
+                ipv6_code += f'assert network.tcp("::1",{tcp6},"IPv6").wait().data=="utf8:IPv6"'
+        program = PROGRAM.replace("IPV6_TEST", ipv6_code).replace("UDP_PORT", str(udp)).replace("TCP_PORT", str(tcp))
+        program = program.replace("CLOSED_PORT", str(closed.getsockname()[1])).replace("ROUNDS", str(options.rounds))
+        source = directory / "sockets.tri"
+        source.write_text(program, encoding="utf-8")
+        binary = directory / ("sockets.exe" if os.name == "nt" else "sockets")
+        library = Path(__file__).resolve().parents[1] / "stdlib"
+        run([options.compiler.resolve(), "build", source, "--stdlib", library, "-o", binary], cwd=directory)
+        run_env = dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1")
+        result = subprocess.run([options.launcher.resolve(), binary], cwd=directory, env=run_env,
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=45, text=True)
+        assert result.returncode == 0 and result.stdout.strip() == "native sockets verified", (
+            result.returncode, result.stdout, result.stderr)
+        print(json.dumps(dict(path_empty=True, ipv4=True, ipv6=ipv6, packets=options.rounds * 8,
+                              binary=True, udp_loss=True, tcp_eof=True, tcp_limit=True,
+                              cancel=True, cooperative_wait=True)))
+
+
+if __name__ == "__main__":
+    main()

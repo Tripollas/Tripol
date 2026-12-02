@@ -2,6 +2,8 @@
 
 import argparse
 import base64
+from email import policy
+from email.parser import BytesParser
 import hashlib
 import json
 import os
@@ -154,6 +156,25 @@ def serve(tls_config, state):
                             response(tls, 429, {"retry_after": 0.08, "global": True}, X_RateLimit_Global="true")
                         else:
                             response(tls, 200, {"id": "123"})
+                    elif path == "/api/v10/channels/22/messages":
+                        assert method == "POST" and headers.get("authorization") == "Bot local.native.test"
+                        raw = exact(data, int(headers["content-length"]))
+                        mime = BytesParser(policy=policy.default).parsebytes(
+                            (f"Content-Type: {headers['content-type']}\r\n\r\n").encode() + raw)
+                        parts = {item.get_param("name", header="content-disposition"): item for item in mime.iter_parts()}
+                        metadata = json.loads(parts["payload_json"].get_payload(decode=True))
+                        assert metadata["attachments"] == [{"id": 0, "filename": "fixture.txt"}]
+                        assert metadata["components"][0]["type"] == 13
+                        assert metadata["components"][0]["file"]["url"] == "attachment://fixture.txt"
+                        assert parts["files[0]"].get_payload(decode=True) == b"multipart \x00 fixture"
+                        state["uploads"] += 1
+                        response(tls, 200, {"id": "24"})
+                    elif path == "/api/v10/webhooks/95/web-token?wait=true&with_components=true":
+                        payload = json.loads(exact(data, int(headers["content-length"])))
+                        assert method == "POST" and "authorization" not in headers
+                        assert payload["flags"] == 32768 and payload["components"][0]["type"] == 17
+                        state["webhooks"] += 1
+                        response(tls, 200, {"id": "96"})
                     elif path == "/api/v10/interactions/71/token/callback":
                         payload = json.loads(exact(data, int(headers["content-length"])))
                         assert method == "POST" and "authorization" not in headers and payload == {"type": 5}
@@ -198,6 +219,14 @@ func complete(event:discord.GatewayEvent)->bool {
 }
 
 assert discord_rest(1,"/api/v10/guilds/123","local.native.test","")=="{\"id\":\"123\"}"
+assert discord.login("local.native.test")
+files=discord.components()
+assert files.file("fixture.txt")
+assert discord.send_attachments("22",files.payload(),list(["fixture.txt"]))=="24"
+assert discord.send_attachments("22",files.payload(),list(["fixture.txt","fixture.txt"]))==""
+panel=discord.container("#FFFFFF")
+assert panel.text("webhook fixture")
+assert discord.webhook_ref("95","web-token").send(panel)=="96"
 assert gw_host_start("{\"op\":2,\"d\":{\"token\":\"local.native.test\",\"intents\":1}}")=="1"
 ready=false
 guilds=0
@@ -244,11 +273,12 @@ def main():
     args = parser.parse_args()
     compiler = args.compiler.resolve()
     launcher = args.launcher.resolve()
-    state = dict(connections=0, discoveries=0, heartbeats=0, guild_attempts=0,
+    state = dict(connections=0, discoveries=0, heartbeats=0, guild_attempts=0, uploads=0, webhooks=0,
                  resume=False, errors=[], callback_received=Event(), edit_received=Event())
     with tempfile.TemporaryDirectory(prefix="tripol-native-discord-") as path:
         directory = Path(path)
         tls, cert = tls_context(directory)
+        (directory / "fixture.txt").write_bytes(b"multipart \x00 fixture")
         source = directory / "bot.tri"
         source.write_text(PROGRAM, encoding="utf-8")
         binary = directory / ("bot.exe" if os.name == "nt" else "bot")
@@ -263,6 +293,7 @@ def main():
                 address = f"http://127.0.0.1:{proxy.server_address[1]}"
                 result = subprocess.run([launcher, binary], cwd=directory, capture_output=True, stdin=subprocess.DEVNULL,
                                         env=dict(os.environ, PATH="", NO_PROXY="", no_proxy="", TRIPOL_CA_BUNDLE=str(cert),
+                                                 DISCORD_TOKEN="local.native.test",
                                                  HTTPS_PROXY=address, https_proxy=address, WSS_PROXY=address, wss_proxy=address,
                                                  ALL_PROXY=address, all_proxy=address),
                                         timeout=30, text=True)
@@ -274,7 +305,8 @@ def main():
         assert not state.pop("errors"), state
         assert state.pop("callback_received").is_set()
         assert state.pop("edit_received").is_set()
-        assert state == dict(connections=2, discoveries=1, guild_attempts=2, heartbeats=2, resume=True), state
+        assert state == dict(connections=2, discoveries=1, guild_attempts=2, heartbeats=2,
+                             resume=True, uploads=1, webhooks=1), state
     print(json.dumps(dict(path_empty=True, wss=True, zlib_stream=True, fragmentation=True,
                           callback=True, http_continuation=True, **state)))
 

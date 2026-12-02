@@ -14,9 +14,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <deque>
+#include <filesystem>
 #include <mutex>
 #include <optional>
 #include <random>
+#include <set>
 #include <stdexcept>
 #include <thread>
 #include <unordered_map>
@@ -165,12 +167,50 @@ struct Response {
     std::string body;
 };
 
+struct UploadParts {
+    Json form, files;
+    int64_t max_file_bytes;
+};
+
+UploadParts attachments(std::string_view body, bool initial) {
+    auto envelope = decode(body);
+    auto payload = envelope.at("payload");
+    const auto& requested = envelope.at("files");
+    if (!payload.is_object() || payload.contains("attachments") || !requested.is_array() ||
+        requested.empty() || requested.size() > 10) throw Failure("Invalid Discord attachment payload");
+    if (initial && (nonnegative(payload.at("type")) != 4 || !payload.at("data").is_object() ||
+                    payload.at("data").contains("attachments"))) throw Failure("Invalid Discord attachment callback");
+
+    auto metadata = Json::array();
+    auto files = Json::array();
+    std::set<std::string> seen;
+    for (const auto& entry : requested) {
+        auto name = entry.get<std::string>();
+        if (name.empty() || name.find('\0') != std::string::npos) throw Failure("Invalid Discord attachment path");
+        const auto filename = std::filesystem::u8path(name).filename().u8string();
+        if (filename.size() > 255 || !token(filename) || !seen.insert(filename).second) {
+            throw Failure("Discord attachment names must be distinct and use letters, digits, hyphens, underscores or dots");
+        }
+        const auto id = files.size();
+        files.push_back({{"name", "files[" + std::to_string(id) + "]"}, {"path", name}});
+        metadata.push_back({{"id", id}, {"filename", filename}});
+    }
+    (initial ? payload["data"] : payload)["attachments"] = std::move(metadata);
+    auto encoded = payload.dump();
+    // Reserve enough bytes for MIME boundaries, disposition fields and filenames.
+    const auto budget = 25 * 1024 * 1024 - static_cast<int64_t>(encoded.size()) -
+                        1024 * static_cast<int64_t>(files.size() + 1);
+    return {Json::array({{{"name", "payload_json"}, {"value", std::move(encoded)}, {"type", "application/json"}}}),
+            std::move(files), budget};
+}
+
 class Rest {
 public:
     explicit Rest(HttpService& transport) : http(transport) {}
 
     Response request(std::string_view method, const std::string& path, std::string_view auth,
-                     std::string_view body, Clock::time_point deadline, const std::atomic<bool>* canceled = nullptr) {
+                     std::string_view body, Clock::time_point deadline, const std::atomic<bool>* canceled = nullptr,
+                     const UploadParts* upload = nullptr) {
         auto route = route_key(method, path);
         if (!auth.empty() && !token(auth)) throw Failure("Invalid Discord bot token");
         if (!body.empty()) (void) decode(body);
@@ -178,7 +218,11 @@ public:
         Json headers = Json::array({{{"name", "User-Agent"}, {"value", user_agent}}});
         if (!auth.empty()) headers.push_back({{"name", "Authorization"}, {"value", "Bot " + std::string(auth)}});
         Json request{{"url", "https://discord.com" + path}, {"method", method}, {"headers", std::move(headers)}, {"secure", true}};
-        if (!body.empty()) {
+        if (upload) {
+            request["form"] = upload->form;
+            request["files"] = upload->files;
+            request["upload_max"] = upload->max_file_bytes;
+        } else if (!body.empty()) {
             request["encoding"] = "json";
             request["body"] = body;
         }
@@ -224,7 +268,7 @@ public:
             auto data = result.value("text", "");
             auto res_headers = result.value("headers", Json::object());
             update(route, status, res_headers, data);
-            if (status == 429 && i < 2) continue;
+            if (status == 429 && i < 2 && !upload) continue;
             if (status >= 200 && status < 300) {
                 if (data.empty()) data = "{}";
                 (void) decode(data);
@@ -279,6 +323,7 @@ std::string gateway_url(const std::string& raw) {
     if (!starts(raw, "wss://") || raw.size() > 512) throw Failure("Invalid Discord Gateway endpoint");
     auto host = std::string_view(raw).substr(6);
     if (ends(host, "/")) host.remove_suffix(1);
+    if (ends(host, ":443")) host.remove_suffix(4);
     auto official = [](std::string_view name) {
         return name == "gateway.discord.gg" ||
             (name.size() > 19 && starts(name, "gateway-") && ends(name, ".discord.gg") &&
@@ -850,15 +895,35 @@ struct DiscordService::State {
         }
         const auto now = Clock::now();
         auto deadline = now + 15s;
-        std::string_view path, method, auth;
-        if (operation == 5 || operation == 6) {
-            method = operation == 5 ? "POST" : payload.empty() ? "DELETE" : "PATCH";
+        std::string path;
+        std::string_view method, auth;
+        std::optional<UploadParts> upload;
+        if (operation == 5 || operation == 6 || operation == 13) {
+            method = operation == 6 ? (payload.empty() ? "DELETE" : "PATCH") : "POST";
             if ((method != "DELETE" && payload.empty()) || !second.empty()) throw Failure("Invalid Discord interaction command");
-            if (interaction_path(method, first)) {
+            const bool initial = interaction_path(method, first);
+            if (initial) {
                 deadline = now + 3s;
                 if (callback_deadline != Clock::time_point{}) deadline = std::min(deadline, callback_deadline);
             }
+            if (operation == 13) {
+                if (!initial) throw Failure("Discord interaction uploads require an initial response");
+                upload = attachments(payload, true);
+            }
             path = first;
+        } else if (operation == 17 || operation == 18) {
+            if (!snowflake(first) || !token(second) || payload.empty()) throw Failure("Invalid Discord webhook command");
+            path = "/api/v10/webhooks/" + first + "/" + second + "?wait=true&with_components=true";
+            method = "POST";
+            if (operation == 18) upload = attachments(payload, false);
+        } else if (operation == 12) {
+            auto fields = segments(first);
+            if (fields.size() != 3 || fields[0] != "channels" || !snowflake(fields[1]) || fields[2] != "messages" ||
+                first.find('?') != std::string::npos || !token(second)) throw Failure("Invalid Discord attachment destination");
+            method = "POST";
+            path = first;
+            auth = second;
+            upload = attachments(payload, false);
         } else {
             constexpr std::array<std::string_view, 5> methods{"GET", "POST", "PUT", "PATCH", "DELETE"};
             if (operation != 4 && (operation < 7 || operation > 11)) {
@@ -869,7 +934,8 @@ struct DiscordService::State {
             path = first;
             auth = second;
         }
-        auto response = rest.request(method, std::string(path), auth, payload, deadline);
+        auto response = rest.request(method, path, auth, upload ? std::string_view{} : payload, deadline, nullptr,
+                                     upload ? &*upload : nullptr);
         if (response.status >= 200 && response.status < 300) return response.body;
         if (response.status) std::fprintf(stderr, "tripol-net-run: Discord HTTP status %d\n", response.status);
         else std::fputs("tripol-net-run: Discord request failed or expired\n", stderr);

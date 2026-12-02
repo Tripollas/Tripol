@@ -148,6 +148,7 @@ struct Request {
     uint64_t session = 0;
     int retries = 0;
     long timeout = 15000;
+    int64_t upload_max = INT64_MAX;
     bool redirect = false;
     bool basic = false;
 
@@ -159,8 +160,11 @@ struct Request {
         session = data.value("session", uint64_t{0});
         base = data.value("base", "");
         retries = data.value("retries", 0);
+        upload_max = data.value("upload_max", INT64_MAX);
         timeout = data.value("timeout", 0L);
-        if (timeout < 0 || timeout > 3600000 || retries < 0 || retries > 3) throw RequestError("invalid_limits");
+        if (timeout < 0 || timeout > 3600000 || retries < 0 || retries > 3 || upload_max < 1) {
+            throw RequestError("invalid_limits");
+        }
         if (timeout == 0) timeout = 15000;
         const auto policy = data.value("redirect", "none");
         if (policy != "none" && policy != "same-origin") throw RequestError("invalid_redirect");
@@ -496,9 +500,12 @@ void Transfer::configure() {
                 auto* node = curl_mime_addpart(mime);
                 auto name = field.at("name").get<std::string>();
                 auto value = field.at("value").get<std::string>();
+                const auto type = field.value("type", "");
                 if (!node || name.empty() || name.find_first_of("\r\n") != std::string::npos ||
                     !valid_text(name) || curl_mime_name(node, name.c_str()) != CURLE_OK ||
                     curl_mime_data(node, value.data(), value.size()) != CURLE_OK) throw RequestError("invalid_request");
+                if (!type.empty() && (type != "application/json" ||
+                    curl_mime_type(node, type.c_str()) != CURLE_OK)) throw RequestError("invalid_request");
             }
             for (const auto& file : request.files) {
                 auto* node = curl_mime_addpart(mime);
@@ -511,7 +518,7 @@ void Transfer::configure() {
                 if (filename.find_first_of("\r\n") != std::string::npos) throw RequestError("invalid_multipart");
                 auto upload = std::make_unique<Upload>(file_path, uploaded);
                 auto& part = *uploads.emplace_back(std::move(upload));
-                if (part.length > INT64_MAX - upload_total) throw RequestError("upload_limit");
+                if (part.length > request.upload_max - upload_total) throw RequestError("upload_limit");
                 upload_total += part.length;
                 if (curl_mime_name(node, name.c_str()) != CURLE_OK ||
                     curl_mime_filename(node, filename.c_str()) != CURLE_OK ||
@@ -588,13 +595,6 @@ uint64_t number(std::string_view value) {
 } // namespace
 
 struct HttpService::State {
-    struct Global {
-        Global() {
-            if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) throw RequestError("curl_init");
-        }
-        ~Global() { curl_global_cleanup(); }
-    } global;
-
     std::unique_ptr<CURLM, decltype(&curl_multi_cleanup)> multi{curl_multi_init(), curl_multi_cleanup};
     std::shared_ptr<Session> anonymous = std::make_shared<Session>(false);
     std::unordered_map<uint64_t, std::shared_ptr<Session>> sessions;

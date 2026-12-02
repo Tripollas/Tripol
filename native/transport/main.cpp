@@ -1,5 +1,8 @@
 #include "http.hpp"
 #include "discord.hpp"
+#include "sockets.hpp"
+
+#include <curl/curl.h>
 
 #include <array>
 #include <cerrno>
@@ -246,9 +249,18 @@ void reply(Handle output, const std::string& text) {
     write_full(output, text.data(), text.size());
 }
 
+struct CurlRuntime {
+    CurlRuntime() {
+        if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) throw std::runtime_error("curl initialization failed");
+    }
+    ~CurlRuntime() { curl_global_cleanup(); }
+};
+
 void bridge(Handle input, Handle output) {
+    std::unique_ptr<CurlRuntime> runtime;
     std::unique_ptr<tripol::HttpService> service;
     std::unique_ptr<tripol::DiscordService> discord;
+    std::unique_ptr<tripol::SocketService> sockets;
     std::array<uint8_t, 16> header{};
     std::array<std::string, 3> args;
     while (read_full(input, header.data(), header.size(), true)) {
@@ -261,17 +273,22 @@ void bridge(Handle input, Handle output) {
             if (length) read_full(input, args[i].data(), length);
             if (args[i].find('\0') != std::string::npos) throw std::runtime_error("invalid native transport text");
         }
-        if (!service) service = std::make_unique<tripol::HttpService>();
+        if (!runtime) runtime = std::make_unique<CurlRuntime>();
         if (opcode == 19) {
             if (args[0].empty() || args[0].size() > 8 || !args[1].empty() || args[2].empty()) {
                 throw std::runtime_error("invalid HTTP bridge frame");
             }
             if (args[0] == "route" || args[0] == "complete" || args[0] == "queue" || args[0] == "cancelcb") {
                 reply(output, discord ? discord->continuation(args[0], args[2]) : "0");
+            } else if (args[0] == "netstart" || args[0] == "netpoll" || args[0] == "netstop" || args[0] == "netdrop") {
+                if (!sockets) sockets = std::make_unique<tripol::SocketService>();
+                reply(output, sockets->handle(args[0], args[2]));
             } else {
+                if (!service) service = std::make_unique<tripol::HttpService>();
                 reply(output, service->handle(args[0], args[2]));
             }
         } else {
+            if (!service) service = std::make_unique<tripol::HttpService>();
             if (!discord) discord = std::make_unique<tripol::DiscordService>(*service);
             reply(output, discord->handle(opcode, args));
         }
