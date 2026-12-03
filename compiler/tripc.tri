@@ -26,6 +26,7 @@ func cli_help()->int {
     show "tripc fmt [FILE.tri|--stdin]"
     show "tripc lsp"
     show "tripc update [--check] [--version X.Y.Z] [--bundle DIR | --feed HTTPS_URL] [--key FILE] [--to DIR]"
+    show "tripol-net-run --tripc update --rollback"
     show "tripc ir [FILE.tri] [--stdlib DIR]"
     show "tripc test [FILE.tri|DIRECTORY]"
     show "tripc pkg list | tripc pkg verify [--stdlib DIR]"

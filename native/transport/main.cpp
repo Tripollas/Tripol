@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -27,6 +29,7 @@
 #endif
 
 namespace {
+namespace fs = std::filesystem;
 #ifdef _WIN32
 using Handle = HANDLE;
 using Character = wchar_t;
@@ -52,6 +55,88 @@ struct File {
         handle = invalid;
     }
 };
+
+bool plain_path(const fs::path& path, fs::file_type kind) {
+    std::error_code error;
+#ifdef _WIN32
+    auto flags = GetFileAttributesW(path.c_str());
+    if (flags == INVALID_FILE_ATTRIBUTES || flags & FILE_ATTRIBUTE_REPARSE_POINT) return false;
+#endif
+    return fs::symlink_status(path, error).type() == kind;
+}
+
+bool version_name(std::string_view name) {
+    if (name == "bundled") return true;
+    if (name.empty() || name.size() > 64) return false;
+    size_t start = 0;
+    unsigned fields = 0;
+    for (size_t i = 0; i <= name.size(); ++i) {
+        if (i == name.size() || name[i] == '.') {
+            if (i == start || (i - start > 1 && name[start] == '0')) return false;
+            ++fields;
+            start = i + 1;
+        } else if (name[i] < '0' || name[i] > '9') return false;
+    }
+    return fields == 3;
+}
+
+fs::path packaged_launcher() {
+#ifdef _WIN32
+    std::wstring filename(32768, L'\0');
+    auto length = GetModuleFileNameW(nullptr, filename.data(), static_cast<DWORD>(filename.size()));
+    if (!length || length >= filename.size()) throw std::runtime_error("unable to locate the launcher");
+    filename.resize(length);
+    return filename;
+#else
+    return fs::canonical("/proc/self/exe");
+#endif
+}
+
+void managed_environment(const char* name, const fs::path& value) {
+#ifdef _WIN32
+    std::wstring key;
+    while (*name) key.push_back(static_cast<wchar_t>(*name++));
+    if (!SetEnvironmentVariableW(key.c_str(), value.c_str())) throw std::runtime_error("unable to configure managed update");
+#else
+    if (setenv(name, value.c_str(), 1) != 0) throw std::runtime_error("unable to configure managed update");
+#endif
+}
+
+fs::path managed_compiler(bool rollback) {
+    const auto root = packaged_launcher().parent_path();
+#ifdef _WIN32
+    const auto name = "tripc.exe";
+#else
+    const auto name = "tripc";
+#endif
+    const auto bundled = root / name;
+    const auto updates = root / "updates";
+    managed_environment("TRIPOL_UPDATE_ROOT", updates);
+    managed_environment("TRIPOL_UPDATE_BUNDLED", bundled);
+    const auto key = root / "tripol-update.pub";
+    if (plain_path(key, fs::file_type::regular)) managed_environment("TRIPOL_UPDATE_KEY", key);
+    if (rollback || !plain_path(updates, fs::file_type::directory)) return bundled;
+    const auto current = updates / "current";
+    if (!plain_path(current, fs::file_type::regular)) return bundled;
+    std::ifstream selection(current, std::ios::binary);
+    std::array<char, 131> buffer{};
+    selection.read(buffer.data(), buffer.size());
+    const std::string_view record(buffer.data(), static_cast<size_t>(selection.gcount()));
+    const auto newline = record.find('\n');
+    if (record.empty() || record.size() >= buffer.size() || newline == record.npos || record.back() != '\n' ||
+        newline + 1 >= record.size() - 1) return bundled;
+    auto active = record.substr(0, newline);
+    auto previous = record.substr(newline + 1, record.size() - newline - 2);
+    if (!version_name(active) || !version_name(previous)) return bundled;
+    for (auto version : {active, previous}) {
+        if (version == "bundled") return bundled;
+        const auto directory = updates / version;
+        if (!plain_path(directory, fs::file_type::directory)) continue;
+        const auto candidate = directory / name;
+        if (plain_path(candidate, fs::file_type::regular)) return candidate;
+    }
+    return bundled;
+}
 
 struct Pipe {
     File input, output;
@@ -325,12 +410,21 @@ void bridge(Handle input, Handle output) {
 
 int launch(int count, Character** args) {
     if (count < 2) {
-        std::fputs("Usage: tripol-net-run FILE [ARG ...]\n", stderr);
+        std::fputs("Usage: tripol-net-run FILE [ARG ...] | --tripc [ARG ...]\n", stderr);
         return 2;
     }
     try {
+        fs::path::string_type selected;
+        std::vector<Character*> command;
+        if (fs::path(args[1]) == fs::path("--tripc")) {
+            const bool rollback = count == 4 && fs::path(args[2]) == fs::path("update") &&
+                                  fs::path(args[3]) == fs::path("--rollback");
+            selected = managed_compiler(rollback).native();
+            command.push_back(selected.data());
+            command.insert(command.end(), args + 2, args + count + 1);
+        }
         Pipe requests, replies;
-        Process child(args + 1, requests.output.handle, replies.input.handle);
+        Process child(command.empty() ? args + 1 : command.data(), requests.output.handle, replies.input.handle);
         requests.output.reset();
         replies.input.reset();
 #ifndef _WIN32

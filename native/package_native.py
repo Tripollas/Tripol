@@ -2,6 +2,7 @@
 """Assemble an unsigned development distribution from native CI outputs."""
 
 import argparse
+import base64
 import gzip
 import hashlib
 import json
@@ -14,7 +15,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def assemble(compiler, launcher, target, version, destination):
+def assemble(compiler, launcher, target, version, destination, public_key=None):
     extension = ".exe" if target == "windows" else ""
     destination.mkdir()
     library = destination / "stdlib"
@@ -45,6 +46,15 @@ def assemble(compiler, launcher, target, version, destination):
         raise ValueError("The distribution is missing the OpenSSL libcrypto DLL for the updater")
     if len(list(library.glob("*.tri"))) != 64:
         raise ValueError("The distribution must contain all standard libraries")
+    if public_key is not None:
+        pem = public_key.read_bytes()
+        lines = pem.splitlines()
+        if len(lines) != 3 or lines[0] != b"-----BEGIN PUBLIC KEY-----" or lines[2] != b"-----END PUBLIC KEY-----":
+            raise ValueError("Expected one PEM-encoded Ed25519 public key")
+        der = base64.b64decode(lines[1], validate=True)
+        if len(der) != 44 or not der.startswith(bytes.fromhex("302a300506032b6570032100")):
+            raise ValueError("Expected an Ed25519 public key")
+        (destination / "tripol-update.pub").write_bytes(pem)
     entries = {}
     for file in sorted(destination.rglob("*")):
         if file.is_file():
@@ -87,8 +97,9 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("--target", choices=("linux", "windows"), required=True)
     parser.add_argument("--version", default="0.31.0")
+    parser.add_argument("--public-key", type=Path, help="trusted Ed25519 public key for the distribution")
     args = parser.parse_args()
-    report = assemble(args.compiler, args.transport, args.target, args.version, args.tree)
+    report = assemble(args.compiler, args.transport, args.target, args.version, args.tree, args.public_key)
     archive_package(args.tree, args.target, args.archive)
     print(json.dumps({"target": args.target, "files": len(report["files"]), "archive_bytes": args.archive.stat().st_size,
                       "archive_sha256": hashlib.sha256(args.archive.read_bytes()).hexdigest()}))

@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 from threading import Thread
 
@@ -70,7 +71,10 @@ def verify_updates(compiler, launcher, workspace):
         sign_command("pkeyutl", "-sign", "-rawin", "-inkey", key, "-in", manifest, "-out", signed)
         signature.write_text(signed.read_bytes().hex() + "\n", encoding="ascii")
 
-    publish()
+    manifest.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    signer = Path(__file__).resolve().parents[1] / "native" / "sign_update.py"
+    subprocess.run([sys.executable, signer, bundle, key, "--openssl", openssl], check=True,
+                   capture_output=True, timeout=45)
     clean = dict(os.environ, PATH="", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1",
                  TEMP=str(workspace), TMPDIR=str(workspace))
     clean.pop("TRIPOL_CA_BUNDLE", None)
@@ -131,9 +135,52 @@ def verify_updates(compiler, launcher, workspace):
         finally:
             server.shutdown()
             thread.join()
+
+    managed = workspace / "managed product Ω"
+    managed.mkdir()
+    managed_launcher = managed / ("tripol-net-run" + extension)
+    shutil.copy2(launcher, managed_launcher)
+    shutil.copy2(compiler, managed / ("tripc" + extension))
+    for dll in compiler.parent.glob("*.dll"):
+        shutil.copy2(dll, managed / dll.name)
+    shutil.copy2(public, managed / "tripol-update.pub")
+
+    def manage(*args):
+        return subprocess.run([managed_launcher, "--tripc", *args], env=clean, cwd=workspace,
+                              capture_output=True, text=True, encoding="utf-8", timeout=45)
+
+    def change_signed_compiler(data):
+        fixture.write_bytes(data)
+        entries[fixture.name] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+        publish()
+
+    current = managed / "updates" / "current"
+    assert manage("--version").stdout.strip() == "TRIPOL 0.31.0"
+    bad_source = workspace / "fail-startup.tri"
+    bad_source.write_text("throw 125\n", encoding="utf-8")
+    bad_binary = workspace / ("fail-startup" + extension)
+    subprocess.run([compiler, "build", bad_source, "-o", bad_binary], check=True, capture_output=True)
+    change_signed_compiler(bad_binary.read_bytes())
+    rejected = manage("update", "--bundle", bundle)
+    assert rejected.returncode == 101 and "startup check" in rejected.stdout, rejected
+    assert not current.exists() and manage("--version").stdout.strip() == "TRIPOL 0.31.0"
+    change_signed_compiler(preserved)
+    deployed = manage("update", "--bundle", bundle)
+    assert deployed.returncode == 0 and "Activated TRIPOL 0.31.1" in deployed.stdout, deployed
+    assert current.read_bytes() == b"0.31.1\nbundled\n"
+    assert manage("--version").stdout.strip() == "TRIPOL 0.31.1"
+    active = managed / "updates" / "0.31.1" / fixture.name
+    parked = active.with_name("temporary compiler")
+    active.rename(parked)
+    assert manage("--version").stdout.strip() == "TRIPOL 0.31.0"
+    parked.rename(active)
+    restored = manage("update", "--rollback")
+    assert restored.returncode == 0 and current.read_bytes() == b"bundled\n0.31.1\n", restored
+    assert manage("--version").stdout.strip() == "TRIPOL 0.31.0" and active.read_bytes() == preserved
     return {"ed25519": True, "sha256": True, "wrong_version": True, "unsafe_route": True,
             "truncated_asset": True, "large_asset_bytes": len(large_asset), "nested_library_asset": True,
-            "unchanged_installed_version": True,
+            "unchanged_installed_version": True, "managed_activation": True, "rollback": True,
+            "failed_startup_preserved_selection": True,
             "tls_trust_and_rejection": True, "path_empty": True}
 
 

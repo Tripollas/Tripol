@@ -7,6 +7,7 @@ struct UpdateOptions {
     feed:string=""
     key:string=""
     destination:string=""
+    rollback:bool=false
 }
 
 struct UpdatePayload {
@@ -14,6 +15,57 @@ struct UpdatePayload {
     names:string_list
     sizes:list[int]
     digests:string_list
+}
+
+struct UpdateSelection {
+    active:string="bundled"
+    previous:string="bundled"
+}
+
+func update_selection(root:string)->UpdateSelection {
+    path=cli_subpath(root,"current")
+    if native_file_kind(path)==0 {return UpdateSelection()}
+    source=update_local_file(path,130)
+    split=find_bytes(source,"\n")
+    if split<1 or split+1>=len(source)-1 or not has_suffix(source,"\n") {cli_error("Invalid managed update selection")}
+    active=slice(source,0,split)
+    previous=slice(source,split+1,len(source)-1)
+    if (active!="bundled" and not self_vault_version(active)) or (previous!="bundled" and not self_vault_version(previous)) {
+        cli_error("Invalid managed update selection")
+    }
+    return UpdateSelection(active,previous)
+}
+
+func update_selection_lock(root:string)->int {
+    guard=cli_subpath(root,"transaction.lock")
+    kind=native_file_kind(guard)
+    if (kind!=0 and kind!=2) or not native_vault_lock(guard) {return cli_error("Another managed update is in progress")}
+    return 0
+}
+
+func update_publish_selection(root:string,active:string,previous:string)->int {
+    path=cli_subpath(root,"current")
+    return cli_pkg_publish(root,path,self_vault_bytes(active+"\n"+previous+"\n"),native_file_kind(path)==2)
+}
+
+func update_executable(root:string,version:string)->string {
+    suffix=""
+    if platform_name()=="windows" {suffix=".exe"}
+    return cli_subpath(cli_subpath(root,version),"tripc"+suffix)
+}
+
+func update_rollback(root:string)->int {
+    if root=="" or native_file_kind(root)!=1 {return cli_error("Run rollback through tripol-net-run --tripc")}
+    update_selection_lock(root)
+    selection=update_selection(root)
+    if selection.active==selection.previous {return cli_error("No previous version is available")}
+    previous=selection.previous
+    path=env_get("TRIPOL_UPDATE_BUNDLED")
+    if previous!="bundled" {path=update_executable(root,previous)}
+    if native_file_kind(path)!=2 or native_process_run(path)!=0 {return cli_error("Previous compiler failed the startup check")}
+    update_publish_selection(root,previous,selection.active)
+    show "Activated previous TRIPOL version: "+previous
+    return 0
 }
 
 func update_crypto()->int {
@@ -160,6 +212,7 @@ func update_options(total:int)->UpdateOptions {
         key=native_arg_at(i)
         i+=1
         if key=="--check" {result.check=true;continue}
+        if key=="--rollback" {result.rollback=true;continue}
         if i>total {cli_error("Missing value for "+key)}
         value=native_arg_at(i)
         i+=1
@@ -229,8 +282,17 @@ func update_stage(options:UpdateOptions,payload:UpdatePayload,stage:string,manif
 func cli_update(total:int)->int {
     options=update_options(total)
     root=self_dir(native_executable_path())
-    if options.key=="" {options.key=cli_subpath(root,"tripol-update.pub")}
+    managed=env_get("TRIPOL_UPDATE_ROOT")
+    if options.rollback {
+        if total!=2 {return cli_error("Use --rollback by itself")}
+        return update_rollback(managed)
+    }
+    if options.key=="" {
+        options.key=env_get("TRIPOL_UPDATE_KEY")
+        if options.key=="" {options.key=cli_subpath(root,"tripol-update.pub")}
+    }
     key=update_local_file(options.key,4096)
+    if options.feed=="" and options.bundle=="" {options.feed=env_get("TRIPOL_UPDATE_FEED")}
     if options.feed!="" and options.bundle!="" {return cli_error("Choose one of --feed and --bundle")}
     manifest=""
     signature=""
@@ -255,9 +317,21 @@ func cli_update(total:int)->int {
     if options.version!="" and options.version!=version {return cli_error("Signed manifest does not contain requested version "+options.version)}
     if not cli_pkg_version_before(compiler_version(),version) {show "TRIPOL "+compiler_version()+" is up to date";return 0}
     if options.check {show "Verified update available: "+version;return 0}
-    if options.destination=="" {options.destination=cli_subpath(root,"updates")}
+    activate=managed!="" and options.destination==""
+    if options.destination=="" {
+        if activate {options.destination=managed}
+        else {options.destination=cli_subpath(root,"updates")}
+    }
     cli_pkg_directory(options.destination)
     destination=native_source_path(options.destination)
+    selection=UpdateSelection()
+    if activate {
+        update_selection_lock(destination)
+        selection=update_selection(destination)
+        if selection.active!="bundled" and not cli_pkg_version_before(selection.active,version) {
+            return cli_error("A newer or equal managed version is already active")
+        }
+    }
     target=cli_subpath(destination,version)
     if native_file_kind(target)!=0 {return cli_error("Update version already installed at "+target)}
     stage=cli_subpath(destination,".tripol-update-"+text(process_id())+"-"+text(monotonic_ns()))
@@ -277,6 +351,14 @@ func cli_update(total:int)->int {
         return cli_error("Could not publish verified installation at "+target)
     }
     if status==2 {return cli_error("Installed at "+target+" but the directory flush failed")}
+    if activate {
+        if native_process_run(update_executable(destination,version))!=0 {
+            cli_remove_test_tree(target)
+            return cli_error("Verified compiler failed the startup check; active version was preserved")
+        }
+        update_publish_selection(destination,version,selection.active)
+        show "Activated TRIPOL "+version
+    }
     show "Installed TRIPOL "+version+" at "+target
     return 0
 }
