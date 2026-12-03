@@ -26,6 +26,7 @@ func cli_help()->int {
     show "tripc test [FILE.tri|DIRECTORY]"
     show "tripc pkg list | tripc pkg verify [--stdlib DIR]"
     show "tripc pkg add NAME FILE.tri --version X.Y.Z | tripc pkg remove NAME"
+    show "tripc pkg install [--from DIR] | tripc pkg update NAME FILE.tri --version X.Y.Z"
     return 0
 }
 

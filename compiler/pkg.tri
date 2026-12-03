@@ -54,22 +54,56 @@ func cli_pkg_manifest(lock:SelfVault)->string {
     return manifest+"\n}}\n"
 }
 
-func cli_pkg_change(root:string,add:bool,name:string,file:string,version:string)->int {
-    if not self_vault_name(name) {return cli_error("Invalid Vault package name "+name)}
-    if add and not self_vault_version(version) {return cli_error("Invalid Vault version. Use X.Y.Z")}
+func cli_pkg_guard(root:string)->string {
     metadata=cli_subpath(root,".tripol")
     cli_pkg_directory(metadata)
     guard=cli_subpath(metadata,"transaction.lock")
     kind=native_file_kind(guard)
     if (kind!=0 and kind!=2) or not native_vault_lock(guard) {
-        return cli_error("Cannot lock Vault for writing. Check permissions or retry after the active tripc pkg command ends")
+        cli_error("Cannot lock Vault for writing. Check permissions or retry after the active tripc pkg command ends")
     }
+    return metadata
+}
+
+// Versions have three canonical decimal fields. Compare without converting
+// to fixed-width integers so otherwise valid long version numbers stay safe.
+func cli_pkg_version_before(current:string,next:string)->bool {
+    left=0
+    right=0
+    repeat 3 {
+        a=left
+        b=right
+        while a<len(current) and byte_at(current,a)!=46 {a+=1}
+        while b<len(next) and byte_at(next,b)!=46 {b+=1}
+        if a-left!=b-right {return a-left<b-right}
+        for i in range(a-left) {
+            x=byte_at(current,left+i)
+            y=byte_at(next,right+i)
+            if x!=y {return x<y}
+        }
+        left=a+1
+        right=b+1
+    }
+    return false
+}
+
+func cli_pkg_change(root:string,operation:string,name:string,file:string,version:string)->int {
+    add=operation!="remove"
+    if not self_vault_name(name) {return cli_error("Invalid Vault package name "+name)}
+    if add and not self_vault_version(version) {return cli_error("Invalid Vault version. Use X.Y.Z")}
+    metadata=cli_pkg_guard(root)
     current=self_vault_read(root)
     entries=current.names
     existing=self_value(current.entries,name)
     if not add and existing==0 {return cli_error("Vault package is not locked: "+name)}
     if add and existing==0 and len(entries)==128 {return cli_error("Vault package limit")}
     versions=current.versions
+    if operation=="update" {
+        if existing==0 {return cli_error("Vault package is not locked: "+name)}
+        if not cli_pkg_version_before(versions[existing-1],version) {
+            return cli_error("Choose a version newer than "+versions[existing-1]+" for "+name)
+        }
+    }
     digests=current.digests
     next=SelfVault(string_list(),string_list(),string_list(),self_symbols())
     for item in entries {
@@ -104,14 +138,71 @@ func cli_pkg_change(root:string,add:bool,name:string,file:string,version:string)
     return 0
 }
 
+// Preflight every missing asset before publishing any. A verified immutable
+// blob is safe to reuse after interruption. Installation never rewrites a lock.
+func cli_pkg_install(root:string,source_directory:string)->int {
+    if native_file_kind(cli_subpath(root,"tripol.lock"))!=2 {return cli_error("Vault install requires a regular tripol.lock")}
+    metadata=cli_pkg_guard(root)
+    lock=self_vault_read(root)
+    cache=cli_subpath(metadata,"packages")
+    cli_pkg_directory(cache)
+    names=lock.names
+    digests=lock.digests
+    missing=string_list()
+    missing_sources=string_list()
+    missing_digests=string_list()
+    for name in names {
+        digest=digests[self_value(lock.entries,name)-1]
+        destination=cli_subpath(cache,digest+".tri")
+        kind=native_file_kind(destination)
+        if kind!=0 and kind!=2 {return cli_error("Unsafe Vault cache entry: "+name)}
+        source=destination
+        if kind==0 {
+            if source_directory=="" {return cli_error("Missing cached Vault package "+name+". Provide --from DIR with the locked sources")}
+            source=cli_subpath(source_directory,name+".tri")
+            if native_file_kind(source)!=2 {return cli_error("Vault source must be a regular file: "+source)}
+        }
+        scratch {
+            content=native_read_source(source)
+            if len(content)>262144 {cli_error("Vault package exceeds 256 KiB: "+name)}
+            bytes=self_vault_bytes(content)
+            if self_vault_hash(bytes)!=digest {cli_error("Vault integrity check failed: "+name)}
+        }
+        if kind==0 {
+            missing.add(destination)
+            missing_sources.add(source)
+            missing_digests.add(digest)
+        }
+    }
+    for i in range(len(missing)) {
+        scratch {
+            bytes=self_vault_bytes(native_read_source(missing_sources[i]))
+            if len(bytes)>262144 or self_vault_hash(bytes)!=missing_digests[i] {
+                cli_error("Vault source changed during installation: "+missing_sources[i])
+            }
+            cli_pkg_publish(cache,missing[i],bytes,false)
+        }
+    }
+    if not native_vault_sync_dir(metadata) {return cli_error("Could not flush Vault metadata at "+metadata)}
+    cli_pkg_validate(root,lock,cli_library())
+    show "Installed",len(names),"locked packages"
+    return 0
+}
+
 func cli_pkg(total:int)->int {
     operation=""
     if total>=2 {operation=native_arg_at(2)}
     root=cli_subpath(native_source_path("."),"")
-    if operation=="add" and total==6 and native_arg_at(5)=="--version" {
-        return cli_pkg_change(root,true,native_arg_at(3),native_arg_at(4),native_arg_at(6))
+    if (operation=="add" or operation=="update") and total==6 and native_arg_at(5)=="--version" {
+        return cli_pkg_change(root,operation,native_arg_at(3),native_arg_at(4),native_arg_at(6))
     }
-    if operation=="remove" and total==3 {return cli_pkg_change(root,false,native_arg_at(3),"","")}
+    if operation=="remove" and total==3 {return cli_pkg_change(root,operation,native_arg_at(3),"","")}
+    if operation=="install" and total==2 {return cli_pkg_install(root,"")}
+    if operation=="install" and total==4 and native_arg_at(3)=="--from" {
+        folder=native_source_path(native_arg_at(4))
+        if folder=="" or native_file_kind(folder)!=1 {return cli_error("Expected a directory of offline Vault sources")}
+        return cli_pkg_install(root,folder)
+    }
     if operation=="list" and total==2 {
         lock=self_vault_read(root)
         names=lock.names
@@ -132,5 +223,5 @@ func cli_pkg(total:int)->int {
         show "Verified",len(lock.names),"locked packages"
         return 0
     }
-    return cli_error("Usage: tripc pkg list | verify [--stdlib DIR] | add NAME FILE.tri --version X.Y.Z | remove NAME")
+    return cli_error("Usage: tripc pkg list | verify [--stdlib DIR] | install [--from DIR] | add/update NAME FILE.tri --version X.Y.Z | remove NAME")
 }

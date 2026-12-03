@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import subprocess
+import shutil
 
 from bootstrap import invoke, run
 
@@ -74,19 +75,37 @@ def verify_transactions(stage0, compiler, directory, library, base, upper):
     invalid.write_text('import vault.missing\nfunc value()->int {return 1}\n', encoding="utf-8")
     rejected("Vault package is not locked: missing", "add", "invalid", invalid, "--version", "1.0.0")
     rejected("Vault package is not locked: base", "remove", "base")
+    rejected("Choose a version newer", "update", "base", modified, "--version", "0.9.0")
+    rejected("Vault package is not locked: unknown", "update", "unknown", modified, "--version", "1.0.0")
+    offline = root / "offline sources"
+    offline.mkdir()
+    shutil.copy2(base, offline / "base.tri")
+    (offline / "upper.tri").write_bytes(b"tampered")
+    cache = root / ".tripol" / "packages"
+    for entry in parsed["packages"].values():
+        (cache / (entry["sha256"] + ".tri")).unlink()
+    rejected("Missing cached Vault package base", "install")
+    before_install = sorted(cache.iterdir())
+    rejected("Vault integrity check failed: upper", "install", "--from", offline)
+    assert sorted(cache.iterdir()) == before_install
+    shutil.copy2(upper, offline / "upper.tri")
+    assert "Installed 2 locked packages" in success("install", "--from", offline)
+    assert "Installed 2 locked packages" in success("install")
+    assert lock.read_bytes() == previous
     with hold_transaction(root / ".tripol" / "transaction.lock"):
         rejected("Cannot lock Vault for writing", "remove", "upper")
+        rejected("Cannot lock Vault for writing", "install")
 
     # Simulate an interrupted operation after staging but before replacing the manifest.
     interrupted = root / "pkg-interrupted.tmp"
     interrupted.write_bytes(b'{"format":1,"packages":')
     assert success("verify").strip() == "Verified 2 locked packages"
-    assert "Locked base 1.0.1" in success("add", "base", modified, "--version", "1.0.1")
+    assert "Locked base 1.0.1" in success("update", "base", modified, "--version", "1.0.1")
     assert "Removed upper" in success("remove", "upper")
     assert "Removed base" in success("remove", "base")
     assert success("list").strip() == "0 local packages"
     assert json.loads(lock.read_bytes())["packages"] == {}
-    return {"lock_unchanged_on_rejection": 4, "interrupted_staging_ignored": True, "go_reads_native_lock": True}
+    return {"lock_unchanged_on_rejection": 9, "offline_install": True, "explicit_update": True, "interrupted_staging_ignored": True, "go_reads_native_lock": True}
 
 
 def verify_vault(stage0, compiler, directory, library):
