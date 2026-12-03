@@ -491,6 +491,9 @@ def validate_automatic(source_compiler, launcher, tls, cert, directory, library=
         denied = subprocess.run([launcher, bundled], cwd=directory, capture_output=True, stdin=subprocess.DEVNULL,
                                 env=dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1"), timeout=5, text=True)
         assert denied.returncode == 15 and "rebuild with --external-transport" in denied.stderr, denied
+        invalid = subprocess.run([launcher, directory], cwd=directory, capture_output=True, stdin=subprocess.DEVNULL,
+                                 env=dict(os.environ, PATH=""), timeout=5, text=True)
+        assert invalid.returncode == 15 and "a readable regular executable" in invalid.stderr, invalid
 
 
 def main():

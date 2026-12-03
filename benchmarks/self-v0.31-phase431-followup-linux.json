@@ -469,5 +469,65 @@
       "guild_reads": 8,
       "resume": true
     }
+  },
+  "inspected_executable_transport": {
+    "curl": "8.23.0",
+    "linux_launcher_bytes": 1512992,
+    "linux_launcher_sha256": "4ddb515b97f13cd2775a3b734facee026daf82f938994a75cb2cf6cb2d14d3c9",
+    "discord": {
+      "path_empty": true,
+      "wss": true,
+      "zlib_stream": true,
+      "fragmentation": true,
+      "callback": true,
+      "http_continuation": true,
+      "cooldown_persistence": true,
+      "reference_cooldown_format": true,
+      "protected_moderation": true,
+      "channel_restore": true,
+      "automatic_callbacks_from_self": 2,
+      "continuation_capture_rejected": true,
+      "automatic_callback_from_reference": true,
+      "connections": 2,
+      "discoveries": 1,
+      "heartbeats": 2,
+      "guild_attempts": 2,
+      "uploads": 1,
+      "webhooks": 1,
+      "channel_writes": 4,
+      "guild_reads": 8,
+      "resume": true
+    },
+    "http": {
+      "path_empty": true,
+      "ipv4": true,
+      "ipv6": true,
+      "http1": true,
+      "http2_alpn": true,
+      "certificate_rejected": true,
+      "hostname_rejected": true,
+      "requests": 20000,
+      "persistent_cookies": true,
+      "reference_cookie_interoperability": true,
+      "stress_connections": 2,
+      "stress_reuse": 19998,
+      "stress_arena_growth_bytes": 0,
+      "stress_peak_observed_combined_rss_kib": 6068,
+      "stress_wall_ms_including_compile": 3636
+    },
+    "sockets": {
+      "path_empty": true,
+      "ipv4": true,
+      "ipv6": true,
+      "packets": 16000,
+      "binary": true,
+      "udp_loss": true,
+      "tcp_eof": true,
+      "tcp_limit": true,
+      "cancel": true,
+      "cooperative_wait": true,
+      "tcp_reset": true,
+      "closed_port_result": "connect"
+    }
   }
 }
