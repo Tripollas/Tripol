@@ -1,0 +1,135 @@
+// C records are described by the declared TRIPOL type and the exact C
+// scalar field types. The emitter derives the naturally aligned C layout.
+struct SelfFFIShape {
+    record:int
+    fields:list
+    offsets:list
+    bytes:int
+    integer_low:bool
+    integer_high:bool
+}
+
+func self_ffi_width(kind:int)->int {
+    if kind==6 or kind==7 or kind==8 {return 1}
+    if kind==4 or kind==5 {return 2}
+    if kind==2 or kind==3 or kind==10 {return 4}
+    return 8
+}
+
+func self_ffi_record(unit:SelfProgram,token:int,declaration:string,open:int)->SelfFFIShape {
+    parser=unit.parser
+    label=self_ffi_trim(slice(declaration,0,open))
+    if label=="" or not has_suffix(declaration,"]") {
+        self_error(parser,token,"Use Record[i32;f64] for a C record")
+    }
+    id=self_value(parser.types.lookup,label)
+    if id==0 and parser.namespace!="" {id=self_value(parser.types.lookup,parser.namespace+"."+label)}
+    definition=self_record_id(parser.types,id)
+    if definition==0 {self_error(parser,token,"Unknown TRIPOL record in foreign signature: "+label)}
+    expected=self_fn(unit,definition).types
+    kinds=list()
+    offsets=list()
+    start=open+1
+    size=0
+    alignment=1
+    low=false
+    high=false
+    for at in range(start,len(declaration)) {
+        if byte_at(declaration,at)!=59 and at!=len(declaration)-1 {continue}
+        kind=self_ffi_type(slice(declaration,start,at))
+        index=len(kinds)
+        if kind==0 or kind==12 or kind==13 or kind==15 or index>=len(expected) {
+            self_error(parser,token,"A C record requires one supported scalar type per TRIPOL field")
+        }
+        if self_ffi_value_type(kind)!=expected[index] {self_error(parser,token,"C record field type does not match "+label)}
+        width=self_ffi_width(kind)
+        offset=genesis_align(size,width)
+        size=offset+width
+        if width>alignment {alignment=width}
+        if kind!=9 and kind!=10 {
+            if offset<8 {low=true} else {high=true}
+        }
+        kinds.add(kind)
+        offsets.add(offset)
+        start=at+1
+    }
+    if len(kinds)!=len(expected) {self_error(parser,token,"C record field count does not match "+label)}
+    return SelfFFIShape(id,kinds,offsets,genesis_align(size,alignment),low,high)
+}
+
+func self_ffi_windows_indirect(shape:SelfFFIShape)->bool {
+    size=shape.bytes
+    return size!=1 and size!=2 and size!=4 and size!=8
+}
+
+func gen_ffi_clear_record(code:list,offset:int,size:int)->int {
+    for word in range(genesis_align(size,8)/8) {
+        gen_bytes(code,"48c78424")
+        gen_imm(code,offset+word*8,4)
+        gen_imm(code,0,4)
+    }
+    return 0
+}
+
+func gen_ffi_pack_record(code:list,shape:SelfFFIShape,offset:int)->int {
+    gen_bytes(code,"4989c2") // r10 holds the TRIPOL record.
+    gen_ffi_clear_record(code,offset,shape.bytes)
+    fields=shape.fields
+    offsets=shape.offsets
+    for i in range(len(fields)) {
+        kind=fields[i]
+        gen_bytes(code,"498b82")
+        gen_imm(code,i*8,4)
+        if kind==10 {gen_bytes(code,"66480f6ec0f20f5ac0660f7ec0")}
+        width=self_ffi_width(kind)
+        if width==1 {gen_bytes(code,"888424")}
+        else if width==2 {gen_bytes(code,"66898424")}
+        else if width==4 {gen_bytes(code,"898424")}
+        else {gen_bytes(code,"48898424")}
+        gen_imm(code,offset+offsets[i],4)
+    }
+    return 0
+}
+
+func gen_ffi_capture_record(code:list,shape:SelfFFIShape,offset:int,pointer:int,windows:bool,indirect:bool)->int {
+    if not indirect {
+        // Save the integer return registers before extracting any SSE eightbytes.
+        if windows or shape.integer_low {
+            gen_bytes(code,"48898424")
+            gen_imm(code,offset,4)
+        }
+        if not windows and shape.bytes>8 and shape.integer_high {
+            if shape.integer_low {gen_bytes(code,"48899424")}
+            else {gen_bytes(code,"48898424")}
+            gen_imm(code,offset+8,4)
+        }
+        if not windows and not shape.integer_low {
+            gen_bytes(code,"66480f7ec048898424")
+            gen_imm(code,offset,4)
+        }
+        if not windows and shape.bytes>8 and not shape.integer_high {
+            if shape.integer_low {gen_bytes(code,"66480f7ec0")}
+            else {gen_bytes(code,"66480f7ec8")}
+            gen_bytes(code,"48898424")
+            gen_imm(code,offset+8,4)
+        }
+    }
+    gen_bytes(code,"4c8b9424") // TRIPOL result pointer allocated before the call.
+    gen_imm(code,pointer,4)
+    fields=shape.fields
+    offsets=shape.offsets
+    for i in range(len(fields)) {
+        kind=fields[i]
+        width=self_ffi_width(kind)
+        if width==1 {gen_bytes(code,"0fb68424")}
+        else if width==2 {gen_bytes(code,"0fb78424")}
+        else if width==4 {gen_bytes(code,"8b8424")}
+        else {gen_bytes(code,"488b8424")}
+        gen_imm(code,offset+offsets[i],4)
+        if kind==10 {gen_bytes(code,"660f6ec0f30f5ac066480f7ec0")}
+        else {gen_ffi_narrow(code,kind)}
+        gen_bytes(code,"498982")
+        gen_imm(code,i*8,4)
+    }
+    return gen_bytes(code,"4c89d0")
+}

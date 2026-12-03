@@ -1,35 +1,53 @@
 // Foreign calls require a literal C signature. Native pointers and handles
 // are explicit int values and must be managed by the caller.
+import "ffi_records.tri"
+
 struct SelfFFISignature {
     result:int
     parameters:list
+    shapes:list[SelfFFIShape]
 }
 
 struct SelfFFILayout {
     placement:list
+    tails:list
     floats:int
     spills:int
     shadow:int
 }
 
-func self_ffi_type(name:string)->int {
+func self_ffi_trim(name:string)->string {
     start=0
     end=len(name)
     while start<end and (byte_at(name,start)==32 or byte_at(name,start)==9) {start+=1}
     while end>start and (byte_at(name,end-1)==32 or byte_at(name,end-1)==9) {end-=1}
-    label=slice(name,start,end)
+    return slice(name,start,end)
+}
+
+func self_ffi_type(name:string)->int {
+    label=self_ffi_trim(name)
     kinds=string_list(["i64","i32","u32","i16","u16","i8","u8","bool","f64","f32","ptr","utf8","void","u64","utf16"])
     for i in range(len(kinds)) {if label==kinds[i] {return i+1}}
     return 0
 }
 
-func self_ffi_signature(parser:SelfParser,token:int,raw:string)->SelfFFISignature {
+func self_ffi_item(unit:SelfProgram,token:int,name:string,shapes:list[SelfFFIShape])->int {
+    label=self_ffi_trim(name)
+    open=find_bytes(label,"[")
+    if open<0 {return self_ffi_type(label)}
+    shapes.add(self_ffi_record(unit,token,label,open))
+    return -len(shapes)
+}
+
+func self_ffi_signature(unit:SelfProgram,token:int,raw:string)->SelfFFISignature {
+    parser=unit.parser
     start=find_bytes(raw,"(")
     size=len(raw)
     if start<=0 or size<start+2 or not has_suffix(raw,")") {
         self_error(parser,token,"A foreign signature must look like i64(i32,f64)")
     }
-    result=self_ffi_type(slice(raw,0,start))
+    let shapes:list[SelfFFIShape]=list()
+    result=self_ffi_item(unit,token,slice(raw,0,start),shapes)
     if result==15 {self_error(parser,token,"Use a ptr return and ffi_read_utf16(pointer, units) for bounded UTF-16")}
     if result==0 or result==12 {self_error(parser,token,"Unsupported C return type in foreign signature")}
     parameters=list()
@@ -38,7 +56,7 @@ func self_ffi_signature(parser:SelfParser,token:int,raw:string)->SelfFFISignatur
         for i in range(left,size) {
             code=byte_at(raw,i)
             if code==44 or i==size-1 {
-                kind=self_ffi_type(slice(raw,left,i))
+                kind=self_ffi_item(unit,token,slice(raw,left,i),shapes)
                 if kind==0 or kind==13 {self_error(parser,token,"Unsupported C parameter in foreign signature")}
                 if len(parameters)==32 {self_error(parser,token,"Foreign calls support up to 32 parameters")}
                 parameters.add(kind)
@@ -46,7 +64,7 @@ func self_ffi_signature(parser:SelfParser,token:int,raw:string)->SelfFFISignatur
             }
         }
     }
-    return SelfFFISignature(result,parameters)
+    return SelfFFISignature(result,parameters,shapes)
 }
 
 func self_ffi_value_type(kind:int)->int {
@@ -55,6 +73,12 @@ func self_ffi_value_type(kind:int)->int {
     if kind==12 or kind==15 {return 3}
     if kind==13 {return 4}
     return 1
+}
+
+func self_ffi_checked_type(spec:SelfFFISignature,kind:int)->int {
+    if kind>=0 {return self_ffi_value_type(kind)}
+    shapes=spec.shapes
+    return shapes[-kind-1].record
 }
 
 func self_ffi_call(context:SelfAnalysis,id:int,token:int,depth:int)->int {
@@ -70,20 +94,20 @@ func self_ffi_call(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     if ast_field(tree,link,4)!=0 {return self_error(parser,token,"Foreign calls require positional arguments")}
     literal=ast_field(tree,link,1)
     if ast_field(tree,literal,0)!=21 {return self_error(parser,token,"The C signature in ffi_call must be a string literal")}
-    sig=self_ffi_signature(parser,token,self_text_literal(parser,ast_field(tree,literal,3)))
+    sig=self_ffi_signature(context.unit,token,self_text_literal(parser,ast_field(tree,literal,3)))
     link=ast_field(tree,link,2)
     parameters=sig.parameters
     for kind in parameters {
         if link==0 {return self_error(parser,token,"Missing argument in foreign call")}
         if ast_field(tree,link,4)!=0 {return self_error(parser,token,"Foreign calls require positional arguments")}
         value=ast_field(tree,link,1)
-        expected=self_ffi_value_type(kind)
+        expected=self_ffi_checked_type(sig,kind)
         self_require(parser,ast_field(tree,link,3),self_check_expr(context,value,depth+1,expected),expected)
         link=ast_field(tree,link,2)
     }
     if link!=0 {return self_error(parser,token,"Too many arguments in foreign call")}
     ast_set(tree,id,0,197)
-    return self_ffi_value_type(sig.result)
+    return self_ffi_checked_type(sig,sig.result)
 }
 
 func gen_ffi_narrow(code:list,kind:int)->int {
@@ -109,7 +133,8 @@ func self_ffi_callback(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     }
     literal=ast_field(tree,signature,1)
     if ast_field(tree,literal,0)!=21 {return self_error(parser,token,"The C signature in ffi_callback must be a string literal")}
-    spec=self_ffi_signature(parser,token,self_text_literal(parser,ast_field(tree,literal,3)))
+    spec=self_ffi_signature(unit,token,self_text_literal(parser,ast_field(tree,literal,3)))
+    if len(spec.shapes)>0 {return self_error(parser,token,"C callbacks accept records only as explicit pointers")}
     types=spec.parameters
     params=list()
     for kind in types {
@@ -126,17 +151,46 @@ func self_ffi_callback(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     return 1
 }
 
-func gen_ffi_layout(types:list,windows:bool)->SelfFFILayout {
+func gen_ffi_layout(types:list,shapes:list[SelfFFIShape],windows:bool,indirect=false)->SelfFFILayout {
     placement=list()
+    tails=list()
     integers=0
+    if not windows and indirect {integers=1}
     floats=0
     spills=0
     shadow=0
     if windows {shadow=32}
     for i in range(len(types)) {
-        fp=types[i]==9 or types[i]==10
-        if windows and i<4 {
-            if fp {placement.add(8+i)} else {placement.add(i)}
+        kind=types[i]
+        fp=kind==9 or kind==10
+        slot=i
+        if indirect {slot+=1}
+        tail=-1
+        if windows and slot<4 {
+            if fp {placement.add(8+slot)} else {placement.add(slot)}
+        } else if not windows and kind<0 {
+            shape=shapes[-kind-1]
+            required_integers=0
+            required_floats=0
+            if shape.integer_low {required_integers+=1} else {required_floats+=1}
+            if shape.bytes>8 {
+                if shape.integer_high {required_integers+=1} else {required_floats+=1}
+            }
+            if shape.bytes>16 {
+                placement.add(16+spills)
+                spills+=genesis_align(shape.bytes,8)/8
+            } else if integers+required_integers<=6 and floats+required_floats<=8 {
+                if shape.integer_low {placement.add(integers);integers+=1}
+                else {placement.add(8+floats);floats+=1}
+                if shape.bytes>8 {
+                    if shape.integer_high {tail=integers;integers+=1}
+                    else {tail=8+floats;floats+=1}
+                }
+            } else {
+                placement.add(16+spills)
+                spills+=1
+                if shape.bytes>8 {tail=16+spills;spills+=1}
+            }
         } else if not windows and fp and floats<8 {
             placement.add(8+floats)
             floats+=1
@@ -147,8 +201,9 @@ func gen_ffi_layout(types:list,windows:bool)->SelfFFILayout {
             placement.add(16+spills)
             spills+=1
         }
+        tails.add(tail)
     }
-    return SelfFFILayout(placement,floats,spills,shadow)
+    return SelfFFILayout(placement,tails,floats,spills,shadow)
 }
 
 func gen_ffi_float_arg(code:list,kind:int,reg:int)->int {
@@ -161,14 +216,30 @@ func gen_ffi_float_arg(code:list,kind:int,reg:int)->int {
     return 0
 }
 
+func gen_ffi_pass(code:list,registers:string_list,kind:int,where:int,shadow:int,windows:bool)->int {
+    if where<8 {
+        gen_ffi_narrow(code,kind)
+        return gen_bytes(code,registers[where])
+    }
+    if where<16 {return gen_ffi_float_arg(code,kind,where-8)}
+    gen_ffi_narrow(code,kind)
+    if kind==10 {
+        if windows {gen_bytes(code,"66480f6ee0f20f5ae4660f7ee0")}
+        else {gen_bytes(code,"664c0f6ec0f2450f5ac066440f7ec0")}
+    }
+    gen_bytes(code,"48898424")
+    return gen_imm(code,shadow+(where-16)*8,4)
+}
+
 func gen_ffi_call(image:SelfImage,unit:SelfProgram,id:int)->int {
     code=image.code
     tree=unit.expressions
     head=ast_field(tree,id,2)
     signature=ast_field(tree,head,2)
     literal=ast_field(tree,signature,1)
-    spec=self_ffi_signature(unit.parser,ast_field(tree,id,3),self_text_literal(unit.parser,ast_field(tree,literal,3)))
+    spec=self_ffi_signature(unit,ast_field(tree,id,3),self_text_literal(unit.parser,ast_field(tree,literal,3)))
     types=spec.parameters
+    shapes=spec.shapes
     gen_expression(image,unit,ast_field(tree,head,1))
     gen_bytes(code,"50")
     link=ast_field(tree,signature,2)
@@ -182,10 +253,40 @@ func gen_ffi_call(image:SelfImage,unit:SelfProgram,id:int)->int {
     windows=image.link.target=="windows"
     registers=string_list(["4889c7","4889c6","4889c2","4889c1","4989c0","4989c1"])
     if windows {registers=string_list(["4889c1","4889c2","4989c0","4989c1"])}
-    layout=gen_ffi_layout(types,windows)
+    indirect=false
+    if spec.result<0 {
+        result=shapes[-spec.result-1]
+        if windows {indirect=self_ffi_windows_indirect(result)}
+        else {indirect=result.bytes>16}
+    }
+    layout=gen_ffi_layout(types,shapes,windows,indirect)
     placement=layout.placement
+    tails=layout.tails
     shadow=layout.shadow
     saved=shadow+layout.spills*8
+    buffers=genesis_align(saved+24,16)
+    offsets=list(len(types))
+    for i in range(len(types)) {
+        kind=types[i]
+        offset=-1
+        if kind<0 {
+            shape=shapes[-kind-1]
+            if not windows and shape.bytes>16 {offset=shadow+(placement[i]-16)*8}
+            else {
+                offset=buffers
+                buffers+=genesis_align(shape.bytes,16)
+            }
+        }
+        offsets.add(offset)
+    }
+    returned=buffers
+    result_pointer=returned
+    frame=returned
+    if spec.result<0 {
+        result=shapes[-spec.result-1]
+        result_pointer+=genesis_align(result.bytes,16)
+        frame=result_pointer+16
+    }
     // Validate before changing the active callback state.
     gen_bytes(code,"4883bc24")
     gen_imm(code,len(types)*8,4)
@@ -196,10 +297,18 @@ func gen_ffi_call(image:SelfImage,unit:SelfProgram,id:int)->int {
     gen_patch(code,callable,len(code))
     // r11 is the original value stack. The foreign stack contains only ABI
     // arguments, shadow space, and the previous state for a nested call.
-    gen_bytes(code,"4989e34883e4f04881ec")
-    gen_imm(code,genesis_align(saved+24,16),4)
+    gen_bytes(code,"4989e34883e4f0")
+    gen_frame(code,frame/8)
     gen_bytes(code,"4c899c24")
     gen_imm(code,saved,4)
+    if spec.result<0 {
+        result=shapes[-spec.result-1]
+        gen_value(code,len(result.fields)*8)
+        self_native_call(image,"alloc")
+        gen_bytes(code,"48898424")
+        gen_imm(code,result_pointer,4)
+        gen_ffi_clear_record(code,returned,result.bytes)
+    }
     self_native_call(image,"ffi_thread_id")
     self_fix(image.link,gen_jump(code,"488b15"),"ffi_owner")
     gen_bytes(code,"48899424")
@@ -212,30 +321,43 @@ func gen_ffi_call(image:SelfImage,unit:SelfProgram,id:int)->int {
     self_fix(image.link,gen_jump(code,"488915"),"ffi_failure")
     gen_bytes(code,"4c8b9c24")
     gen_imm(code,saved,4)
+    // Pack before filling the foreign argument registers.
+    for i in range(len(types)) {
+        if types[i]>=0 {continue}
+        gen_bytes(code,"498b83")
+        gen_imm(code,(len(types)-i-1)*8,4)
+        gen_ffi_pack_record(code,shapes[-types[i]-1],offsets[i])
+    }
+    if indirect {
+        if windows {gen_bytes(code,"488d8c24")}
+        else {gen_bytes(code,"488dbc24")}
+        gen_imm(code,returned,4)
+    }
     for i in range(len(types)) {
         kind=types[i]
         where=placement[i]
-        gen_bytes(code,"498b83")
-        gen_imm(code,(len(types)-i-1)*8,4)
-        if where<8 {
-            gen_ffi_narrow(code,kind)
-            gen_bytes(code,registers[where])
-        } else if where<16 {
-            gen_ffi_float_arg(code,kind,where-8)
+        if kind<0 {
+            shape=shapes[-kind-1]
+            if not windows and shape.bytes>16 {continue} // The packed value is already in its stack slot.
+            if windows and self_ffi_windows_indirect(shape) {gen_bytes(code,"488d8424")}
+            else {gen_bytes(code,"488b8424")}
+            gen_imm(code,offsets[i],4)
         } else {
-            gen_ffi_narrow(code,kind)
-            if kind==10 {
-                if windows {gen_bytes(code,"66480f6ee0f20f5ae4660f7ee0")}
-                else {gen_bytes(code,"664c0f6ec0f2450f5ac066440f7ec0")}
-            }
-            gen_bytes(code,"48898424")
-            gen_imm(code,shadow+(where-16)*8,4)
+            gen_bytes(code,"498b83")
+            gen_imm(code,(len(types)-i-1)*8,4)
+        }
+        gen_ffi_pass(code,registers,kind,where,shadow,windows)
+        if tails[i]>=0 {
+            gen_bytes(code,"488b8424")
+            gen_imm(code,offsets[i]+8,4)
+            gen_ffi_pass(code,registers,kind,tails[i],shadow,windows)
         }
     }
     gen_bytes(code,"4d8b93")
     gen_imm(code,len(types)*8,4)
     if not windows {gen_value(code,layout.floats)}
     gen_bytes(code,"41ffd2")
+    if spec.result<0 {gen_ffi_capture_record(code,shapes[-spec.result-1],returned,result_pointer,windows,indirect)}
     self_fix(image.link,gen_jump(code,"4c8b15"),"ffi_failure")
     gen_bytes(code,"488b9424")
     gen_imm(code,saved+8,4)
@@ -275,11 +397,11 @@ func gen_ffi_callback(image:SelfImage,unit:SelfProgram,id:int)->int {
     callback=ast_field(tree,head,1)
     signature=ast_field(tree,head,2)
     literal=ast_field(tree,signature,1)
-    spec=self_ffi_signature(unit.parser,ast_field(tree,id,3),self_text_literal(unit.parser,ast_field(tree,literal,3)))
+    spec=self_ffi_signature(unit,ast_field(tree,id,3),self_text_literal(unit.parser,ast_field(tree,literal,3)))
     types=spec.parameters
     target=ast_field(tree,callback,1)
     windows=image.link.target=="windows"
-    layout=gen_ffi_layout(types,windows)
+    layout=gen_ffi_layout(types,spec.shapes,windows)
     placement=layout.placement
     registers=string_list(["4889f8","4889f0","4889d0","4889c8","4c89c0","4c89c8"])
     if windows {registers=string_list(["4889c8","4889d0","4c89c0","4c89c8"])}
