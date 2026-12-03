@@ -522,7 +522,10 @@ func gen_statements(image:SelfImage,unit:SelfProgram,head:int,stop:int,next:int)
     while id!=0 {
         row=self_stmt(unit,id)
         kind=row.kind
-        if kind<=3 {gen_assignment(image,unit,row)}
+        if kind<=3 {
+            gen_assignment(image,unit,row)
+            if self_task_result(unit.parser.types,ast_field(unit.expressions,row.value,4))!=0 {self_mark_terminal_task(unit,row)}
+        }
         else if kind==4 {
             tree=unit.expressions
             link=row.value

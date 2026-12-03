@@ -77,6 +77,27 @@ assert (await sequence(3))==8
 func submit()->task[int] {return async {72}}
 try {scratch {attempt=submit();assert false}} catch caught {assert caught==123}
 assert not task_step()
+
+func fresh(n:int)->task[int] {return async {n+1}}
+func forward(n:int)->task[int] {return fresh(n)}
+func borrow(job:task[int])->task[int] {return job}
+func terminal(n:int)->int {
+    private=fresh(n)
+    return await private
+}
+assert (await forward(20))==21 and terminal(21)==22
+assert (await borrow(first))==41 and first.ready() and (await first)==41
+survivor=await async {Box(91)}
+try {show await async {throw 191;return 0};assert false} catch caught {assert caught==191}
+assert (await forward(30))==31 and survivor.value==91
+
+async func descend(n:int)->int {
+    if n==0 {return 0}
+    return 1+await descend(n-1)
+}
+assert task_limit(64)
+try {show await descend(40);assert false} catch caught {assert caught==127}
+assert not task_step() and (await descend(4))==4
 show "native tasks verified"
 ''', encoding="utf-8")
     native_build(stage, source, image, target, library)
@@ -104,6 +125,21 @@ show memory.used()-start
         growth = int(run([stress_image], cwd=directory, isolated=True).strip())
         assert growth <= count * 32 + 64, (count, growth)
         tests.append({"completed_tasks": count, "arena_growth_bytes": growth})
+    isolated = directory / "native-task-exclusive.tri"
+    isolated_image = directory / ("native-task-exclusive" + extension)
+    isolated.write_text('''import tripol.memory
+func make(n:int)->task[int] {return async {n+1}}
+func forward(n:int)->task[int] {return make(n)}
+assert (await forward(0))==1
+before=memory.used()
+total=0
+for i in range(1000000) {total+=await forward(i)}
+assert total==500000500000 and not task_step()
+show memory.used()-before
+''', encoding="utf-8")
+    native_build(stage, isolated, isolated_image, target, library)
+    assert run([isolated_image], cwd=directory, isolated=True).strip() == "0"
     return {"ordered_join": True, "nested_wait": True, "error_and_cancellation_paths": 5,
             "reusable_jobs_preserve_handles": True, "full_queue_rejections_without_allocation": 1000,
-            "conditional_and_loop_awaits": True, "stress_workloads": tests}
+            "conditional_and_loop_awaits": True, "exclusive_awaits": 1_000_000,
+            "exclusive_arena_growth_bytes": 0, "stress_workloads": tests}

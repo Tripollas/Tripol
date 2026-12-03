@@ -179,12 +179,74 @@ func self_task_method(context:SelfAnalysis,id:int,token:int,depth:int,result:int
     return 2
 }
 
+// A successful return of a fresh async expression cannot also publish its
+// handle. Follow direct calls whose successful return is the only exit from a
+// straight-line body. Unknown, indirect and recursive paths keep durable handles.
+func self_fresh_task(unit:SelfProgram,id:int,depth=0)->bool {
+    tree=unit.expressions
+    kind=ast_field(tree,id,0)
+    if kind==84 {return true}
+    if kind!=9 or depth>=8 {return false}
+    fn=self_fn(unit,ast_field(tree,id,1))
+    if fn.record or fn.body==0 or self_task_result(unit.parser.types,fn.result)==0 {return false}
+    owner=self_module(unit,fn.module)
+    current=fn.body
+    while current!=0 {
+        row=self_stmt(owner,current)
+        if row.kind==5 {return row.next==0 and self_fresh_task(owner,row.value,depth+1)}
+        if row.kind>3 and row.kind!=11 and row.kind!=12 {return false}
+        current=row.next
+    }
+    return false
+}
+
+func self_mark_terminal_task(unit:SelfProgram,row:SelfStatement)->int {
+    if row.next==0 {return 0}
+    following=self_stmt(unit,row.next)
+    if following.kind!=5 {return 0}
+    tree=unit.expressions
+    if ast_field(tree,following.value,0)!=86 {return 0}
+    child=ast_field(tree,following.value,1)
+    if ast_field(tree,child,0)==2 and ast_field(tree,child,1)==row.slot and self_fresh_task(unit,row.value) {
+        ast_set(tree,following.value,2,1)
+    }
+    return 0
+}
+
+func gen_task_submit(image:SelfImage,unit:SelfProgram,callback:int)->int {
+    code=image.code
+    tree=unit.expressions
+    target=ast_field(tree,callback,1)
+    fn=self_fn(unit,target)
+    gen_live_function(image,target)
+    captures=fn.captures.unwrap()
+    slots=captures.slots
+    count=len(slots)
+    if count!=0 {
+        self_native_call(image,"task_check_slot")
+        for slot in slots {gen_load_binding(image,slot);gen_bytes(code,"50")}
+        gen_bytes(code,"4889e2b9")
+        gen_imm(code,count,4)
+    }
+    entry=gen_jump(code,"488d05")
+    gen_patch(code,entry,20+(target-1)*5)
+    if count==0 {
+        gen_bytes(code,"4801c0")
+        return self_native_call(image,"task_submit")
+    }
+    self_native_call(image,"self_task_submit_captured")
+    gen_bytes(code,"4881c4")
+    return gen_imm(code,count*8,4)
+}
+
 func gen_native_task(image:SelfImage,unit:SelfProgram,operation:int,left:int,right:int)->int {
     code=image.code
-    if operation==84 {self_native_call(image,"task_check_slot")}
+    if operation==84 {return gen_task_submit(image,unit,left)}
     gen_expression(image,unit,left)
-    if operation==84 {return self_native_call(image,"task_submit")}
-    if operation==86 {return self_native_call(image,"task_await")}
+    if operation==86 {
+        if right==1 or self_fresh_task(unit,left) {return self_native_call(image,"self_task_take")}
+        return self_native_call(image,"task_await")
+    }
     if operation==87 {return self_native_call(image,"self_task_group")}
     if operation==88 {return gen_bytes(code,"488338020f93c0480fb6c0")}
     if operation==89 {return self_native_call(image,"task_cancel")}
@@ -209,4 +271,22 @@ func gen_task_invoker(image:SelfImage)->int {
     gen_bytes(code,"488b4df8488b49104889410848c70102000000c9c3")
     gen_patch(code,failed,len(code))
     return gen_bytes(code,"488b4df8488b49104889410848c70103000000c9c3")
+}
+
+// Keep the result or error in this frame while returning the private handle.
+func gen_task_take(image:SelfImage)->int {
+    code=image.code
+    gen_bytes(code,"554889e54883ec10488945f8")
+    failed=gen_handler(code)
+    gen_bytes(code,"488b45f8")
+    self_native_call(image,"task_await")
+    gen_remove_handler(code)
+    gen_bytes(code,"488945f0488b45f8")
+    self_native_call(image,"self_task_release")
+    gen_bytes(code,"488b45f0c9c3")
+    gen_patch(code,failed,len(code))
+    gen_bytes(code,"488945f0488b45f8")
+    self_native_call(image,"self_task_release")
+    gen_bytes(code,"488b45f0c9")
+    return gen_patch(code,gen_jump(code,"e9"),15)
 }

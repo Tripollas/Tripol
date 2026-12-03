@@ -3662,12 +3662,15 @@ discord_delete: .short 68,69,76,69,84,69,0
 .set task_scratch_depth,32
 .set task_running,40
 .set task_free,48
+.set task_free_handles,56
 .set task_status,0
 .set task_payload,8
 .set job_next,0
 .set job_callback,8
 .set job_handle,16
 .set job_deadline,24
+.set job_capture_buffer,32
+.set job_capture_capacity,40
 
 .section .text.task_scope,"ax"
  lea rdx,[rip+task_state]
@@ -3711,8 +3714,16 @@ discord_delete: .short 68,69,76,69,84,69,0
 .section .text.task_submit,"ax"
  call task_check_slot
  push rax
+ mov rax,[rdx+task_free_handles]
+ test rax,rax
+ jz .task_allocate_handle
+ mov rcx,[rax+task_payload]
+ mov [rdx+task_free_handles],rcx
+ jmp .task_acquire_job
+.task_allocate_handle:
  mov eax,16
  call alloc
+.task_acquire_job:
  push rax
  lea rdx,[rip+task_state]
  mov rax,[rdx+task_free]
@@ -3722,8 +3733,10 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov [rdx+task_free],rcx
  jmp .task_initialize_job
 .task_allocate_job:
- mov eax,32
+ mov eax,48
  call alloc
+ mov qword ptr [rax+job_capture_buffer],0
+ mov qword ptr [rax+job_capture_capacity],0
 .task_initialize_job:
  pop rcx
  pop r8
@@ -3746,6 +3759,56 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov [rdx+task_tail],rax
  inc qword ptr [rdx+task_queued]
  pop rax
+ ret
+
+// The compiler owns the callback created by an async expression. Captures
+// have already been copied onto the caller's stack, in reverse order.
+// RAX = entry, RCX = capture count, RDX = source stack.
+.section .text.self_task_submit_captured,"ax"
+ push rax
+ push rcx
+ push rdx
+ call task_submit
+ push rax
+ mov rdx,[rax+task_payload]
+ mov rcx,[rsp+16]
+ lea rax,[rcx*8+8]
+ cmp rax,[rdx+job_capture_capacity]
+ jbe .task_capture_space
+ // Grow geometrically when a reused job needs a wider closure.
+ mov rcx,16
+.task_capture_round:
+ cmp rcx,rax
+ jae .task_capture_reserve
+ add rcx,rcx
+ jmp .task_capture_round
+.task_capture_reserve:
+ push rdx
+ push rcx
+ mov rax,rcx
+ call alloc
+ pop rcx
+ pop rdx
+ mov [rdx+job_capture_buffer],rax
+ mov [rdx+job_capture_capacity],rcx
+.task_capture_space:
+ mov rax,[rdx+job_capture_buffer]
+ lea rcx,[rax+rax+1]
+ mov [rdx+job_callback],rcx
+ mov rcx,[rsp+24]
+ mov [rax],rcx
+ mov rcx,[rsp+16]
+ mov rdx,[rsp+8]
+ lea r8,[rax+rcx*8]
+.task_capture_copy:
+ mov r9,[rdx]
+ mov [r8],r9
+ add rdx,8
+ sub r8,8
+ dec rcx
+ jnz .task_capture_copy
+ pop rax
+ add rsp,24
  ret
 
 .section .text.task_timeout,"ax"
@@ -3833,6 +3896,16 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov qword ptr [rdx+task_status],3
 .task_step_recycle:
  pop rcx
+ jmp task_recycle_job
+.task_step_none:
+ xor eax,eax
+ ret
+.task_step_depth:
+ mov eax,127
+ jmp guard_raise
+
+// RCX is an unlinked job. Its capture buffer is reused by future submissions.
+.section .text.task_recycle_job,"ax"
  mov qword ptr [rcx+job_callback],0
  mov qword ptr [rcx+job_handle],0
  mov qword ptr [rcx+job_deadline],0
@@ -3842,12 +3915,49 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov [rdx+task_free],rcx
  mov eax,1
  ret
-.task_step_none:
- xor eax,eax
+
+// Used only for a handle proven private to its consuming await. An exception
+// before dispatch unlinks the queued job before the address can be reused.
+.section .text.self_task_release,"ax"
+ lea rdx,[rip+task_state]
+ cmp qword ptr [rax+task_status],1
+ je .task_release_done
+ ja .task_release_handle
+ mov rcx,[rax+task_payload]
+ xor r8d,r8d
+ mov r9,[rdx+task_head]
+.task_release_find:
+ test r9,r9
+ jz .task_release_done
+ cmp r9,rcx
+ je .task_release_unlink
+ mov r8,r9
+ mov r9,[r9+job_next]
+ jmp .task_release_find
+.task_release_unlink:
+ mov r9,[rcx+job_next]
+ test r8,r8
+ jz .task_release_head
+ mov [r8+job_next],r9
+ jmp .task_release_tail
+.task_release_head:
+ mov [rdx+task_head],r9
+.task_release_tail:
+ cmp [rdx+task_tail],rcx
+ jne .task_release_count
+ mov [rdx+task_tail],r8
+.task_release_count:
+ dec qword ptr [rdx+task_queued]
+ push rax
+ call task_recycle_job
+ pop rax
+.task_release_handle:
+ mov rcx,[rdx+task_free_handles]
+ mov qword ptr [rax+task_status],4
+ mov [rax+task_payload],rcx
+ mov [rdx+task_free_handles],rax
+.task_release_done:
  ret
-.task_step_depth:
- mov eax,127
- jmp guard_raise
 
 .section .text.task_await,"ax"
  call task_scope
