@@ -147,7 +147,21 @@ function activate(context) {
    const remote = await nativeRequest(doc, "definition", { position: { line: pos.line, character: pos.character } }, token);
    if (remote) return [remote].flat().map(item => new vscode.Location(vscode.Uri.parse(item.uri), rangeOf(item.range)));
    const r=doc.getWordRangeAtPosition(pos);if(!r)return;const name=doc.getText(r);for(let i=0;i<doc.lineCount;i++){const m=doc.lineAt(i).text.match(/^\s*func\s+(\w+)\s*\(/);if(m&&m[1]===name)return new vscode.Location(doc.uri,new vscode.Position(i,0));}}
- }));
+ }),vscode.languages.registerSignatureHelpProvider(selector,{
+  async provideSignatureHelp(doc,pos,token){
+   const remote = await nativeRequest(doc, "signatureHelp", { position: { line: pos.line, character: pos.character } }, token);
+   if (!remote?.signatures?.length) return;
+   const help = new vscode.SignatureHelp();
+   help.activeSignature = remote.activeSignature;
+   help.activeParameter = remote.activeParameter;
+   help.signatures = remote.signatures.map(entry => {
+    const signature = new vscode.SignatureInformation(entry.label);
+    signature.parameters = entry.parameters.map(parameter => new vscode.ParameterInformation(parameter.label));
+    return signature;
+   });
+   return help;
+  }
+ },"(",","));
  context.subscriptions.push(vscode.languages.registerDocumentFormattingEditProvider(selector,{
   async provideDocumentFormattingEdits(doc,options,token){
    if(!vscode.workspace.isTrusted)return [];

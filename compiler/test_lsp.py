@@ -66,12 +66,15 @@ def verify_lsp(compiler, directory, library):
     send("initialize", {}, 1)
     requests.append(frame(b"{"))
     send("initialized")
-    did_open(other, 'func helper(value:int)->int {return value+1}\n')
+    did_open(other, 'func helper(value:int, step:int=1) => value+step\n')
     source = ('import "support.tri"\nimport tripol.math\nfunc sample()->int {\n'
-              ' show "🚀", helper(1)\n return math.square(2)\n}\n')
+              ' show "🚀", helper(1)\n return math.square(2)\n}\n'
+              'show helper(math.square(1), 2)\n')
     did_open(uri, source)
     request("completion", "members", 4, 17)
     request("hover", 2, 4, 17)
+    request("signatureHelp", "imported-signature", 6, len("show helper(math.square(1), "))
+    request("signatureHelp", "library-signature", 4, len(" return math.square("))
     request("definition", 3, 3, 15)
     request("documentSymbol", 4)
     request("formatting", 5)
@@ -97,6 +100,10 @@ def verify_lsp(compiler, directory, library):
     assert replies[None]["error"]["code"] == -32700
     assert any(item["label"] == "square" for item in replies["members"]["result"]), replies["members"]
     assert "square" in replies[2]["result"]["contents"]["value"]
+    signature = replies["imported-signature"]["result"]
+    assert signature["activeParameter"] == 1
+    assert signature["signatures"][0]["parameters"] == [{"label": "value:int"}, {"label": "step:int=1"}]
+    assert replies["library-signature"]["result"]["signatures"][0]["parameters"] == [{"label": "n:int"}]
     definitions = replies[3]["result"]
     assert len(definitions) == 1 and definitions[0]["uri"] == other, replies[3]
     assert replies[4]["result"][0]["name"] == "sample"
@@ -122,4 +129,4 @@ def verify_lsp(compiler, directory, library):
                                   cwd=folder, env=env, timeout=10)
         assert rejected.returncode == 65 and not rejected.stdout, rejected
     return {"utf16": True, "overlay": True, "large_buffer_bytes": len(big), "invalid_frames": 3,
-            "completion": True, "hover": True, "definition": True, "symbols": True, "formatting": True}
+            "completion": True, "hover": True, "signature_help": True, "definition": True, "symbols": True, "formatting": True}

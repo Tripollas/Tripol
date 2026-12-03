@@ -301,7 +301,7 @@ func lsp_symbols(source:string,path:string)->list[LspSymbol] {
             finish=b
             while tail<size and tokens[tail]!=5 {
                 value=self_source_slice(source,chunks,tokens[tail+1],tokens[tail+2])
-                if value=="{" {break}
+                if value=="{" or value=="=>" {break}
                 finish=tokens[tail+2]
                 tail+=3
             }
@@ -436,6 +436,103 @@ func lsp_location(uri:string,source:string,symbol:LspSymbol)->string {
     chunks=self_chunks(source)
     bounds_json=lsp_range(lsp_position(chunks,len(source),symbol.start),lsp_position(chunks,len(source),symbol.end))
     return "{\"uri\":"+json_quote(uri)+",\"range\":"+bounds_json+"}"
+}
+
+struct LspCall {
+    name:string=""
+    argument:int=0
+}
+
+func lsp_call_at(source:string,path:string,offset:int)->LspCall {
+    chunks=self_chunks(source)
+    tokens=boot_tokens(source,chunks,path)
+    opens=list()
+    arguments=list()
+    for i in range(len(tokens)/3) {
+        at=i*3
+        if tokens[at+1]>=offset {break}
+        if tokens[at]!=4 or tokens[at+2]-tokens[at+1]!=1 {continue}
+        symbol=self_char(chunks,tokens[at+1])
+        if symbol==40 or symbol==91 or symbol==123 {opens.add(at);arguments.add(0)}
+        else if symbol==41 or symbol==93 or symbol==125 {
+            if len(opens)>0 {opens.remove_at(len(opens)-1);arguments.remove_at(len(arguments)-1)}
+        } else if symbol==44 and len(opens)>0 {arguments[len(arguments)-1]+=1}
+    }
+    i=len(opens)
+    while i>0 {
+        i-=1
+        at=opens[i]
+        if at<3 or self_char(chunks,tokens[at+1])!=40 or tokens[at-3]!=1 {continue}
+        name=lsp_word(source,tokens[at-2])
+        if name=="" {continue}
+        return LspCall(name,arguments[i])
+    }
+    return LspCall()
+}
+
+func lsp_signature_parameters(signature:string)->string_list {
+    parameters=string_list()
+    chunks=self_chunks(signature)
+    tokens=boot_tokens(signature,chunks,"<signature>")
+    start=-1
+    depth=0
+    for i in range(len(tokens)/3) {
+        at=i*3
+        if tokens[at]!=4 or tokens[at+2]-tokens[at+1]!=1 {continue}
+        symbol=self_char(chunks,tokens[at+1])
+        if symbol==40 or symbol==91 or symbol==123 {
+            depth+=1
+            if start<0 {start=tokens[at+2]}
+        } else if symbol==41 or symbol==93 or symbol==125 {
+            depth-=1
+            if depth==0 {
+                if start>=0 and i>0 and tokens[at-1]>start {
+                    parameters.add(self_source_slice(signature,chunks,start,tokens[at-1]))
+                }
+                return parameters
+            }
+        } else if symbol==44 and depth==1 {
+            parameters.add(self_source_slice(signature,chunks,start,tokens[at-1]))
+            start=tokens[at+2]
+            while start<len(signature) and (self_char(chunks,start)==32 or self_char(chunks,start)==9) {start+=1}
+        }
+    }
+    return parameters
+}
+
+func lsp_signature_help(session:LspSession,path:string,source:string,offset:int)->string {
+    call=lsp_call_at(source,path,offset)
+    if call.name=="" {return "null"}
+    modules=lsp_visible(session,path,source)
+    name=call.name
+    split=find_bytes(name,".")
+    if split>=0 {
+        library=lsp_module_path(session,slice(name,0,split))
+        if library!="" {
+            let selected:list[SelfOverlay]=list()
+            selected.add(SelfOverlay(library,native_read_source(library)))
+            modules=selected
+            name=slice(name,split+1,len(name))
+        }
+    }
+    signatures=string_list()
+    active=-1
+    active_argument=0
+    count=0
+    for item in modules {
+        symbols=lsp_symbols(item.source,item.path)
+        for symbol in symbols {
+            if symbol.kind!=12 or symbol.name!=name or count>=64 {continue}
+            labels=lsp_signature_parameters(symbol.signature)
+            parameters=string_list()
+            for label in labels {lsp_append_item(parameters,"{\"label\":"+json_quote(label)+"}")}
+            if active<0 and call.argument<len(labels) {active=count;active_argument=call.argument}
+            lsp_append_item(signatures,"{\"label\":"+json_quote(symbol.signature)+",\"parameters\":"+lsp_results(parameters)+"}")
+            count+=1
+        }
+    }
+    if count==0 {return "null"}
+    return "{\"signatures\":"+lsp_results(signatures)+",\"activeSignature\":"+text(max(0,active))+",\"activeParameter\":"+text(active_argument)+"}"
 }
 
 func lsp_completion(label:string,kind:int,detail:string)->string {
@@ -597,13 +694,13 @@ func lsp_request(session:LspSession,req:SelfJsonMembers,id:string)->int {
     if method=="initialize" {
         if session.initialized {return lsp_fail(id,-32600,"Already initialized")}
         session.initialized=true
-        return lsp_reply(id,"{\"serverInfo\":{\"name\":\"TRIPOL native\",\"version\":"+json_quote(compiler_version())+"},\"capabilities\":{\"positionEncoding\":\"utf-16\",\"textDocumentSync\":{\"openClose\":true,\"change\":1},\"completionProvider\":{\"triggerCharacters\":[\".\"]},\"hoverProvider\":true,\"definitionProvider\":true,\"documentSymbolProvider\":true,\"documentFormattingProvider\":true}}")
+        return lsp_reply(id,"{\"serverInfo\":{\"name\":\"TRIPOL native\",\"version\":"+json_quote(compiler_version())+"},\"capabilities\":{\"positionEncoding\":\"utf-16\",\"textDocumentSync\":{\"openClose\":true,\"change\":1},\"completionProvider\":{\"triggerCharacters\":[\".\"]},\"signatureHelpProvider\":{\"triggerCharacters\":[\"(\",\",\"]},\"hoverProvider\":true,\"definitionProvider\":true,\"documentSymbolProvider\":true,\"documentFormattingProvider\":true}}")
     }
     if not session.initialized {return lsp_fail(id,-32002,"Server not initialized")}
     if method=="shutdown" {session.shutdown=true;return lsp_reply(id,"null")}
     if session.shutdown {return lsp_fail(id,-32600,"Server shut down")}
     if method=="initialized" or method=="$/cancelRequest" or method=="textDocument/didSave" {return 0}
-    if method!="textDocument/didOpen" and method!="textDocument/didChange" and method!="textDocument/didClose" and method!="textDocument/completion" and method!="textDocument/hover" and method!="textDocument/definition" and method!="textDocument/documentSymbol" and method!="textDocument/formatting" {
+    if method!="textDocument/didOpen" and method!="textDocument/didChange" and method!="textDocument/didClose" and method!="textDocument/completion" and method!="textDocument/hover" and method!="textDocument/definition" and method!="textDocument/documentSymbol" and method!="textDocument/formatting" and method!="textDocument/signatureHelp" {
         return lsp_fail(id,-32601,"Method not supported")
     }
     params=lsp_object(lsp_member(req,"params"))
@@ -627,6 +724,7 @@ func lsp_request(session:LspSession,req:SelfJsonMembers,id:string)->int {
     position=lsp_object(lsp_member(params,"position"))
     offset=lsp_offset(source,lsp_integer(lsp_member(position,"line")),lsp_integer(lsp_member(position,"character")))
     if offset<0 {return lsp_fail(id,-32602,"Invalid UTF-16 position")}
+    if method=="textDocument/signatureHelp" {return lsp_reply(id,lsp_signature_help(session,path,source,offset))}
     return lsp_reply(id,lsp_lookup(session,method,uri,path,source,lsp_word(source,offset)))
     return 0
 }
