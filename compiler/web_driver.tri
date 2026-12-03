@@ -1,0 +1,14 @@
+import "runtime.tri"
+import "modules.tri"
+import "wasm.tri"
+
+// The worker supplies the virtual project, libraries and output sink.
+operation=input()
+try {
+    library=native_source_path("/stdlib")
+    unit=self_load("/project/main.tri",library)
+    self_check(unit)
+    if operation=="check" {show "OK"}
+    else if operation=="build" {native_write_image("/output/program.wasm",gen_wasm_module(unit))}
+    else {self_error_at("","main.tri",0,"Expected check or build")}
+} catch failed {show "Compilation failed ("+text(failed)+")"}

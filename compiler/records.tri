@@ -123,6 +123,9 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
         if self_value(unit.project.standard,prefix)!=0 and self_binding(context,prefix,token)==0 {
             self_require_vault_import(unit,token,prefix)
             name=prefix+"."+self_word_at(p,token)
+            if name=="json.decode" or name=="json.encode" {
+                return self_bind_typed_json(context,id,name=="json.encode",token,depth)
+            }
             ast_set(tree,id,0,9)
             return self_bind_call(context,tree,id,name,token,depth)
         }

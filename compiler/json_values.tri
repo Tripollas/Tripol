@@ -1,0 +1,243 @@
+// Lower typed JSON calls to ordinary typed functions and the shared JSON
+// codec. The same helpers are compiled for native executables and WebAssembly.
+func self_json_var(unit:SelfProgram,name:string,token:int)->int {
+    return ast_node(unit.expressions,2,self_synthetic(unit.parser,name),0,token)
+}
+
+func self_json_text(unit:SelfProgram,value:string,token:int)->int {
+    return ast_node(unit.expressions,21,0,0,self_synthetic(unit.parser,json_quote(value)))
+}
+
+func self_json_args(tree:list,values:list,token:int)->int {
+    head=0
+    i=len(values)
+    while i>0 {i-=1;head=ast_node(tree,10,values[i],head,token)}
+    return head
+}
+
+func self_json_call(unit:SelfProgram,name:string,values:list,token:int)->int {
+    tree=unit.expressions
+    return ast_node(tree,9,self_synthetic(unit.parser,name),self_json_args(tree,values,token),token)
+}
+
+func self_json_method(unit:SelfProgram,receiver:int,name:string,values:list,token:int)->int {
+    tree=unit.expressions
+    return ast_node(tree,29,receiver,self_json_args(tree,values,token),self_synthetic(unit.parser,name))
+}
+
+func self_json_statement(unit:SelfProgram,body:list,row:SelfStatement)->int {
+    statements=unit.statements
+    statements.add(row)
+    index=len(statements)
+    if len(body)!=0 {
+        previous=self_stmt(unit,body[len(body)-1])
+        previous.next=index
+    }
+    body.add(index)
+    return index
+}
+
+func self_json_codec(unit:SelfProgram,kind:int,encoding:bool,token:int)->string {
+    if kind==1 {if encoding {return "json.integer"};return "json.__decode_int"}
+    if kind==2 {if encoding {return "json.boolean"};return "json.__decode_bool"}
+    if kind==3 {if encoding {return "json.quote"};return "json.__decode_string"}
+    if kind==5 {if encoding {return "json.__encode_float"};return "json.__decode_float"}
+    return self_json_helper(unit,kind,encoding,token)
+}
+
+func self_json_transform(unit:SelfProgram,kind:int,encoding:bool,value:int,token:int)->int {
+    name=self_json_codec(unit,kind,encoding,token)
+    args=list([value])
+    if encoding and kind>5 {
+        tree=unit.expressions
+        args.add(ast_node(tree,5,self_json_var(unit,"@depth",token),ast_node(tree,1,1,0,token),token))
+    }
+    return self_json_call(unit,name,args,token)
+}
+
+func self_json_decode_record(unit:SelfProgram,fn:SelfFunction,body:list,raw:int,token:int)->int {
+    tree=unit.expressions
+    types=unit.parser.types
+    fields=fn.params
+    kinds=fn.types
+    defaults=fn.defaults
+    object=self_json_call(unit,"json.__decode_object",list([raw]),token)
+    self_json_statement(unit,body,SelfStatement(1,token,"@object",object))
+    values=list()
+    for i in range(len(fields)) {
+        kind=kinds[i]
+        field=fields[i]
+        raw_name="@raw"+text(i)
+        value_name="@value"+text(i)
+        key=self_json_text(unit,field,token)
+        member=self_json_call(unit,"json.__decode_field",list([self_json_var(unit,"@object",token),key]),token)
+        self_json_statement(unit,body,SelfStatement(1,token,raw_name,member))
+        source=self_json_var(unit,raw_name,token)
+        present=ast_node(tree,13,source,self_json_text(unit,"",token),token)
+        optional=self_optional_element(types,kind)
+        actual=kind
+        nullable=0
+        if optional!=0 {actual=optional;nullable=1}
+        label=self_type_label(types,actual)
+        if self_element(types,actual)!=0 {label="list"}
+        else if self_record_id(types,actual)!=0 {label="object"}
+        check=self_json_call(unit,"json.__decode_type",list([source,self_json_text(unit,label,token),ast_node(tree,11,nullable,0,token)]),token)
+        message="JSON field "+fn.name+"."+field+" must be "+self_type_label(types,kind)
+        decoded=self_json_transform(unit,kind,false,source,token)
+        if defaults[i]!=0 {
+            self_json_statement(unit,body,SelfStatement(2,token,value_name,defaults[i],declared:kind))
+            branch=list()
+            branch_start=self_json_statement(unit,branch,SelfStatement(12,token,message,check))
+            self_json_statement(unit,branch,SelfStatement(1,token,value_name,decoded))
+            self_json_statement(unit,body,SelfStatement(6,token,value:present,body:branch_start))
+        } else {
+            if optional==0 {
+                self_json_statement(unit,body,SelfStatement(12,token,"Missing required JSON field "+fn.name+"."+field,present))
+            }
+            self_json_statement(unit,body,SelfStatement(12,token,message,check))
+            self_json_statement(unit,body,SelfStatement(2,token,value_name,decoded,declared:kind))
+        }
+        values.add(self_json_var(unit,value_name,token))
+    }
+    constructor=self_json_call(unit,fn.name,values,token)
+    return self_json_statement(unit,body,SelfStatement(5,token,value:constructor))
+}
+
+func self_json_decode_value(unit:SelfProgram,kind:int,body:list,token:int)->int {
+    types=unit.parser.types
+    tree=unit.expressions
+    raw=self_json_var(unit,"@raw",token)
+    optional=self_optional_element(types,kind)
+    if optional!=0 {
+        empty=ast_node(tree,12,raw,self_json_text(unit,"",token),token)
+        missing=ast_node(tree,12,raw,self_json_text(unit,"null",token),token)
+        branch=list()
+        branch_start=self_json_statement(unit,branch,SelfStatement(5,token,value:ast_node(tree,70,0,0,token)))
+        self_json_statement(unit,body,SelfStatement(6,token,value:ast_node(tree,20,empty,missing,token),body:branch_start))
+        child=self_json_transform(unit,optional,false,raw,token)
+        boxed=self_json_call(unit,"some",list([child]),token)
+        return self_json_statement(unit,body,SelfStatement(5,token,value:boxed))
+    }
+    element=self_element(types,kind)
+    if element!=0 {
+        items=self_json_call(unit,"json.__decode_array",list([raw]),token)
+        self_json_statement(unit,body,SelfStatement(1,token,"@items",items))
+        size=self_json_call(unit,"len",list([self_json_var(unit,"@items",token)]),token)
+        make=self_json_call(unit,"list",list([size]),token)
+        self_json_statement(unit,body,SelfStatement(2,token,"@decoded",make,declared:kind))
+        receiver=self_json_var(unit,"@decoded",token)
+        item=self_json_method(unit,self_json_var(unit,"@items",token),"get",list([self_json_var(unit,"@item",token)]),token)
+        decoded=self_json_transform(unit,element,false,item,token)
+        append=self_json_method(unit,receiver,"add",list([decoded]),token)
+        branch=list()
+        branch_start=self_json_statement(unit,branch,SelfStatement(11,token,value:append))
+        self_json_statement(unit,body,SelfStatement(8,token,"@item",ast_node(tree,1,0,0,token),size,body:branch_start))
+        return self_json_statement(unit,body,SelfStatement(5,token,value:receiver))
+    }
+    return self_json_decode_record(unit,self_fn(unit,self_record_id(types,kind)),body,raw,token)
+}
+
+func self_json_encode_value(unit:SelfProgram,kind:int,body:list,token:int)->int {
+    types=unit.parser.types
+    tree=unit.expressions
+    passed=ast_node(tree,16,self_json_var(unit,"@depth",token),ast_node(tree,1,0,0,token),token)
+    self_json_statement(unit,body,SelfStatement(12,token,"JSON serialization exceeds nesting depth 32",passed))
+    item=self_json_var(unit,"@value",token)
+    optional=self_optional_element(types,kind)
+    if optional!=0 {
+        child=self_json_method(unit,item,"unwrap",list(),token)
+        encoded=self_json_transform(unit,optional,true,child,token)
+        branch=list()
+        branch_start=self_json_statement(unit,branch,SelfStatement(5,token,value:encoded))
+        present=self_json_method(unit,item,"has",list(),token)
+        self_json_statement(unit,body,SelfStatement(6,token,value:present,body:branch_start))
+        return self_json_statement(unit,body,SelfStatement(5,token,value:self_json_text(unit,"null",token)))
+    }
+    element=self_element(types,kind)
+    close="}"
+    output=self_json_var(unit,"@output",token)
+    if element!=0 {
+        close="]"
+        self_json_statement(unit,body,SelfStatement(1,token,"@output",self_json_text(unit,"[",token)))
+        child=self_json_method(unit,item,"get",list([self_json_var(unit,"@item",token)]),token)
+        value=self_json_transform(unit,element,true,child,token)
+        append=self_json_call(unit,"json.__append",list([output,value]),token)
+        branch=list()
+        branch_start=self_json_statement(unit,branch,SelfStatement(1,token,"@output",append))
+        size=self_json_call(unit,"len",list([item]),token)
+        self_json_statement(unit,body,SelfStatement(8,token,"@item",ast_node(tree,1,0,0,token),size,body:branch_start))
+    } else {
+        fn=self_fn(unit,self_record_id(types,kind))
+        fields=fn.params
+        kinds=fn.types
+        self_json_statement(unit,body,SelfStatement(1,token,"@output",self_json_text(unit,"{",token)))
+        for i in range(len(fields)) {
+            field=fields[i]
+            child=ast_node(tree,28,item,0,self_synthetic(unit.parser,field))
+            encoded=self_json_transform(unit,kinds[i],true,child,token)
+            member=ast_node(tree,4,self_json_text(unit,json_quote(field)+":",token),encoded,token)
+            append=self_json_call(unit,"json.__append",list([output,member]),token)
+            self_json_statement(unit,body,SelfStatement(1,token,"@output",append))
+        }
+    }
+    return self_json_statement(unit,body,SelfStatement(5,token,value:ast_node(tree,4,output,self_json_text(unit,close,token),token)))
+}
+
+func self_json_helper(unit:SelfProgram,kind:int,encoding:bool,token:int)->string {
+    project=unit.project
+    types=unit.parser.types
+    name="@json-decode"+text(kind)
+    if encoding {name="@json-encode"+text(kind)}
+    if self_value(project.names,name)!=0 {return name}
+    owner=unit
+    at=token
+    record=self_record_id(types,kind)
+    if record!=0 {
+        fn=self_fn(unit,record)
+        owner=self_module(unit,fn.module)
+        at=fn.token
+        if owner.parser.namespace!="" {self_error(unit.parser,token,"Typed JSON requires a user-defined record")}
+    } else if self_optional_element(types,kind)==0 and self_element(types,kind)==0 {
+        self_error(unit.parser,token,"Unsupported typed JSON value "+self_type_label(types,kind))
+    }
+    params=string_list(["@raw"])
+    args=list([3])
+    defaults=list([0])
+    result=kind
+    if encoding {
+        params=string_list(["@value","@depth"])
+        args=list([kind,1])
+        defaults=list([0,0])
+        result=3
+    }
+    helper=SelfFunction(at,name,params,args,defaults,result,0,owner.module)
+    functions=project.functions
+    functions.add(helper)
+    self_set(project.names,name,len(functions))
+    body=list()
+    if encoding {self_json_encode_value(owner,kind,body,at)}
+    else {self_json_decode_value(owner,kind,body,at)}
+    helper.body=body[0]
+    return name
+}
+
+func self_bind_typed_json(context:SelfAnalysis,id:int,encoding:bool,token:int,depth:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    first=ast_field(tree,id,2)
+    second=0
+    if first!=0 {second=ast_field(tree,first,2)}
+    if second==0 or ast_field(tree,second,2)!=0 or ast_field(tree,first,4)!=0 or ast_field(tree,second,4)!=0 {
+        return self_error(p,token,"Typed JSON requires a struct name and a value")
+    }
+    schema=ast_field(tree,first,1)
+    if ast_field(tree,schema,0)!=2 {return self_error(p,token,"The first JSON argument must name a struct")}
+    kind=self_value(p.types.lookup,self_word_at(p,ast_field(tree,schema,1)))
+    if self_record_id(p.types,kind)==0 {return self_error(p,token,"Typed JSON requires a user-defined struct")}
+    name=self_json_helper(unit,kind,encoding,token)
+    ast_set(tree,id,0,9)
+    ast_set(tree,id,2,second)
+    if encoding {ast_set(tree,second,2,ast_node(tree,10,ast_node(tree,1,32,0,token),0,token))}
+    return self_bind_call(context,tree,id,name,token,depth)
+}

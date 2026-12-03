@@ -1,6 +1,6 @@
 import "wasm_binary.tri"
 
-// Private helper ordinals 1..10 follow the two host function slots.
+// Private helper ordinals 1..10 follow the three host function slots.
 // 1 add, 2 subtract, 3 multiply, 4 remainder, 5 allocate, 6 create array,
 // 7 copy array, 8 element address, 9 concatenate text, 10 compare text.
 func wasm_checked_add(out:list,subtract:bool)->int {

@@ -110,6 +110,11 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
     kind=self_kind(p)
     word=self_word(p)
     p.cursor+=1
+    if word=="@interpolation" {
+        value=ast_expr(p,tree,1,depth+1)
+        if not self_take(p,"@end_interpolation") {self_error(p,p.cursor,"Expected one expression inside interpolation braces")}
+        return ast_node(tree,93,value,0,token)
+    }
     if word=="(" {
         value=ast_expr(p,tree,1,depth+1)
         self_expect(p,")")

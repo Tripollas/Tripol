@@ -70,6 +70,7 @@ jobs:
           bin=tripc
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
           node compiler/test_wasm.cjs "native-dist/$bin"
+          "./native-dist/$bin" build compiler/web_driver.tri --target wasm --stdlib stdlib -o browser-compiler.wasm
       - name: Install Linux native transport build dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libssl-dev libnghttp2-dev zlib1g-dev nlohmann-json3-dev
@@ -184,7 +185,8 @@ jobs:
           for file in wasm_exec.js tripol-compiler.wasm host-r3.js; do
             git show "origin/gh-pages:playground/engine-r3/$file" > "audited-site/playground/engine-r3/$file"
           done
-          node --experimental-global-webcrypto compiler/audit_wasm_examples.cjs "native-dist/$bin" audited-site "self-wasm-examples-$RUNNER_OS.json"
+          node --experimental-global-webcrypto compiler/audit_wasm_examples.cjs "native-dist/$bin" audited-site "self-wasm-examples-$RUNNER_OS.json" browser-compiler.wasm
+          node -e 'const r=require("./self-wasm-examples-"+process.env.RUNNER_OS+".json"); if(r.compiler!=="wasm"||r.total!==331||r.counts.matched!==321||r.counts["native-only"]!==10) process.exit(1)'
       - uses: actions/upload-artifact@v4
         with:
           name: self-bootstrap-${{ runner.os }}

@@ -7,9 +7,10 @@ const path = require("node:path");
 const os = require("node:os");
 const cp = require("node:child_process");
 const vm = require("node:vm");
+const { createHash } = require("node:crypto");
 const { Worker } = require("node:worker_threads");
-const [compilerArg, siteArg, outputArg] = process.argv.slice(2);
-if (!compilerArg || !siteArg || !outputArg) throw Error("Usage: audit_wasm_examples.cjs TRIPC GH_PAGES REPORT");
+const [compilerArg, siteArg, outputArg, webCompilerArg] = process.argv.slice(2);
+if (!compilerArg || !siteArg || !outputArg) throw Error("Usage: audit_wasm_examples.cjs TRIPC GH_PAGES REPORT [WEB_COMPILER.wasm]");
 const compiler = path.resolve(compilerArg);
 const site = path.resolve(siteArg);
 const catalog = vm.createContext({});
@@ -21,7 +22,12 @@ const engine = path.join(site, "playground/engine-r3");
 require(path.join(engine, "wasm_exec.js"));
 const reference = require(path.join(engine, "host-r3.js"));
 const hostModule = path.join(__dirname, "wasm-host.js");
+const { runTripolWasm } = require(hostModule);
 const env = { ...process.env, PATH: "", TRIPOL_STDLIB: path.join(__dirname, "../stdlib"), TRIPOL_NO_UPDATE: "1" };
+const webCompiler = webCompilerArg && fs.readFileSync(webCompilerArg);
+const libraries = new Map(fs.readdirSync(env.TRIPOL_STDLIB).filter(name => name.endsWith('.tri')).map(name =>
+  [`/stdlib/${name}`, fs.readFileSync(path.join(env.TRIPOL_STDLIB, name), 'utf8')]
+));
 
 function execute(bytes, input) {
   return new Promise(resolve => {
@@ -29,13 +35,14 @@ function execute(bytes, input) {
       const { parentPort, workerData } = require("node:worker_threads");
       const { runTripolWasm } = require(workerData.host);
       const chunks = [];
+      const frames = [];
       let size = 0;
       runTripolWasm(workerData.bytes, text => {
         size += text.length;
         if (size > 1048576) throw Error("output limit");
         chunks.push(text);
-      }, { readLine: () => workerData.lines.shift() }).then(
-        () => parentPort.postMessage({ output: chunks.join("") }),
+      }, { readLine: () => workerData.lines.shift(), renderFrame: frame => frames.push(frame) }).then(
+        () => parentPort.postMessage({ output: chunks.join(""), frames }),
         error => parentPort.postMessage({ failure: error.message })
       );
     `, {
@@ -51,6 +58,29 @@ function execute(bytes, input) {
     worker.once("message", finish);
     worker.once("error", error => finish({ failure: error.message }));
   });
+}
+
+function graphicsDigest(frames) {
+  return frames.map(frame => {
+    const array = frame.rgba ?? frame.vertices;
+    const data = Buffer.from(array.buffer, array.byteOffset, array.byteLength);
+    return [frame.kind, frame.width, frame.height, frame.title, frame.delay, frame.background ?? null,
+      createHash('sha256').update(data).digest('hex')];
+  });
+}
+
+async function compileInWasm(source) {
+  const files = new Map(libraries);
+  files.set('/project/main.tri', source);
+  let binary;
+  const diagnostic = await runTripolWasm(webCompiler, null, {
+    readLine: () => 'build', files,
+    writeFile(name, bytes) {
+      if (binary || name !== '/output/program.wasm') throw Error('Unexpected compiler output');
+      binary = bytes;
+    },
+  });
+  return { binary, diagnostic };
 }
 
 async function audit() {
@@ -69,8 +99,9 @@ async function audit() {
       else try {
         const emitted = tripolCompileWeb(source);
         if (!emitted.ok) throw Error(emitted.error);
-        previous = reference.execute(emitted.wasm, { input: input || "" }).output;
-        row.reference = previous === expected ? "expected-output" : "catalog-mismatch";
+        previous = reference.execute(emitted.wasm, { input: input || "" });
+        if (metadata.source === "graphics" && previous.frames.length) row.reference = "expected-graphics";
+        else row.reference = previous.output === expected ? "expected-output" : "catalog-mismatch";
       } catch (error) {
         row.reference = "rejected";
         row.reference_diagnostic = String(error.message).slice(0, 240);
@@ -79,28 +110,49 @@ async function audit() {
       const binary = path.join(work, "case.wasm");
       fs.writeFileSync(program, source);
       fs.rmSync(binary, { force: true });
-      const generated = cp.spawnSync(compiler, ["build", program, "--target", "wasm", "-o", binary], {
-        env, cwd: work, encoding: "utf8", timeout: 5000,
-      });
-      if (generated.status !== 0) {
+      let compiled;
+      let diagnostic = '';
+      if (metadata.native) {
+        const application = path.join(work, os.platform() === 'win32' ? 'case.exe' : 'case');
+        fs.rmSync(application, { force: true });
+        const native = cp.spawnSync(compiler, ['build', program, '-o', application], { env, cwd: work, encoding: 'utf8', timeout: 5000 });
+        if (native.status === 0) { row.candidate = 'native-only'; continue; }
+        diagnostic = native.stdout || native.stderr || native.error;
+      } else if (webCompiler) {
+        try { ({ binary: compiled, diagnostic } = await compileInWasm(source)); }
+        catch (error) { diagnostic = error.message; }
+      } else {
+        const generated = cp.spawnSync(compiler, ["build", program, "--target", "wasm", "-o", binary], {
+          env, cwd: work, encoding: "utf8", timeout: 5000,
+        });
+        if (generated.status === 0) compiled = fs.readFileSync(binary);
+        else diagnostic = generated.stdout || generated.stderr || generated.error;
+      }
+      if (!compiled) {
         row.candidate = "compile-rejected";
-        row.diagnostic = String(generated.stdout || generated.stderr || generated.error)
-          .replaceAll(work, "<case>").replaceAll(env.TRIPOL_STDLIB, "<stdlib>").trim().slice(0, 240);
+        row.diagnostic = String(diagnostic).replaceAll(work, "<case>")
+          .replaceAll(env.TRIPOL_STDLIB, "<stdlib>").replaceAll('/project/', '<case>/')
+          .replaceAll('/stdlib/', '<stdlib>/').trim().slice(0, 240);
         continue;
       }
-      if (metadata.native) { row.candidate = "native-only"; continue; }
-      const result = await execute(fs.readFileSync(binary), input);
+      const result = await execute(compiled, input);
       if (result.failure) {
         row.candidate = "runtime-rejected";
         row.diagnostic = result.failure;
       } else if (previous === undefined) {
         row.candidate = "reference-unavailable";
         row.output = result.output.slice(0, 240);
-      } else if (result.output === previous) row.candidate = "matched";
-      else {
+      } else if (result.output === previous.output && JSON.stringify(graphicsDigest(result.frames)) === JSON.stringify(graphicsDigest(previous.frames))) {
+        row.candidate = "matched";
+        if (result.frames.length) row.frames = result.frames.length;
+      } else {
         row.candidate = "different-output";
         row.output = result.output.slice(0, 240);
-        row.reference_output = previous.slice(0, 240);
+        row.reference_output = previous.output.slice(0, 240);
+        if (result.frames.length || previous.frames.length) {
+          row.frames = result.frames.length;
+          row.reference_frames = previous.frames.length;
+        }
       }
     }
   } finally {
@@ -108,7 +160,7 @@ async function audit() {
   }
   const counts = {};
   for (const row of rows) counts[row.candidate] = (counts[row.candidate] || 0) + 1;
-  fs.writeFileSync(outputArg, JSON.stringify({ total: rows.length, counts, rows }, null, 2) + "\n");
+  fs.writeFileSync(outputArg, JSON.stringify({ total: rows.length, compiler: webCompiler ? 'wasm' : 'native', counts, rows }, null, 2) + "\n");
   console.log(JSON.stringify({ total: rows.length, counts }));
   if (rows.length !== 331) throw Error("Expected all 331 public Playground examples");
 }

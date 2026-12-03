@@ -36,6 +36,7 @@ struct SelfFunction {
     receiver:int=0
     anonymous:bool=false
     captures:SelfCaptures?=null
+    inferred_result:int=0
 }
 
 struct SelfImport {
@@ -339,7 +340,17 @@ func self_function(unit:SelfProgram,anonymous=false,deferred=false)->int {
     }
     result=0
     if self_take(p,"->") {result=self_type(p)}
-    body=self_block(unit,1)
+    body=0
+    if self_take(p,"=>") {
+        position=p.cursor
+        value=ast_expr(p,unit.expressions,1,0)
+        kind=5
+        if result==4 {kind=11}
+        rows=unit.statements
+        rows.add(SelfStatement(kind,position,value:value))
+        body=len(rows)
+        if not anonymous {self_end(p)}
+    } else {body=self_block(unit,1)}
     if deferred {
         body=self_task_function(unit,body,params,result,token)
         if result!=0 {result=self_task_type(p.types,result)}

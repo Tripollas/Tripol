@@ -315,6 +315,21 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==1 or kind==11 or kind==26 {return gen_value(code,left)}
     if kind==2 {return gen_load_binding(image,left)}
     if kind==21 {return gen_text(code,self_text_literal(unit.parser,ast_field(tree,id,3)))}
+    if kind==93 {
+        gen_expression(image,unit,left)
+        typ=ast_field(tree,left,4)
+        if typ==1 {return self_native_call(image,"int_text")}
+        if typ==2 {
+            gen_bytes(code,"4885c0")
+            negative=gen_jump(code,"0f84")
+            gen_text(code,"true")
+            done=gen_jump(code,"e9")
+            gen_patch(code,negative,len(code))
+            gen_text(code,"false")
+            gen_patch(code,done,len(code))
+        }
+        return 0
+    }
     if kind==22 {gen_access(image,unit,id);return gen_bytes(code,"488b02")}
     if kind==24 {return gen_load(code,left)}
     if kind==25 {gen_expression(image,unit,left);return self_native_call(image,"self_text_length")}

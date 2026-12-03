@@ -28,8 +28,8 @@ func wasm_opcode(out:list,opcode:int,operand:int)->int {
 func wasm_i64(out:list,value:int)->int {out.add(66);return wasm_signed(out,value)}
 func wasm_i32(out:list,value:int)->int {out.add(65);return wasm_signed(out,value)}
 func wasm_call(out:list,index:int)->int {return wasm_opcode(out,16,index)}
-// Private helpers follow the print and read_line slots.
-func wasm_private_call(out:list,index:int)->int {return wasm_call(out,index+1)}
+// Private helpers follow the print, read_line and operation slots.
+func wasm_private_call(out:list,index:int)->int {return wasm_call(out,index+2)}
 func wasm_get(out:list,index:int)->int {return wasm_opcode(out,32,index)}
 func wasm_set(out:list,index:int)->int {return wasm_opcode(out,33,index)}
 func wasm_tee(out:list,index:int)->int {return wasm_opcode(out,34,index)}

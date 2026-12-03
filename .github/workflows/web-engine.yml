@@ -76,6 +76,24 @@ jobs:
           test "${{ steps.compiler_tests.outcome }}" = success
           test "${{ steps.docs_audit.outcome }}" = success
           test "${{ steps.wasm_tests.outcome }}" = success
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the independent development compiler in Chromium
+        run: |
+          set -euo pipefail
+          mkdir web-build
+          go build -trimpath -o web-build/reference ./cmd/tripc
+          web-build/reference build compiler/self.tri --profile fast -o web-build/stage1
+          printf '%s\n' linux "$PWD/compiler/tripc.tri" "$PWD/web-build/tripc" "$PWD/stdlib" | web-build/stage1
+          chmod +x web-build/tripc
+          python3 compiler/package_web_compiler.py web-build/tripc web-independent "$GITHUB_SHA"
+          python3 -m pip install playwright==1.56.0
+          python3 compiler/test_wasm_browser.py web-build/tripc --chromium "$(command -v google-chrome)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tripol-web-independent
+          path: web-independent/
       - name: Mark verified engine
         run: |
           printf '{"verified":true,"abi":3,"commit":"%s"}\n' "$GITHUB_SHA" > web-dist/manifest.json
@@ -90,12 +108,14 @@ jobs:
           git worktree add --detach /tmp/tripol-pages "origin/$DOCS_BRANCH"
           mkdir -p /tmp/tripol-pages/playground/engine-r3
           cp web-dist/* /tmp/tripol-pages/playground/engine-r3/
+          mkdir -p /tmp/tripol-pages/playground/engine-native-dev
+          cp web-independent/* /tmp/tripol-pages/playground/engine-native-dev/
           cd /tmp/tripol-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add playground/engine-r3
+          git add playground/engine-r3 playground/engine-native-dev
           if ! git diff --cached --quiet; then
-            git commit -m "Publish verified TRIPOL Web Engine R3"
+            git commit -m "Publish stable and development TRIPOL web compilers"
             git push origin "HEAD:refs/heads/$DOCS_BRANCH"
           fi
       - name: Request Pages rebuild

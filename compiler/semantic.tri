@@ -1,5 +1,6 @@
 import "frontend.tri"
 import "discord_await.tri"
+import "json_values.tri"
 
 struct SelfAnalysis {
     unit:SelfProgram
@@ -12,6 +13,7 @@ struct SelfAnalysis {
     function_body:bool=false
     parent:SelfAnalysis?=null
     captures:SelfCaptures?=null
+    function:SelfFunction?=null
 }
 
 func self_require(p:SelfParser,token:int,found:int,want:int)->int {
@@ -198,11 +200,12 @@ func self_finish_call(context:SelfAnalysis,id:int,target:int,token:int)->int {
     unit=context.unit
     fn=self_fn(unit,target)
     if fn.result==0 {
-        if fn.state==1 {self_error(unit.parser,token,"Recursive function "+fn.name+" needs an explicit result type")}
-        self_analyze_function(self_module(unit,fn.module),fn,context.depth+1)
+        if fn.state==1 {
+            if fn.inferred_result==0 {self_error(unit.parser,token,"Recursive function "+fn.name+" needs an explicit result type")}
+        } else {self_analyze_function(self_module(unit,fn.module),fn,context.depth+1)}
     }
     ast_set(unit.expressions,id,1,target)
-    return fn.result
+    return max(fn.result,fn.inferred_result)
 }
 
 func self_bind_arguments(context:SelfAnalysis,fn:SelfFunction,links:list,kinds:list,labels:string_list,token:int,single:bool)->ints {
@@ -306,6 +309,12 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
         typ=2
     } else if kind==21 {
         self_text_literal(p,token)
+        typ=3
+    } else if kind==93 {
+        value=self_check_expr(context,left,depth+1)
+        if value!=1 and value!=2 and value!=3 {
+            self_error(p,token,"Interpolation requires string, int or bool, found "+self_type_label(p.types,value))
+        }
         typ=3
     } else if kind==26 {
         typ=5
@@ -454,6 +463,10 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int,discord_tail:
             if typ==4 {self_error(p,row.token,"Expected a value to return")}
             if known!=0 {self_require(p,row.token,typ,known)}
             context.result=typ
+            if context.function.has() {
+                fn=context.function.unwrap()
+                fn.inferred_result=typ
+            }
             returns=true
         } else if kind==6 or kind==7 {
             self_check_condition(context,row)
@@ -536,7 +549,9 @@ func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:Sel
     if fn.state==2 or fn.record {return 0}
     if depth>128 {self_error(unit.parser,fn.token,"Result type inference exceeds 128 dependent functions")}
     fn.state=1
-    context=SelfAnalysis(unit,self_symbols(),fn.result,list(),list(),0,depth,true,parent,fn.captures)
+    let inference:SelfFunction?=null
+    if fn.result==0 {inference=some(fn)}
+    context=SelfAnalysis(unit,self_symbols(),fn.result,list(),list(),0,depth,true,parent,fn.captures,inference)
     if fn.anonymous {self_allocate_slot(context.locals)}
     params=fn.params
     kinds=fn.types
