@@ -143,10 +143,16 @@ func lsp_path(uri:string)->string {
         if find_bytes(slice(path,2,len(path)),":")>=0 {return ""}
     } else if len(path)<2 or has_prefix(path,"//") {return ""}
     if find_bytes(path,"/../")>=0 or find_bytes(path,"\\..\\")>=0 {return ""}
+    // Canonicalize the parent so overlays also work for an unsaved new file.
+    parent=self_dir(path)
+    root=native_source_path(parent)
+    if root!="" {return cli_subpath(root,slice(path,len(parent),len(path)))}
     return path
 }
 
 func lsp_uri(path:string)->string {
+    // GetFinalPathNameByHandle returns extended-length DOS paths.
+    if platform_name()=="windows" and has_prefix(path,"\\\\?\\") {path=slice(path,4,len(path))}
     digits="0123456789ABCDEF"
     result="file://"
     if platform_name()=="windows" {result+="/"}
@@ -638,7 +644,9 @@ func cli_lsp(total:int)->int {
     if total!=1 {return cli_error("Usage: tripc lsp")}
     let documents:list[LspDocument]=list(32)
     repeat 32 {documents.add(LspDocument(ints(1025),ints(32769)))}
-    session=LspSession(documents,cli_library())
+    library=cli_library()
+    if library!="" {library=native_source_path(library)}
+    session=LspSession(documents,library)
     while true {
         action=0
         try {

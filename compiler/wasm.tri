@@ -216,6 +216,96 @@ func wasm_input(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,arg
     return 0
 }
 
+// Strings store a byte length followed by the actual UTF-8 bytes.
+func wasm_text_index(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,head:int,slicing:bool)->int {
+    tree=unit.expressions
+    source=wasm_save_temp(frame)
+    first=wasm_save_temp(frame)
+    wasm_expression(image,frame,out,unit,ast_field(tree,head,1))
+    wasm_set(out,source)
+    link=ast_field(tree,head,2)
+    wasm_expression(image,frame,out,unit,ast_field(tree,link,1))
+    wasm_set(out,first)
+    if not slicing {
+        wasm_get(out,first)
+        wasm_get(out,source)
+        wasm_i64_load(out)
+        out.add(90) // i64.ge_u rejects negative indices as well.
+        wasm_guard(out)
+        wasm_get(out,source)
+        wasm_get(out,first)
+        wasm_bytes(out,"7ca7310008") // i64.load8_u at the length header offset.
+        frame.used=source
+        return 0
+    }
+    last=wasm_save_temp(frame)
+    width=wasm_save_temp(frame)
+    address=wasm_save_temp(frame)
+    wasm_expression(image,frame,out,unit,ast_field(tree,ast_field(tree,link,2),1))
+    wasm_set(out,last)
+    wasm_get(out,first)
+    wasm_get(out,last)
+    out.add(86) // i64.gt_u proves first <= last.
+    wasm_guard(out)
+    wasm_get(out,last)
+    wasm_get(out,source)
+    wasm_i64_load(out)
+    out.add(86)
+    wasm_guard(out)
+    wasm_get(out,last)
+    wasm_get(out,first)
+    wasm_bytes(out,"7d") // i64.sub.
+    wasm_tee(out,width)
+    wasm_i64(out,8)
+    out.add(124)
+    wasm_private_call(out,5)
+    wasm_tee(out,address)
+    out.add(167)
+    wasm_get(out,width)
+    wasm_i64_store(out)
+    wasm_get(out,address)
+    wasm_bytes(out,"42087ca7")
+    wasm_get(out,source)
+    wasm_get(out,first)
+    wasm_bytes(out,"7c42087ca7")
+    wasm_get(out,width)
+    out.add(167)
+    wasm_memory_copy(out)
+    wasm_get(out,address)
+    frame.used=source
+    return 0
+}
+
+func wasm_integer_choice(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,head:int,kind:int)->int {
+    tree=unit.expressions
+    first=wasm_save_temp(frame)
+    wasm_expression(image,frame,out,unit,ast_field(tree,head,1))
+    wasm_set(out,first)
+    if kind==55 {
+        wasm_get(out,first)
+        wasm_i64(out,0)
+        wasm_bytes(out,"53047e") // if value < 0, use the checked subtract.
+        wasm_i64(out,0)
+        wasm_get(out,first)
+        wasm_private_call(out,2)
+        out.add(5)
+        wasm_get(out,first)
+        out.add(11)
+    } else {
+        second=wasm_save_temp(frame)
+        wasm_expression(image,frame,out,unit,ast_field(tree,ast_field(tree,head,2),1))
+        wasm_set(out,second)
+        wasm_get(out,first)
+        wasm_get(out,second)
+        wasm_get(out,first)
+        wasm_get(out,second)
+        if kind==53 {out.add(83)} else {out.add(85)}
+        out.add(27) // select a or b using the signed comparison.
+    }
+    frame.used=first
+    return 0
+}
+
 func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,id:int)->int {
     tree=unit.expressions
     kind=ast_field(tree,id,0)
@@ -235,6 +325,11 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
     if kind==77 {return wasm_callback(image,frame,out,unit,left,token)}
     if kind==78 {return wasm_indirect(image,frame,out,unit,left,right)}
     if kind==59 {return wasm_input(image,frame,out,unit,right)}
+    if kind==50 or kind==52 {return wasm_text_index(image,frame,out,unit,right,kind==52)}
+    if kind>=53 and kind<=55 {return wasm_integer_choice(image,frame,out,unit,right,kind)}
+    if kind==68 or kind==69 {
+        return wasm_expression(image,frame,out,unit,ast_field(tree,right,1))
+    }
     if kind==22 or kind==28 {
         wasm_address(image,frame,out,unit,id)
         return wasm_i64_load(out)

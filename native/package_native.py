@@ -66,7 +66,7 @@ def archive_package(tree, target, output):
                 info.compress_type = zipfile.ZIP_DEFLATED
                 archive.writestr(info, file.read_bytes(), compresslevel=9)
     else:
-        with output.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mtime=0) as stream:
+        with output.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as stream:
             with tarfile.open(fileobj=stream, mode="w") as archive:
                 for file in files:
                     info = archive.gettarinfo(file, arcname=file.relative_to(tree).as_posix())

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'core/**'
+      - 'compiler/**'
       - 'stdlib/**'
       - 'cmd/tripol-web/**'
       - '.github/workflows/web-engine.yml'

@@ -90,7 +90,7 @@ def verify_lsp(compiler, directory, library):
     assert initialized["serverInfo"]["name"] == "TRIPOL native"
     assert initialized["capabilities"]["positionEncoding"] == "utf-16"
     assert replies[None]["error"]["code"] == -32700
-    assert any(item["label"] == "square" for item in replies["members"]["result"])
+    assert any(item["label"] == "square" for item in replies["members"]["result"]), replies["members"]
     assert "square" in replies[2]["result"]["contents"]["value"]
     definitions = replies[3]["result"]
     assert len(definitions) == 1 and definitions[0]["uri"] == other, replies[3]

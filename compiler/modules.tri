@@ -47,7 +47,7 @@ func self_import_path(parser:SelfParser,item:SelfImport,project:SelfProject)->st
         self_error(parser,item.token,"Expected a relative .tri import with slash separators")
     }
     lexical=self_join_import(self_dir(parser.path),name)
-    if self_overlay(project,lexical).has() {return lexical}
+    if project.overlays.has() and self_overlay(project,lexical).has() {return lexical}
     candidate=native_source_path(lexical)
     if candidate=="" {self_error(parser,item.token,"Module file does not exist: "+name)}
     return candidate
@@ -85,10 +85,12 @@ func self_visit(unit:SelfProgram,depth:int)->int {
         if state==2 {continue}
         modules=project.modules
         if depth>=64 or len(modules)>=1024 {self_error(unit.parser,item.token,"Project module limit exceeded")}
-        overlay=self_overlay(project,path)
         source=""
-        if overlay.has() {source=overlay.unwrap().source}
-        else {source=native_read_source(path)}
+        if project.overlays.has() {
+            overlay=self_overlay(project,path)
+            if overlay.has() {source=overlay.unwrap().source}
+            else {source=native_read_source(path)}
+        } else {source=native_read_source(path)}
         if item.locked {self_vault_integrity(unit,item,source)}
         project.total+=len(source)
         if project.total>8388608 {self_error(unit.parser,item.token,"Project source exceeds 8 MiB")}

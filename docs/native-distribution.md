@@ -10,20 +10,20 @@ On x86-64 Linux, the development CLI requires glibc 2.34 or later. The launcher 
 
 ## Bootstrap sin Go / Bootstrap without Go
 
-Con una CLI nativa confiable y el árbol de fuentes de la revisión, recompila el compilador propio dos veces. Usa `--target windows` y nombres de salida con `.exe` en Windows. La primera orden usa la CLI de la distribución. Las dos siguientes ejecutan los compiladores recién emitidos. Ambos resultados deben tener el mismo SHA-256.
+Con una CLI nativa confiable y las fuentes de la revisión, emite el primer compilador. Luego ejecuta cada etapa con cuatro líneas por entrada estándar. Indica el destino, la ruta absoluta a `compiler/self.tri`, la salida y la ruta absoluta a `stdlib`. Compara los bytes de las dos últimas etapas.
 
-With a trusted native CLI and the source tree for the revision, rebuild the self-hosted compiler twice. Use `--target windows` and add `.exe` to the output names on Windows. The first command uses the distribution CLI. The next two execute the newly produced compilers. Both results should have the same SHA-256.
+With a trusted native CLI and matching sources, emit the first compiler. Then pass four lines on stdin to each stage. Provide the target, absolute path to `compiler/self.tri`, output path and absolute path to `stdlib`. Compare the output of the last two stages.
 
 ```sh
-/path/to/dev/tripc build compiler/tripc.tri --profile fast --stdlib stdlib -o /work/tripc
-/work/tripc build compiler/self.tri --profile fast --stdlib stdlib -o /work/self
-/work/tripc build compiler/self.tri --profile fast --stdlib stdlib -o /work/self-repeat
-sha256sum /work/self /work/self-repeat
+/path/to/dev/tripc build compiler/self.tri --profile fast --stdlib stdlib -o /tmp/self1
+printf 'linux\n%s/compiler/self.tri\n/tmp/self2\n%s/stdlib\n' "$PWD" "$PWD" | /tmp/self1
+chmod +x /tmp/self2
+printf 'linux\n%s/compiler/self.tri\n/tmp/self3\n%s/stdlib\n' "$PWD" "$PWD" | /tmp/self2
+cmp /tmp/self2 /tmp/self3
+sha256sum /tmp/self2 /tmp/self3
 ```
 
-Para probar que una etapa reconstruye el compilador siguiente, envía cuatro líneas a la entrada estándar de `self` en este orden. Indica el destino, la ruta a `compiler/self.tri`, la ruta de salida y la ruta absoluta a `stdlib`. En Linux marca el resultado como ejecutable. Compara sus bytes con el primer `self`.
-
-To test self-rebuild, send four lines to the standard input of `self`. Provide the target, path to `compiler/self.tri`, output path and absolute `stdlib` path, in that order. Mark the output executable on Linux and compare its bytes with the first `self` output.
+En Windows usa el destino `windows`, añade `.exe` a los nombres de salida y compara ambos SHA-256 con `Get-FileHash`. / On Windows, use the `windows` target, add `.exe` to the output names and compare the SHA-256 hashes with `Get-FileHash`.
 
 El canal de desarrollo incluye un manifiesto SHA-256 de integridad. Los paquetes de CI y las pruebas de firma locales usan canales de confianza distintos. La distribución pública v0.30.0 conserva su instalador y las herramientas `tripol` documentadas. En v0.31, usa `tripc` para los proyectos nuevos y configura el VSIX de prueba para usar el servidor nativo.
 

@@ -56,6 +56,8 @@ for i in range(6) {
 show "hur"+"lé",len("♪"),"same"=="same","α"!="β",""=="",2.5*-2.0,float(5)/4.0
 show false and 1/0==0,true or 1/0==0,not false
 show -9223372036854775807-1,9223372036854775807,-7/3,-7%3
+show byte_at("é🎶",0),byte_at("é🎶",1),slice("é🎶",2,6),slice("é🎶",6,6)
+show min(side(3),side(-9)),max(side(-5),side(4)),abs(-19),abs(0),abs(8)
 func inc(n:int)->int {return n+1}
 func make(counter:Counter,offset:int)->func(int)->int {
     outer=func()->func(int)->int {
@@ -105,6 +107,8 @@ show present.or_else(1/0)
     'show (-9223372036854775807-1)%-1', 'show 1/0', 'show 1%0',
     'a=ints(2)\nshow a[-1]', 'a=[1]\na[1]=7', 'a=ints(-1)', 'assert false',
     'let value:int?=null\nshow value.unwrap()',
+    'show byte_at("é", -1)', 'show byte_at("é", 2)', 'show slice("x", 1, 0)',
+    'show slice("x", 0, 2)', 'show slice("x", -1, 0)', 'show abs(-9223372036854775807-1)',
   ].entries()) {
     const invalid = path.join(dir, `trap-${index}.tri`);
     fs.writeFileSync(invalid, statement + '\n');
@@ -118,7 +122,7 @@ show present.or_else(1/0)
   const rejected = run(compiler, ['check', unsupported, '--target', 'wasm']);
   assert.equal(rejected.status, 101);
   assert.match(rejected.stdout, /unsupported\.tri:1:.*WebAssembly backend does not support/);
-  console.log('Standalone WebAssembly matched native output and UTF-8 input, including closures and optionals, and agreed on 12 runtime traps.');
+  console.log('Standalone WebAssembly matched native output and UTF-8 input, including closures and optionals, and agreed on 18 runtime traps.');
 }
 
 verify().catch(error => {
