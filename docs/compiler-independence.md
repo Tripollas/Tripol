@@ -1,5 +1,18 @@
 # TRIPOL v0.31.0 en desarrollo / Development status
 
+## Fase 4.5 · Independencia operativa / Phase 4.5 · Operational independence
+
+| Componente / Component | Clasificación y evidencia / Classification and evidence |
+| --- | --- |
+| CLI y aplicaciones / CLI and applications | `tripc` escrito en TRIPOL emite y ejecuta programas nativos. La distribución de desarrollo y los dos estadios del bootstrap usan rutas explícitas. / TRIPOL-written `tripc` emits and runs native programs. The development distribution and both bootstrap stages support explicit paths. [Distribución / Package](native-distribution.md) |
+| Vault local / Local Vault | `pkg install` restaura la caché desde el lock y `pkg update` comprueba la versión nueva antes de publicar el lock. / `pkg install` restores the cache from the lock and `pkg update` checks the new version before publishing the lock. [Vault](vault.md) |
+| Actualización / Update | La CLI verifica Ed25519 con OpenSSL 3 y publica una distribución versionada tras verificar tamaño y SHA-256. HTTPS usa el lanzador C++. Faltan el canal oficial firmado y la activación automática. / The CLI verifies Ed25519 through OpenSSL 3 and installs a versioned distribution after size and SHA-256 checks. HTTPS uses the C++ launcher. An official signed feed and automatic activation remain pending. [Actualizador / Updater](update.md) |
+| Editor / Editor | LSP nativo con diagnósticos, autocompletado, hover, definiciones, símbolos y formato. El VSIX de desarrollo lo activa por configuración. / Native LSP with diagnostics, completion, hover, definitions, symbols and formatting. The development VSIX enables it through configuration. [LSP](lsp.md) |
+| Red / Network | `tripol-net-run` usa C++ y libcurl. Los casos locales verificados de HTTP, HTTPS, Discord y sockets funcionan con este lanzador. / `tripol-net-run` uses C++ and libcurl. Verified local HTTP, HTTPS, Discord and socket cases run with this launcher. [Transporte / Transport](native-transport.md) |
+| Motor web / Web engine | El motor Go sigue siendo una dependencia del Playground que compila en el navegador. El CLI emite módulos con el backend experimental propio. / The Go engine remains an operational dependency of in-browser Playground compilation. The CLI emits modules with the independent experimental backend. [Auditoría / Audit](web-engine.md) |
+| Bootstrap y pruebas / Bootstrap and tests | Go conserva el bootstrap inicial de referencia y las pruebas diferenciales. Una CLI nativa confiable puede reconstruir el compilador propio. / Go remains the reference bootstrap and differential oracle. A trusted native CLI can rebuild the self-hosted compiler. [Bootstrap](native-distribution.md#bootstrap-sin-go--bootstrap-without-go) |
+| Herramientas históricas / Historical tools | La CLI `tripol`, el actualizador y el servidor Go siguen disponibles en el canal público v0.30.0 o como referencia de compatibilidad. / The `tripol` CLI, Go updater and Go language server remain available through the v0.30.0 public release or as compatibility references. |
+
 ## Fase 4.4.1 · Propiedad y continuaciones / Phase 4.4.1 · Ownership and continuations
 
 | Área / Area | Estado y evidencia / Status and evidence |

@@ -53,6 +53,10 @@ tripc build
 
 Explore the [language documentation](https://tripollang.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollang.github.io/Tripol/playground/).
 
+The v0.31 development toolchain is available in the native CI archives for Windows and Linux. It includes the self-hosted `tripc`, its language server, offline Vault and the signed update path for test packages. [Development installation](docs/native-distribution.md)
+
+La distribución de desarrollo v0.31 está disponible en los archivos nativos de CI para Windows y Linux. Incluye `tripc`, el servidor de lenguaje, Vault sin conexión y el actualizador para paquetes firmados de prueba. [Instalación de desarrollo](docs/native-distribution.md)
+
 ## Standard library
 
 The current development branch includes **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.

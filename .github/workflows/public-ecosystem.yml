@@ -50,6 +50,7 @@ jobs:
           cd vscode
           node generate-catalog.js
           node --check extension.js
+          node --check lsp-client.js
           npx --yes @vscode/vsce@3 package --no-dependencies --out "../dist/tripol-language-$TRIPOL_VERSION.vsix"
       - uses: actions/upload-artifact@v4
         with:

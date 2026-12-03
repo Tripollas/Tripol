@@ -60,7 +60,43 @@ def main():
                 {"bytes": list(wasm.read_bytes()), "lines": lines},
             )
             assert output.encode() == native.stdout
-            print(json.dumps({"chromium": browser.version, "native_target": host, "exact_output_bytes": len(native.stdout)}))
+            infinite = directory / "infinite.tri"
+            infinite.write_text("while true {}\n", encoding="utf-8")
+            spin = directory / "infinite.wasm"
+            run([compiler, "build", infinite, "-o", spin, "--target", "wasm"], cwd=directory, isolated=True)
+            files = Path(__file__).parent
+            routes = {"wasm-host.js", "wasm-worker.js", "wasm-worker-host.js"}
+
+            def serve(route):
+                name = route.request.url.rsplit("/", 1)[-1]
+                if name in routes:
+                    route.fulfill(path=str(files / name), content_type="application/javascript")
+                elif name == "":
+                    route.fulfill(body="<script src='/wasm-worker-host.js'></script>", content_type="text/html")
+                else:
+                    route.abort()
+
+            page.route("http://tripol.test/**", serve)
+            page.goto("http://tripol.test/")
+            worker = page.evaluate(
+                """async ({ bytes, spin, lines }) => {
+                    const { run } = TripolNativeWasmWorker;
+                    const url = new URL('wasm-worker.js', location.href);
+                    const complete = await run(url, Uint8Array.from(bytes), { lines });
+                    const timedOut = await run(url, Uint8Array.from(spin), { timeoutMs: 100 })
+                        .then(() => false, err => err.message.includes("timed out"));
+                    const controller = new AbortController();
+                    const request = run(url, Uint8Array.from(spin), { signal: controller.signal });
+                    controller.abort();
+                    const aborted = await request.then(() => false, err => err.name === "AbortError");
+                    return { complete, timedOut, aborted };
+                }""",
+                {"bytes": list(wasm.read_bytes()), "spin": list(spin.read_bytes()), "lines": lines},
+            )
+            assert worker["complete"].encode() == native.stdout and worker["timedOut"] and worker["aborted"]
+            print(json.dumps({"chromium": browser.version, "native_target": host,
+                              "exact_output_bytes": len(native.stdout), "worker_cancellation": True,
+                              "worker_timeout": True}))
             browser.close()
 
 
