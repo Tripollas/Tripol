@@ -87,6 +87,7 @@ func gen_scratch(image:SelfImage,unit:SelfProgram,row:SelfStatement,stop:int,nex
     gen_bytes(code,"48894208")
     gen_load(code,row.operation)
     gen_bytes(code,"48894210")
+    self_native_call(image,"self_text_clear")
     gen_load(code,row.index)
     gen_bytes(code,"4885c0")
     pending=gen_jump(code,"0f85")

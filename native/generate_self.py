@@ -9,7 +9,7 @@ SECTIONS = """
 arena_used arena_committed array_fill array_fill_range array_equal array_copy array_copy_into array_find cpu_has_avx2
 clock_unix:linux clock_unix:windows clock_ms:linux clock_ms:windows clock_ns:linux clock_ns:windows sleep_ms:linux sleep_ms:windows
 alloc osalloc:linux osalloc:windows oscommit:linux oscommit:windows
-strlen concat text_slice input input:windows readbyte:linux readbyte:windows parseint self_ints_alloc
+strlen self_text_length self_text_clear self_text_byte concat text_slice input input:windows readbyte:linux readbyte:windows parseint self_ints_alloc
 console_write console_read_line source_utf8_error
 vault_lock:linux vault_lock:windows vault_publish:linux vault_publish:windows vault_sync_dir:linux
 ffi_open:linux ffi_open:windows ffi_symbol:linux ffi_symbol:windows ffi_close:linux ffi_close:windows
@@ -17,7 +17,7 @@ ffi_thread_id:linux ffi_thread_id:windows
 ffi_encode_utf16 ffi_read_utf16
 append_hex source_chunks list_new list_add list_remove list_sort int_text find_bytes has_prefix has_suffix utf8_char
 scratch_keep scratch_list_add
-task_limit task_submit task_step task_await task_cancel task_timeout self_task_scope self_task_group
+task_limit task_submit task_check_slot task_step task_await task_cancel task_timeout self_task_scope self_task_group
 source_path:linux source_path:windows file_open:linux file_open:windows
 source_read file_read file_read_limit file_chunk_read:linux file_chunk_read:windows
 file_chunk_write:linux file_chunk_write:windows file_close:linux file_close:windows

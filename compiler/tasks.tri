@@ -181,11 +181,12 @@ func self_task_method(context:SelfAnalysis,id:int,token:int,depth:int,result:int
 
 func gen_native_task(image:SelfImage,unit:SelfProgram,operation:int,left:int,right:int)->int {
     code=image.code
+    if operation==84 {self_native_call(image,"task_check_slot")}
     gen_expression(image,unit,left)
     if operation==84 {return self_native_call(image,"task_submit")}
     if operation==86 {return self_native_call(image,"task_await")}
     if operation==87 {return self_native_call(image,"self_task_group")}
-    if operation==88 {return gen_bytes(code,"48837810020f93c0480fb6c0")}
+    if operation==88 {return gen_bytes(code,"488338020f93c0480fb6c0")}
     if operation==89 {return self_native_call(image,"task_cancel")}
     gen_bytes(code,"50")
     gen_expression(image,unit,right)
@@ -205,7 +206,7 @@ func gen_task_invoker(image:SelfImage)->int {
     gen_bytes(code,"49d1ea41ffd2")
     gen_patch(code,invoked,len(code))
     gen_remove_handler(code)
-    gen_bytes(code,"488b4df84889411848c7411002000000c9c3")
+    gen_bytes(code,"488b4df8488b49104889410848c70102000000c9c3")
     gen_patch(code,failed,len(code))
-    return gen_bytes(code,"488b4df84889412048c7411003000000c9c3")
+    return gen_bytes(code,"488b4df8488b49104889410848c70103000000c9c3")
 }

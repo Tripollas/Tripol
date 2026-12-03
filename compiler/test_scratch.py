@@ -79,6 +79,25 @@ scratch {
     assert local=="80" and memory.used()>before
 }
 assert memory.used()==peak,"An inner capture outlived its destination scope"
+// The same arena addresses hold strings of different lengths after a rewind.
+repeat 128 {
+    try {
+        scratch {
+            temporary=text(1234567)
+            assert len(temporary)==7 and byte_at(temporary,6)==55
+            throw 181
+        }
+    } catch caught {assert caught==181}
+    scratch {
+        temporary=text(8)
+        assert len(temporary)==1 and byte_at(temporary,0)==56
+        try {show byte_at(temporary,1);assert false} catch caught {assert caught==11}
+        try {show byte_at(temporary,-1);assert false} catch caught {assert caught==11}
+    }
+}
+assert memory.used()==peak
+assert len("")==0 and len("é🚀")==6
+assert byte_at("é🚀",5)==128
 show "scratch lifetimes verified"
 ''', encoding="utf-8")
     native_build(stage, source, image, target, library)
@@ -96,4 +115,4 @@ show "scratch lifetimes verified"
         invalid.write_text(program, encoding="utf-8")
         outcome = invoke([stage], f"check\n{invalid}\n{library}\n", cwd=directory, isolated=True)
         assert outcome.returncode == 101 and diagnostic in outcome.stdout, (name, outcome.stdout)
-    return {"promotion_and_reclamation": True, "rejected_control_or_capture_escapes": len(failures)}
+    return {"promotion_and_reclamation": True, "text_length_rewind_cases": 128, "rejected_control_or_capture_escapes": len(failures)}

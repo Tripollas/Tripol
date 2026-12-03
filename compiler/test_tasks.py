@@ -7,6 +7,7 @@ def verify_tasks(stage, directory, extension, target, library):
     source = directory / "native-tasks.tri"
     image = directory / ("native-tasks" + extension)
     source.write_text('''import tripol.thread
+import tripol.memory
 
 struct Box {value:int}
 async func increase(value:int,by=2)->int {value+=by;value}
@@ -44,8 +45,34 @@ assert box.value==42 and not task_step()
 
 assert task_limit(1)
 only=async {box.value}
-try {other=async {80};assert false} catch caught {assert caught==124}
-assert only.await()==42
+before_full=memory.used()
+repeat 1000 {
+    try {other=async {box.value};assert false} catch caught {assert caught==124}
+}
+assert only.await()==42 and memory.used()==before_full
+
+assert task_limit(4)
+kept=async {Box(55)}
+retained=await kept
+for i in range(5000) {
+    job=async {i+1}
+    assert (await job)==i+1
+}
+assert kept.ready() and (await kept).value==55
+retained.value=56
+assert (await kept).value==56
+try {show await dead;assert false} catch caught {assert caught==125}
+try {show await expired;assert false} catch caught {assert caught==126}
+
+async func sequence(count:int)->int {
+    total=0
+    for i in range(count) {
+        a=await twice(i)
+        if i==1 {total+=await increase(a)} else {total+=a}
+    }
+    return total
+}
+assert (await sequence(3))==8
 
 func submit()->task[int] {return async {72}}
 try {scratch {attempt=submit();assert false}} catch caught {assert caught==123}
@@ -71,5 +98,8 @@ show memory.used()-start
 ''', encoding="utf-8")
     native_build(stage, stress, stress_image, target, library)
     growth = int(run([stress_image], cwd=directory, isolated=True).strip())
+    assert growth <= 1_280_064, growth
     return {"ordered_join": True, "nested_wait": True, "error_and_cancellation_paths": 5,
+            "reusable_jobs_preserve_handles": True, "full_queue_rejections_without_allocation": 1000,
+            "conditional_and_loop_awaits": True,
             "stress_completed_tasks": 40000, "stress_arena_growth_bytes": growth}

@@ -55,8 +55,8 @@ func self_state_offset(name:string)->int {
     if name=="bot_state" {return 4288}
     if name=="gw_state" {return 24880}
     if name=="task_state" {return 90464}
-    if name=="ffi_owner" {return 90512}
-    if name=="ffi_failure" {return 90520}
+    if name=="ffi_owner" {return 90520}
+    if name=="ffi_failure" {return 90528}
     return -1
 }
 
@@ -86,7 +86,7 @@ func self_materialize(image:SelfImage)->bool {
     while i<len(names) {
         name=names[i]
         i+=1
-        if self_state_offset(name)>=0 {arena=true;continue}
+        if self_state_offset(name)>=0 or name=="self_text_lengths" {arena=true;continue}
         if name=="graphics_cleanup" or has_prefix(name,"iat:") or has_prefix(name,"ffi_dyn_") or self_value(link.offsets,name)!=0 {continue}
         if name=="arithmetic_error" {self_native_trap(image,name,10,false);continue}
         if name=="bounds" {self_native_trap(image,name,11,false);continue}
@@ -140,11 +140,13 @@ func self_apply_fixes(image:SelfImage,state:int)->int {
     link=image.link
     names=link.pending_names
     offsets=link.pending_offsets
+    cache_offset=self_base_state_size(link)
     for i in range(len(names)) {
         name=names[i]
         target=self_value(link.offsets,name)-1
         offset=self_state_offset(name)
         if offset>=0 {target=state+offset}
+        if name=="self_text_lengths" {target=state+cache_offset}
         if target<0 {self_error_at("","<linker>",0,"Unresolved native symbol "+name)}
         gen_patch(code,offsets[i],target)
     }
@@ -170,9 +172,15 @@ func self_link_pe(image:SelfImage,raw:ints)->ints {
 }
 
 func self_state_size(link:SelfLink)->int {
+    size=self_base_state_size(link)
+    if link.pending_names.contains("self_text_lengths") {size+=32}
+    return size
+}
+
+func self_base_state_size(link:SelfLink)->int {
     names=link.pending_names
-    if names.contains("ffi_owner") {return 90528}
-    if names.contains("task_state") {return 90512}
+    if names.contains("ffi_owner") {return 90536}
+    if names.contains("task_state") {return 90520}
     if names.contains("gw_state") {return 90464}
     if names.contains("bot_state") {return 24880}
     if names.contains("test_process_state") {return 4288}

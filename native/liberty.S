@@ -82,6 +82,51 @@
 5: pop r11
  pop r10
  ret
+// Typed strings are immutable between arena rewinds and foreign calls.
+// Keep the two latest lengths without changing the string pointer ABI.
+.section .text.self_text_length,"ax"
+ lea rdx,[rip+self_text_lengths]
+ cmp rax,[rdx]
+ je .self_text_recent
+ cmp rax,[rdx+16]
+ je .self_text_previous
+ push rax
+ call strlen
+ pop rcx
+ lea rdx,[rip+self_text_lengths]
+ mov r8,[rdx]
+ mov r9,[rdx+8]
+ mov [rdx+16],r8
+ mov [rdx+24],r9
+ mov [rdx],rcx
+ mov [rdx+8],rax
+ ret
+.self_text_recent:
+ mov rax,[rdx+8]
+ ret
+.self_text_previous:
+ mov rax,[rdx+24]
+ ret
+
+.section .text.self_text_clear,"ax"
+ // Preserve return values from foreign calls, including RDX and XMM0/1.
+ lea r11,[rip+self_text_lengths]
+ mov qword ptr [r11],0
+ mov qword ptr [r11+16],0
+ ret
+
+.section .text.self_text_byte,"ax"
+ // RAX text, RCX signed byte index. The unsigned check rejects negatives.
+ push rcx
+ push rax
+ call self_text_length
+ pop rdx
+ pop rcx
+ cmp rcx,rax
+ jae bounds
+ movzx eax,byte ptr [rdx+rcx]
+ ret
+
 .section .text.concat,"ax"
  push rbp
  mov rbp,rsp
@@ -3535,11 +3580,26 @@ discord_delete: .short 68,69,76,69,84,69,0
  xor r9d,r9d
  jmp scratch_keep
 
-// A cooperative FIFO. Task records belong to the durable program arena.
-// Queue state: head, tail, queued, limit, scratch depth, running.
+// Cooperative FIFO. The stable two-word handle remains in the program arena.
+// A reusable job contains the queue link, callback, handle and deadline.
+// No running job can be recycled by a nested scheduler step.
+.set task_head,0
+.set task_tail,8
+.set task_queued,16
+.set task_maximum,24
+.set task_scratch_depth,32
+.set task_running,40
+.set task_free,48
+.set task_status,0
+.set task_payload,8
+.set job_next,0
+.set job_callback,8
+.set job_handle,16
+.set job_deadline,24
+
 .section .text.task_scope,"ax"
  lea rdx,[rip+task_state]
- cmp qword ptr [rdx+32],0
+ cmp qword ptr [rdx+task_scratch_depth],0
  jne .task_scope_failed
  ret
 .task_scope_failed:
@@ -3552,68 +3612,85 @@ discord_delete: .short 68,69,76,69,84,69,0
  cmp rax,256
  jg .task_bad_limit
  lea rdx,[rip+task_state]
- mov [rdx+24],rax
+ mov [rdx+task_maximum],rax
  mov eax,1
  ret
 .task_bad_limit:
  xor eax,eax
  ret
 
-// Task fields: next, callback, state, value, error, monotonic deadline.
-.section .text.task_submit,"ax"
+.section .text.task_check_slot,"ax"
  call task_scope
  lea rdx,[rip+task_state]
- mov rcx,[rdx+16]
- add rcx,[rdx+40]
- mov r8,[rdx+24]
+ mov rcx,[rdx+task_queued]
+ add rcx,[rdx+task_running]
+ mov r8,[rdx+task_maximum]
  test r8,r8
  jnz .task_have_limit
  mov r8d,64
 .task_have_limit:
  cmp rcx,r8
  jae .task_full
- push rax
- mov eax,48
- call alloc
- pop rcx
- xor edx,edx
- mov [rax],rdx
- mov [rax+8],rcx
- mov [rax+16],rdx
- mov [rax+24],rdx
- mov [rax+32],rdx
- mov [rax+40],rdx
- lea rdx,[rip+task_state]
- mov rcx,[rdx+8]
- test rcx,rcx
- jz .task_first
- mov [rcx],rax
- jmp .task_append
-.task_first:
- mov [rdx],rax
-.task_append:
- mov [rdx+8],rax
- inc qword ptr [rdx+16]
  ret
 .task_full:
  mov eax,124
  jmp guard_raise
 
+.section .text.task_submit,"ax"
+ call task_check_slot
+ push rax
+ mov eax,16
+ call alloc
+ push rax
+ lea rdx,[rip+task_state]
+ mov rax,[rdx+task_free]
+ test rax,rax
+ jz .task_allocate_job
+ mov rcx,[rax+job_next]
+ mov [rdx+task_free],rcx
+ jmp .task_initialize_job
+.task_allocate_job:
+ mov eax,32
+ call alloc
+.task_initialize_job:
+ pop rcx
+ pop r8
+ mov qword ptr [rcx+task_status],0
+ mov [rcx+task_payload],rax
+ mov qword ptr [rax+job_next],0
+ mov [rax+job_callback],r8
+ mov [rax+job_handle],rcx
+ mov qword ptr [rax+job_deadline],0
+ push rcx
+ lea rdx,[rip+task_state]
+ mov rcx,[rdx+task_tail]
+ test rcx,rcx
+ jz .task_first
+ mov [rcx+job_next],rax
+ jmp .task_append
+.task_first:
+ mov [rdx+task_head],rax
+.task_append:
+ mov [rdx+task_tail],rax
+ inc qword ptr [rdx+task_queued]
+ pop rax
+ ret
+
 .section .text.task_timeout,"ax"
- // RAX task, RCX relative timeout in milliseconds.
- cmp qword ptr [rax+16],0
+ // RAX handle, RCX relative timeout in milliseconds.
+ cmp qword ptr [rax+task_status],0
  jne .task_timeout_no
  cmp rcx,0
  jle .task_timeout_no
  cmp rcx,86400000
  jg .task_timeout_no
- push rax
+ push qword ptr [rax+task_payload]
  push rcx
  call clock_ms
  pop rcx
  add rax,rcx
  pop rcx
- mov [rcx+40],rax
+ mov [rcx+job_deadline],rax
  mov eax,1
  ret
 .task_timeout_no:
@@ -3621,11 +3698,12 @@ discord_delete: .short 68,69,76,69,84,69,0
  ret
 
 .section .text.task_cancel,"ax"
- cmp qword ptr [rax+16],0
+ cmp qword ptr [rax+task_status],0
  jne .task_cancel_no
- mov qword ptr [rax+16],3
- mov qword ptr [rax+32],125
- mov qword ptr [rax+8],0
+ mov rcx,[rax+task_payload]
+ mov qword ptr [rcx+job_callback],0
+ mov qword ptr [rax+task_payload],125
+ mov qword ptr [rax+task_status],3
  mov eax,1
  ret
 .task_cancel_no:
@@ -3635,54 +3713,61 @@ discord_delete: .short 68,69,76,69,84,69,0
 .section .text.task_step,"ax"
  call task_scope
  lea rdx,[rip+task_state]
- mov rax,[rdx]
+ mov rax,[rdx+task_head]
  test rax,rax
  jz .task_step_none
- cmp qword ptr [rdx+40],32
+ cmp qword ptr [rdx+task_running],32
  jae .task_step_depth
- mov rcx,[rax]
- mov [rdx],rcx
+ mov rcx,[rax+job_next]
+ mov [rdx+task_head],rcx
  test rcx,rcx
  jnz .task_step_pop
- mov qword ptr [rdx+8],0
+ mov qword ptr [rdx+task_tail],0
 .task_step_pop:
- dec qword ptr [rdx+16]
- mov qword ptr [rax],0
- cmp qword ptr [rax+16],0
- jne .task_step_done
+ dec qword ptr [rdx+task_queued]
  push rax
- cmp qword ptr [rax+40],0
+ mov rcx,[rax+job_handle]
+ cmp qword ptr [rcx+task_status],0
+ jne .task_step_recycle
+ cmp qword ptr [rax+job_deadline],0
  je .task_step_run
  call clock_ms
  mov rcx,[rsp]
- cmp rax,[rcx+40]
+ cmp rax,[rcx+job_deadline]
  jae .task_step_expired
 .task_step_run:
  mov rax,[rsp]
- mov qword ptr [rax+16],1
+ mov rcx,[rax+job_handle]
+ mov qword ptr [rcx+task_status],1
  lea rdx,[rip+task_state]
- inc qword ptr [rdx+40]
+ inc qword ptr [rdx+task_running]
  call task_invoke
  lea rdx,[rip+task_state]
- dec qword ptr [rdx+40]
+ dec qword ptr [rdx+task_running]
  mov rcx,[rsp]
- cmp qword ptr [rcx+16],2
- jne .task_step_clean
- cmp qword ptr [rcx+40],0
- je .task_step_clean
+ mov rdx,[rcx+job_handle]
+ cmp qword ptr [rdx+task_status],2
+ jne .task_step_recycle
+ cmp qword ptr [rcx+job_deadline],0
+ je .task_step_recycle
  call clock_ms
  mov rcx,[rsp]
- cmp rax,[rcx+40]
- jb .task_step_clean
+ cmp rax,[rcx+job_deadline]
+ jb .task_step_recycle
 .task_step_expired:
  mov rcx,[rsp]
- mov qword ptr [rcx+16],3
- mov qword ptr [rcx+32],126
- mov qword ptr [rcx+24],0
-.task_step_clean:
+ mov rdx,[rcx+job_handle]
+ mov qword ptr [rdx+task_payload],126
+ mov qword ptr [rdx+task_status],3
+.task_step_recycle:
  pop rcx
- mov qword ptr [rcx+8],0
-.task_step_done:
+ mov qword ptr [rcx+job_callback],0
+ mov qword ptr [rcx+job_handle],0
+ mov qword ptr [rcx+job_deadline],0
+ lea rdx,[rip+task_state]
+ mov rax,[rdx+task_free]
+ mov [rcx+job_next],rax
+ mov [rdx+task_free],rcx
  mov eax,1
  ret
 .task_step_none:
@@ -3697,7 +3782,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  push rax
 .task_wait_loop:
  mov rcx,[rsp]
- mov rdx,[rcx+16]
+ mov rdx,[rcx+task_status]
  test rdx,rdx
  jz .task_wait_step
  cmp rdx,2
@@ -3713,11 +3798,11 @@ discord_delete: .short 68,69,76,69,84,69,0
  jz .task_wait_cycle
  jmp .task_wait_loop
 .task_wait_value:
- mov rax,[rcx+24]
+ mov rax,[rcx+task_payload]
  add rsp,8
  ret
 .task_wait_error:
- mov rax,[rcx+32]
+ mov rax,[rcx+task_payload]
  jmp guard_raise
 
 .section .text.self_task_scope,"ax"

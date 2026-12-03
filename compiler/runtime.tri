@@ -64,7 +64,6 @@ struct SelfImage {
     output_text:int=0
     output_raw:int=0
     equal_text:int=0
-    text_length:int=0
     output_decimal:int=0
 }
 
@@ -318,7 +317,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==21 {return gen_text(code,self_text_literal(unit.parser,ast_field(tree,id,3)))}
     if kind==22 {gen_access(image,unit,id);return gen_bytes(code,"488b02")}
     if kind==24 {return gen_load(code,left)}
-    if kind==25 {gen_expression(image,unit,left);return gen_call(code,image.text_length)}
+    if kind==25 {gen_expression(image,unit,left);return self_native_call(image,"self_text_length")}
     if kind==27 {gen_expression(image,unit,left);return gen_bytes(code,"f2480f2ac066480f7ec0")}
     if kind==28 or kind==76 {gen_expression(image,unit,left);gen_bytes(code,"488b80");return gen_imm(code,right*8,4)}
     if kind==30 {return gen_collection(image,unit,id)}
@@ -643,8 +642,6 @@ func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
     gen_bytes(code,"4159415841514889e6ba01000000")
     gen_call(code,image.output_raw)
     gen_bytes(code,"4883c408c3")
-    image.text_length=len(code)
-    gen_bytes(code,"31d2803c1000740548ffc2ebf54889d0c3")
     image.equal_text=len(code)
     // Compare rcx/rax byte-wise until a difference or the terminating zero.
     gen_bytes(code,"8a113a10750c84d2740b48ffc148ffc0ebee31c0c3b801000000c3")

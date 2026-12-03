@@ -815,6 +815,7 @@ func (c *compiler) expression(e *expr) string {
 	case "function-ref":
 		return c.functionReference(e.s)
 	case "local-task":
+		a.call("task_check_slot")
 		typ:=c.expression(e.args[0])
 		params,result,valid:=callbackParts(typ)
 		if !valid||len(params)!=0||result!=taskResult(e.s) {c.err("invalid task callback")}
@@ -1578,7 +1579,7 @@ func elf(a *asm) []byte {
 		}
 		if a.needed("task_state") {
 			a.labels["task_state"] = arenaOff - off + memsz
-			memsz += 48
+			memsz += 56
 		}
 		if a.needed("rng_state") {a.labels["rng_state"]=arenaOff-off+memsz;memsz+=48}
 	}
@@ -1742,7 +1743,7 @@ func pe(a *asm) []byte {
 	}
 	if a.needed("task_state") {
 		a.labels["task_state"] = idRVA - textRVA + virtualIDSize
-		virtualIDSize += 48
+		virtualIDSize += 56
 	}
 	if a.needed("rng_state") {a.labels["rng_state"]=idRVA-textRVA+virtualIDSize;virtualIDSize+=48}
 	a.finish()

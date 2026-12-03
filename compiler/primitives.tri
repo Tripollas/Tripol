@@ -165,15 +165,6 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         link=ast_field(tree,link,2)
         if link!=0 {gen_bytes(code,"50")}
     }
-    if kind==50 {
-        gen_bytes(code,"50488b442408")
-        self_native_call(image,"strlen")
-        gen_bytes(code,"595a4839c1")
-        safe=gen_jump(code,"0f82")
-        gen_trap(code,11)
-        gen_patch(code,safe,len(code))
-        return gen_bytes(code,"0fb6040a")
-    }
     if count==2 {gen_bytes(code,"4889c158")}
     else if count==3 {gen_bytes(code,"4889c25958")}
     else if count==4 {gen_bytes(code,"4989c05a5958")}
@@ -186,6 +177,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         if kind==100 {self_native_call(image,"parseint")}
         return 0
     }
+    if kind==50 {return self_native_call(image,"self_text_byte")}
     if kind==51 {return self_native_call(image,"int_text")}
     if kind==52 {return self_native_call(image,"text_slice")}
     if kind==53 {return gen_bytes(code,"4839c8480f4fc1")}
@@ -385,9 +377,13 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         if image.link.target=="linux" {return self_native_call(image,"vault_sync_dir")}
         return gen_value(code,1)
     }
-    if kind==198 {return self_native_call(image,"ffi_open")}
-    if kind==199 {return self_native_call(image,"ffi_symbol")}
-    if kind==200 {return self_native_call(image,"ffi_close")}
+    if kind>=198 and kind<=200 {
+        helper="ffi_open"
+        if kind==199 {helper="ffi_symbol"}
+        if kind==200 {helper="ffi_close"}
+        self_native_call(image,helper)
+        return self_native_call(image,"self_text_clear")
+    }
     if kind==202 {return self_native_call(image,"ffi_read_utf16")}
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
