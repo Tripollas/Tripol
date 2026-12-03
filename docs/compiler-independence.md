@@ -1,5 +1,22 @@
 # TRIPOL v0.31.0 en desarrollo / Development status
 
+## Fase 4.5.1 · Compilador web propio / Self-hosted browser compiler
+
+| Componente / Component | Estado de desarrollo / Development status |
+| --- | --- |
+| Navegador / Browser | El compilador escrito en TRIPOL se ejecuta como WASM y emite módulos dentro de un Web Worker. Chromium verifica que puede reconstruir su propio módulo byte por byte. / The TRIPOL-written compiler runs as WASM and emits modules in a Web Worker. Chromium verifies that it can rebuild its own module byte for byte. [Prueba / Test](../compiler/test_wasm_browser.py) |
+| Playground | 321 ejecuciones coinciden con el motor público, incluidos los fotogramas gráficos. Los otros 10 ejemplos compilan para su plataforma nativa. / 321 executions match the public engine, including graphics frames. The other 10 examples compile for their native platform. [Auditoría / Audit](../benchmarks/self-v0.31-phase451-wasm.json) |
+| Actualizador / Updater | El lanzador `--tripc` activa el paquete firmado tras una comprobación de arranque y permite restaurar la selección anterior. El despliegue de la fuente oficial requiere una clave de producción autorizada. / The `--tripc` launcher activates signed packages after a startup check and restores the previous selection. Deploying the official feed requires an authorized production key. [Guía / Guide](update.md) |
+| Editor / Editor | El servidor propio añade ayuda de parámetros en funciones locales, importadas y de bibliotecas estándar. / The native server adds signature help for local functions, imported functions and standard libraries. [LSP](lsp.md) |
+
+`core/` conserva **180 archivos Go**, de los que **94 son pruebas**. `core/web_engine.go` y `cmd/tripol-web/` mantienen el Playground público v0.30 y suministran el oráculo diferencial. `core/lsp*.go` y `core/update*.go` mantienen las herramientas de instalaciones v0.30. El resto del compilador Go suministra el bootstrap de referencia y las pruebas de compatibilidad. `compiler/` contiene la implementación de desarrollo para aplicaciones nativas y para el navegador. Mover el paquete Go completo a `bootstrap/reference/` cambiaría las rutas importadas por la CLI de referencia, el motor público y sus pruebas. Se conservaron las rutas y los archivos Go.
+
+`core/` retains **180 Go files**, including **94 tests**. `core/web_engine.go` and `cmd/tripol-web/` keep the v0.30 public Playground available and provide the differential oracle. `core/lsp*.go` and `core/update*.go` retain tooling for existing v0.30 installs. The rest of the Go compiler provides the reference bootstrap and compatibility tests. `compiler/` contains the native and browser development implementations. Moving the whole Go package to `bootstrap/reference/` would change the paths imported by the reference CLI, public engine and their tests. The Go files and paths remain in place.
+
+Nueve muestras intercaladas por compilador, con afinidad a una CPU, midieron el proyecto de 24.000 funciones. Las medianas de compilación fueron 366,577 ms (`20b83f8`), 392,428 ms (`f33009b`) y 374,360 ms (Fase 4.5.1). La CLI produjo la misma imagen de 2.112.747 B. La prueba de Discord usó dos adaptadores idénticos byte por byte. La variación de sus medianas no aporta evidencia de una mejora del despachador. [Muestras / Samples](../benchmarks/self-v0.31-phase451-linux.json)
+
+Nine interleaved samples per compiler, pinned to one CPU, measured the 24,000-function project. Median build times were 366.577 ms (`20b83f8`), 392.428 ms (`f33009b`) and 374.360 ms (Phase 4.5.1). Each CLI produced the same 2,112,747-byte image. The Discord test used two byte-identical adapters. Variation between their medians does not establish a dispatcher improvement.
+
 ## Fase 4.5 · Independencia operativa / Phase 4.5 · Operational independence
 
 | Componente / Component | Clasificación y evidencia / Classification and evidence |

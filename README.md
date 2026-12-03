@@ -57,6 +57,10 @@ The v0.31 development toolchain is available in the native CI archives for Windo
 
 La distribución de desarrollo v0.31 está disponible en los archivos nativos de CI para Windows y Linux. Incluye `tripc`, el servidor de lenguaje, Vault sin conexión y el actualizador para paquetes firmados de prueba. [Instalación de desarrollo](docs/native-distribution.md)
 
+The v0.31 development Playground can compile and run TRIPOL in a browser worker with the compiler written in TRIPOL. The public v0.30 channel keeps its stable engine. [Development Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) · [WebAssembly guide](docs/web-engine.md)
+
+El Playground de desarrollo v0.31 compila y ejecuta TRIPOL dentro de un Web Worker con el compilador escrito en TRIPOL. El canal público v0.30 conserva su motor estable. [Playground de desarrollo](https://tripollang.github.io/Tripol/playground/?engine=independent&lang=es) · [Guía de WebAssembly](docs/web-engine.md)
+
 ## Standard library
 
 The current development branch includes **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.

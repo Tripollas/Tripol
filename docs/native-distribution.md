@@ -1,5 +1,9 @@
 # Distribución nativa v0.31 en desarrollo / Native v0.31 development distribution
 
+Usa `tripol-net-run --tripc` para iniciar la CLI administrada desde el directorio del paquete. `tripol-net-run --tripc update` instala y activa una versión firmada desde la fuente configurada. Ejecuta `tripol-net-run --tripc update --rollback` para restaurar la selección anterior. [Actualizador](update.md)
+
+Use `tripol-net-run --tripc` to run the managed CLI from the package directory. `tripol-net-run --tripc update` installs and activates a signed version from the configured feed. Run `tripol-net-run --tripc update --rollback` to restore the previous selection. [Updater](update.md)
+
 Descarga `native-development-Linux` o `native-development-Windows` desde Compiler CI y extrae el archivo interno en una carpeta propia. Ejecuta `tripc --version`, `tripc check fuente.tri` y `tripc build fuente.tri` mediante la ruta explícita al ejecutable. Conserva `stdlib` al lado de `tripc`. Para HTTP, HTTPS y usos compatibles de Discord y sockets, ejecuta tu programa bajo el lanzador `tripol-net-run` de la misma distribución. [Compiler CI](https://github.com/tripollang/Tripol/actions/workflows/ci.yml)
 
 Download `native-development-Linux` or `native-development-Windows` from Compiler CI and unpack the inner archive into your own directory. Run `tripc --version`, `tripc check source.tri` and `tripc build source.tri` with the executable's explicit path. Keep `stdlib` beside `tripc`. Run applications that use HTTP, HTTPS or supported Discord and socket APIs under the bundled `tripol-net-run`. [Compiler CI](https://github.com/tripollang/Tripol/actions/workflows/ci.yml)

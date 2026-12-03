@@ -1,5 +1,19 @@
 # web — compatibility contract
 
+## Fase 4.5.1 · Compilación en el navegador / In-browser compilation
+
+Selecciona **TRIPOL v0.31 (desarrollo)** en el Playground. Un Web Worker carga el compilador escrito en TRIPOL y las 64 fuentes de la biblioteca estándar. El compilador analiza el programa, resuelve importaciones en un sistema de archivos virtual y emite otro módulo WASM. La ejecución usa memoria separada y el botón de detención puede interrumpirla. [Playground de desarrollo](https://tripollang.github.io/Tripol/playground/?engine=independent&lang=es)
+
+Select **TRIPOL v0.31 (development)** in the Playground. A Web Worker loads the TRIPOL-written compiler and all 64 standard library sources. The compiler analyzes the program, resolves imports in a virtual filesystem and emits another WASM module. Execution uses separate memory and the stop button can terminate it. [Development Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
+
+La auditoría comprueba **321 ejecuciones WebAssembly** frente al motor público, incluidos píxeles, vértices y retardos de los fotogramas gráficos. Los **10 casos nativos** se compilan en su plataforma. El navegador admite interpolación escalar, listas tipadas, JSON tipado y `throw` explícito con `try`, `catch` y `finally`. Los traps de WebAssembly, las tareas `async` nativas y los servicios de red del sistema conservan sus límites de plataforma. [Resultados / Results](../benchmarks/self-v0.31-phase451-wasm.json)
+
+The audit checks **321 WebAssembly executions** against the public engine, including graphics pixels, vertices and frame delays. The **10 native-only cases** compile for their respective platforms. The browser supports scalar interpolation, typed lists, typed JSON and explicit `throw` with `try`, `catch` and `finally`. WebAssembly traps, native `async` tasks and OS network services retain their platform limits.
+
+Chromium verifica los diagnósticos, las importaciones, la cancelación y la emisión de bytes idénticos a los de la CLI. Después reconstruye el propio módulo compilador dentro del navegador. Empaqueta los recursos con `compiler/package_web_compiler.py` y sírvelos por HTTP(S). Para integrar este flujo en otra página, usa `TripolNativeWasmWorker.compile` y `TripolNativeWasmWorker.execute`. [Prueba / Test](../compiler/test_wasm_browser.py)
+
+Chromium checks diagnostics, imports, cancellation and byte-for-byte output matching the native CLI. It then rebuilds the compiler module itself inside the browser. Package the assets with `compiler/package_web_compiler.py` and serve them over HTTP(S). For custom integrations, use `TripolNativeWasmWorker.compile` and `TripolNativeWasmWorker.execute`. [Worker host](../compiler/wasm-worker-host.js)
+
 The web backend reuses the native parser and x86 validation pass, then emits WebAssembly with an explicit browser host ABI. It is not yet a universal shared IR or a full replacement for the native backend. The existing educational interpreter remains available.
 
 ## Implemented in source (subject to CI validation)
