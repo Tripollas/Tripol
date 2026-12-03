@@ -137,6 +137,7 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
         if self_word_at(p,token)=="join" {
             result=self_task_result(p.types,element)
             if result!=0 and result!=4 {
+                if len(context.scratch_scopes)!=0 {self_error(p,token,"Join local tasks after leaving scratch")}
                 if ast_field(tree,id,2)!=0 {self_error(p,token,"Task group join() takes no arguments")}
                 ast_set(tree,id,0,92)
                 return self_list_type(p.types,result)

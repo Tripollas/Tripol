@@ -1,6 +1,6 @@
 """Validate scheduling, typed results, errors and scratch boundaries."""
 
-from bootstrap import native_build, run
+from bootstrap import invoke, native_build, run
 
 
 def verify_tasks(stage, directory, extension, target, library):
@@ -160,7 +160,7 @@ show memory.used()-start
 ''', encoding="utf-8")
         native_build(stage, stress, stress_image, target, library)
         growth = int(run([stress_image], cwd=directory, isolated=True).strip())
-        assert growth <= count * 32 + 64, (count, growth)
+        assert growth <= count * 16 + 256, (count, growth)
         tests.append({"completed_tasks": count, "arena_growth_bytes": growth})
     isolated = directory / "native-task-exclusive.tri"
     isolated_image = directory / ("native-task-exclusive" + extension)
@@ -176,8 +176,18 @@ show memory.used()-before
 ''', encoding="utf-8")
     native_build(stage, isolated, isolated_image, target, library)
     assert run([isolated_image], cwd=directory, isolated=True).strip() == "0"
+    invalid = {
+        "scratch-task-create": ("scratch {job=async {1}}", "Create a local task after leaving scratch"),
+        "scratch-task-await": ("job=async {1}\nscratch {show await job}", "Await a local task after leaving scratch"),
+        "scratch-group-join": ("job=async {1}\nscratch {show list([job]).join()}", "Join local tasks after leaving scratch"),
+    }
+    for name, (program, diagnostic) in invalid.items():
+        invalid_source = directory / (name + ".tri")
+        invalid_source.write_text(program + "\n", encoding="utf-8")
+        result = invoke([stage], f"check\n{invalid_source}\n{library}\n", cwd=directory, isolated=True)
+        assert result.returncode == 101 and diagnostic in result.stdout, (name, result)
     return {"ordered_join": True, "nested_wait": True, "error_and_cancellation_paths": 5,
             "reusable_jobs_preserve_handles": True, "full_queue_rejections_without_allocation": 1000,
             "conditional_and_loop_awaits": True, "structured_group": True,
             "active_cancellation": True, "exclusive_awaits": 1_000_000,
-            "exclusive_arena_growth_bytes": 0, "stress_workloads": tests}
+            "exclusive_arena_growth_bytes": 0, "static_scratch_diagnostics": len(invalid), "stress_workloads": tests}

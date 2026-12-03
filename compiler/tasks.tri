@@ -133,6 +133,7 @@ func self_bind_async(context:SelfAnalysis,id:int,depth:int,token:int)->int {
             }
         }
     }
+    if len(context.scratch_scopes)!=0 {self_error(unit.parser,token,"Create a local task after leaving scratch")}
     callback=ast_node(tree,79,block,0,token)
     signature=self_check_expr(context,callback,depth+1)
     ast_set(tree,id,1,callback)
@@ -148,9 +149,17 @@ func self_bind_await(context:SelfAnalysis,id:int,value:int,depth:int,token:int)-
     typ=self_check_expr(context,receiver,depth+1)
     result=self_task_result(types,typ)
     ast_set(tree,id,1,receiver)
-    if result!=0 {ast_set(tree,id,0,86);return result}
+    if result!=0 {
+        if len(context.scratch_scopes)!=0 {self_error(unit.parser,token,"Await a local task after leaving scratch")}
+        ast_set(tree,id,0,86)
+        return result
+    }
     result=self_task_result(types,self_element(types,typ))
-    if result!=0 and result!=4 {ast_set(tree,id,0,87);return self_list_type(types,result)}
+    if result!=0 and result!=4 {
+        if len(context.scratch_scopes)!=0 {self_error(unit.parser,token,"Join local tasks after leaving scratch")}
+        ast_set(tree,id,0,87)
+        return self_list_type(types,result)
+    }
     method=self_type_label(types,typ)+".await"
     if self_value(unit.project.names,method)==0 {return self_error(unit.parser,token,"await needs a task, a list of result tasks, or an object with await()")}
     return self_adopt_task(unit,id,self_task_method_call(context,receiver,method,depth,token))
@@ -163,7 +172,10 @@ func self_task_method(context:SelfAnalysis,id:int,token:int,depth:int,result:int
     name=self_word_at(p,token)
     link=ast_field(tree,id,2)
     operation=0
-    if name=="await" {operation=86}
+    if name=="await" {
+        if len(context.scratch_scopes)!=0 {self_error(p,token,"Await a local task after leaving scratch")}
+        operation=86
+    }
     else if name=="ready" {operation=88}
     else if name=="cancel" {operation=89}
     else if name=="timeout" {operation=90}

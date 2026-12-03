@@ -41,6 +41,19 @@ assert total==count*(count-1)/2+2*count and not task_step()
 show time.now_ns()-start,initial,memory.used(),memory.committed()
 '''
 
+EXCLUSIVE_LOOP = '''import tripol.memory
+import tripol.time
+func make(n:int)->task[int] {return async {n+1}}
+func forward(n:int)->task[int] {return make(n)}
+assert (await forward(0))==1
+start=time.now_ns()
+initial=memory.used()
+total=0
+for i in range(1000000) {total+=await forward(i)}
+assert total==500000500000 and not task_step()
+show time.now_ns()-start,initial,memory.used(),memory.committed()
+'''
+
 
 def measure(binary, directory, time_tool):
     memory = directory / (binary.name + ".rss")
@@ -77,6 +90,7 @@ def main():
     cases = {f"scan_{length}": STRING_LOOP.format("A"*length, 131072//length, 65*131072)
              for length in (64, 1024, 8192)}
     cases.update({f"tasks_{count}": TASK_LOOP.format(count//2) for count in (40000, 100000, 1000000)})
+    cases["exclusive_tasks_1000000"] = EXCLUSIVE_LOOP
     report = {"platform": platform.platform(), "samples_per_case": args.samples, "cases": {}}
     suffix = ".exe" if os.name == "nt" else ""
     with tempfile.TemporaryDirectory(prefix="tripol-memory-benchmark-") as temporary:
