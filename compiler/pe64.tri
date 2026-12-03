@@ -63,6 +63,22 @@ func self_pe_imports(link:SelfLink)->SelfPEImports {
     return layout
 }
 
+// RT_MANIFEST -> application resource 1 -> en-US -> XML data entry.
+// Keeping the tree beyond the runtime state preserves the existing sections.
+func self_pe_manifest(image:ints,offset:int,rva:int,xml:string)->int {
+    for level in range(3) {genesis_put_le(image,offset+level*24+14,1,2)}
+    genesis_put_le(image,offset+16,24,4)
+    genesis_put_le(image,offset+20,2147483672,4)
+    genesis_put_le(image,offset+40,1,4)
+    genesis_put_le(image,offset+44,2147483696,4)
+    genesis_put_le(image,offset+64,1033,4)
+    genesis_put_le(image,offset+68,72,4)
+    genesis_put_le(image,offset+72,rva+88,4)
+    genesis_put_le(image,offset+76,len(xml),4)
+    genesis_put_le(image,offset+80,65001,4)
+    return genesis_string(image,offset+88,xml)
+}
+
 func genesis_code_pe(code:list,imports:SelfPEImports,state_size:int)->ints {
     raw=genesis_align(len(code),512)
     assert raw>0 and raw<=self_code_limit(),"PE code limit"
@@ -70,7 +86,23 @@ func genesis_code_pe(code:list,imports:SelfPEImports,state_size:int)->ints {
     id=512+raw
     groups=imports.groups
     names=imports.names
-    idraw=genesis_align(imports.state+128,512)
+    manifest=""
+    resource=0
+    stored=imports.state+128
+    ids=imports.ids
+    if ids.contains(100) {
+        // The argv runtime converts to the process ANSI code page. Require
+        // UTF-8 for narrow Win32 file APIs and command-line conversions.
+        manifest="<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        manifest+="<assembly xmlns=\"urn:schemas-microsoft-com:asm.v1\" manifestVersion=\"1.0\">"
+        manifest+="<assemblyIdentity type=\"win32\" name=\"TRIPOL.Native\" version=\"1.0.0.0\" processorArchitecture=\"amd64\"/>"
+        manifest+="<application xmlns=\"urn:schemas-microsoft-com:asm.v3\"><windowsSettings>"
+        manifest+="<activeCodePage xmlns=\"http://schemas.microsoft.com/SMI/2019/WindowsSettings\">UTF-8</activeCodePage>"
+        manifest+="</windowsSettings></application></assembly>"
+        resource=genesis_align(imports.state+max(128,state_size),8)
+        stored=resource+88+len(manifest)+1
+    }
+    idraw=genesis_align(stored,512)
     rel=id+idraw
     idvirtual=max(imports.state+state_size,idraw)
     relrva=genesis_align(idrva+idvirtual,4096)
@@ -89,6 +121,11 @@ func genesis_code_pe(code:list,imports:SelfPEImports,state_size:int)->ints {
     genesis_put_le(b,o+72,1048576,8);genesis_put_le(b,o+80,4096,8)
     genesis_put_le(b,o+88,1048576,8);genesis_put_le(b,o+96,4096,8)
     genesis_put_le(b,o+108,16,4);genesis_put_le(b,o+120,idrva,4);genesis_put_le(b,o+124,20*(len(groups)+1),4)
+    if resource!=0 {
+        genesis_put_le(b,o+128,idrva+resource,4)
+        genesis_put_le(b,o+132,88+len(manifest),4)
+        self_pe_manifest(b,id+resource,idrva+resource,manifest)
+    }
     genesis_put_le(b,o+152,relrva,4);genesis_put_le(b,o+156,12,4)
     entries=len(names)+len(groups)
     iat=imports.iat
