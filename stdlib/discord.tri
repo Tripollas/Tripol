@@ -712,14 +712,14 @@ func deliver_gateway_event(event:string,name:string,handler:func(GatewayEvent)->
  return __deliver_gateway_dispatch(envelope,name,handler)
 }
 
-func __gateway_fields(event:string)->json.Fields {return json.fields(event,list(["op","t","s","d"]))}
+func __gateway_fields(event:string)->json.Fields {return json.__fields_quoted(event,list(["\"op\"","\"t\"","\"s\"","\"d\""]))}
 
 func __deliver_gateway_dispatch(envelope:json.Fields,name:string,handler:func(GatewayEvent)->bool)->bool {
  if name=="INTERACTION_CREATE" or name=="VOICE_SERVER_UPDATE" {return false}
  data=envelope.raw(3)
  if len(data)<2 or byte_at(data,0)!=123 {return false}
  sequence=errors.int_or(envelope.raw(2),-1)
- fields=json.fields(data,list(["id","guild_id","channel_id","user_id","user","author"]))
+ fields=json.__fields_quoted(data,list(["\"id\"","\"guild_id\"","\"channel_id\"","\"user_id\"","\"user\"","\"author\""]))
  guild_id=event_id(fields.raw(1))
  if guild_id=="" and (name=="GUILD_CREATE" or name=="GUILD_DELETE" or name=="GUILD_UPDATE") {guild_id=event_id(fields.raw(0))}
  channel_id=event_id(fields.raw(2))
@@ -1245,6 +1245,61 @@ func GatewayEvent.http_response(self:GatewayEvent)->http.Response {
 func GatewayEvent.http_receipt(self:GatewayEvent)->int {
  if not has_prefix(self.name,"TRIPOL_HTTP:") and not has_prefix(self.name,"TRIPOL_HTTP_DELIVERY:") {return 0}
  return errors.int_or(json.get_raw_large(self.data_json,"receipt"),0)
+}
+
+// The bridge frame is 65,535 bytes. Reserve room for routing metadata and
+// a bounded error result even when the saved state fills its allowance.
+func __http_state_limit()->int {return 65000}
+
+func __http_state_part(name:string,value:int)->string {return json.quote(name)+":"+text(value)}
+func __http_state_part(name:string,value:bool)->string {return json.quote(name)+":"+json.boolean(value)}
+func __http_state_part(name:string,value:string)->string {
+ size=len(name)+len(value)+5
+ if size>__http_state_limit() {return ""}
+ for i in range(len(value)) {
+  b=byte_at(value,i)
+  if b<32 {size+=5}
+  else if b==34 or b==92 {size+=1}
+  if size>__http_state_limit() {return ""}
+ }
+ return json.quote(name)+":"+json.quote(value)
+}
+
+func __http_state(parts:string_list)->string {
+ result="{"
+ for i in range(parts.size()) {
+  part=parts.get(i)
+  if part=="" or len(result)+len(part)+2>__http_state_limit() {return ""}
+  if i>0 {result+=","}
+  result+=part
+ }
+ return result+"}"
+}
+
+func GatewayEvent.__http_state_value(self:GatewayEvent,name:string)->string {
+ return json.get_raw_large(json.get_raw_large(self.data_json,"state"),name)
+}
+func GatewayEvent.__http_state_int(self:GatewayEvent,name:string)->int {
+ return parse_int(self.__http_state_value(name))
+}
+func GatewayEvent.__http_state_bool(self:GatewayEvent,name:string)->bool {
+ return self.__http_state_value(name)=="true"
+}
+func GatewayEvent.__http_state_text(self:GatewayEvent,name:string)->string {
+ return json.unquote(self.__http_state_value(name))
+}
+
+func GatewayEvent.__continue_http(self:GatewayEvent,request:http.Request,event:string,state:string)->bool {
+ if not gw_host_available() or not has_prefix(self.name,"TRIPOL_HTTP:") or not slash_name(event) {return false}
+ receipt=self.http_receipt()
+ if receipt<=0 {return false}
+ if state=="" {return self.queue_http("El estado de la continuación HTTP excede el límite.")}
+ task=request.start()
+ if task.id()<=0 {return self.queue_http("No se pudo iniciar la siguiente petición HTTP.")}
+ body="{\"id\":"+text(receipt)+",\"next\":"+text(task.id())+",\"name\":"+json.quote(event)+",\"state\":"+state+"}"
+ if http_exchange("next",body)=="1" {return true}
+ http_exchange("abandon",text(task.id()))
+ return self.queue_http("No se pudo continuar la petición HTTP.")
 }
 
 func GatewayEvent.__complete_http(self:GatewayEvent,body:string,action="complete")->bool {

@@ -76,10 +76,56 @@ func TestHTTPContinuationDoesNotBlockAndCanCompleteOnce(t *testing.T) {
 	if duplicate := pending.event(&service); duplicate != nil {
 		t.Fatal("duplicate completion dispatched")
 	}
+	second := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "second response")
+	}))
+	defer second.Close()
+	next, err := strconv.Atoi(string(service.Handle(ctx, "start", []byte(fmt.Sprintf(`{"method":"GET","url":%q}`, second.URL)))))
+	if err != nil {
+		t.Fatal(err)
+	}
+	due := pending[id].expires
+	path := pending[id].Path
+	bad := []byte(fmt.Sprintf(`{"id":%d,"next":%d,"name":"second","state":[]}`, id, next))
+	if pending.advance(&service, bad) {
+		t.Fatal("non-object state was accepted")
+	}
+	advance := []byte(fmt.Sprintf(`{"id":%d,"next":%d,"name":"second","state":{"count":20,"ok":true,"caption":"a<\"b"},"path":"/unexpected"}`, id, next))
+	if !pending.advance(&service, advance) || pending.advance(&service, advance) ||
+		pending[next].expires != due || pending[next].Path != path {
+		t.Fatal("continuation must transfer its original deadline and target exactly once")
+	}
+	for event = nil; len(event) == 0; {
+		event = pending.event(&service)
+		if ctx.Err() != nil {
+			t.Fatal(ctx.Err())
+		}
+		if len(event) == 0 {
+			time.Sleep(time.Millisecond)
+		}
+	}
+	var resumed struct {
+		Type string `json:"t"`
+		Data struct {
+			Receipt int
+			Result  json.RawMessage
+			State   struct {
+				Count   int
+				OK      bool
+				Caption string
+			}
+		} `json:"d"`
+	}
+	if json.Unmarshal(event, &resumed) != nil || resumed.Type != "TRIPOL_HTTP:second" || resumed.Data.Receipt != next ||
+		resumed.Data.State.Count != 20 || !resumed.Data.State.OK || resumed.Data.State.Caption != `a<"b` ||
+		!strings.Contains(string(resumed.Data.Result), "second response") || strings.Contains(string(event), "callback-fixture") {
+		t.Fatalf("invalid chained event %s", event)
+	}
 	client := newClient(server.Client(), server.URL)
 	defer client.Close()
-	finish := []byte(fmt.Sprintf(`{"id":%d,"body":{"content":"Resolved"}}`, id))
-	if !pending.complete(ctx, client, finish) || pending.complete(ctx, client, finish) || edits.Load() != 1 {
+	previousFinish := []byte(fmt.Sprintf(`{"id":%d,"body":{"content":"Stale"}}`, id))
+	finish := []byte(fmt.Sprintf(`{"id":%d,"body":{"content":"Resolved"}}`, next))
+	if pending.complete(ctx, client, previousFinish) || !pending.complete(ctx, client, finish) || pending.complete(ctx, client, finish) || edits.Load() != 1 {
 		t.Fatal("a deferred interaction must be edited only once")
 	}
 }

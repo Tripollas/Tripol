@@ -428,6 +428,10 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int,discord_tail:
     while id!=0 {
         row=self_stmt(unit,id)
         kind=row.kind
+        if kind<=3 and discord_tail.has() {
+            tail=discord_tail.unwrap()
+            if tail.chained and self_lower_discord_next(context,row,tail) {kind=row.kind}
+        }
         if kind<=3 {
             self_check_assignment(context,row)
         } else if kind==4 {
@@ -439,7 +443,7 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int,discord_tail:
                 link=ast_field(tree,link,2)
             }
         } else if kind==11 {
-            if discord_tail.has() {self_lower_discord_await(context,row,discord_tail.unwrap())}
+            if discord_tail.has() and not discord_tail.unwrap().chained {self_lower_discord_await(context,row,discord_tail.unwrap())}
             self_check_expr(context,row.value,0)
         } else if kind==5 {
             if len(context.scratch_scopes)!=0 {self_error(p,row.token,"Return after leaving scratch. Save the result in an outer variable")}
@@ -528,7 +532,7 @@ func self_tail_returns(unit:SelfProgram,id:int)->int {
     return 0
 }
 
-func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:SelfAnalysis?=null,discord_callback=false)->int {
+func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:SelfAnalysis?=null,discord_callback=false,discord_chain:SelfDiscordTail?=null)->int {
     if fn.state==2 or fn.record {return 0}
     if depth>128 {self_error(unit.parser,fn.token,"Result type inference exceeds 128 dependent functions")}
     fn.state=1
@@ -538,7 +542,7 @@ func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:Sel
     kinds=fn.types
     for i in range(len(params)) {self_bind(context.locals,params[i],self_slot(context,fn.token,kinds[i]))}
     if fn.result==0 {self_tail_returns(unit,fn.body)}
-    let discord_tail:SelfDiscordTail?=null
+    discord_tail=discord_chain
     if discord_callback or fn.result==3 {discord_tail=self_discord_tail(unit,fn)}
     always_returns=self_check_statements(context,fn.body,0,discord_tail)
     if (context.result!=0 or fn.result!=0 and fn.result!=4) and not always_returns {

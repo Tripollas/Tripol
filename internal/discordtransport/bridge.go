@@ -135,6 +135,11 @@ func Serve(ctx context.Context, client *Client, input io.Reader, output io.Write
 				if continuations.attach(&httpService, args[2]) {
 					reply = []byte("1")
 				}
+			case "next":
+				reply = []byte("0")
+				if continuations.advance(&httpService, args[2]) {
+					reply = []byte("1")
+				}
 			case "complete":
 				reply = []byte("0")
 				if continuations.complete(ctx, client, args[2]) {

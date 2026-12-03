@@ -38,6 +38,7 @@ struct SelfDiscordTail {
     terminal:SelfStatement
     receiver:string
     content:int
+    chained:bool=false
 }
 
 func self_discord_tail(unit:SelfProgram,fn:SelfFunction)->SelfDiscordTail? {
@@ -97,15 +98,35 @@ func self_lower_discord_await(context:SelfAnalysis,ack:SelfStatement,tail:SelfDi
     return self_split_discord_await(context,ack,wait,tail,request,update,ephemeral)
 }
 
+func self_discord_call_node(unit:SelfProgram,token:int,name:string,args:list)->int {
+    tree=unit.expressions
+    return ast_node(tree,9,self_synthetic(unit.parser,name),self_discord_arguments(tree,token,args),token)
+}
+
+func self_discord_stage(unit:SelfProgram,wait:SelfStatement,tail:SelfDiscordTail)->SelfFunction {
+    p=unit.parser
+    fn=tail.fn
+    event="tr-await-"+slice(crypto.sha256_text(fn.name+":"+text(fn.module)+":"+text(fn.token)+":"+text(wait.token)),0,16)
+    continuation=SelfStatement(wait.kind,wait.token,wait.name,self_discord_method(unit,wait.token,"@receipt","http_response",list(0)))
+    continuation.declared=wait.declared
+    continuation.next=wait.next
+    rows=unit.statements
+    rows.add(continuation)
+    stage=SelfFunction(wait.token,event,string_list(["@receipt"]),list([self_intern(p.types,"discord.GatewayEvent")]),list([0]),2,len(rows),unit.module)
+    project=unit.project
+    functions=project.functions
+    functions.add(stage)
+    if not project.discord_continuations.has() {project.discord_continuations=some(list())}
+    stages=project.discord_continuations.unwrap()
+    stages.add(len(functions))
+    return stage
+}
+
 func self_split_discord_await(context:SelfAnalysis,ack:SelfStatement,wait:SelfStatement,tail:SelfDiscordTail,request:int,update:bool,ephemeral:int)->int {
     unit=context.unit
-    project=unit.project
-    p=unit.parser
     tree=unit.expressions
-    fn=tail.fn
-    last=tail.terminal
-    event="tr-await-"+slice(crypto.sha256_text(fn.name+":"+text(fn.module)+":"+text(fn.token)),0,16)
-    route=self_discord_string(unit,event)
+    stage=self_discord_stage(unit,wait,tail)
+    route=self_discord_string(unit,stage.name)
     method="defer_http_update"
     arguments=list([request,route])
     if not update {
@@ -113,24 +134,88 @@ func self_split_discord_await(context:SelfAnalysis,ack:SelfStatement,wait:SelfSt
         if ephemeral==0 {ephemeral=ast_node(tree,11,0,0,ack.token)}
         arguments.add(ephemeral)
     }
-    continuation=SelfStatement(wait.kind,wait.token,wait.name,self_discord_method(unit,wait.token,"@receipt","http_response",list(0)))
-    continuation.declared=wait.declared
-    continuation.next=wait.next
-    rows=unit.statements
-    rows.add(continuation)
-    stage=SelfFunction(last.token,event,string_list(["@receipt"]),list([self_intern(p.types,"discord.GatewayEvent")]),list([0]),2,len(rows),unit.module)
-    functions=project.functions
-    functions.add(stage)
-    if not project.discord_continuations.has() {project.discord_continuations=some(list())}
-    stages=project.discord_continuations.unwrap()
-    stages.add(len(functions))
+    last=tail.terminal
     last.kind=5
     last.value=self_discord_method(unit,last.token,"@receipt","queue_http",list([tail.content]))
     ack.value=self_discord_method(unit,ack.token,tail.receiver,method,arguments)
     wait.kind=5
     wait.value=self_discord_string(unit,"")
     wait.next=0
-    return self_analyze_function(unit,stage,context.depth+1)
+    chain=SelfDiscordTail(tail.fn,last,tail.receiver,tail.content,true)
+    return self_analyze_function(unit,stage,context.depth+1,discord_chain:some(chain))
+}
+
+// A lexical over-approximation of uses in the remaining callback, including
+// inner functions or blocks. Only scalars in the active symbol table can be
+// transferred, and references are deliberately absent in the new frame.
+func self_discord_future_names(unit:SelfProgram,token:int)->SelfSymbols {
+    names=self_symbols()
+    p=unit.parser
+    words=p.words
+    tokens=p.tokens
+    depth=0
+    while token<len(words) {
+        word=words[token]
+        kind=tokens[token*3]
+        if kind==4 and word=="}" {
+            if depth==0 {break}
+            depth-=1
+        } else if kind==4 and word=="{" {depth+=1}
+        else if kind==1 {self_set(names,word,1)}
+        token+=1
+    }
+    return names
+}
+
+func self_discord_save(context:SelfAnalysis,stage:SelfFunction,wait:SelfStatement)->int {
+    unit=context.unit
+    p=unit.parser
+    tree=unit.expressions
+    table=context.locals
+    names=table.names
+    slots=table.values
+    needed=self_discord_future_names(unit,self_stmt(unit,wait.next).token)
+    parts=list()
+    rows=unit.statements
+    for i in range(len(names)) {
+        slot=slots[i]
+        name=names[i]
+        if slot==0 or self_value(needed,name)==0 {continue}
+        typ=self_slot_type(slot)
+        accessor=""
+        if typ==1 {accessor="__http_state_int"}
+        else if typ==2 {accessor="__http_state_bool"}
+        else if typ==3 {accessor="__http_state_text"}
+        else {continue}
+        // Each function has its own expression nodes for literals and bindings.
+        field=self_discord_string(unit,name)
+        value=ast_node(tree,2,self_synthetic(p,name),0,wait.token)
+        parts.add(self_discord_call_node(unit,wait.token,"discord.__http_state_part",list([field,value])))
+        kind=2
+        if slot<0 {kind=3}
+        restore=SelfStatement(kind,wait.token,name,self_discord_method(unit,wait.token,"@receipt",accessor,list([self_discord_string(unit,name)])))
+        restore.next=stage.body
+        rows.add(restore)
+        stage.body=len(rows)
+    }
+    literal=ast_node(tree,23,self_discord_arguments(tree,wait.token,parts),0,wait.token)
+    strings=self_discord_call_node(unit,wait.token,"string_list",list([literal]))
+    return self_discord_call_node(unit,wait.token,"discord.__http_state",list([strings]))
+}
+
+func self_lower_discord_next(context:SelfAnalysis,wait:SelfStatement,tail:SelfDiscordTail)->bool {
+    unit=context.unit
+    tree=unit.expressions
+    if wait.next==0 or ast_field(tree,wait.value,0)!=85 {return false}
+    request=self_discord_request(context,ast_field(tree,wait.value,1),wait.token)
+    if request==0 {return false}
+    stage=self_discord_stage(unit,wait,tail)
+    state=self_discord_save(context,stage,wait)
+    wait.kind=5
+    wait.value=self_discord_method(unit,wait.token,"@receipt","__continue_http",list([request,self_discord_string(unit,stage.name),state]))
+    wait.next=0
+    self_analyze_function(unit,stage,context.depth+1,discord_chain:some(tail))
+    return true
 }
 
 func gen_discord_await(image:SelfImage,unit:SelfProgram)->int {

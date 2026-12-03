@@ -49,7 +49,7 @@ def request(stream):
 
 
 def response(tls, status, value, **headers):
-    reasons = {200: "OK", 204: "No Content", 429: "Too Many Requests"}
+    reasons = {200: "OK", 201: "Created", 202: "Accepted", 204: "No Content", 429: "Too Many Requests"}
     payload = json.dumps(value, separators=(",", ":")).encode() if value is not None else b""
     data = f"HTTP/1.1 {status} {reasons[status]}\r\nConnection: close\r\nContent-Length: {len(payload)}\r\n"
     for name, item in headers.items():
@@ -231,6 +231,8 @@ def serve(tls_config, state):
                     elif path == "/api/v10/interactions/71/token/callback":
                         payload = json.loads(exact(data, int(headers["content-length"])))
                         assert method == "POST" and "authorization" not in headers and payload == {"type": 5}
+                        if state.get("chained"):
+                            state["chain_steps"].append("ack")
                         state["callback_received"].set()
                         response(tls, 204, None)
                     elif path == "/api/v10/fixture":
@@ -240,11 +242,25 @@ def serve(tls_config, state):
                             assert exact(data, int(headers["content-length"])) == b"fixture body"
                         else:
                             assert method == "GET"
+                        if state.get("chained"):
+                            state["chain_steps"].append("first")
                         response(tls, 200, {"message": "through the HTTP worker"})
+                    elif path == "/api/v10/fixture-next":
+                        assert state.get("chained") and method == "POST" and "authorization" not in headers
+                        assert headers.get("x-tripol-fixture") == "chained"
+                        assert exact(data, int(headers["content-length"])) == b"through the HTTP worker"
+                        state["chain_steps"].append("second")
+                        response(tls, 201, {"accepted": True})
+                    elif path == "/api/v10/fixture-last?sum=401":
+                        assert state.get("chained") and method == "GET" and "authorization" not in headers
+                        state["chain_steps"].append("third")
+                        response(tls, 202, {"accepted": True})
                     elif path == "/api/v10/webhooks/72/token/messages/@original":
                         payload = json.loads(exact(data, int(headers["content-length"])))
                         assert method == "PATCH" and "authorization" not in headers
                         assert payload.get("content") == "through the HTTP worker", payload
+                        if state.get("chained"):
+                            state["chain_steps"].append("edit")
                         response(tls, 200, {"id": "73"})
                         state["edit_received"].set()
                     else:
@@ -468,6 +484,32 @@ show "automatic continuation verified"
 """
 
 
+AUTOMATIC_CHAIN = r"""
+import tripol.discord
+import tripol.http
+import tripol.https
+import tripol.json
+bot=discord.bot()
+bot.slash("fixture","Three HTTP continuations",func(ctx) {
+ ctx.respond(ctx.defer(false))
+ first=await http.get("https://discord.com/api/v10/fixture")
+ const label=json.unquote(json.get_raw_large(first.text,"message"))
+ count=first.status
+ ok=first.ok()
+ request=http.request("POST","https://discord.com/api/v10/fixture-next")
+ assert request.header("X-Tripol-Fixture","chained") and request.text(label)
+ second=await request.send()
+ count+=second.status
+ ok=ok and second.ok()
+ third=await https.get("https://discord.com/api/v10/fixture-last?sum="+text(count))
+ assert ok and count==401 and third.status==202
+ ctx.edit_reply(label)
+})
+bot.start()
+show "automatic continuation verified"
+"""
+
+
 def run_program(launcher, binary, tls, cert, directory, state):
     with serve(tls, state) as proxy:
         thread = Thread(target=proxy.serve_forever)
@@ -485,7 +527,7 @@ def run_program(launcher, binary, tls, cert, directory, state):
             thread.join()
 
 
-def validate_automatic(source_compiler, launcher, tls, cert, directory, library=None, program=AUTOMATIC, configured_request=False):
+def validate_automatic(source_compiler, launcher, tls, cert, directory, library=None, program=AUTOMATIC, configured_request=False, chained=False):
     source = directory / "automatic.tri"
     source.write_text(program, encoding="utf-8")
     binary = directory / ("automatic.exe" if os.name == "nt" else "automatic")
@@ -498,14 +540,17 @@ def validate_automatic(source_compiler, launcher, tls, cert, directory, library=
     marker = b"\0TRIPOL-DISCORD-ELF-V1\0"
     image = binary.read_bytes()
     assert not image.endswith(marker)
-    assert re.search(rb"TRIPOL_HTTP:tr-await-[0-9a-f]{16}\x00", image), "No compiled continuation routing key"
+    keys = set(re.findall(rb"TRIPOL_HTTP:tr-await-[0-9a-f]{16}\x00", image))
+    assert len(keys) == (3 if chained else 1), keys
     state = dict(connections=0, discoveries=0, heartbeats=0, commands=0, resume=False,
-                 configured_request=configured_request, errors=[], callback_received=Event(), edit_received=Event())
+                 configured_request=configured_request, chained=chained, chain_steps=[], errors=[], callback_received=Event(), edit_received=Event())
     result = run_program(launcher, binary, tls, cert, directory, state)
     assert result.returncode == 0 and result.stdout.splitlines()[-1] == "automatic continuation verified", (
         result.returncode, result.stdout, result.stderr, state)
     assert not state["errors"] and state["edit_received"].is_set(), state
     assert state["commands"] == 1 and state["heartbeats"] == 2 and state["resume"], state
+    if chained:
+        assert state["chain_steps"] == ["ack", "first", "second", "third", "edit"], state
     if library is None and os.name != "nt":
         bundled = directory / "automatic-bundled"
         build = subprocess.run([source_compiler, "build", source, "-o", bundled], cwd=directory,
@@ -554,6 +599,7 @@ def main():
         validate_automatic(compiler, launcher, tls, cert, directory, library)
         validate_automatic(compiler, launcher, tls, cert, directory, library, AUTOMATIC_NAMED)
         validate_automatic(compiler, launcher, tls, cert, directory, library, AUTOMATIC_REQUEST, configured_request=True)
+        validate_automatic(compiler, launcher, tls, cert, directory, library, AUTOMATIC_CHAIN, chained=True)
         captured = directory / "captured.tri"
         captured.write_text(AUTOMATIC.replace('bot=discord.bot()', 'bot=discord.bot()\nheld="outer"')
                             .replace('ctx.edit_reply(json.', 'ctx.edit_reply(held+json.'), encoding="utf-8")
@@ -565,7 +611,8 @@ def main():
     print(json.dumps(dict(path_empty=True, wss=True, zlib_stream=True, fragmentation=True,
                           callback=True, http_continuation=True, cooldown_persistence=True,
                           reference_cooldown_format=bool(args.reference), protected_moderation=True,
-                          channel_restore=True, automatic_callbacks_from_self=3, configured_request_preserved=True, continuation_capture_rejected=True,
+                          channel_restore=True, automatic_callbacks_from_self=4, configured_request_preserved=True,
+                          chained_http_stages=3, continuation_scalar_state=True, continuation_capture_rejected=True,
                           automatic_callback_from_reference=bool(args.reference), **state)))
 
 

@@ -276,8 +276,13 @@ func __field_key(s:string,begin:int,width:int,key:string)->bool {
  return true
 }
 
-// Match the same quoted key spelling and first-occurrence rule as get_raw_large.
-func fields(s:string,keys:string_list)->Fields {
+func fields(s:string,keys:string_list)->Fields {return __project(s,keys,false)}
+
+// Internal fixed schemas can pass their canonical quoted spellings directly.
+// The ordinary path still quotes arbitrary keys and keeps the first match.
+func __fields_quoted(s:string,keys:string_list)->Fields {return __project(s,keys,true)}
+
+func __project(s:string,keys:string_list,canonical:bool)->Fields {
  size=keys.size()
  assert size<=64,"JSON projection supports up to 64 fields"
  ranges=ints(size*2)
@@ -288,15 +293,19 @@ func fields(s:string,keys:string_list)->Fields {
  if i>=n or byte_at(s,i)!=123 {return invalid}
  i=ws(s,i+1,n)
  if i<n and byte_at(s,i)==125 and ws(s,i+1,n)==n {return Fields(s,ranges)}
- quoted_keys=string_list(size)
+ quoted_keys=keys
  widths=ints(size)
- for j in range(size) {
-  if len(keys[j])<=512 {
-   key=quote(keys[j])
-   quoted_keys.add(key)
-   widths[j]=len(key)
+ if canonical {
+  for j in range(size) {widths[j]=len(keys[j])}
+ } else {
+  quoted_keys=string_list(size)
+  for j in range(size) {
+   if len(keys[j])<=512 {
+    key=quote(keys[j])
+    quoted_keys.add(key)
+    widths[j]=len(key)
+   } else {quoted_keys.add("")}
   }
-  else {quoted_keys.add("")}
  }
  while i<n {
   key_begin=i

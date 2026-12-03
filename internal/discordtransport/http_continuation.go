@@ -14,25 +14,35 @@ type httpContinuation struct {
 	ID             int
 	Name           string
 	Path           string
+	state          json.RawMessage
 	expires        time.Time
 	delivered      bool
 	delivery       <-chan bool
 	cancelDelivery context.CancelFunc
 }
 
+const continuationStateLimit = 65000
+
 type httpContinuations map[int]httpContinuation
+
+func continuationName(name string) bool {
+	if len(name) == 0 || len(name) > 32 {
+		return false
+	}
+	for _, b := range name {
+		if !(b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '_' || b == '-') {
+			return false
+		}
+	}
+	return true
+}
 
 func (pending httpContinuations) attach(service *httptransport.Service, raw []byte) bool {
 	pending.prune(service)
 	var next httpContinuation
-	if json.Unmarshal(raw, &next) != nil || next.ID <= 0 || len(next.Name) == 0 || len(next.Name) > 32 || len(pending) >= 16 ||
+	if json.Unmarshal(raw, &next) != nil || next.ID <= 0 || !continuationName(next.Name) || len(pending) >= 16 ||
 		!strings.HasSuffix(next.Path, "/messages/@original") || !service.Pending(next.ID) {
 		return false
-	}
-	for _, b := range next.Name {
-		if !(b >= 'a' && b <= 'z' || b >= '0' && b <= '9' || b == '_' || b == '-') {
-			return false
-		}
 	}
 	if _, err := validateInteractionRoute(http.MethodPatch, next.Path); err != nil {
 		return false
@@ -47,6 +57,33 @@ func (pending httpContinuations) attach(service *httptransport.Service, raw []by
 	}
 	next.expires = time.Now().Add(14 * time.Minute)
 	pending[next.ID] = next
+	return true
+}
+
+func (pending httpContinuations) advance(service *httptransport.Service, raw []byte) bool {
+	pending.prune(service)
+	var request struct {
+		ID, Next int
+		Name     string
+		State    map[string]json.RawMessage
+	}
+	if json.Unmarshal(raw, &request) != nil || request.Next <= 0 || !continuationName(request.Name) || request.State == nil {
+		return false
+	}
+	entry, ok := pending[request.ID]
+	if !ok || !entry.delivered || entry.delivery != nil || !service.Pending(request.Next) {
+		return false
+	}
+	if _, exists := pending[request.Next]; exists {
+		return false
+	}
+	state, err := json.Marshal(request.State)
+	if err != nil || len(state) > continuationStateLimit {
+		return false
+	}
+	delete(pending, request.ID)
+	entry.ID, entry.Name, entry.state, entry.delivered = request.Next, request.Name, state, false
+	pending[request.Next] = entry
 	return true
 }
 
@@ -105,11 +142,13 @@ func (pending httpContinuations) event(service *httptransport.Service) []byte {
 			Data struct {
 				Receipt int             `json:"receipt"`
 				Result  json.RawMessage `json:"result"`
+				State   json.RawMessage `json:"state,omitempty"`
 			} `json:"d"`
 		}
 		frame.Type = "TRIPOL_HTTP:" + next.Name
 		frame.Data.Receipt = id
 		frame.Data.Result = result
+		frame.Data.State = next.state
 		data, _ := json.Marshal(frame)
 		if len(data) > maxMessage {
 			frame.Data.Result = json.RawMessage(`{"status":0,"error":"response_too_large"}`)

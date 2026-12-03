@@ -33,6 +33,7 @@ using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
 
 constexpr size_t frame_limit = 65535;
+constexpr size_t continuation_state_limit = 65000;
 constexpr auto user_agent = "DiscordBot (https://github.com/tripollang/Tripol, 0.31.0)";
 constexpr std::string_view api_prefix = "/api/v10/";
 
@@ -1022,6 +1023,7 @@ struct DiscordService::State {
         Clock::time_point deadline;
         bool delivered = false;
         std::shared_ptr<Delivery> edit;
+        Json state;
     };
     std::unordered_map<int64_t, Continuation> continuations;
     std::unique_ptr<DeliveryQueue> deliveries;
@@ -1050,6 +1052,12 @@ struct DiscordService::State {
         }
     }
 
+    static bool continuation_name(const std::string& name) {
+        return !name.empty() && name.size() <= 32 && std::all_of(name.begin(), name.end(), [](char c) {
+            return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+        });
+    }
+
     std::string continuation(std::string_view action, std::string_view payload) {
         if (!gateway) return "0";
         prune();
@@ -1066,17 +1074,31 @@ struct DiscordService::State {
         if (action == "route") {
             auto name = request.at("name").get<std::string>();
             auto path = request.at("path").get<std::string>();
-            if (name.empty() || name.size() > 32 || continuations.size() >= 16 || continuations.count(*id) ||
-                !ends(path, "/messages/@original") ||
-                !std::all_of(name.begin(), name.end(), [](char c) {
-                    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
-                }) || interaction_path("PATCH", path)) return "0";
+            if (!continuation_name(name) || continuations.size() >= 16 || continuations.count(*id) ||
+                !ends(path, "/messages/@original") || interaction_path("PATCH", path)) return "0";
             for (const auto& entry : continuations) if (entry.second.path == path) return "0";
             if (decode(http.handle("progress", std::to_string(*id))).contains("error")) return "0";
-            continuations.emplace(*id, Continuation{std::move(name), std::move(path), Clock::now() + 14min, false, {}});
+            continuations.emplace(*id, Continuation{std::move(name), std::move(path), Clock::now() + 14min, false, {}, {}});
             return "1";
         }
         auto item = continuations.find(*id);
+        if (action == "next") {
+            if (item == continuations.end() || !item->second.delivered || item->second.edit) return "0";
+            auto next = nonnegative(request.at("next"));
+            auto name = request.at("name").get<std::string>();
+            auto state = request.at("state");
+            if (!next || *next == 0 || continuations.count(*next) || !continuation_name(name) ||
+                !state.is_object() || state.dump().size() > continuation_state_limit ||
+                decode(http.handle("progress", std::to_string(*next))).contains("error")) return "0";
+            // Keep the original interaction target and absolute deadline.
+            auto carried = continuations.extract(item);
+            carried.key() = *next;
+            carried.mapped().name = std::move(name);
+            carried.mapped().state = std::move(state);
+            carried.mapped().delivered = false;
+            continuations.insert(std::move(carried));
+            return "1";
+        }
         if (item == continuations.end() || !item->second.delivered || item->second.edit ||
             !request.at("body").is_object()) return "0";
         auto& entry = item->second;
@@ -1116,6 +1138,7 @@ struct DiscordService::State {
             if (job == "0") continue;
             Json envelope{{"op", 0}, {"t", "TRIPOL_HTTP:" + entry.name},
                           {"d", {{"receipt", it->first}, {"result", decode(job)}}}};
+            if (!entry.state.is_null()) envelope["d"]["state"] = entry.state;
             auto raw = envelope.dump();
             if (raw.size() > frame_limit) {
                 envelope["d"]["result"] = Json{{"status", 0}, {"error", "response_too_large"}};
