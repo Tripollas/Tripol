@@ -1,0 +1,3 @@
+# SHA-256 of the two byte-identical local Discord benchmark executables.
+# This exception identifies the public measurement in one commit and line.
+1891fb8fda5246c66d9ed72c9414b873bf5e5619:benchmarks/self-v0.31-phase451-linux.json:discord-api-token:1534
