@@ -31,7 +31,12 @@ def verify_lsp(compiler, directory, library):
     imported = folder / "support.tri"
     imported.write_text('func old()->int {return 1}\n', encoding="utf-8")
     target.touch()
-    uri, other = target.as_uri(), imported.as_uri()
+    document_folder = folder
+    if os.name != "nt":
+        document_folder = directory / "editor alias Ω"
+        document_folder.symlink_to(folder, target_is_directory=True)
+    uri = (document_folder / target.name).as_uri()
+    other = (document_folder / imported.name).as_uri()
     env = dict(os.environ, PATH="", TRIPOL_STDLIB=str(library))
     requests = []
 

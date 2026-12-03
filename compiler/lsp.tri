@@ -419,6 +419,19 @@ func lsp_visible(session:LspSession,path:string,source:string)->list[SelfOverlay
     return parts
 }
 
+// Canonical paths identify imports. Editors identify their open buffers by
+// the original URI, which can retain a symlink or a shortened Windows path.
+func lsp_document_uri(session:LspSession,path:string)->string {
+    documents=session.documents
+    for doc in documents {
+        if not doc.open {continue}
+        uri=native_buffer_text(doc.uri)
+        candidate=lsp_path(uri)
+        if candidate==path or (candidate!="" and native_source_path(candidate)==path) {return uri}
+    }
+    return lsp_uri(path)
+}
+
 func lsp_location(uri:string,source:string,symbol:LspSymbol)->string {
     chunks=self_chunks(source)
     bounds_json=lsp_range(lsp_position(chunks,len(source),symbol.start),lsp_position(chunks,len(source),symbol.end))
@@ -498,7 +511,7 @@ func lsp_lookup(session:LspSession,method:string,uri:string,path:string,source:s
             } else if symbol.name==word {
                 if method=="textDocument/hover" {return "{\"contents\":{\"kind\":\"plaintext\",\"value\":"+json_quote(symbol.signature)+"}}"}
                 target=uri
-                if item.path!=path {target=lsp_uri(item.path)}
+                if item.path!=path {target=lsp_document_uri(session,item.path)}
                 lsp_append_item(parts,lsp_location(target,item.source,symbol))
             }
         }
