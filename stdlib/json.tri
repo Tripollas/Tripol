@@ -18,10 +18,23 @@ func ws(s:string,i:int,n:int)->int {
 }
 func hex(b:int)->bool {return (b>=48 and b<=57) or (b>=65 and b<=70) or (b>=97 and b<=102)}
 func digit(b:int)->bool {return b>=48 and b<=57}
+// Native self uses a bounded SSE2 implementation. The other backends use
+// this portable scanner and the same escape and Unicode validation below.
+func __ascii_end(s:string,i:int,n:int)->int {
+ n=min(n,len(s))
+ while i<n {
+  b=byte_at(s,i)
+  if b<32 or b>=128 or b==34 or b==92 {return i}
+  i+=1
+ }
+ return i
+}
 func quoted(s:string,i:int,n:int)->int {
  if i>=n or byte_at(s,i)!=34 {return -1}
  i+=1
  while i<n {
+  i=__ascii_end(s,i,n)
+  if i>=n {break}
   b=byte_at(s,i); i+=1
   if b==34 {return i}
   if b<32 {return -1}

@@ -565,6 +565,13 @@ func gen_function(image:SelfImage,unit:SelfProgram,index:int)->int {
     fn=self_fn(unit,index)
     gen_patch(code,21+(index-1)*5,len(code))
     if fn.record {return gen_record(image,fn)}
+    if fn.name=="json.__ascii_end" {
+        kinds=fn.types
+        if len(kinds)==3 and kinds[0]==3 and kinds[1]==1 and kinds[2]==1 and fn.result==1 {
+            gen_bytes(code,"488b442418488b4c2410488b542408")
+            return self_fix(image.link,gen_jump(code,"e9"),"self_json_ascii_end")
+        }
+    }
     gen_bytes(code,"554889e5")
     gen_frame(code,fn.frame)
     params=fn.params
@@ -682,10 +689,8 @@ func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
     if target=="linux" and self_dynamic_elf_required(image.link) {
         return gen_transport_marker(self_link_dynamic_elf(image),image.link)
     }
-    raw=ints(len(code))
-    if target=="windows" {return gen_transport_marker(self_link_pe(image,raw),image.link)}
+    if target=="windows" {return gen_transport_marker(self_link_pe(image),image.link)}
     header=self_elf_header(arena)
     self_apply_fixes(image,genesis_align(header+len(code),4096)-header)
-    for i in range(len(code)) {raw[i]=code[i]}
-    return gen_transport_marker(genesis_code_elf(raw,arena,self_state_size(image.link)),image.link)
+    return gen_transport_marker(genesis_code_elf(code,arena,self_state_size(image.link)),image.link)
 }

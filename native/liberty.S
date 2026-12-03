@@ -127,6 +127,78 @@
  movzx eax,byte ptr [rdx+rcx]
  ret
 
+// Skip unescaped printable ASCII inside a JSON string. The vector path loads
+// only complete blocks in [start, min(end, length)), including on page edges.
+.section .text.self_json_ascii_end,"ax"
+ push rax
+ push rcx
+ push rdx
+ call self_text_length
+ pop rdx
+ pop rcx
+ pop r8
+ cmp rdx,rax
+ cmovg rdx,rax
+ cmp rcx,rdx
+ jge .self_json_ascii_done
+ test rcx,rcx
+ js bounds
+ sub rdx,rcx
+ lea r9,[r8+rcx]
+ cmp rdx,16
+ jb .self_json_ascii_tail
+ // SSE2 is part of the x86-64 target. Signed comparison also flags >=128.
+ mov eax,0x20202020
+ movd xmm1,eax
+ pshufd xmm1,xmm1,0
+ mov eax,0x22222222
+ movd xmm2,eax
+ pshufd xmm2,xmm2,0
+ mov eax,0x5c5c5c5c
+ movd xmm3,eax
+ pshufd xmm3,xmm3,0
+.self_json_ascii_block:
+ movdqu xmm0,[r9]
+ movdqa xmm4,xmm1
+ pcmpgtb xmm4,xmm0
+ movdqa xmm5,xmm2
+ pcmpeqb xmm5,xmm0
+ por xmm4,xmm5
+ pcmpeqb xmm0,xmm3
+ por xmm4,xmm0
+ pmovmskb eax,xmm4
+ test eax,eax
+ jnz .self_json_ascii_match
+ add r9,16
+ sub rdx,16
+ cmp rdx,16
+ jae .self_json_ascii_block
+.self_json_ascii_tail:
+ test rdx,rdx
+ jz .self_json_ascii_end
+ mov al,[r9]
+ cmp al,32
+ jb .self_json_ascii_end
+ cmp al,128
+ jae .self_json_ascii_end
+ cmp al,34
+ je .self_json_ascii_end
+ cmp al,92
+ je .self_json_ascii_end
+ inc r9
+ dec rdx
+ jmp .self_json_ascii_tail
+.self_json_ascii_match:
+ bsf eax,eax
+ add r9,rax
+.self_json_ascii_end:
+ sub r9,r8
+ mov rax,r9
+ ret
+.self_json_ascii_done:
+ mov rax,rcx
+ ret
+
 .section .text.concat,"ax"
  push rbp
  mov rbp,rsp

@@ -153,10 +153,11 @@ func self_apply_fixes(image:SelfImage,state:int)->int {
     return 0
 }
 
-func self_link_pe(image:SelfImage,raw:ints)->ints {
+func self_link_pe(image:SelfImage)->ints {
+    code=image.code
     link=image.link
     imports=self_pe_imports(link)
-    idata=genesis_align(4096+len(raw),4096)-4096
+    idata=genesis_align(4096+len(code),4096)-4096
     groups=imports.groups
     ids=imports.ids
     for j in range(len(groups)) {
@@ -166,9 +167,7 @@ func self_link_pe(image:SelfImage,raw:ints)->ints {
         }
     }
     self_apply_fixes(image,idata+imports.state)
-    code=image.code
-    for i in range(len(code)) {raw[i]=code[i]}
-    return genesis_code_pe(raw,imports,self_state_size(link))
+    return genesis_code_pe(code,imports,self_state_size(link))
 }
 
 func self_state_size(link:SelfLink)->int {

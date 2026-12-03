@@ -63,7 +63,7 @@ func self_pe_imports(link:SelfLink)->SelfPEImports {
     return layout
 }
 
-func genesis_code_pe(code:ints,imports:SelfPEImports,state_size:int)->ints {
+func genesis_code_pe(code:list,imports:SelfPEImports,state_size:int)->ints {
     raw=genesis_align(len(code),512)
     assert raw>0 and raw<=self_code_limit(),"PE code limit"
     idrva=genesis_align(4096+len(code),4096)

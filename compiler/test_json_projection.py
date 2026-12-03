@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import json
 import os
+import random
 import tempfile
 
 from bootstrap import run
@@ -53,6 +54,26 @@ func verify(source:string,first:string,second:string)->bool {
     ]:
         match = 'true' if matches else 'false'
         lines.append(f"assert json.string_equals({literal(raw)},{literal(value)})=={match}")
+    # Exercise structural bytes at every position around a 16-byte block.
+    differential = []
+    for offset in range(32):
+        head = '"' + 'x' * offset
+        differential.extend([head + '"', head + '\\n' + 'end"', head + 'é🚀"',
+                             head + chr(1) + '"', head + '\\q"', head])
+    generator = random.Random(0x31044)
+    alphabet = 'ab123 \"\n\t日本🚀' + chr(1)
+    for _ in range(256):
+        value = ''.join(generator.choice(alphabet) for _ in range(generator.randrange(128)))
+        raw = json.dumps(value, ensure_ascii=False)
+        differential.append(raw if generator.randrange(2) else raw[:-1])
+    for index, raw in enumerate(differential):
+        try:
+            json.loads(raw)
+            valid = "true"
+        except json.JSONDecodeError:
+            valid = "false"
+        lines.append(f'assert json.valid({literal(raw)})=={valid}, "JSON differential case {index}"')
+    lines.append('assert json.quoted("\\"abc\\"",0,8)==5 and json.quoted("\\"abc",0,4)==-1')
     lines.append('show "JSON projection verified"')
     with tempfile.TemporaryDirectory(prefix="tripol-json-projection-") as folder:
         directory = Path(folder)
@@ -62,7 +83,8 @@ func verify(source:string,first:string,second:string)->bool {
         library = Path(__file__).resolve().parents[1] / "stdlib"
         run([compiler, "build", source, "-o", output, "--stdlib", library], cwd=directory, isolated=True)
         assert run([output], cwd=directory, isolated=True) == "JSON projection verified\n"
-    print(json.dumps({"path_empty": True, "projection_cases": len(cases), "string_comparison_cases": 7}))
+    print(json.dumps({"path_empty": True, "projection_cases": len(cases), "string_comparison_cases": 7,
+                      "differential_ascii_escape_cases": len(differential)}))
 
 
 if __name__ == "__main__":

@@ -45,7 +45,7 @@ func self_elf_header(writable:bool)->int {
  return 120
 }
 
-func genesis_code_elf(code:ints,writable=false,state_size=128)->ints {
+func genesis_code_elf(code:list,writable=false,state_size=128)->ints {
  assert len(code)>0 and len(code)<=self_code_limit(),"Code limit"
  header=self_elf_header(writable)
  image=ints(header+len(code))
