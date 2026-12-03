@@ -3496,13 +3496,13 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov rax,[rbp-24]
  leave
  ret
-.section .text.bytes_read,"ax"
+.macro bounded_bytes_read limit, recover
 # rax=path, rcx=maximum bytes
  push rbp
  mov rbp,rsp
  sub rsp,320
  mov [rbp-8],rax
- cmp rcx,65536
+ cmp rcx,\limit
  ja file_error
  mov [rbp-16],rcx
  mov rax,rcx
@@ -3542,7 +3542,15 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov edx,1
  call file_chunk_read
  test rax,rax
- jnz file_error
+ jz 6f
+ .if \recover
+ mov rax,[rbp-32]
+ call file_close
+ mov eax,14
+ jmp guard_raise
+ .else
+ jmp file_error
+ .endif
 6: mov rax,[rbp-32]
  call file_close
  mov rax,[rbp-24]
@@ -3550,7 +3558,13 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov [rax],rcx
  leave
  ret
+.endm
 
+.section .text.bytes_read,"ax"
+ bounded_bytes_read 65536, 0
+
+.section .text.self_update_bytes,"ax"
+ bounded_bytes_read 3145728, 1
 
 .section .text.list_new,"ax"
 # rax=capacity, stable list header = [capacity, ints backing pointer]
@@ -4834,4 +4848,124 @@ discord_delete: .short 68,69,76,69,84,69,0
 .source_chunk_finished:
  mov rax,[rbp-24]
  leave
+ ret
+
+# A protocol frame borrows stdin, accepts only NUL-free bytes, and reports
+# short input without reading past the declared frame. Empty means clean EOF.
+.section .text.stdin_exact,"ax"
+ cmp rax,1048576
+ ja bounds
+ push rbp
+ mov rbp,rsp
+ sub rsp,32
+ mov [rbp-8],rax
+ inc rax
+ call alloc
+ mov [rbp-16],rax
+ mov qword ptr [rbp-24],0
+ call stdin_handle
+ mov [rbp-32],rax
+.stdin_exact_loop:
+ mov rdx,[rbp-8]
+ sub rdx,[rbp-24]
+ jz .stdin_exact_done
+ mov rax,[rbp-32]
+ mov rsi,[rbp-16]
+ add rsi,[rbp-24]
+ call file_chunk_read
+ test rax,rax
+ js bounds
+ jz .stdin_exact_eof
+ add [rbp-24],rax
+ jmp .stdin_exact_loop
+.stdin_exact_eof:
+ cmp qword ptr [rbp-24],0
+ jne bounds
+.stdin_exact_done:
+ mov rdi,[rbp-16]
+ mov rcx,[rbp-24]
+ mov byte ptr [rdi+rcx],0
+ test rcx,rcx
+ jz .stdin_exact_return
+ xor eax,eax
+ cld
+ repne scasb
+ je bounds
+.stdin_exact_return:
+ mov rax,[rbp-16]
+ leave
+ ret
+
+# Store protocol text in a reserved packed ints buffer, including its NUL.
+.section .text.self_buffer_store,"ax"
+ push rax
+ mov rax,rcx
+ push rcx
+ call strlen
+ pop rsi
+ pop rdi
+ lea rdx,[rax+1]
+ mov rcx,[rdi]
+ shl rcx,3
+ cmp rdx,rcx
+ ja .buffer_store_full
+ lea rdi,[rdi+8]
+ mov rcx,rdx
+ cld
+ rep movsb
+ mov eax,1
+ ret
+.buffer_store_full:
+ xor eax,eax
+ ret
+
+# Copy a reserved buffer into an immutable arena string.
+.section .text.self_buffer_text,"ax"
+ mov rcx,[rax]
+ shl rcx,3
+ lea rdi,[rax+8]
+ test rcx,rcx
+ jz bounds
+ push rdi
+ mov rdx,rcx
+ xor eax,eax
+ cld
+ repne scasb
+ jne bounds
+ sub rdx,rcx
+ push rdx
+ mov rax,rdx
+ call alloc
+ pop rcx
+ pop rsi
+ mov rdi,rax
+ cld
+ rep movsb
+ ret
+
+# Copy a list of nonzero literal octets, preserving UTF-8 bytes.
+.section .text.self_octets_text,"ax"
+ cmp rcx,[rax]
+ ja bounds
+ push rax
+ push rcx
+ lea rax,[rcx+1]
+ call alloc
+ pop rcx
+ pop rsi
+ lea rsi,[rsi+8]
+ xor edx,edx
+.octets_text_copy:
+ cmp rdx,rcx
+ jae .octets_text_done
+ mov r8,[rsi+rdx*8]
+ dec r8
+ cmp r8,254
+ ja bounds
+ inc r8
+ mov [rax+rdx],r8b
+ inc rdx
+ jmp .octets_text_copy
+.octets_text_done:
+ mov byte ptr [rax+rdx],0
  ret

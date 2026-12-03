@@ -14,25 +14,26 @@ struct SelfParser {
     synthetic:string_list
     units:list[SelfProgram]
     cursor:int=0
+    diagnostic:SelfDiagnostic?=null
 }
 
-func self_parser(source:string,path:string,types:SelfTypes,namespace:string)->SelfParser {
+func self_parser(source:string,path:string,types:SelfTypes,namespace:string,capture:SelfDiagnostic?=null)->SelfParser {
     chunks=self_chunks(source)
-    tokens=boot_tokens(source,chunks,path)
+    tokens=boot_tokens(source,chunks,path,capture)
     words=string_list(len(tokens)/3)
     for i in range(len(tokens)/3) {
         offset=i*3
         words.add(self_source_slice(source,chunks,tokens[offset+1],tokens[offset+2]))
     }
     let units:list[SelfProgram]=list(1)
-    return SelfParser(source,path,tokens,words,types,namespace,string_list(),units)
+    return SelfParser(source,path,tokens,words,types,namespace,string_list(),units,diagnostic:capture)
 }
 
 func self_error(p:SelfParser,token:int,message:string)->int {
     tokens=p.tokens
     offset=len(p.source)
     if token>=0 and token*3<len(tokens) {offset=tokens[token*3+1]}
-    return self_error_at(p.source,p.path,offset,message)
+    return self_error_at(p.source,p.path,offset,message,p.diagnostic)
 }
 
 func self_kind(p:SelfParser)->int {

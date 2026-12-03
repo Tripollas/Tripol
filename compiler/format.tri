@@ -1,13 +1,19 @@
 // Indent tokens without reserializing them. String contents, comments,
 // horizontal spacing after the first token, and line endings remain intact.
+func self_format_write(piece:string)->int {return native_write_stdout(piece)}
+
 func self_format(source:string,path:string)->int {
+    return self_format_to(source,path,&self_format_write,null)
+}
+
+func self_format_to(source:string,path:string,sink:func(string)->int,capture:SelfDiagnostic?)->int {
     bom=utf8_char(65279)
     body=source
     has_bom=has_prefix(source,bom)
     if has_bom {body=slice(source,len(bom),len(source))}
     chunks=self_chunks(body)
-    tokens=boot_tokens(body,chunks,path)
-    if has_bom {native_write_stdout(bom)}
+    tokens=boot_tokens(body,chunks,path,capture)
+    if has_bom {sink(bom)}
     start=0
     at=0
     depth=0
@@ -39,13 +45,13 @@ func self_format(source:string,path:string)->int {
             if head>0 {
                 // Generate indentation in bounded blocks instead of one write per space.
                 indent="                                                                "
-                while head>=16 {native_write_stdout(indent);head-=16}
-                if head>0 {native_write_stdout(slice(indent,0,head*4))}
+                while head>=16 {sink(indent);head-=16}
+                if head>0 {sink(slice(indent,0,head*4))}
             }
         }
         final=end
         if end<size {final+=1}
-        if trimmed<final {native_write_stdout(self_source_slice(body,chunks,trimmed,final))}
+        if trimmed<final {sink(self_source_slice(body,chunks,trimmed,final))}
         start=final
     }
     return 0

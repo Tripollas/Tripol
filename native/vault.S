@@ -175,3 +175,43 @@
  xor eax,eax
  leave
  ret
+
+# Rename an already verified directory without replacing any existing version.
+# RAX=stage, RCX=destination, RDX=parent.
+.section .text.publish_update_directory_linux,"ax"
+ push rdx
+ mov rsi,rax
+ mov r10,rcx
+ mov edi,-100
+ mov edx,-100
+ mov r8d,1                    # RENAME_NOREPLACE
+ mov eax,316
+ syscall
+ pop rdx
+ test rax,rax
+ jnz .update_rename_failed
+ mov rax,rdx
+ call vault_sync_dir
+ test eax,eax
+ jnz .update_rename_done
+ mov eax,2
+.update_rename_done:
+ ret
+.update_rename_failed:
+ xor eax,eax
+ ret
+
+.section .text.publish_update_directory_windows,"ax"
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,32
+ mov rdx,rcx
+ mov rcx,rax
+ mov r8d,8                   # MOVEFILE_WRITE_THROUGH
+ call qword ptr [rip+iat119]
+ test eax,eax
+ setne al
+ movzx eax,al
+ leave
+ ret

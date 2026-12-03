@@ -2,6 +2,7 @@
 const vscode = require("vscode");
 const cp = require("child_process");
 const path = require("path");
+const { startLanguageServer } = require("./lsp-client");
 const catalog = require("./catalog.json");
 catalog.json.decode = "json.decode(YourStruct, jsonText) -> YourStruct";
 catalog.json.encode = "json.encode(YourStruct, value) -> string";
@@ -10,6 +11,81 @@ function activate(context) {
  const output = vscode.window.createOutputChannel("TRIPOL");
  const diagnostics = vscode.languages.createDiagnosticCollection("tripol");
  const selector = {language:"tripol",scheme:"file"};
+ const serverDiagnostics = vscode.languages.createDiagnosticCollection("tripol-native");
+ let server;
+ const sent = new Map();
+ const eligible = doc => doc?.languageId === "tripol" && doc.uri.scheme === "file" && vscode.workspace.isTrusted;
+ const positionOf = value => new vscode.Position(value.line, value.character);
+ const rangeOf = value => new vscode.Range(positionOf(value.start), positionOf(value.end));
+ function nativeServer(doc) {
+  if (!eligible(doc) || !vscode.workspace.getConfiguration("tripol").get("nativeLanguageServer", false)) return;
+  if (!server) {
+   const executable = vscode.workspace.getConfiguration("tripol").get("nativeCompilerPath", "tripc");
+   server = startLanguageServer(executable, (method, params) => {
+    if (method !== "textDocument/publishDiagnostics" || !params?.uri) return;
+    const uri = vscode.Uri.parse(params.uri);
+    const latest = vscode.workspace.textDocuments.find(doc => doc.uri.toString() === params.uri);
+    if (!latest || (params.version != null && latest.version !== params.version)) return;
+    serverDiagnostics.set(uri, params.diagnostics.map(d =>
+     new vscode.Diagnostic(rangeOf(d.range), d.message, vscode.DiagnosticSeverity.Error)));
+   }, message => output.appendLine(message));
+  }
+  return server;
+ }
+ async function sync(doc) {
+  const client = nativeServer(doc);
+  if (!client || !(await client.ready) || client !== server) return;
+  const uri = doc.uri.toString();
+  const version = doc.version;
+  const previous = sent.get(uri);
+  const textDocument = { uri, version };
+  if (previous === undefined) client.notify("textDocument/didOpen", {
+   textDocument: { ...textDocument, text: doc.getText(), languageId: "tripol" },
+  });
+  else if (previous < version) client.notify("textDocument/didChange", {
+   textDocument, contentChanges: [{ text: doc.getText() }],
+  });
+  sent.set(uri, version);
+  return client;
+ }
+ async function nativeRequest(doc, method, params, token) {
+  const client = await sync(doc);
+  return client?.request("textDocument/" + method, { textDocument: { uri: doc.uri.toString() }, ...params }, token);
+ }
+ const timers = new Map();
+ function refresh(doc) {
+  if (!eligible(doc)) return;
+  const uri = doc.uri.toString();
+  clearTimeout(timers.get(uri));
+  timers.set(uri, setTimeout(() => {
+   timers.delete(uri);
+   if (!doc.isClosed) void sync(doc);
+  }, 140));
+ }
+ function resetServer() {
+  server?.dispose();
+  server = undefined;
+  sent.clear();
+  serverDiagnostics.clear();
+ }
+ context.subscriptions.push(serverDiagnostics, { dispose() {
+  resetServer();
+  for (const timer of timers.values()) clearTimeout(timer);
+ }}, vscode.workspace.onDidOpenTextDocument(refresh),
+ vscode.workspace.onDidChangeTextDocument(event => refresh(event.document)),
+ vscode.workspace.onDidCloseTextDocument(doc => {
+  const uri = doc.uri.toString();
+  clearTimeout(timers.get(uri));
+  timers.delete(uri);
+  if (sent.delete(uri)) server?.notify("textDocument/didClose", { textDocument: { uri } });
+  serverDiagnostics.delete(doc.uri);
+ }),
+ vscode.workspace.onDidChangeConfiguration(event => {
+  if (!event.affectsConfiguration("tripol.nativeLanguageServer") && !event.affectsConfiguration("tripol.nativeCompilerPath")) return;
+  resetServer();
+  vscode.workspace.textDocuments.forEach(refresh);
+ }));
+ vscode.workspace.textDocuments.forEach(refresh);
  const keyword = "import if else while repeat for in break continue return show assert try catch finally throw scratch func struct let const int bool string float ints list task true false null some async await task_step task_limit and or not".split(" ");
  const recordType=(source,name)=>{
   const annotated=[...source.matchAll(/\b([A-Za-z_]\w*)\s*:\s*(\w+\.\w+)\b/g)].reverse().find(m=>m[1]===name);
@@ -25,7 +101,7 @@ function activate(context) {
  const members=(doc,pos,name)=>catalog[name]||catalog[recordType(doc.getText(new vscode.Range(0,0,pos.line,pos.character)),name)];
  const localNames = doc => [...new Set([...doc.getText().matchAll(/\b(?:func\s+)?([A-Za-z_]\w*)\s*(?:\(|=(?!=))/g)].map(x=>x[1]))];
  context.subscriptions.push(output,diagnostics,vscode.languages.registerCompletionItemProvider(selector,{
-  provideCompletionItems(doc,pos){
+  async provideCompletionItems(doc,pos,token){
    const line=doc.lineAt(pos.line).text.slice(0,pos.character);
    const gatewayArgument=line.match(/^\s*(\w+)\.(on|intent)\(\s*"(\w*)$/);
    if(gatewayArgument){
@@ -39,6 +115,12 @@ function activate(context) {
      });
     }
    }
+   const remote = await nativeRequest(doc, "completion", { position: { line: pos.line, character: pos.character } }, token);
+   if (remote?.length) return remote.map(item => {
+    const completion = new vscode.CompletionItem(item.label, item.kind - 1);
+    completion.detail = item.detail;
+    return completion;
+   });
    const moduleMatch=line.match(/\bimport\s+tripol\.[\w]*$/);
    const member=line.match(/\b(\w+)\.\w*$/);
    if(moduleMatch)return Object.keys(catalog).filter(n=>!n.includes(".")).map(n=>new vscode.CompletionItem(n,vscode.CompletionItemKind.Module));
@@ -47,13 +129,25 @@ function activate(context) {
    return [...keyword.map(n=>new vscode.CompletionItem(n,vscode.CompletionItemKind.Keyword)),...localNames(doc).map(n=>new vscode.CompletionItem(n,vscode.CompletionItemKind.Variable))];
   }
  },".","\""),vscode.languages.registerHoverProvider(selector,{
-  provideHover(doc,pos){const range=doc.getWordRangeAtPosition(pos,/\w+\.\w+/);if(!range)return;const [m,n]=doc.getText(range).split(".");const signature=members(doc,pos,m)?.[n];if(signature){const md=new vscode.MarkdownString();md.appendCodeblock(signature,"tripol");return new vscode.Hover(md,range);}}
+  async provideHover(doc,pos,token){
+   const remote = await nativeRequest(doc, "hover", { position: { line: pos.line, character: pos.character } }, token);
+   if (remote?.contents?.value) {
+    const markdown = new vscode.MarkdownString();
+    markdown.appendCodeblock(remote.contents.value, "tripol");
+    return new vscode.Hover(markdown);
+   }
+   const range=doc.getWordRangeAtPosition(pos,/\w+\.\w+/);if(!range)return;const [m,n]=doc.getText(range).split(".");const signature=members(doc,pos,m)?.[n];if(signature){const md=new vscode.MarkdownString();md.appendCodeblock(signature,"tripol");return new vscode.Hover(md,range);}}
  }),vscode.languages.registerDefinitionProvider(selector,{
-  provideDefinition(doc,pos){const r=doc.getWordRangeAtPosition(pos);if(!r)return;const name=doc.getText(r);for(let i=0;i<doc.lineCount;i++){const m=doc.lineAt(i).text.match(/^\s*func\s+(\w+)\s*\(/);if(m&&m[1]===name)return new vscode.Location(doc.uri,new vscode.Position(i,0));}}
+  async provideDefinition(doc,pos,token){
+   const remote = await nativeRequest(doc, "definition", { position: { line: pos.line, character: pos.character } }, token);
+   if (remote) return [remote].flat().map(item => new vscode.Location(vscode.Uri.parse(item.uri), rangeOf(item.range)));
+   const r=doc.getWordRangeAtPosition(pos);if(!r)return;const name=doc.getText(r);for(let i=0;i<doc.lineCount;i++){const m=doc.lineAt(i).text.match(/^\s*func\s+(\w+)\s*\(/);if(m&&m[1]===name)return new vscode.Location(doc.uri,new vscode.Position(i,0));}}
  }));
  context.subscriptions.push(vscode.languages.registerDocumentFormattingEditProvider(selector,{
-  provideDocumentFormattingEdits(doc){
+  async provideDocumentFormattingEdits(doc,options,token){
    if(!vscode.workspace.isTrusted)return [];
+   const remote = await nativeRequest(doc, "formatting", { options }, token);
+   if (remote) return remote.map(edit => vscode.TextEdit.replace(rangeOf(edit.range), edit.newText));
    const exe=vscode.workspace.getConfiguration("tripol",doc.uri).get("compilerPath","tripol");
    return new Promise((resolve,reject)=>{
     const child=cp.execFile(exe,["fmt","--stdin"],{cwd:path.dirname(doc.uri.fsPath),timeout:30000,maxBuffer:4*1024*1024,windowsHide:true,env:{...process.env,TRIPOL_NO_UPDATE:"1"}},(err,stdout,stderr)=>{

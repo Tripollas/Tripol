@@ -11,7 +11,7 @@ clock_unix:linux clock_unix:windows clock_ms:linux clock_ms:windows clock_ns:lin
 alloc osalloc:linux osalloc:windows oscommit:linux oscommit:windows
 strlen self_text_length self_text_clear self_text_byte self_json_ascii_end self_json_field_key concat text_slice input input:windows readbyte:linux readbyte:windows parseint self_ints_alloc
 console_write console_read_line source_utf8_error
-vault_lock:linux vault_lock:windows vault_publish:linux vault_publish:windows vault_sync_dir:linux
+vault_lock:linux vault_lock:windows vault_publish:linux vault_publish:windows vault_sync_dir:linux publish_update_directory:linux publish_update_directory:windows
 ffi_open:linux ffi_open:windows ffi_symbol:linux ffi_symbol:windows ffi_close:linux ffi_close:windows
 ffi_thread_id:linux ffi_thread_id:windows
 ffi_encode_utf16 ffi_read_utf16
@@ -21,7 +21,7 @@ task_limit task_submit self_task_submit_captured task_check_slot task_step task_
 source_path:linux source_path:windows file_open:linux file_open:windows
 source_read file_read file_read_limit file_chunk_read:linux file_chunk_read:windows
 file_chunk_write:linux file_chunk_write:windows file_close:linux file_close:windows
-bytes_write bytes_read file_write file_append file_write_common json_quote
+bytes_write bytes_read self_update_bytes file_write file_append file_write_common json_quote
 env_get:linux env_get:windows process_id:linux process_id:windows
 arg_count:linux arg_count:windows arg_at:linux arg_at:windows args_init:windows bounds_frame
 process_run:linux process_run:windows delete_file:linux delete_file:windows
@@ -38,7 +38,7 @@ bot_slot_set bot_slot_get gw_host_start gw_host_poll gw_host_stop gw_worker
 gw_open:linux gw_open:windows gw_receive:linux gw_receive:windows
 gw_send:linux gw_send:windows gw_close:linux gw_close:windows
 https_get:linux https_get:windows https_error audio_play_file:windows native_beep:windows
-thread_sum:windows thread_unavailable stdin_source stdin_handle:linux stdin_handle:windows self_executable:windows
+thread_sum:windows thread_unavailable stdin_source stdin_exact self_buffer_store self_buffer_text self_octets_text stdin_handle:linux stdin_handle:windows self_executable:windows
 test_process_start:linux test_process_start:windows test_process_poll:linux test_process_poll:windows
 test_process_read:linux test_process_read:windows test_process_close:linux test_process_close:windows test_process_text test_process_copy
 file_kind:linux file_kind:windows directory_entries:linux directory_entries:windows directory_add

@@ -1,0 +1,143 @@
+"""Verify signed native updates against disposable local releases."""
+
+import argparse
+from functools import partial
+import hashlib
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from threading import Thread
+
+from native_api_test import local_tls
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+def verify_updates(compiler, launcher, workspace):
+    openssl = os.environ.get("TRIPOL_TEST_OPENSSL") or shutil.which("openssl")
+    target = "windows" if os.name == "nt" else "linux"
+    extension = ".exe" if os.name == "nt" else ""
+    bundle = workspace / "fixture package"
+    bundle.mkdir()
+    installed = workspace / "installed"
+    installed.mkdir()
+    key = workspace / "fixture-private.pem"
+    public = workspace / "fixture-public.pem"
+
+    def sign_command(*args):
+        subprocess.run([openssl, *args], cwd=workspace, check=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
+
+    sign_command("genpkey", "-algorithm", "ED25519", "-out", key)
+    sign_command("pkey", "-in", key, "-pubout", "-out", public)
+
+    source = workspace / "fixture.tri"
+    source.write_text('show "TRIPOL 0.31.1"\n', encoding="utf-8")
+    fixture = bundle / ("tripc" + extension)
+    subprocess.run([compiler, "build", source, "-o", fixture], check=True, capture_output=True)
+    shutil.copy2(launcher, bundle / ("tripol-net-run" + extension))
+    stdlib = bundle / "stdlib"
+    stdlib.mkdir()
+    (stdlib / "math.tri").write_text("func triple(n:int)->int {return n*3}\n", encoding="utf-8")
+    manifest = bundle / "manifest.json"
+    signature = bundle / "manifest.sig"
+    signed = workspace / "signature.bin"
+    entries = {}
+    for file in bundle.rglob("*"):
+        if file.is_file():
+            data = file.read_bytes()
+            entries[file.relative_to(bundle).as_posix()] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    payload = {"format": 1, "version": "0.31.1", "platform": target, "arch": "x86_64", "files": entries}
+
+    def publish():
+        manifest.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+        sign_command("pkeyutl", "-sign", "-rawin", "-inkey", key, "-in", manifest, "-out", signed)
+        signature.write_text(signed.read_bytes().hex() + "\n", encoding="ascii")
+
+    publish()
+    clean = dict(os.environ, PATH="", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1",
+                 TEMP=str(workspace), TMPDIR=str(workspace))
+    clean.pop("TRIPOL_CA_BUNDLE", None)
+
+    def run(*args, feed=False, env=clean):
+        prefix = [launcher, compiler] if feed else [compiler]
+        return subprocess.run([*prefix, "update", "--key", public, *args], cwd=workspace, env=env,
+                              capture_output=True, text=True, encoding="utf-8", timeout=45)
+
+    def local(*args):
+        return run("--bundle", bundle, "--to", installed, *args)
+
+    def fail(result, message):
+        assert result.returncode == 101 and message in result.stdout, result
+        assert not list(installed.iterdir())
+
+    assert "Verified update available: 0.31.1" in local("--check").stdout
+    fail(local("--check", "--version", "0.31.2"), "requested version")
+    signature.write_text("0" * 128 + "\n")
+    fail(local("--check"), "signature verification failed")
+    publish()
+    entries["../escape.txt"] = next(iter(entries.values()))
+    publish()
+    fail(local("--check"), "Unsafe or duplicate update path")
+    entries.pop("../escape.txt")
+    publish()
+    preserved = fixture.read_bytes()
+    fixture.write_bytes(bytes([preserved[0] ^ 1]) + preserved[1:])
+    fail(local(), "Update integrity check failed")
+    fixture.write_bytes(preserved[:-1])
+    fail(local(), "Update integrity check failed")
+    fixture.write_bytes(preserved)
+    options = local("--version", "0.31.1")
+    assert options.returncode == 0, options
+    assert "Installed TRIPOL 0.31.1" in options.stdout
+    activated = installed / "0.31.1" / ("tripc" + extension)
+    assert subprocess.check_output([activated, "--version"], env=clean).strip() == b"TRIPOL 0.31.1"
+    assert activated.read_bytes() == preserved
+    assert local().returncode == 101 and activated.read_bytes() == preserved
+
+    tls, cert = local_tls(workspace, openssl)
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=bundle)) as server:
+        server.socket = tls.wrap_socket(server.socket, server_side=True)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            feed = f"https://127.0.0.1:{server.server_port}/"
+            rejected_cert = run("--feed", feed, "--check", feed=True)
+            assert rejected_cert.returncode == 101 and "certificate" in rejected_cert.stdout, rejected_cert
+            network = dict(clean, TRIPOL_CA_BUNDLE=str(cert))
+            destination = workspace / "network installation"
+            result = run("--feed", feed, "--to", destination, feed=True, env=network)
+            assert result.returncode == 0, result
+            assert (destination / "0.31.1" / ("tripc" + extension)).read_bytes() == preserved
+        finally:
+            server.shutdown()
+            thread.join()
+    return {"ed25519": True, "sha256": True, "wrong_version": True, "unsafe_route": True,
+            "truncated_asset": True, "unchanged_installed_version": True,
+            "tls_trust_and_rejection": True, "path_empty": True}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("compiler", type=Path)
+    parser.add_argument("launcher", type=Path)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="tripol-update-") as temp:
+        print(json.dumps(verify_updates(args.compiler.resolve(), args.launcher.resolve(), Path(temp))))
+
+
+if __name__ == "__main__":
+    main()

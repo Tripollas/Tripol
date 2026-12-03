@@ -66,6 +66,13 @@ struct SelfProject {
     vault:SelfVault?=null
     discord_interaction:int=0
     discord_continuations:list?=null
+    diagnostic:SelfDiagnostic?=null
+    overlays:list[SelfOverlay]?=null
+}
+
+struct SelfOverlay {
+    path:string
+    source:string
 }
 
 struct SelfProgram {
@@ -353,7 +360,7 @@ func self_parse(source:string,path:string)->SelfProgram {
 }
 
 func self_parse_unit(source:string,path:string,project:SelfProject,namespace="")->SelfProgram {
-    p=self_parser(source,path,project.types,namespace)
+    p=self_parser(source,path,project.types,namespace,project.diagnostic)
     let statements:list[SelfStatement]=list()
     let imports:list[SelfImport]=list()
     modules=project.modules

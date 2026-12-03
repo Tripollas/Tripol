@@ -6,6 +6,8 @@ import "project_tests.tri"
 import "wasm.tri"
 import "inspect_ir.tri"
 import "pkg.tri"
+import "lsp.tri"
+import "update.tri"
 
 func cli_error(message:string)->int {
     self_error_at("","tripc",0,message)
@@ -22,6 +24,8 @@ func cli_help()->int {
     show "tripc new DIRECTORY [--template basic]"
     show "tripc libs | tripc docs LIBRARY [--stdlib DIR]"
     show "tripc fmt [FILE.tri|--stdin]"
+    show "tripc lsp"
+    show "tripc update [--check] [--version X.Y.Z] [--bundle DIR | --feed HTTPS_URL] [--key FILE] [--to DIR]"
     show "tripc ir [FILE.tri] [--stdlib DIR]"
     show "tripc test [FILE.tri|DIRECTORY]"
     show "tripc pkg list | tripc pkg verify [--stdlib DIR]"
@@ -235,6 +239,8 @@ func cli_main(total:int)->int {
     if command=="test" {return cli_project_test(total)}
     if command=="new" {return cli_new(total)}
     if command=="pkg" {return cli_pkg(total)}
+    if command=="lsp" {return cli_lsp(total)}
+    if command=="update" {return cli_update(total)}
     if command=="build" or command=="check" or command=="run" or command=="compile-report" or command=="bench" {
         return cli_compile(command,total)
     }

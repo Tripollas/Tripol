@@ -59,6 +59,16 @@
           "default": "tripol",
           "description": "Path to the installed compiler executable."
         },
+        "tripol.nativeLanguageServer": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use the experimental native tripc language server in trusted workspaces."
+        },
+        "tripol.nativeCompilerPath": {
+          "type": "string",
+          "default": "tripc",
+          "description": "Absolute path or command name for the development tripc executable."
+        },
         "tripol.checkOnSave": {
           "type": "boolean",
           "default": false,

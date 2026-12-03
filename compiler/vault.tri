@@ -7,29 +7,29 @@ struct SelfJsonMembers {
     values:string_list
 }
 
-func self_vault_error(path:string,message:string)->int {
-    return self_error_at("",path,0,message)
+func self_vault_error(path:string,message:string,capture:SelfDiagnostic?=null)->int {
+    return self_error_at("",path,0,message,capture)
 }
 
-func self_vault_object(raw:string,path:string,limit:int)->SelfJsonMembers {
+func self_vault_object(raw:string,path:string,limit:int,capture:SelfDiagnostic?=null)->SelfJsonMembers {
     names=string_list()
     values=string_list()
     size=len(raw)
     start=json.ws(raw,0,size)
-    if start>=size or byte_at(raw,start)!=123 {self_vault_error(path,"Expected an object in the Vault lock")}
+    if start>=size or byte_at(raw,start)!=123 {self_vault_error(path,"Expected an object in the Vault lock",capture)}
     index=json.ws(raw,start+1,size)
     if index<size and byte_at(raw,index)==125 and json.ws(raw,index+1,size)==size {return SelfJsonMembers(names,values)}
     while index<size {
         finish=json.quoted(raw,index,size)
-        if finish<0 {self_vault_error(path,"Invalid key in the Vault lock")}
+        if finish<0 {self_vault_error(path,"Invalid key in the Vault lock",capture)}
         name=json.unquote(slice(raw,index,finish))
-        if name=="" or names.contains(name) {self_vault_error(path,"Empty or repeated key in the Vault lock")}
-        if len(names)==limit {self_vault_error(path,"Too many entries in the Vault lock")}
+        if name=="" or names.contains(name) {self_vault_error(path,"Empty or repeated key in the Vault lock",capture)}
+        if len(names)==limit {self_vault_error(path,"Too many entries in the Vault lock",capture)}
         index=json.ws(raw,finish,size)
-        if index>=size or byte_at(raw,index)!=58 {self_vault_error(path,"Expected a value in the Vault lock")}
+        if index>=size or byte_at(raw,index)!=58 {self_vault_error(path,"Expected a value in the Vault lock",capture)}
         index=json.ws(raw,index+1,size)
         finish=json.value(raw,index,size,0)
-        if finish<0 {self_vault_error(path,"Invalid value in the Vault lock")}
+        if finish<0 {self_vault_error(path,"Invalid value in the Vault lock",capture)}
         names.add(name)
         values.add(slice(raw,index,finish))
         index=json.ws(raw,finish,size)
@@ -38,7 +38,7 @@ func self_vault_object(raw:string,path:string,limit:int)->SelfJsonMembers {
         if byte_at(raw,index)!=44 {break}
         index=json.ws(raw,index+1,size)
     }
-    self_vault_error(path,"Malformed Vault lock")
+    self_vault_error(path,"Malformed Vault lock",capture)
     return SelfJsonMembers(names,values)
 }
 
@@ -84,17 +84,17 @@ func self_vault_digest(digest:string)->bool {
     return true
 }
 
-func self_vault_read(root:string)->SelfVault {
+func self_vault_read(root:string,capture:SelfDiagnostic?=null)->SelfVault {
     lock=SelfVault(string_list(),string_list(),string_list(),self_symbols())
     path=self_join_import(root,"tripol.lock")
     kind=native_file_kind(path)
     if kind==0 {return lock}
-    if kind!=2 {self_vault_error(path,"Vault lock must be a regular file")}
+    if kind!=2 {self_vault_error(path,"Vault lock must be a regular file",capture)}
     raw=native_read_source(path)
-    if len(raw)>65535 {self_vault_error(path,"Vault lock exceeds 65,535 bytes")}
-    manifest=self_vault_object(raw,path,2)
-    if self_object_member(manifest,"format")!="1" {self_vault_error(path,"Unsupported Vault lock format")}
-    packages=self_vault_object(self_object_member(manifest,"packages"),path,128)
+    if len(raw)>65535 {self_vault_error(path,"Vault lock exceeds 65,535 bytes",capture)}
+    manifest=self_vault_object(raw,path,2,capture)
+    if self_object_member(manifest,"format")!="1" {self_vault_error(path,"Unsupported Vault lock format",capture)}
+    packages=self_vault_object(self_object_member(manifest,"packages"),path,128,capture)
     names=packages.names
     values=packages.values
     entries=lock.entries
@@ -103,11 +103,11 @@ func self_vault_read(root:string)->SelfVault {
     digests=lock.digests
     for i in range(len(names)) {
         name=names[i]
-        entry=self_vault_object(values[i],path,2)
+        entry=self_vault_object(values[i],path,2,capture)
         version=json.unquote(self_object_member(entry,"version"))
         digest=json.unquote(self_object_member(entry,"sha256"))
         if not self_vault_name(name) or not self_vault_version(version) or not self_vault_digest(digest) {
-            self_vault_error(path,"Invalid locked package entry "+name)
+            self_vault_error(path,"Invalid locked package entry "+name,capture)
         }
         locked.add(name)
         versions.add(version)
@@ -119,7 +119,7 @@ func self_vault_read(root:string)->SelfVault {
 }
 
 func self_vault_snapshot(project:SelfProject)->SelfVault {
-    if not project.vault.has() {project.vault=some(self_vault_read(project.root))}
+    if not project.vault.has() {project.vault=some(self_vault_read(project.root,project.diagnostic))}
     return project.vault.unwrap()
 }
 

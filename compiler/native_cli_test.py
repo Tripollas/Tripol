@@ -207,7 +207,7 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     program.write_text("import tripol.process\nprocess.exit(37)\n", encoding="utf-8")
     assert invoke([compiler, "run", "--stdlib", library], cwd=sandbox, isolated=True).returncode == 37
     for args in (("build", "--target", "unsupported"), ("build", "--profile", "unknown"),
-                 ("build", "--output"), ("bench", "--runs", "abc"), ("lsp",)):
+                 ("build", "--output"), ("bench", "--runs", "abc"), ("lsp", "unexpected")):
         assert invoke([compiler, *args], cwd=sandbox, isolated=True).returncode == 101
     program.write_text("func dead()->int {return false}\nshow 42\n", encoding="utf-8")
     outcome = invoke([compiler, "build"], cwd=sandbox, isolated=True)
@@ -222,10 +222,12 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     verify_project_runner(compiler, sandbox, library, target)
     result = {
         "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt",
-                     "test", "ir (bound AST)", "pkg list", "pkg verify", "pkg add", "pkg remove"],
+                     "test", "ir (bound AST)", "pkg list", "pkg verify", "pkg add", "pkg remove", "pkg update", "pkg install", "lsp"],
         "profiles": {name: len(data) for name, data in images.items()},
         "bytes": compiler.stat().st_size,
     }
+    from test_lsp import verify_lsp
+    result["lsp"] = verify_lsp(compiler, sandbox, library)
     if target == "windows":
         result["relocation"] = verify_pe_relocation(compiler, sandbox, library)
     return result, compiler

@@ -1,0 +1,263 @@
+import tripol.https
+
+struct UpdateOptions {
+    check:bool=false
+    version:string=""
+    bundle:string=""
+    feed:string=""
+    key:string=""
+    destination:string=""
+}
+
+struct UpdatePayload {
+    version:string
+    names:string_list
+    sizes:list[int]
+    digests:string_list
+}
+
+func update_crypto()->int {
+    if platform_name()=="windows" {
+        root=self_dir(native_executable_path())
+        binary=cli_subpath(root,"libcrypto-3-x64.dll")
+        if native_file_kind(binary)==2 {return ffi_open(binary)}
+    } else {
+        candidates=string_list(["/lib/x86_64-linux-gnu/libcrypto.so.3","/usr/lib/x86_64-linux-gnu/libcrypto.so.3","/lib64/libcrypto.so.3","/usr/lib64/libcrypto.so.3","/usr/lib/libcrypto.so.3"])
+        for path in candidates {
+            library=ffi_open(path)
+            if library!=0 {return library}
+        }
+    }
+    cli_error("OpenSSL 3 libcrypto is required to authenticate an update")
+    return 0
+}
+
+// Verify the original JSON bytes with a locally trusted Ed25519 key.
+func update_verify(library:int,manifest:string,key:string,signature:string)->bool {
+    bio=ffi_call(ffi_symbol(library,"BIO_new_mem_buf"),"ptr(utf8,i32)",key,len(key))
+    if bio==0 {return false}
+    public_key=ffi_call(ffi_symbol(library,"PEM_read_bio_PUBKEY"),"ptr(ptr,ptr,ptr,ptr)",bio,0,0,0)
+    ffi_call(ffi_symbol(library,"BIO_free"),"i32(ptr)",bio)
+    if public_key==0 {return false}
+    ctx=ffi_call(ffi_symbol(library,"EVP_MD_CTX_new"),"ptr()")
+    raw=ffi_call(ffi_symbol(library,"OPENSSL_hexstr2buf"),"ptr(utf8,ptr)",signature,0)
+    good=false
+    if ctx!=0 and raw!=0 and ffi_call(ffi_symbol(library,"EVP_PKEY_is_a"),"i32(ptr,utf8)",public_key,"ED25519")==1 {
+        if ffi_call(ffi_symbol(library,"EVP_DigestVerifyInit"),"i32(ptr,ptr,ptr,ptr,ptr)",ctx,0,0,0,public_key)==1 {
+            good=ffi_call(ffi_symbol(library,"EVP_DigestVerify"),"i32(ptr,ptr,u64,utf8,u64)",ctx,raw,64,manifest,len(manifest))==1
+        }
+    }
+    ffi_call(ffi_symbol(library,"CRYPTO_free"),"void(ptr,ptr,i32)",raw,0,0)
+    ffi_call(ffi_symbol(library,"EVP_MD_CTX_free"),"void(ptr)",ctx)
+    ffi_call(ffi_symbol(library,"EVP_PKEY_free"),"void(ptr)",public_key)
+    return good
+}
+
+func update_signature(raw:string)->string {
+    end=len(raw)
+    if has_suffix(raw,"\n") {end-=1}
+    if end>0 and byte_at(raw,end-1)==13 {end-=1}
+    if end!=128 {cli_error("Invalid Ed25519 signature encoding")}
+    for i in range(end) {if lsp_hex(byte_at(raw,i))<0 {cli_error("Invalid Ed25519 signature encoding")}}
+    return slice(raw,0,end)
+}
+
+func update_name(name:string)->string {
+    size=len(name)
+    if size<1 or size>96 or has_prefix(name,".") {return ""}
+    lower=""
+    leaf=0
+    for i in range(size) {
+        b=byte_at(name,i)
+        if b==47 {
+            if i!=6 or slice(name,0,7)!="stdlib/" {return ""}
+            leaf=i+1
+        } else if not validate.letter(b) and not validate.digit(b) and b!=45 and b!=46 and b!=95 {return ""}
+        if b>=65 and b<=90 {b+=32}
+        lower+=utf8_char(b)
+    }
+    tail=slice(lower,leaf,size)
+    if tail=="" or has_prefix(tail,".") or has_suffix(tail,".") {return ""}
+    dot=find_bytes(tail,".")
+    stem=tail
+    if dot>=0 {stem=slice(tail,0,dot)}
+    if stem=="aux" or stem=="prn" or stem=="nul" or stem=="con" {return ""}
+    if len(stem)==4 and (has_prefix(stem,"com") or has_prefix(stem,"lpt")) and validate.digit(byte_at(stem,3)) {return ""}
+    if leaf>0 and (not has_suffix(name,".tri") or not cli_has_library(slice(name,leaf,size-4))) {return ""}
+    if leaf==0 and (lower=="stdlib" or lower=="manifest.json" or lower=="manifest.sig") {return ""}
+    return lower
+}
+
+func update_parse(raw:string,path:string)->UpdatePayload {
+    manifest=self_vault_object(raw,path,5)
+    version=json.unquote(self_object_member(manifest,"version"))
+    host=json.unquote(self_object_member(manifest,"platform"))
+    arch=json.unquote(self_object_member(manifest,"arch"))
+    if self_object_member(manifest,"format")!="1" or not self_vault_version(version) {cli_error("Invalid update manifest version")}
+    if host!=platform_name() or arch!="x86_64" {cli_error("Update is for a different platform or architecture")}
+    files=self_vault_object(self_object_member(manifest,"files"),path,160)
+    names=files.names
+    entries=files.values
+    digests=string_list()
+    let sizes:list[int]=list()
+    seen=self_symbols()
+    total=0
+    suffix=""
+    if platform_name()=="windows" {suffix=".exe"}
+    for i in range(len(names)) {
+        name=names[i]
+        lower=update_name(name)
+        if lower=="" or self_value(seen,lower)!=0 {cli_error("Unsafe or duplicate update path: "+name)}
+        self_set(seen,lower,1)
+        entry=self_vault_object(entries[i],path,2)
+        size=lsp_integer(self_object_member(entry,"size"))
+        digest=json.unquote(self_object_member(entry,"sha256"))
+        if size<1 or size>3145728 or not self_vault_digest(digest) {cli_error("Invalid size or SHA-256 for "+name)}
+        total+=size
+        if total>67108864 {cli_error("Update exceeds the 64 MiB package limit")}
+        sizes.add(size)
+        digests.add(digest)
+    }
+    if not names.contains("tripc"+suffix) or not names.contains("tripol-net-run"+suffix) {cli_error("Update is missing a native executable")}
+    return UpdatePayload(version,names,sizes,digests)
+}
+
+func update_local_file(path:string,limit:int)->string {
+    if native_file_kind(path)!=2 {cli_error("Expected a regular update file: "+path)}
+    raw=native_read_source(path)
+    if len(raw)>limit {cli_error("Update metadata is too large: "+path)}
+    return raw
+}
+
+func update_https(url:string)->string {
+    request=https.request("GET",url)
+    request.timeout(15000)
+    response=request.send()
+    if not response.ok() {cli_error("Update metadata request failed: "+response.error+" ("+text(response.status)+")")}
+    if len(response.text)>65535 {cli_error("Update metadata exceeds 65,535 bytes")}
+    return response.text
+}
+
+func update_options(total:int)->UpdateOptions {
+    result=UpdateOptions()
+    i=2
+    while i<=total {
+        key=native_arg_at(i)
+        i+=1
+        if key=="--check" {result.check=true;continue}
+        if i>total {cli_error("Missing value for "+key)}
+        value=native_arg_at(i)
+        i+=1
+        if value=="" {cli_error("Empty value for "+key)}
+        if key=="--version" {result.version=value}
+        else if key=="--bundle" {result.bundle=value}
+        else if key=="--feed" {result.feed=value}
+        else if key=="--key" {result.key=value}
+        else if key=="--to" {result.destination=value}
+        else {cli_error("Unknown update option "+key)}
+    }
+    return result
+}
+
+func update_stage(options:UpdateOptions,payload:UpdatePayload,stage:string,manifest:string,signature:string)->int {
+    library=cli_subpath(stage,"stdlib")
+    cli_pkg_directory(library)
+    names=payload.names
+    sizes=payload.sizes
+    digests=payload.digests
+    for i in range(len(names)) {
+        name=names[i]
+        directory=stage
+        leaf=name
+        if has_prefix(name,"stdlib/") {
+            if options.feed=="" and native_file_kind(cli_subpath(options.bundle,"stdlib"))!=1 {
+                cli_error("Expected a regular stdlib directory in the signed bundle")
+            }
+            directory=library
+            leaf=slice(name,7,len(name))
+        }
+        target=cli_subpath(directory,leaf)
+        input=cli_subpath(options.bundle,name)
+        download=cli_subpath(stage,".download")
+        scratch {
+            if options.feed!="" {
+                request=https.request("GET",options.feed+name)
+                request.timeout(60000)
+                request.download_to(download)
+                response=request.send()
+                if not response.ok() {cli_error("Update download failed for "+name+": "+response.error+" ("+text(response.status)+")")}
+                input=download
+            }
+            if native_file_kind(input)!=2 {cli_error("Expected a regular update asset: "+name)}
+            bytes=native_update_bytes(input,sizes[i])
+            if len(bytes)!=sizes[i] or self_vault_hash(bytes)!=digests[i] {cli_error("Update integrity check failed: "+name)}
+            if leaf=="tripc" or leaf=="tripol-net-run" {
+                temporary=cli_subpath(directory,".staged-executable")
+                if native_write_image(temporary,bytes)!=len(bytes) {cli_error("Could not stage "+name)}
+                if native_vault_publish(temporary,target,false,directory)!=1 {cli_error("Could not publish "+name)}
+            } else {cli_pkg_publish(directory,target,bytes,false)}
+            if options.feed!="" and not native_delete_file(download) {cli_error("Could not remove temporary download")}
+        }
+        show "Verified "+text(i+1)+"/"+text(len(names))+" "+name
+    }
+    cli_pkg_publish(stage,cli_subpath(stage,"manifest.json"),self_vault_bytes(manifest),false)
+    cli_pkg_publish(stage,cli_subpath(stage,"manifest.sig"),self_vault_bytes(signature+"\n"),false)
+    if not native_vault_sync_dir(stage) {cli_error("Could not flush staged distribution")}
+    return 0
+}
+
+func cli_update(total:int)->int {
+    options=update_options(total)
+    root=self_dir(native_executable_path())
+    if options.key=="" {options.key=cli_subpath(root,"tripol-update.pub")}
+    key=update_local_file(options.key,4096)
+    if options.feed!="" and options.bundle!="" {return cli_error("Choose one of --feed and --bundle")}
+    manifest=""
+    signature=""
+    if options.feed!="" {
+        if not has_prefix(options.feed,"https://") or not has_suffix(options.feed,"/") or find_bytes(options.feed,"?")>=0 or find_bytes(options.feed,"#")>=0 {return cli_error("Use an HTTPS feed directory ending in /")}
+        if not native_update_network() {return cli_error("HTTPS updates require launching tripc through the installed tripol-net-run")}
+        manifest=update_https(options.feed+"manifest.json")
+        signature=update_signature(update_https(options.feed+"manifest.sig"))
+    } else {
+        if options.bundle=="" {options.bundle=cli_subpath(root,"updates")}
+        bundle=native_source_path(options.bundle)
+        if bundle=="" or native_file_kind(bundle)!=1 {return cli_error("Provide a signed local update with --bundle DIR or an HTTPS feed")}
+        options.bundle=bundle
+        manifest=update_local_file(cli_subpath(bundle,"manifest.json"),65535)
+        signature=update_signature(update_local_file(cli_subpath(bundle,"manifest.sig"),130))
+    }
+    library=update_crypto()
+    valid=update_verify(library,manifest,key,signature)
+    ffi_close(library)
+    if not valid {return cli_error("Update signature verification failed")}
+    payload=update_parse(manifest,"manifest.json")
+    version=payload.version
+    if options.version!="" and options.version!=version {return cli_error("Signed manifest does not contain requested version "+options.version)}
+    if not cli_pkg_version_before(compiler_version(),version) {show "TRIPOL "+compiler_version()+" is up to date";return 0}
+    if options.check {show "Verified update available: "+version;return 0}
+    if options.destination=="" {options.destination=cli_subpath(root,"updates")}
+    cli_pkg_directory(options.destination)
+    destination=native_source_path(options.destination)
+    target=cli_subpath(destination,version)
+    if native_file_kind(target)!=0 {return cli_error("Update version already installed at "+target)}
+    stage=cli_subpath(destination,".tripol-update-"+text(process_id())+"-"+text(monotonic_ns()))
+    if not native_create_dir(stage) {return cli_error("Could not create the update staging directory")}
+    issue=0
+    try {update_stage(options,payload,stage,manifest,signature)}
+    catch code {issue=code}
+    if issue!=0 {
+        removed=cli_remove_test_tree(stage)
+        if not removed {return cli_error("Update was not published. Could not remove staging directory "+stage)}
+        if issue==14 {return cli_error("Update size exceeded the signed metadata")}
+        return process_exit(issue)
+    }
+    status=native_publish_update_directory(stage,target,destination)
+    if status==0 {
+        cli_remove_test_tree(stage)
+        return cli_error("Could not publish verified installation at "+target)
+    }
+    if status==2 {return cli_error("Installed at "+target+" but the directory flush failed")}
+    show "Installed TRIPOL "+version+" at "+target
+    return 0
+}

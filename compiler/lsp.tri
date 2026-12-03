@@ -1,0 +1,656 @@
+import tripol.json
+import tripol.validate
+
+struct LspDocument {
+    uri:ints
+    text:ints
+    version:int=0
+    open:bool=false
+}
+
+struct LspSession {
+    documents:list[LspDocument]
+    library:string
+    initialized:bool=false
+    shutdown:bool=false
+}
+
+struct LspPosition {
+    line:int
+    column:int
+}
+
+struct LspSymbol {
+    name:string
+    signature:string
+    kind:int
+    start:int
+    end:int
+}
+
+func lsp_hex(c:int)->int {
+    if c>=48 and c<=57 {return c-48}
+    if c>=65 and c<=70 {return c-55}
+    if c>=97 and c<=102 {return c-87}
+    return -1
+}
+
+func lsp_integer(raw:string)->int {
+    if len(raw)>10 or len(raw)==0 {return -1}
+    for i in range(len(raw)) {if not validate.digit(byte_at(raw,i)) {return -1}}
+    return parse_int(raw)
+}
+
+func lsp_header_name(value:string)->string {
+    result=""
+    for i in range(len(value)) {
+        octet=byte_at(value,i)
+        if octet>=65 and octet<=90 {octet+=32}
+        if not validate.letter(octet) and octet!=45 {throw 65}
+        result+=utf8_char(octet)
+    }
+    return result
+}
+
+func lsp_frame()->string {
+    width=-1
+    first=true
+    line=""
+    total=0
+    while total<8192 {
+        part=native_read_exact(1)
+        if part=="" {
+            if first and total==0 {return ""}
+            throw 65
+        }
+        total+=1
+        if part!="\n" {
+            if len(line)>=1024 {throw 65}
+            line+=part
+            continue
+        }
+        if not has_suffix(line,"\r") {throw 65}
+        line=slice(line,0,len(line)-1)
+        if line=="" {
+            if width<=0 or width>1048576 {throw 65}
+            payload=native_read_exact(width)
+            if len(payload)!=width {throw 65}
+            return payload
+        }
+        split=find_bytes(line,":")
+        if split<=0 {throw 65}
+        if lsp_header_name(slice(line,0,split))=="content-length" {
+            if width>=0 {throw 65}
+            start=split+1
+            end=len(line)
+            while start<end and (byte_at(line,start)==32 or byte_at(line,start)==9) {start+=1}
+            while end>start and (byte_at(line,end-1)==32 or byte_at(line,end-1)==9) {end-=1}
+            width=lsp_integer(slice(line,start,end))
+            if width<0 or width>1048576 {throw 65}
+        }
+        first=false
+        line=""
+    }
+    throw 65
+    return ""
+}
+
+func lsp_send(body:string)->int {
+    native_write_stdout("Content-Length: "+text(len(body))+"\r\n\r\n")
+    return native_write_stdout(body)
+}
+
+func lsp_reply(id:string,result:string)->int {
+    if id=="" {return 0}
+    return lsp_send("{\"jsonrpc\":\"2.0\",\"id\":"+id+",\"result\":"+result+"}")
+}
+
+func lsp_fail(id:string,code:int,message:string)->int {
+    if id=="" {return 0}
+    return lsp_send("{\"jsonrpc\":\"2.0\",\"id\":"+id+",\"error\":{\"code\":"+text(code)+",\"message\":"+json_quote(message)+"}}")
+}
+
+// Decode file URIs as bytes. POSIX accepts only local absolute paths. Windows
+// accepts drive paths and does not follow UNC resources requested by an editor.
+func lsp_path(uri:string)->string {
+    if not has_prefix(uri,"file:///") {return ""}
+    start=7
+    if platform_name()=="windows" {start=8}
+    octets=ints(len(uri)-start)
+    used=0
+    i=start
+    while i<len(uri) {
+        value=byte_at(uri,i)
+        if value==37 {
+            if i+2>=len(uri) {return ""}
+            high=lsp_hex(byte_at(uri,i+1))
+            low=lsp_hex(byte_at(uri,i+2))
+            if high<0 or low<0 {return ""}
+            value=high*16+low
+            i+=2
+            if value==47 or value==92 {return ""}
+        } else if value==35 or value==63 or value==92 {return ""}
+        if value<32 or value==127 {return ""}
+        if value==47 and platform_name()=="windows" {value=92}
+        octets[used]=value
+        used+=1
+        i+=1
+    }
+    path=native_octets_text(octets,used)
+    if native_utf8_error(path)>=0 {return ""}
+    if platform_name()=="windows" {
+        if len(path)<3 or not validate.letter(byte_at(path,0)) or slice(path,1,3)!=":\\" {return ""}
+        if find_bytes(slice(path,2,len(path)),":")>=0 {return ""}
+    } else if len(path)<2 or has_prefix(path,"//") {return ""}
+    if find_bytes(path,"/../")>=0 or find_bytes(path,"\\..\\")>=0 {return ""}
+    return path
+}
+
+func lsp_uri(path:string)->string {
+    digits="0123456789ABCDEF"
+    result="file://"
+    if platform_name()=="windows" {result+="/"}
+    for i in range(len(path)) {
+        value=byte_at(path,i)
+        if value==92 and platform_name()=="windows" {value=47}
+        if validate.letter(value) or validate.digit(value) or value==47 or value==45 or value==46 or value==95 or value==126 or value==58 {
+            result+=utf8_char(value)
+        } else {result+="%"+slice(digits,value/16,value/16+1)+slice(digits,value%16,value%16+1)}
+    }
+    return result
+}
+
+func lsp_doc(session:LspSession,uri:string,allocate=false)->int {
+    documents=session.documents
+    slot=-1
+    for i in range(len(documents)) {
+        item=documents[i]
+        if not item.open {if slot<0 {slot=i};continue}
+        if native_buffer_text(item.uri)==uri {return i}
+    }
+    if not allocate {return -1}
+    return slot
+}
+
+// Decode editor text in linear space even when every line uses JSON escapes.
+func lsp_source(raw:string)->string {
+    if len(raw)<2 or json.quoted(raw,0,len(raw))!=len(raw) {throw 66}
+    if find_bytes(raw,"\\")<0 {return slice(raw,1,len(raw)-1)}
+    source=ints(len(raw))
+    used=0
+    at=1
+    end=len(raw)-1
+    while at<end {
+        byte=byte_at(raw,at)
+        if byte!=92 {source[used]=byte;used+=1;at+=1;continue}
+        amount=2
+        if byte_at(raw,at+1)==117 {
+            amount=6
+            if lsp_hex(byte_at(raw,at+2))==13 {
+                high=lsp_hex(byte_at(raw,at+3))
+                if high>=8 and high<=11 {amount=12}
+            }
+        }
+        if at+amount>end {throw 66}
+        decoded=json.unquote("\""+slice(raw,at,at+amount)+"\"")
+        if decoded=="" {throw 66}
+        for i in range(len(decoded)) {source[used]=byte_at(decoded,i);used+=1}
+        at+=amount
+    }
+    return native_octets_text(source,used)
+}
+
+func lsp_position(chunks:string_list,limit:int,at:int)->LspPosition {
+    line=0
+    col=0
+    i=0
+    end=min(limit,at)
+    while i<end {
+        b=self_char(chunks,i)
+        if b==10 {line+=1;col=0}
+        else if b!=13 and (b<128 or b>=192) {
+            col+=1
+            if b>=240 {col+=1}
+        }
+        i+=1
+    }
+    return LspPosition(line,col)
+}
+
+func lsp_end(source:string)->LspPosition {return lsp_position(self_chunks(source),len(source),len(source))}
+
+func lsp_point(pos:LspPosition)->string {
+    return "{\"line\":"+text(pos.line)+",\"character\":"+text(pos.column)+"}"
+}
+
+func lsp_range(start:LspPosition,end:LspPosition)->string {
+    return "{\"start\":"+lsp_point(start)+",\"end\":"+lsp_point(end)+"}"
+}
+
+func lsp_offset(source:string,line:int,column:int)->int {
+    if line<0 or column<0 {return -1}
+    chunks=self_chunks(source)
+    size=len(source)
+    i=0
+    current=0
+    while i<size and current<line {
+        if self_char(chunks,i)==10 {current+=1}
+        i+=1
+    }
+    if current!=line {return -1}
+    units=0
+    while i<size and units<column {
+        byte=self_char(chunks,i)
+        if byte==10 or byte==13 {return -1}
+        if byte>=240 {units+=2;i+=4}
+        else if byte>=224 {units+=1;i+=3}
+        else if byte>=192 {units+=1;i+=2}
+        else {units+=1;i+=1}
+    }
+    if units!=column {return -1}
+    return i
+}
+
+func lsp_word(source:string,offset:int)->string {
+    if offset<0 or offset>len(source) {return ""}
+    chunks=self_chunks(source)
+    lo=offset
+    hi=offset
+    while lo>0 {
+        b=self_char(chunks,lo-1)
+        if not boot_identifier(b) and not validate.digit(b) and b!=46 {break}
+        lo-=1
+    }
+    while hi<len(source) {
+        b=self_char(chunks,hi)
+        if not boot_identifier(b) and not validate.digit(b) and b!=46 {break}
+        hi+=1
+    }
+    if lo>=hi {return ""}
+    return self_source_slice(source,chunks,lo,hi)
+}
+
+func lsp_symbols(source:string,path:string)->list[LspSymbol] {
+    let symbols:list[LspSymbol]=list()
+    chunks=self_chunks(source)
+    diagnostic=SelfDiagnostic()
+    tokens=boot_tokens(source,chunks,path,some(diagnostic))
+    size=len(tokens)
+    depth=0
+    i=0
+    while i+3<size {
+        start=tokens[i+1]
+        end=tokens[i+2]
+        word=self_source_slice(source,chunks,start,end)
+        if word=="{" {depth+=1}
+        else if word=="}" {depth=max(0,depth-1)}
+        if depth==0 and (word=="func" or word=="struct") and tokens[i+3]==1 {
+            a=tokens[i+4]
+            b=tokens[i+5]
+            tail=i+6
+            if word=="func" and tail+5<size and self_source_slice(source,chunks,tokens[tail+1],tokens[tail+2])=="." and tokens[tail+3]==1 {
+                b=tokens[tail+5]
+                tail+=6
+            }
+            finish=b
+            while tail<size and tokens[tail]!=5 {
+                value=self_source_slice(source,chunks,tokens[tail+1],tokens[tail+2])
+                if value=="{" {break}
+                finish=tokens[tail+2]
+                tail+=3
+            }
+            kind=12
+            if word=="struct" {kind=23}
+            name=self_source_slice(source,chunks,a,b)
+            symbols.add(LspSymbol(name,self_source_slice(source,chunks,start,finish),kind,a,b))
+        }
+        i+=3
+    }
+    return symbols
+}
+
+func lsp_project(session:LspSession,path:string,source:string,error:SelfDiagnostic)->SelfProgram {
+    project=self_project()
+    project.diagnostic=some(error)
+    project.root=self_dir(path)
+    if project.root=="" {project.root=cli_subpath(native_source_path("."),"")}
+    self_set_library(project,session.library)
+    let overlays:list[SelfOverlay]=list()
+    documents=session.documents
+    for doc in documents {
+        if not doc.open {continue}
+        candidate=lsp_path(native_buffer_text(doc.uri))
+        if candidate!="" and has_prefix(candidate,project.root) {
+            canonical=native_source_path(candidate)
+            if canonical!="" and has_prefix(canonical,project.root) {
+                overlays.add(SelfOverlay(canonical,native_buffer_text(doc.text)))
+            } else if canonical=="" {overlays.add(SelfOverlay(candidate,native_buffer_text(doc.text)))}
+        }
+    }
+    project.overlays=some(overlays)
+    project.total=len(source)
+    self_set(project.visits,path,1)
+    unit=self_parse_unit(source,path,project)
+    self_visit(unit,0)
+    return unit
+}
+
+func lsp_validate(session:LspSession,path:string,source:string)->string {
+    capture=SelfDiagnostic()
+    failure=0
+    try {
+        unit=lsp_project(session,path,source,capture)
+        self_check(unit)
+    } catch code {failure=code}
+    if failure!=0 {
+        message=capture.message
+        if message=="" {message="Unable to analyze the document (error "+text(failure)+")"}
+        chunks=self_chunks(source)
+        start=LspPosition(0,0)
+        end=LspPosition(0,0)
+        if capture.path==path {
+            start=lsp_position(chunks,len(source),capture.offset)
+            end=LspPosition(start.line,start.column)
+            if capture.offset<len(source) and self_char(chunks,capture.offset)!=10 {
+                end.column+=1
+                if self_char(chunks,capture.offset)>=240 {end.column+=1}
+            }
+        } else if capture.path!="" {message="Imported source ("+capture.path+"): "+message}
+        return "[{\"range\":"+lsp_range(start,end)+",\"severity\":1,\"source\":\"TRIPOL\",\"message\":"+json_quote(message)+"}]"
+    }
+    return "[]"
+}
+
+func lsp_publish(uri:string,version:int,diagnostics:string)->int {
+    fields="{\"uri\":"+json_quote(uri)+",\"diagnostics\":"+diagnostics
+    if version>=0 {fields+=",\"version\":"+text(version)}
+    return lsp_send("{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":"+fields+"}}")
+}
+
+func lsp_publish_all(session:LspSession)->int {
+    documents=session.documents
+    for doc in documents {
+        if not doc.open {continue}
+        scratch {
+            uri=native_buffer_text(doc.uri)
+            path=lsp_path(uri)
+            canonical=native_source_path(path)
+            if canonical!="" {path=canonical}
+            source=native_buffer_text(doc.text)
+            lsp_publish(uri,doc.version,lsp_validate(session,path,source))
+        }
+    }
+    return 0
+}
+
+func lsp_join(parts:string_list,start:int,end:int)->string {
+    if start>=end {return ""}
+    if end-start==1 {return parts[start]}
+    mid=start+(end-start)/2
+    return lsp_join(parts,start,mid)+lsp_join(parts,mid,end)
+}
+
+func lsp_object(raw:string)->SelfJsonMembers {
+    capture=SelfDiagnostic()
+    return self_vault_object(raw,"<lsp>",32,some(capture))
+}
+
+func lsp_member(object:SelfJsonMembers,key:string)->string {return self_object_member(object,key)}
+
+func lsp_visible(session:LspSession,path:string,source:string)->list[SelfOverlay] {
+    let parts:list[SelfOverlay]=list()
+    parts.add(SelfOverlay(path,source))
+    capture=SelfDiagnostic()
+    try {
+        unit=lsp_project(session,path,source,capture)
+        modules=unit.project.modules
+        for item in modules {
+            if item.module!=unit.module and item.parser.namespace=="" {
+                parts.add(SelfOverlay(item.parser.path,item.parser.source))
+            }
+        }
+    } catch code {}
+    return parts
+}
+
+func lsp_location(uri:string,source:string,symbol:LspSymbol)->string {
+    chunks=self_chunks(source)
+    bounds_json=lsp_range(lsp_position(chunks,len(source),symbol.start),lsp_position(chunks,len(source),symbol.end))
+    return "{\"uri\":"+json_quote(uri)+",\"range\":"+bounds_json+"}"
+}
+
+func lsp_completion(label:string,kind:int,detail:string)->string {
+    return "{\"label\":"+json_quote(label)+",\"kind\":"+text(kind)+",\"detail\":"+json_quote(detail)+"}"
+}
+
+func lsp_append_item(parts:string_list,item:string)->int {
+    if len(parts)!=0 {parts.add(",")}
+    parts.add(item)
+    return 0
+}
+
+func lsp_results(parts:string_list)->string {return "["+lsp_join(parts,0,len(parts))+"]"}
+
+func lsp_module_path(session:LspSession,name:string)->string {
+    if not cli_has_library(name) or session.library=="" {return ""}
+    path=native_source_path(cli_subpath(session.library,name+".tri"))
+    if path=="" or not has_prefix(path,cli_subpath(session.library,"")) or native_file_kind(path)!=2 {return ""}
+    return path
+}
+
+func lsp_qualified(session:LspSession,method:string,owner:string,name:string)->string {
+    items=string_list()
+    if owner=="tripol" and method=="textDocument/completion" {
+        catalog=cli_catalog()
+        for i in range(len(catalog)-8) {
+            if byte_at(catalog,i)!=10 or slice(catalog,i+1,i+8)!="tripol." {continue}
+            end=i+8
+            while end<len(catalog) and byte_at(catalog,end)!=32 {end+=1}
+            if end<len(catalog) {lsp_append_item(items,lsp_completion(slice(catalog,i+8,end),9,"Standard library"))}
+        }
+        return lsp_results(items)
+    }
+    path=lsp_module_path(session,owner)
+    if path!="" {
+        source=native_read_source(path)
+        symbols=lsp_symbols(source,path)
+        for symbol in symbols {
+            if has_prefix(symbol.name,"__") or find_bytes(symbol.name,".")>=0 {continue}
+            if method=="textDocument/completion" {
+                lsp_append_item(items,lsp_completion(symbol.name,3,symbol.signature))
+            } else if symbol.name==name {
+                if method=="textDocument/definition" {return lsp_location(lsp_uri(path),source,symbol)}
+                return "{\"contents\":{\"kind\":\"plaintext\",\"value\":"+json_quote(symbol.signature)+"}}"
+            }
+        }
+    }
+    if method=="textDocument/completion" {return lsp_results(items)}
+    return "null"
+}
+
+func lsp_lookup(session:LspSession,method:string,uri:string,path:string,source:string,word:string)->string {
+    parts=string_list()
+    split=find_bytes(word,".")
+    if split>=0 {
+        return lsp_qualified(session,method,slice(word,0,split),slice(word,split+1,len(word)))
+    }
+    if method=="textDocument/completion" {
+        keywords=string_list(["import","func","struct","let","const","int","bool","float","string","ints","list","task","if","else","while","for","in","range","repeat","return","show","assert","try","catch","finally","scratch","throw","break","continue","true","false","and","or","not","async","await"])
+        for keyword in keywords {lsp_append_item(parts,lsp_completion(keyword,14,""))}
+    }
+    seen=self_symbols()
+    modules=lsp_visible(session,path,source)
+    for item in modules {
+        symbols=lsp_symbols(item.source,item.path)
+        for symbol in symbols {
+            if method=="textDocument/completion" {
+                if self_value(seen,symbol.name)!=0 {continue}
+                self_set(seen,symbol.name,1)
+                kind=3
+                if symbol.kind==23 {kind=22}
+                lsp_append_item(parts,lsp_completion(symbol.name,kind,symbol.signature))
+            } else if symbol.name==word {
+                if method=="textDocument/hover" {return "{\"contents\":{\"kind\":\"plaintext\",\"value\":"+json_quote(symbol.signature)+"}}"}
+                target=uri
+                if item.path!=path {target=lsp_uri(item.path)}
+                lsp_append_item(parts,lsp_location(target,item.source,symbol))
+            }
+        }
+    }
+    if method=="textDocument/hover" or (method=="textDocument/definition" and len(parts)==0) {return "null"}
+    return lsp_results(parts)
+}
+
+func lsp_document_symbols(path:string,source:string)->string {
+    parts=string_list()
+    chunks=self_chunks(source)
+    symbols=lsp_symbols(source,path)
+    for symbol in symbols {
+        bounds_json=lsp_range(lsp_position(chunks,len(source),symbol.start),lsp_position(chunks,len(source),symbol.end))
+        lsp_append_item(parts,"{\"name\":"+json_quote(symbol.name)+",\"kind\":"+text(symbol.kind)+",\"range\":"+bounds_json+",\"selectionRange\":"+bounds_json+"}")
+    }
+    return lsp_results(parts)
+}
+
+func lsp_format(path:string,source:string)->string {
+    parts=string_list()
+    capture=SelfDiagnostic()
+    self_format_to(source,path,func(piece:string) {return parts.add(piece)},some(capture))
+    formatted=lsp_join(parts,0,len(parts))
+    if source==formatted {return "[]"}
+    bounds_json=lsp_range(LspPosition(0,0),lsp_end(source))
+    encoded=string_list()
+    encoded.add("\"")
+    for i in range((len(formatted)+8191)/8192) {
+        piece=json_quote(slice(formatted,i*8192,min(len(formatted),(i+1)*8192)))
+        encoded.add(slice(piece,1,len(piece)-1))
+    }
+    encoded.add("\"")
+    return "[{\"range\":"+bounds_json+",\"newText\":"+lsp_join(encoded,0,len(encoded))+"}]"
+}
+
+func lsp_change(session:LspSession,method:string,params:SelfJsonMembers,document:SelfJsonMembers,uri:string)->int {
+    documents=session.documents
+    index=lsp_doc(session,uri,method=="textDocument/didOpen")
+    if index<0 {return 0}
+    item=documents[index]
+    if method=="textDocument/didClose" {
+        item.open=false
+        lsp_publish(uri,-1,"[]")
+        return lsp_publish_all(session)
+    }
+    version=lsp_integer(lsp_member(document,"version"))
+    if version<0 or (item.open and method=="textDocument/didChange" and version<=item.version) {return 0}
+    raw=lsp_member(document,"text")
+    if method=="textDocument/didChange" {
+        changes=lsp_member(params,"contentChanges")
+        if len(changes)<2 or byte_at(changes,0)!=91 {return 0}
+        n=len(changes)
+        finish=json.value(changes,1,n,0)
+        if finish<0 {return 0}
+        tail=json.ws(changes,finish,n)
+        if tail!=n-1 or byte_at(changes,tail)!=93 {return 0}
+        change=lsp_object(slice(changes,1,finish))
+        if lsp_member(change,"range")!="" {return 0}
+        raw=lsp_member(change,"text")
+    }
+    content=lsp_source(raw)
+    if len(content)>262144 or native_utf8_error(content)>=0 {return 0}
+    if not native_buffer_store(item.uri,uri) or not native_buffer_store(item.text,content) {return 0}
+    item.version=version
+    item.open=true
+    return lsp_publish_all(session)
+}
+
+func lsp_request(session:LspSession,req:SelfJsonMembers,id:string)->int {
+    if id!="" and id!="null" and byte_at(id,0)!=34 and (find_bytes(id,".")>=0 or find_bytes(id,"e")>=0 or find_bytes(id,"E")>=0 or (byte_at(id,0)!=45 and not validate.digit(byte_at(id,0)))) {
+        return lsp_fail("null",-32600,"Invalid request ID")
+    }
+    method=json.unquote(lsp_member(req,"method"))
+    if lsp_member(req,"jsonrpc")!="\"2.0\"" or method=="" {
+        lsp_fail("null",-32600,"Invalid request")
+        return 0
+    }
+    if method=="exit" {
+        if session.shutdown {return 1}
+        return 2
+    }
+    if method=="initialize" {
+        if session.initialized {return lsp_fail(id,-32600,"Already initialized")}
+        session.initialized=true
+        return lsp_reply(id,"{\"serverInfo\":{\"name\":\"TRIPOL native\",\"version\":"+json_quote(compiler_version())+"},\"capabilities\":{\"positionEncoding\":\"utf-16\",\"textDocumentSync\":{\"openClose\":true,\"change\":1},\"completionProvider\":{\"triggerCharacters\":[\".\"]},\"hoverProvider\":true,\"definitionProvider\":true,\"documentSymbolProvider\":true,\"documentFormattingProvider\":true}}")
+    }
+    if not session.initialized {return lsp_fail(id,-32002,"Server not initialized")}
+    if method=="shutdown" {session.shutdown=true;return lsp_reply(id,"null")}
+    if session.shutdown {return lsp_fail(id,-32600,"Server shut down")}
+    if method=="initialized" or method=="$/cancelRequest" or method=="textDocument/didSave" {return 0}
+    if method!="textDocument/didOpen" and method!="textDocument/didChange" and method!="textDocument/didClose" and method!="textDocument/completion" and method!="textDocument/hover" and method!="textDocument/definition" and method!="textDocument/documentSymbol" and method!="textDocument/formatting" {
+        return lsp_fail(id,-32601,"Method not supported")
+    }
+    params=lsp_object(lsp_member(req,"params"))
+    document=lsp_object(lsp_member(params,"textDocument"))
+    uri=json.unquote(lsp_member(document,"uri"))
+    if uri=="" or len(uri)>8192 {return lsp_fail(id,-32602,"Invalid document URI")}
+    path=lsp_path(uri)
+    if path=="" {return lsp_fail(id,-32602,"Expected a local file URI")}
+    if method=="textDocument/didOpen" or method=="textDocument/didChange" or method=="textDocument/didClose" {
+        lsp_change(session,method,params,document,uri)
+        return 0
+    }
+    index=lsp_doc(session,uri)
+    if index<0 {return lsp_fail(id,-32602,"Document is not open")}
+    canonical=native_source_path(path)
+    if canonical!="" {path=canonical}
+    documents=session.documents
+    source=native_buffer_text(documents[index].text)
+    if method=="textDocument/documentSymbol" {return lsp_reply(id,lsp_document_symbols(path,source))}
+    if method=="textDocument/formatting" {return lsp_reply(id,lsp_format(path,source))}
+    position=lsp_object(lsp_member(params,"position"))
+    offset=lsp_offset(source,lsp_integer(lsp_member(position,"line")),lsp_integer(lsp_member(position,"character")))
+    if offset<0 {return lsp_fail(id,-32602,"Invalid UTF-16 position")}
+    return lsp_reply(id,lsp_lookup(session,method,uri,path,source,lsp_word(source,offset)))
+    return 0
+}
+
+func lsp_dispatch(session:LspSession,body:string)->int {
+    n=len(body)
+    boundary=json.value(body,0,n,0)
+    if boundary<0 or json.ws(body,boundary,n)!=n or native_utf8_error(body)>=0 {
+        lsp_fail("null",-32700,"Parse error")
+        return 0
+    }
+    action=0
+    id=""
+    valid=false
+    try {
+        req=lsp_object(body)
+        id=lsp_member(req,"id")
+        valid=lsp_member(req,"jsonrpc")=="\"2.0\"" and json.unquote(lsp_member(req,"method"))!=""
+        action=lsp_request(session,req,id)
+    } catch code {
+        if not valid {lsp_fail("null",-32600,"Invalid request")}
+        else if id!="" {lsp_fail(id,-32602,"Invalid parameters or incomplete source")}
+    }
+    return action
+}
+
+func cli_lsp(total:int)->int {
+    if total!=1 {return cli_error("Usage: tripc lsp")}
+    let documents:list[LspDocument]=list(32)
+    repeat 32 {documents.add(LspDocument(ints(1025),ints(32769)))}
+    session=LspSession(documents,cli_library())
+    while true {
+        action=0
+        try {
+            scratch {
+                body=lsp_frame()
+                if body=="" {action=1}
+                else {action=lsp_dispatch(session,body)}
+            }
+        } catch code {action=65}
+        if action==65 {return process_exit(65)}
+        if action==1 {return 0}
+        if action==2 {return process_exit(1)}
+    }
+    return 0
+}
