@@ -55,8 +55,8 @@ func self_state_offset(name:string)->int {
     if name=="bot_state" {return 4288}
     if name=="gw_state" {return 24880}
     if name=="task_state" {return 90464}
-    if name=="ffi_owner" {return 90528}
-    if name=="ffi_failure" {return 90536}
+    if name=="ffi_owner" {return 90536}
+    if name=="ffi_failure" {return 90544}
     return -1
 }
 
@@ -93,6 +93,11 @@ func self_materialize(image:SelfImage)->bool {
         if name=="text_error" {self_native_trap(image,name,13,true);continue}
         if name=="file_error" {self_native_trap(image,name,14,true);continue}
         if name=="guard_raise" {self_label(link,name,15);continue}
+        if name=="self_task_join" {
+            self_label(link,name,len(code))
+            gen_task_join(image)
+            continue
+        }
         if name=="self_task_take" {
             self_label(link,name,len(code))
             gen_task_take(image)
@@ -183,8 +188,8 @@ func self_state_size(link:SelfLink)->int {
 
 func self_base_state_size(link:SelfLink)->int {
     names=link.pending_names
-    if names.contains("ffi_owner") {return 90544}
-    if names.contains("task_state") {return 90528}
+    if names.contains("ffi_owner") {return 90552}
+    if names.contains("task_state") {return 90536}
     if names.contains("gw_state") {return 90464}
     if names.contains("bot_state") {return 24880}
     if names.contains("test_process_state") {return 4288}

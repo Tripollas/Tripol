@@ -133,7 +133,17 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     optional=self_optional_element(p.types,parent)
     if optional!=0 {return self_optional_method(context,id,token,depth,optional)}
     element=self_element(p.types,parent)
-    if element!=0 {return self_list_method(context,id,element,token,depth)}
+    if element!=0 {
+        if self_word_at(p,token)=="join" {
+            result=self_task_result(p.types,element)
+            if result!=0 and result!=4 {
+                if ast_field(tree,id,2)!=0 {self_error(p,token,"Task group join() takes no arguments")}
+                ast_set(tree,id,0,92)
+                return self_list_type(p.types,result)
+            }
+        }
+        return self_list_method(context,id,element,token,depth)
+    }
     if self_record_id(p.types,parent)==0 {return self_error(p,token,"Method requires a list or record")}
     name=self_type_label(p.types,parent)+"."+self_word_at(p,token)
     head=ast_node(tree,10,receiver,ast_field(tree,id,2),token)

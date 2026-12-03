@@ -167,7 +167,8 @@ func self_task_method(context:SelfAnalysis,id:int,token:int,depth:int,result:int
     else if name=="ready" {operation=88}
     else if name=="cancel" {operation=89}
     else if name=="timeout" {operation=90}
-    else {return self_error(p,token,"Unknown task method. Use await(), ready(), cancel(), or timeout(ms)")}
+    else if name=="request_cancel" {operation=91}
+    else {return self_error(p,token,"Unknown task method. Use await(), ready(), cancel(), request_cancel(), or timeout(ms)")}
     if operation==90 {
         if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {self_error(p,token,"timeout takes one positional duration in milliseconds")}
         value=ast_field(tree,link,1)
@@ -250,6 +251,8 @@ func gen_native_task(image:SelfImage,unit:SelfProgram,operation:int,left:int,rig
     if operation==87 {return self_native_call(image,"self_task_group")}
     if operation==88 {return gen_bytes(code,"488338020f93c0480fb6c0")}
     if operation==89 {return self_native_call(image,"task_cancel")}
+    if operation==91 {return self_native_call(image,"self_task_request_cancel")}
+    if operation==92 {return self_native_call(image,"self_task_join")}
     gen_bytes(code,"50")
     gen_expression(image,unit,right)
     gen_bytes(code,"4889c158")
@@ -287,6 +290,27 @@ func gen_task_take(image:SelfImage)->int {
     gen_patch(code,failed,len(code))
     gen_bytes(code,"488945f0488b45f8")
     self_native_call(image,"self_task_release")
+    gen_bytes(code,"488b45f0c9")
+    return gen_patch(code,gen_jump(code,"e9"),15)
+}
+
+// Snapshot membership before running callbacks. A failed group preserves its
+// original exception after canceling the queued or active siblings.
+func gen_task_join(image:SelfImage)->int {
+    code=image.code
+    gen_bytes(code,"554889e54883ec10")
+    self_native_call(image,"task_scope")
+    gen_bytes(code,"488b4008")
+    self_native_call(image,"array_copy")
+    gen_bytes(code,"488945f8")
+    failed=gen_handler(code)
+    gen_bytes(code,"488b45f8")
+    self_native_call(image,"self_task_join_snapshot")
+    gen_remove_handler(code)
+    gen_bytes(code,"c9c3")
+    gen_patch(code,failed,len(code))
+    gen_bytes(code,"488945f0488b45f8")
+    self_native_call(image,"self_task_group_cancel")
     gen_bytes(code,"488b45f0c9")
     return gen_patch(code,gen_jump(code,"e9"),15)
 }

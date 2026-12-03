@@ -98,6 +98,43 @@ async func descend(n:int)->int {
 assert task_limit(64)
 try {show await descend(40);assert false} catch caught {assert caught==127}
 assert not task_step() and (await descend(4))==4
+
+broken=async {throw 193;return 0}
+sibling=async {box.value+=100;return 9}
+unrelated=async {29}
+try {show list([broken,sibling,sibling]).join();assert false} catch caught {assert caught==193}
+assert sibling.ready() and box.value==42 and not unrelated.ready()
+try {show await sibling;assert false} catch caught {assert caught==125}
+assert (await unrelated)==29 and not task_step()
+x=async {1}
+y=async {2}
+ordered_group=list([y,x]).join()
+assert ordered_group[0]==2 and ordered_group[1]==1
+
+struct Active {job:task[int]?=null}
+owner=Active()
+active=async {
+    child=async {assert owner.job.unwrap().request_cancel();1}
+    assert task_step()
+    assert child.ready()
+    task_checkpoint()
+    box.value+=100
+    0
+}
+owner.job=some(active)
+try {show await active;assert false} catch caught {assert caught==125}
+assert box.value==42 and not task_step() and not active.request_cancel()
+
+next_owner=Active()
+waiting=async {
+    child=async {assert next_owner.job.unwrap().request_cancel();1}
+    result=await child
+    box.value+=100
+    result
+}
+next_owner.job=some(waiting)
+try {show await waiting;assert false} catch caught {assert caught==125}
+assert box.value==42 and not task_step()
 show "native tasks verified"
 ''', encoding="utf-8")
     native_build(stage, source, image, target, library)
@@ -141,5 +178,6 @@ show memory.used()-before
     assert run([isolated_image], cwd=directory, isolated=True).strip() == "0"
     return {"ordered_join": True, "nested_wait": True, "error_and_cancellation_paths": 5,
             "reusable_jobs_preserve_handles": True, "full_queue_rejections_without_allocation": 1000,
-            "conditional_and_loop_awaits": True, "exclusive_awaits": 1_000_000,
+            "conditional_and_loop_awaits": True, "structured_group": True,
+            "active_cancellation": True, "exclusive_awaits": 1_000_000,
             "exclusive_arena_growth_bytes": 0, "stress_workloads": tests}

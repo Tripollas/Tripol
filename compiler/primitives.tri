@@ -132,6 +132,7 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="ffi_close" {operation=200;first=1;result=2}
     else if name=="ffi_callback" {return self_ffi_callback(context,id,token,depth)}
     else if name=="ffi_read_utf16" {operation=202;first=1;second=1;result=3}
+    else if name=="task_checkpoint" {operation=203;result=4}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -385,6 +386,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         return self_native_call(image,"self_text_clear")
     }
     if kind==202 {return self_native_call(image,"ffi_read_utf16")}
+    if kind==203 {return self_native_call(image,"task_checkpoint")}
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
     return 0

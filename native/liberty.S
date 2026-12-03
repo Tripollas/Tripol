@@ -3663,6 +3663,7 @@ discord_delete: .short 68,69,76,69,84,69,0
 .set task_running,40
 .set task_free,48
 .set task_free_handles,56
+.set task_current,64
 .set task_status,0
 .set task_payload,8
 .set job_next,0
@@ -3671,6 +3672,7 @@ discord_delete: .short 68,69,76,69,84,69,0
 .set job_deadline,24
 .set job_capture_buffer,32
 .set job_capture_capacity,40
+.set job_cancel_requested,48
 
 .section .text.task_scope,"ax"
  lea rdx,[rip+task_state]
@@ -3733,7 +3735,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov [rdx+task_free],rcx
  jmp .task_initialize_job
 .task_allocate_job:
- mov eax,48
+ mov eax,56
  call alloc
  mov qword ptr [rax+job_capture_buffer],0
  mov qword ptr [rax+job_capture_capacity],0
@@ -3746,6 +3748,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov [rax+job_callback],r8
  mov [rax+job_handle],rcx
  mov qword ptr [rax+job_deadline],0
+ mov qword ptr [rax+job_cancel_requested],0
  push rcx
  lea rdx,[rip+task_state]
  mov rcx,[rdx+task_tail]
@@ -3845,6 +3848,36 @@ discord_delete: .short 68,69,76,69,84,69,0
  xor eax,eax
  ret
 
+// Queued tasks use the existing cancel contract. A running task can observe
+// a request at a checkpoint or have its eventual successful result discarded.
+.section .text.self_task_request_cancel,"ax"
+ cmp qword ptr [rax+task_status],0
+ je task_cancel
+ cmp qword ptr [rax+task_status],1
+ jne .task_request_no
+ mov rcx,[rax+task_payload]
+ cmp qword ptr [rcx+job_cancel_requested],0
+ jne .task_request_no
+ mov qword ptr [rcx+job_cancel_requested],1
+ mov eax,1
+ ret
+.task_request_no:
+ xor eax,eax
+ ret
+
+.section .text.task_checkpoint,"ax"
+ lea rdx,[rip+task_state]
+ mov rcx,[rdx+task_current]
+ test rcx,rcx
+ jz .task_checkpoint_ok
+ cmp qword ptr [rcx+job_cancel_requested],0
+ jne .task_checkpoint_cancelled
+.task_checkpoint_ok:
+ ret
+.task_checkpoint_cancelled:
+ mov eax,125
+ jmp guard_raise
+
 .section .text.task_step,"ax"
  call task_scope
  lea rdx,[rip+task_state]
@@ -3875,14 +3908,23 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov rcx,[rax+job_handle]
  mov qword ptr [rcx+task_status],1
  lea rdx,[rip+task_state]
+ push qword ptr [rdx+task_current]
+ mov [rdx+task_current],rax
  inc qword ptr [rdx+task_running]
  call task_invoke
  lea rdx,[rip+task_state]
+ pop qword ptr [rdx+task_current]
  dec qword ptr [rdx+task_running]
  mov rcx,[rsp]
  mov rdx,[rcx+job_handle]
  cmp qword ptr [rdx+task_status],2
  jne .task_step_recycle
+ cmp qword ptr [rcx+job_cancel_requested],0
+ je .task_step_deadline
+ mov qword ptr [rdx+task_payload],125
+ mov qword ptr [rdx+task_status],3
+ jmp .task_step_recycle
+.task_step_deadline:
  cmp qword ptr [rcx+job_deadline],0
  je .task_step_recycle
  call clock_ms
@@ -3916,47 +3958,88 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov eax,1
  ret
 
-// Used only for a handle proven private to its consuming await. An exception
-// before dispatch unlinks the queued job before the address can be reused.
-.section .text.self_task_release,"ax"
+// Unlink the pending job belonging to a handle, preserving the FIFO order
+// of all other jobs. The caller updates the handle once the unlink succeeds.
+.section .text.self_task_unlink,"ax"
  lea rdx,[rip+task_state]
- cmp qword ptr [rax+task_status],1
- je .task_release_done
- ja .task_release_handle
  mov rcx,[rax+task_payload]
  xor r8d,r8d
  mov r9,[rdx+task_head]
-.task_release_find:
+.task_unlink_find:
  test r9,r9
- jz .task_release_done
+ jz .task_unlink_missing
  cmp r9,rcx
- je .task_release_unlink
+ je .task_unlink_found
  mov r8,r9
  mov r9,[r9+job_next]
- jmp .task_release_find
-.task_release_unlink:
+ jmp .task_unlink_find
+.task_unlink_found:
  mov r9,[rcx+job_next]
  test r8,r8
- jz .task_release_head
+ jz .task_unlink_head
  mov [r8+job_next],r9
- jmp .task_release_tail
-.task_release_head:
+ jmp .task_unlink_tail
+.task_unlink_head:
  mov [rdx+task_head],r9
-.task_release_tail:
+.task_unlink_tail:
  cmp [rdx+task_tail],rcx
- jne .task_release_count
+ jne .task_unlink_count
  mov [rdx+task_tail],r8
-.task_release_count:
+.task_unlink_count:
  dec qword ptr [rdx+task_queued]
+ jmp task_recycle_job
+.task_unlink_missing:
+ xor eax,eax
+ ret
+
+// An exception while waiting can leave a private job pending. Return both
+// blocks to their pools only after the pending job has been unlinked.
+.section .text.self_task_release,"ax"
+ cmp qword ptr [rax+task_status],1
+ je .task_release_done
+ ja .task_release_handle
  push rax
- call task_recycle_job
+ call self_task_unlink
+ test eax,eax
  pop rax
+ jz .task_release_done
 .task_release_handle:
+ lea rdx,[rip+task_state]
  mov rcx,[rdx+task_free_handles]
  mov qword ptr [rax+task_status],4
  mov [rax+task_payload],rcx
  mov [rdx+task_free_handles],rax
 .task_release_done:
+ ret
+
+// Every element is a stable handle from the membership snapshot. Detach
+// pending jobs immediately and request cancellation of active siblings.
+.section .text.self_task_group_cancel,"ax"
+ push rax
+ push 0
+.task_group_cancel_loop:
+ mov rcx,[rsp]
+ mov rdx,[rsp+8]
+ cmp rcx,[rdx]
+ jae .task_group_cancel_done
+ mov rax,[rdx+rcx*8+8]
+ cmp qword ptr [rax+task_status],0
+ jne .task_group_cancel_running
+ push rax
+ call self_task_unlink
+ test eax,eax
+ pop rax
+ jz .task_group_cancel_next
+ mov qword ptr [rax+task_payload],125
+ mov qword ptr [rax+task_status],3
+ jmp .task_group_cancel_next
+.task_group_cancel_running:
+ call self_task_request_cancel
+.task_group_cancel_next:
+ inc qword ptr [rsp]
+ jmp .task_group_cancel_loop
+.task_group_cancel_done:
+ add rsp,16
  ret
 
 .section .text.task_await,"ax"
@@ -3978,6 +4061,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  call task_step
  test eax,eax
  jz .task_wait_cycle
+ call task_checkpoint
  jmp .task_wait_loop
 .task_wait_value:
  mov rax,[rcx+task_payload]
@@ -4001,6 +4085,9 @@ discord_delete: .short 68,69,76,69,84,69,0
  call task_scope
  mov rax,[rax+8]
  call array_copy
+ jmp self_task_join_snapshot
+
+.section .text.self_task_join_snapshot,"ax"
  push rax
  mov rax,[rax]
  call list_new

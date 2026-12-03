@@ -1579,7 +1579,7 @@ func elf(a *asm) []byte {
 		}
 		if a.needed("task_state") {
 			a.labels["task_state"] = arenaOff - off + memsz
-			memsz += 64
+			memsz += 72
 		}
 		if a.needed("rng_state") {a.labels["rng_state"]=arenaOff-off+memsz;memsz+=48}
 	}
@@ -1743,7 +1743,7 @@ func pe(a *asm) []byte {
 	}
 	if a.needed("task_state") {
 		a.labels["task_state"] = idRVA - textRVA + virtualIDSize
-		virtualIDSize += 64
+		virtualIDSize += 72
 	}
 	if a.needed("rng_state") {a.labels["rng_state"]=idRVA-textRVA+virtualIDSize;virtualIDSize+=48}
 	a.finish()
