@@ -375,9 +375,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     if kind==187 {return self_native_call(image,"gw_send")}
     if kind==188 {return self_native_call(image,"gw_receive")}
     if kind==189 {return self_native_call(image,"gw_abort")}
-    // No compiler-generated continuations can be registered by this frontend.
-    // An event with no registered handler returns false, as in the reference.
-    if kind==190 {return gen_value(code,0)}
+    if kind==190 {return gen_discord_await(image,unit)}
     if kind==191 {return self_native_call(image,"task_step")}
     if kind==192 {return self_native_call(image,"task_limit")}
     if kind==193 {return self_native_call(image,"source_utf8_error")}

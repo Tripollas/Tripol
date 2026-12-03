@@ -1,4 +1,5 @@
 import "frontend.tri"
+import "discord_await.tri"
 
 struct SelfAnalysis {
     unit:SelfProgram
@@ -525,7 +526,7 @@ func self_tail_returns(unit:SelfProgram,id:int)->int {
     return 0
 }
 
-func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:SelfAnalysis?=null)->int {
+func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:SelfAnalysis?=null,discord_callback=false)->int {
     if fn.state==2 or fn.record {return 0}
     if depth>128 {self_error(unit.parser,fn.token,"Result type inference exceeds 128 dependent functions")}
     fn.state=1
@@ -534,6 +535,7 @@ func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:Sel
     params=fn.params
     kinds=fn.types
     for i in range(len(params)) {self_bind(context.locals,params[i],self_slot(context,fn.token,kinds[i]))}
+    if discord_callback or fn.result==3 {self_lower_discord_await(context,fn)}
     if fn.result==0 {self_tail_returns(unit,fn.body)}
     always_returns=self_check_statements(context,fn.body,0)
     if (context.result!=0 or fn.result!=0 and fn.result!=4) and not always_returns {
@@ -610,6 +612,9 @@ func self_check(unit:SelfProgram)->int {
         first=imports[0]
         self_error(unit.parser,first.token,"Use the native file driver to resolve local imports")
     }
+    project=unit.project
+    interaction=self_value(project.names,"discord.Interaction")
+    if interaction!=0 {project.discord_interaction=self_fn(unit,interaction).result}
     self_check_signatures(unit)
     rows=unit.project.functions
     for fn in rows {

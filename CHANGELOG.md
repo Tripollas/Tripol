@@ -1,5 +1,6 @@
 # TRIPOL v0.31.0 (development)
 
+- Lower one HTTP or HTTPS GET in a deferred Discord interaction callback with the self-hosted compiler. Bind the continuation separately so it cannot use state from the first turn.
 - Execute Discord persistent cooldowns, moderation authorization and channel overwrite restoration in the native launcher. Keep the cooldown format compatible with the reference launcher.
 - Pass and return naturally aligned C records with scalar fields using System V AMD64 and Microsoft x64.
 - Add `--external-transport` to reference builds to run compiled automatic Discord continuations with the native launcher.

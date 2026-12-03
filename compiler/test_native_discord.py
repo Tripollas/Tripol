@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import socketserver
 import ssl
 import struct
@@ -427,6 +428,23 @@ show "automatic continuation verified"
 """
 
 
+AUTOMATIC_NAMED = r"""
+import tripol.discord
+import tripol.https
+import tripol.json
+bot=discord.bot()
+func status(ctx) {
+ ctx.respond(body:ctx.defer(ephemeral:false))
+ let reply = await https.get(url:"https://discord.com/api/v10/fixture")
+ content=json.unquote(json.get_raw_large(reply.text,"message"))
+ ctx.edit_reply(content:content)
+}
+bot.slash("fixture","Local HTTPS continuation",status)
+bot.start()
+show "automatic continuation verified"
+"""
+
+
 def run_program(launcher, binary, tls, cert, directory, state):
     with serve(tls, state) as proxy:
         thread = Thread(target=proxy.serve_forever)
@@ -444,15 +462,20 @@ def run_program(launcher, binary, tls, cert, directory, state):
             thread.join()
 
 
-def validate_automatic(source_compiler, launcher, tls, cert, directory):
+def validate_automatic(source_compiler, launcher, tls, cert, directory, library=None, program=AUTOMATIC):
     source = directory / "automatic.tri"
-    source.write_text(AUTOMATIC, encoding="utf-8")
+    source.write_text(program, encoding="utf-8")
     binary = directory / ("automatic.exe" if os.name == "nt" else "automatic")
-    command = [source_compiler, "build", source, "--external-transport", "-o", binary]
-    built = subprocess.run(command, cwd=directory, capture_output=True, text=True, timeout=30)
-    assert built.returncode == 0, (built.stdout, built.stderr)
+    binary.unlink(missing_ok=True)
+    command = [source_compiler, "build", source, "-o", binary]
+    command.extend(["--stdlib", library] if library else ["--external-transport"])
+    built = subprocess.run(command, cwd=directory, capture_output=True, text=True, timeout=30,
+                           env=dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1"))
+    assert built.returncode == 0, (built.returncode, built.stdout, built.stderr)
     marker = b"\0TRIPOL-DISCORD-ELF-V1\0"
-    assert not binary.read_bytes().endswith(marker)
+    image = binary.read_bytes()
+    assert not image.endswith(marker)
+    assert re.search(rb"TRIPOL_HTTP:tr-await-[0-9a-f]{16}\x00", image), "No compiled continuation routing key"
     state = dict(connections=0, discoveries=0, heartbeats=0, commands=0, resume=False,
                  errors=[], callback_received=Event(), edit_received=Event())
     result = run_program(launcher, binary, tls, cert, directory, state)
@@ -460,7 +483,7 @@ def validate_automatic(source_compiler, launcher, tls, cert, directory):
         result.returncode, result.stdout, result.stderr, state)
     assert not state["errors"] and state["edit_received"].is_set(), state
     assert state["commands"] == 1 and state["heartbeats"] == 2 and state["resume"], state
-    if os.name != "nt":
+    if library is None and os.name != "nt":
         bundled = directory / "automatic-bundled"
         build = subprocess.run([source_compiler, "build", source, "-o", bundled], cwd=directory,
                                capture_output=True, text=True, timeout=30)
@@ -502,12 +525,21 @@ def main():
         assert state.pop("edit_received").is_set()
         assert state == dict(connections=2, discoveries=1, guild_attempts=2, heartbeats=2,
                              resume=True, uploads=1, webhooks=1, channel_writes=4, guild_reads=8), state
+        validate_automatic(compiler, launcher, tls, cert, directory, library)
+        validate_automatic(compiler, launcher, tls, cert, directory, library, AUTOMATIC_NAMED)
+        captured = directory / "captured.tri"
+        captured.write_text(AUTOMATIC.replace('bot=discord.bot()', 'bot=discord.bot()\nheld="outer"')
+                            .replace('ctx.edit_reply(json.', 'ctx.edit_reply(held+json.'), encoding="utf-8")
+        rejected = subprocess.run([compiler, "check", captured, "--stdlib", library], capture_output=True,
+                                  text=True, timeout=30, env=dict(os.environ, PATH=""))
+        assert rejected.returncode != 0 and "Unknown variable held" in rejected.stdout + rejected.stderr, rejected
         if reference:
             validate_automatic(reference, launcher, tls, cert, directory)
     print(json.dumps(dict(path_empty=True, wss=True, zlib_stream=True, fragmentation=True,
                           callback=True, http_continuation=True, cooldown_persistence=True,
                           reference_cooldown_format=bool(args.reference), protected_moderation=True,
-                          channel_restore=True, automatic_callback_from_reference=bool(args.reference), **state)))
+                          channel_restore=True, automatic_callbacks_from_self=2, continuation_capture_rejected=True,
+                          automatic_callback_from_reference=bool(args.reference), **state)))
 
 
 if __name__ == "__main__":

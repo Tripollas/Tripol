@@ -64,6 +64,8 @@ struct SelfProject {
     total:int=0
     uses_scratch:bool=false
     vault:SelfVault?=null
+    discord_interaction:int=0
+    discord_continuations:list?=null
 }
 
 struct SelfProgram {

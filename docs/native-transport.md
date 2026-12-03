@@ -60,12 +60,12 @@ El lanzador también ejecuta cooldowns persistentes, verifica permisos y jerarqu
 
 The launcher also runs persistent cooldowns, checks permissions and role hierarchy for moderation and restores channel overwrites saved by the process. The version 1 cooldown file is shared with the reference launcher and uses an exclusive lock. Unlock checks the current value before writing. Discord handles the read and the write in separate requests, so concurrent external changes are outside a transaction.
 
-El compilador propio admite `defer_http` y `queue_http`. Para un callback automático con `await`, compila con el compilador de referencia actual y `--external-transport`. El programa resultante se ejecuta con `tripol-net-run`. En Linux, el lanzador detecta los paquetes que incorporan el motor Go y pide recompilar. [Estado de Discord](discord-status.md) · [Sockets TCP y UDP](network.md)
+El compilador propio admite la continuación automática de un `await http.get(...)` o `await https.get(...)` entre la confirmación y la edición dentro de un callback de Discord. Usa `defer_http` y `queue_http` para controlar explícitamente la continuación. En Linux, el lanzador detecta los ejecutables que incorporan el motor Go y pide recompilar. El compilador de referencia puede generar un ejecutable compatible mediante `build --external-transport`.
 
-The self-hosted compiler supports `defer_http` and `queue_http`. For an automatic callback with `await`, build with the current reference compiler and `--external-transport`. Run the resulting executable with `tripol-net-run`. On Linux the launcher detects Go-bundled programs and asks for a rebuild. [Discord status](discord-status.md) · [TCP and UDP sockets](network.md)
+The self-hosted compiler generates an automatic continuation for one `await http.get(...)` or `await https.get(...)` between acknowledgement and edit in a Discord callback. Use `defer_http` and `queue_http` to control the continuation explicitly. On Linux the launcher detects Go-bundled programs and asks for a rebuild. The reference compiler can emit a compatible executable with `build --external-transport`. [Estado de Discord / Discord status](discord-status.md) · [Sockets TCP y UDP](network.md)
 
 ```sh
-./tripc-go build bot.tri --external-transport -o bot
+./tripc build bot.tri -o bot
 ./tripol-net-run ./bot
 ```
 

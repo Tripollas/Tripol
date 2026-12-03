@@ -115,7 +115,9 @@ func self_bind_function_reference(context:SelfAnalysis,id:int,name:string,token:
     if not self_parameters_resolved(fn) {self_error(p,token,"Function reference needs parameter types or context")}
     if fn.result==0 {
         if fn.state==1 {self_error(p,token,"Recursive callback needs an explicit result type")}
-        self_analyze_function(self_module(unit,fn.module),fn,context.depth+1)
+        discord_callback=false
+        if unit.project.discord_interaction!=0 and wanted {discord_callback=self_signature(p.types,expected).result==3}
+        self_analyze_function(self_module(unit,fn.module),fn,context.depth+1,discord_callback:discord_callback)
     }
     typ=self_callback_type(p.types,fn.types,fn.result)
     if wanted {self_require(p,token,typ,expected)}

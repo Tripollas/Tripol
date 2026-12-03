@@ -1,0 +1,137 @@
+import tripol.crypto
+
+func self_discord_call(unit:SelfProgram,id:int,receiver:string,method:string)->bool {
+    tree=unit.expressions
+    if id==0 or ast_field(tree,id,0)!=29 {return false}
+    target=ast_field(tree,id,1)
+    p=unit.parser
+    return ast_field(tree,target,0)==2 and self_word_at(p,ast_field(tree,target,1))==receiver and self_word_at(p,ast_field(tree,id,3))==method
+}
+
+func self_discord_argument(unit:SelfProgram,call:int,name:string)->int {
+    tree=unit.expressions
+    item=ast_field(tree,call,2)
+    if item==0 or ast_field(tree,item,2)!=0 {return 0}
+    label=ast_field(tree,item,4)
+    if label!=0 and self_word_at(unit.parser,label-1)!=name {return 0}
+    return ast_field(tree,item,1)
+}
+
+func self_discord_string(unit:SelfProgram,value:string)->int {
+    return ast_node(unit.expressions,21,0,0,self_synthetic(unit.parser,"\""+value+"\""))
+}
+
+func self_discord_method(unit:SelfProgram,token:int,receiver:string,method:string,args:list)->int {
+    tree=unit.expressions
+    variable=ast_node(tree,2,self_synthetic(unit.parser,receiver),0,token)
+    return ast_node(tree,29,variable,self_discord_arguments(tree,token,args),self_synthetic(unit.parser,method))
+}
+
+func self_discord_arguments(tree:list,token:int,args:list)->int {
+    head=0
+    for i in range(len(args)) {head=ast_node(tree,10,args[len(args)-i-1],head,token)}
+    return head
+}
+
+// Only the transport-owned receipt and response cross the Gateway turns.
+// The continuation is bound as an independent function without a capture scope.
+func self_lower_discord_await(context:SelfAnalysis,fn:SelfFunction)->int {
+    unit=context.unit
+    project=unit.project
+    params=fn.types
+    if project.discord_interaction==0 or len(params)!=1 or params[0]!=project.discord_interaction or fn.result!=0 and fn.result!=3 {return 0}
+    names=fn.params
+    receiver=names[0]
+    tree=unit.expressions
+    current=fn.body
+    if current==0 {return 0}
+    last=self_stmt(unit,current)
+    while last.next!=0 {last=self_stmt(unit,last.next)}
+    if last.kind!=5 and last.kind!=11 or not self_discord_call(unit,last.value,receiver,"edit_reply") {return 0}
+    content=self_discord_argument(unit,last.value,"content")
+    if content==0 {return 0}
+    shadow_http=false
+    shadow_https=false
+    while current!=0 {
+        row=self_stmt(unit,current)
+        if row.kind<=3 and row.name=="http" {shadow_http=true}
+        if row.kind<=3 and row.name=="https" {shadow_https=true}
+        current=row.next
+        if row.kind!=11 or current==0 or not self_discord_call(unit,row.value,receiver,"respond") {continue}
+        ack=self_discord_argument(unit,row.value,"body")
+        update=self_discord_call(unit,ack,receiver,"ack")
+        if not update and not self_discord_call(unit,ack,receiver,"defer") {continue}
+        ephemeral=self_discord_argument(unit,ack,"ephemeral")
+        if ast_field(tree,ack,2)!=0 and (update or ephemeral==0) {continue}
+        wait=self_stmt(unit,current)
+        if wait.kind>3 or wait.next==0 or ast_field(tree,wait.value,0)!=85 {continue}
+        job=ast_field(tree,wait.value,1)
+        module=""
+        if not shadow_http and receiver!="http" and self_discord_call(unit,job,"http","get") {module="http"}
+        if not shadow_https and receiver!="https" and self_discord_call(unit,job,"https","get") {module="https"}
+        if module=="" or self_value(project.names,module+".request")==0 {continue}
+        if context.parent.has() and self_binding(context.parent.unwrap(),module,wait.token)!=0 {continue}
+        url=self_discord_argument(unit,job,"url")
+        if url!=0 {return self_split_discord_await(context,fn,row,wait,last,receiver,module,url,content,update,ephemeral)}
+    }
+    return 0
+}
+
+func self_split_discord_await(context:SelfAnalysis,fn:SelfFunction,ack:SelfStatement,wait:SelfStatement,last:SelfStatement,receiver:string,module:string,url:int,content:int,update:bool,ephemeral:int)->int {
+    unit=context.unit
+    project=unit.project
+    p=unit.parser
+    tree=unit.expressions
+    event="tr-await-"+slice(crypto.sha256_text(fn.name+":"+text(fn.module)+":"+text(fn.token)),0,16)
+    args=self_discord_arguments(tree,wait.token,list([self_discord_string(unit,"GET"),url]))
+    request=ast_node(tree,9,self_synthetic(p,module+".request"),args,wait.token)
+    route=self_discord_string(unit,event)
+    method="defer_http_update"
+    arguments=list([request,route])
+    if not update {
+        method="defer_http"
+        if ephemeral==0 {ephemeral=ast_node(tree,11,0,0,ack.token)}
+        arguments.add(ephemeral)
+    }
+    continuation=SelfStatement(wait.kind,wait.token,wait.name,self_discord_method(unit,wait.token,"@receipt","http_response",list(0)))
+    continuation.declared=wait.declared
+    continuation.next=wait.next
+    rows=unit.statements
+    rows.add(continuation)
+    stage=SelfFunction(last.token,event,string_list(["@receipt"]),list([self_intern(p.types,"discord.GatewayEvent")]),list([0]),2,len(rows),unit.module)
+    functions=project.functions
+    functions.add(stage)
+    if not project.discord_continuations.has() {project.discord_continuations=some(list())}
+    stages=project.discord_continuations.unwrap()
+    stages.add(len(functions))
+    last.kind=5
+    last.value=self_discord_method(unit,last.token,"@receipt","queue_http",list([content]))
+    ack.value=self_discord_method(unit,ack.token,receiver,method,arguments)
+    wait.kind=5
+    wait.value=self_discord_string(unit,"")
+    wait.next=0
+    return self_analyze_function(unit,stage,context.depth+1)
+}
+
+func gen_discord_await(image:SelfImage,unit:SelfProgram)->int {
+    code=image.code
+    if not unit.project.discord_continuations.has() {return gen_value(code,0)}
+    stages=unit.project.discord_continuations.unwrap()
+    dispatcher=self_value(unit.project.names,"discord.deliver_gateway_event")
+    gen_live_function(image,dispatcher)
+    done=list(len(stages))
+    gen_bytes(code,"50")
+    for target in stages {
+        gen_bytes(code,"ff3424")
+        gen_text(code,"TRIPOL_HTTP:"+self_fn(unit,target).name)
+        gen_bytes(code,"50")
+        gen_callback(image,unit,target)
+        gen_bytes(code,"50")
+        gen_call(code,20+(dispatcher-1)*5)
+        gen_bytes(code,"4883c4184885c0")
+        done.add(gen_jump(code,"0f85"))
+    }
+    gen_value(code,0)
+    for fix in done {gen_patch(code,fix,len(code))}
+    return gen_bytes(code,"4883c408")
+}

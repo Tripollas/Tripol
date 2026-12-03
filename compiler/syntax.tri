@@ -31,7 +31,7 @@ func self_parser(source:string,path:string,types:SelfTypes,namespace:string)->Se
 func self_error(p:SelfParser,token:int,message:string)->int {
     tokens=p.tokens
     offset=len(p.source)
-    if token*3<len(tokens) {offset=tokens[token*3+1]}
+    if token>=0 and token*3<len(tokens) {offset=tokens[token*3+1]}
     return self_error_at(p.source,p.path,offset,message)
 }
 
