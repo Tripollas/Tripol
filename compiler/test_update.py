@@ -53,7 +53,8 @@ def verify_updates(compiler, launcher, workspace):
     (bundle / "large-asset.bin").write_bytes(large_asset)
     stdlib = bundle / "stdlib"
     stdlib.mkdir()
-    (stdlib / "math.tri").write_text("func triple(n:int)->int {return n*3}\n", encoding="utf-8")
+    library_source = b"func triple(n:int)->int {return n*3}\n"
+    (stdlib / "math.tri").write_bytes(library_source)
     manifest = bundle / "manifest.json"
     signature = bundle / "manifest.sig"
     signed = workspace / "signature.bin"
@@ -109,6 +110,7 @@ def verify_updates(compiler, launcher, workspace):
     assert subprocess.check_output([activated, "--version"], env=clean).strip() == b"TRIPOL 0.31.1"
     assert activated.read_bytes() == preserved
     assert (activated.parent / "large-asset.bin").read_bytes() == large_asset
+    assert (activated.parent / "stdlib" / "math.tri").read_bytes() == library_source
     assert local().returncode == 101 and activated.read_bytes() == preserved
 
     tls, cert = local_tls(workspace, openssl)
@@ -125,11 +127,13 @@ def verify_updates(compiler, launcher, workspace):
             result = run("--feed", feed, "--to", destination, feed=True, env=network)
             assert result.returncode == 0, result
             assert (destination / "0.31.1" / ("tripc" + extension)).read_bytes() == preserved
+            assert (destination / "0.31.1" / "stdlib" / "math.tri").read_bytes() == library_source
         finally:
             server.shutdown()
             thread.join()
     return {"ed25519": True, "sha256": True, "wrong_version": True, "unsafe_route": True,
-            "truncated_asset": True, "large_asset_bytes": len(large_asset), "unchanged_installed_version": True,
+            "truncated_asset": True, "large_asset_bytes": len(large_asset), "nested_library_asset": True,
+            "unchanged_installed_version": True,
             "tls_trust_and_rejection": True, "path_empty": True}
 
 

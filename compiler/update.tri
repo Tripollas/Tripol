@@ -183,16 +183,20 @@ func update_stage(options:UpdateOptions,payload:UpdatePayload,stage:string,manif
     for i in range(len(names)) {
         name=names[i]
         directory=stage
+        source_directory=options.bundle
         leaf=name
         if has_prefix(name,"stdlib/") {
-            if options.feed=="" and native_file_kind(cli_subpath(options.bundle,"stdlib"))!=1 {
+            source_directory=cli_subpath(options.bundle,"stdlib")
+            if options.feed=="" and native_file_kind(source_directory)!=1 {
                 cli_error("Expected a regular stdlib directory in the signed bundle")
             }
             directory=library
             leaf=slice(name,7,len(name))
         }
         target=cli_subpath(directory,leaf)
-        input=cli_subpath(options.bundle,name)
+        // Signed paths use URL separators. Build local paths with native separators,
+        // including Windows extended-length paths that do not normalize slashes.
+        input=cli_subpath(source_directory,leaf)
         download=cli_subpath(stage,".download")
         scratch {
             if options.feed!="" {
