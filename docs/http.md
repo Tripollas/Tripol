@@ -97,7 +97,9 @@ On both Windows and Linux, run the two example bots in an authorized private gui
 
 `http.group()` agrupa tareas ya iniciadas. `group.add(task)` rechaza duplicados, `group.cancel()` solicita su cancelación y `await group` devuelve las respuestas en el orden de alta. Configura los timeouts en cada petición. Los errores de red o cancelación se consultan en `Response.error`. Ejecuta [el ejemplo](../examples/http_async_group.tri) junto con el servidor local de esta guía.
 
-An HTTP group collects submitted tasks in insertion order. Set timeouts on the requests and inspect `Response.error` for transport or cancellation failures. In supported Discord callbacks, acknowledge the interaction and use one HTTP `await` before editing the reply. For other callback shapes, use `ctx.defer_http` with a queued reply. [Discord await guide](discord.md#espera-http-en-callbacks--awaiting-http-in-callbacks)
+Dentro del patrón de respuesta diferida de Discord, el compilador propio conserva las opciones de un `Request` configurado al ejecutar `await request.send()`. La receta admite una espera por interacción.
+
+An HTTP group collects submitted tasks in insertion order. Set timeouts on the requests and inspect `Response.error` for transport or cancellation failures. In supported Discord callbacks, acknowledge the interaction and use one HTTP `await` before editing the reply. The self-hosted compiler preserves options on a configured `await request.send()`. For other callback shapes, use `ctx.defer_http` with a queued reply. [Discord await guide](discord.md#espera-http-en-callbacks--awaiting-http-in-callbacks)
 
 ## Validación del panel asíncrono / Async dashboard validation
 

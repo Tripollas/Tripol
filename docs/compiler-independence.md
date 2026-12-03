@@ -1,4 +1,18 @@
-# TRIPOL v0.31.0 en desarrollo · Fase 4.3.1
+# TRIPOL v0.31.0 en desarrollo / Development status
+
+## Fase 4.4 · Memoria y asincronía / Phase 4.4 · Memory and async
+
+| Área / Area | Estado y evidencia / Status and evidence |
+| --- | --- |
+| Cadenas / Strings | Caché de longitud con dos entradas e invalidación a la salida de `scratch` y en las fronteras C. El ABI interno conserva punteros terminados en NUL. / Two-entry length cache with scratch and C boundary invalidation. The internal ABI keeps NUL-terminated pointers. [Vida útil / Lifetime](../compiler/test_scratch.py) |
+| Memoria y trabajo / Memory and jobs | Los bloques de trabajo vuelven a la lista libre con identificadores duraderos. Un millón de tareas retuvo 32.000.064 B frente a 64.000.000 B. Se verificaron alias, saturación sin asignar capturas y resultados anteriores tras 5.000 reutilizaciones. / Job blocks return to the free list while handles remain durable. One million tasks retained 32,000,064 B against 64,000,000 B. Tests cover aliasing, allocation-free rejection on saturation and previous results after 5,000 reuses. [Tareas / Tasks](../compiler/test_tasks.py) |
+| JSON | El escáner SSE2 acotado salta ASCII y conserva validación escalar para escapes y Unicode. Pasó 448 casos diferenciales de cadenas. / The bounded SSE2 scanner skips ASCII and keeps scalar validation for escapes and Unicode. It passed 448 differential string cases. [JSON](json.md) |
+| Discord | El compilador propio acepta una petición configurada con `.send()` en la continuación automática. El fixture TLS valida POST, cabecera, cuerpo, Resume y edición. / The self-hosted compiler accepts a configured `.send()` in one automatic continuation. The TLS fixture verifies POST, header, body, Resume and edit. [Fixture](../compiler/test_native_discord.py) |
+| Compilador / Compiler | ELF y PE usan la misma lista de código emitida. La carga de 24.000 funciones redujo el RSS pico mediano de 206.472 a 189.960 KiB y produjo una imagen de 2.112.747 B en Linux. / ELF and PE reuse the emitted code list. The 24,000-function workload reduced median peak RSS from 206,472 to 189,960 KiB and produced a 2,112,747 B Linux image. [Mediciones / Measurements](../benchmarks/self-v0.31-phase44-linux.json) |
+
+Consulta las mediciones y los límites de propiedad, paralelismo y transporte. / See measurements and the limits of ownership, parallelism and transport. [Memoria y asincronía / Memory and async](memory-async.md)
+
+## Fase 4.3.1 · Registro histórico
 
 `tripol-net-run` ejecuta HTTP, HTTPS, Gateway WSS de Discord, REST compatible y tareas TCP/UDP a través de pipes privados. Se conservaron el bootstrap de referencia y la distribución pública v0.30.0. / `tripol-net-run` runs HTTP, HTTPS, Discord WSS Gateway, supported REST and TCP/UDP tasks over private pipes. The reference bootstrap and the public v0.30.0 distribution remain available. [Transporte / Transport](native-transport.md)
 

@@ -1,5 +1,9 @@
 # TRIPOL v0.31.0 (development)
 
+- Cache native string lengths across checked byte reads and invalidate entries across scratch rewinds and foreign calls.
+- Recycle scheduler job blocks separately from durable task handles. Check queue capacity before allocating captures.
+- Scan bounded JSON ASCII runs with SSE2 and copy emitted code directly into the finished ELF and PE images.
+- Generate native Discord continuations for configured HTTP requests using `await request.send()`.
 - Lower one HTTP or HTTPS GET in a deferred Discord interaction callback with the self-hosted compiler. Bind the continuation separately so it cannot use state from the first turn.
 - Execute Discord persistent cooldowns, moderation authorization and channel overwrite restoration in the native launcher. Keep the cooldown format compatible with the reference launcher.
 - Pass and return naturally aligned C records with scalar fields using System V AMD64 and Microsoft x64.

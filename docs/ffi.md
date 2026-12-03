@@ -26,6 +26,10 @@ assert ffi_close(library), "No se pudo cerrar la biblioteca"
 - `ffi_callback(&function, "result(parameters)")` returns a C callback address for a named TRIPOL function without captures.
 - `ffi_close(library)` releases the loader reference and reports success as a boolean. The program controls library and foreign resource lifetime.
 
+La caché de longitudes de TRIPOL se invalida en las llamadas y callbacks C. Las cadenas pasadas por `utf8` siguen siendo prestadas y de solo lectura. Retén o modifica únicamente buffers propios de C según su contrato.
+
+TRIPOL invalidates its length cache across C calls and callbacks. Strings passed by `utf8` remain read-only borrows. Retain or modify C-owned buffers according to their lifetime contract. [Memoria y cadenas / Memory and strings](memory-async.md#cadenas-y-json--strings-and-json)
+
 | Tipo C / C type | Tipo TRIPOL / TRIPOL type |
 | --- | --- |
 | `i8`, `u8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64` | `int`. El estrechamiento usa los bits inferiores según la firma. Narrowing uses the low bits specified by the signature. |

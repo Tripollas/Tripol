@@ -62,3 +62,10 @@ El adaptador TRIPOL necesita la CLI nativa de la v0.31 con `stdlib` disponible. 
 Usa `--warmup 1 --raw-samples` para descartar una ejecución corta por carga y guardar cada muestra posterior, además de las medianas. La comparación emparejada usa la revisión `4988aff` y el mismo código de prueba. El arnés lanza un proceso fresco por muestra. La carga local de despacho conserva la validación de los identificadores y el resultado del callback. Las sesiones WebSocket simuladas se verifican por separado con `compiler/test_native_discord.py`.
 
 Use `--warmup 1 --raw-samples` to discard a short run per workload and record every subsequent sample with its median. The paired comparison uses revision `4988aff` and the same fixture. Each sample runs in a fresh process. Dispatch checks the projected IDs and the callback result. The simulated WebSocket session has a separate test in `compiler/test_native_discord.py`. [Fase 4.3.1](../self-v0.31-phase431-linux.json)
+
+
+## Fase 4.4 · Cadenas, JSON y despacho / Strings, JSON and dispatch
+
+La carga conserva el paquete `GUILD_CREATE`, la verificación del callback, el mismo número de tandas y las validaciones de ambas cargas de serialización. Se volvió a ejecutar `0f1bc98` en la misma ronda. La prueba aislada de SSE2 usa `json.valid` con cadenas ASCII, comparando la versión nativa con la implementación escalar del mismo código fuente. Los resultados de esa prueba y los de Discord se guardan por separado.
+
+The fixture retains the `GUILD_CREATE` packet, callback check, batch count and validation of both serialization workloads. The comparison reruns `0f1bc98` in the same round. A separate ASCII `json.valid` fixture compares native SSE2 with the scalar implementation from the same source. The scanner and Discord samples are recorded separately. [Datos / Data](../self-v0.31-phase44-linux.json) · [Metodología / Methodology](../../docs/memory-async.md)
