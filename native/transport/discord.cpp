@@ -1,5 +1,6 @@
 #include "discord.hpp"
 #include "http.hpp"
+#include "snapshot_file.hpp"
 
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
@@ -59,6 +60,13 @@ std::optional<int64_t> nonnegative(const Json& value) {
     if (!value.is_number_integer()) return {};
     const auto result = value.get<int64_t>();
     return result >= 0 ? std::optional<int64_t>(result) : std::nullopt;
+}
+
+std::optional<uint64_t> unsigned_decimal(std::string_view value) {
+    uint64_t number = 0;
+    auto result = std::from_chars(value.data(), value.data() + value.size(), number);
+    if (result.ec != std::errc() || result.ptr != value.data() + value.size()) return {};
+    return number;
 }
 
 bool token_character(unsigned char c) {
@@ -318,6 +326,284 @@ private:
         if (shared && !aliases.count(route.key)) global = std::max(global, now + reset);
     }
 };
+
+class Cooldowns {
+public:
+    void prune(int64_t now) {
+        const auto observed = Clock::now();
+        if (entries.empty() || observed < next_prune) return;
+        for (auto it = entries.begin(); it != entries.end();) {
+            if (it->second <= now) it = entries.erase(it);
+            else ++it;
+        }
+        next_prune = observed + 1min;
+    }
+
+    static int64_t now() {
+        return std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count();
+    }
+
+    std::string change(std::string_view action, std::string_view payload) {
+        if (action.size() > 9 || payload.empty() || payload.size() > 16384) throw Failure("Invalid Discord cooldown request");
+        const auto request = decode(payload);
+        const int64_t current = now();
+        if (action == "load") {
+            load(request.get<std::string>(), current);
+            return "0";
+        }
+        const auto command = request.value("command", "");
+        const auto scope = request.value("scope", "");
+        const auto subject = request.value("subject", "");
+        auto key = bucket(command, scope, subject);
+        if (key.empty()) throw Failure("Invalid Discord cooldown bucket");
+        prune(current);
+        const auto old = entries.find(key);
+        const bool exists = old != entries.end();
+        const int64_t expiry = exists ? old->second : 0;
+        const auto left = expiry > current && current >= 0 ? expiry - current : 0;
+        const auto remaining = left / 1000 + (left % 1000 != 0);
+        if (action == "remaining") return std::to_string(remaining);
+        if (action == "reset") {
+            if (!exists) return "0";
+            entries.erase(old);
+        } else if (action == "use") {
+            constexpr int64_t max_seconds = 365 * 24 * 60 * 60;
+            const auto seconds = nonnegative(request.at("seconds"));
+            if (!seconds || *seconds == 0 || *seconds > max_seconds || current > INT64_MAX - *seconds * 1000) {
+                throw Failure("Invalid Discord cooldown duration");
+            }
+            if (remaining) return std::to_string(remaining);
+            if (entries.size() >= max_entries && !exists) throw Failure("Discord cooldown store is full");
+            entries[key] = current + *seconds * 1000;
+        } else throw Failure("Unsupported Discord cooldown operation");
+
+        try {
+            save();
+        } catch (...) {
+            if (exists) entries[key] = expiry;
+            else entries.erase(key);
+            throw;
+        }
+        return "0";
+    }
+
+private:
+    static constexpr size_t max_entries = 200000, max_file = 32 * 1024 * 1024;
+    std::unordered_map<std::string, int64_t> entries;
+    std::filesystem::path path;
+    std::unique_ptr<SnapshotLock<Failure>> lock;
+    Clock::time_point next_prune{};
+
+    static std::string bucket(std::string_view command, std::string_view scope, std::string_view subject) {
+        const auto separator = command.find('/');
+        if (separator == std::string_view::npos || separator < 2 || separator > 33 || command.front() != 's') return {};
+        const auto name = command.substr(1, separator - 1);
+        const auto guild = command.substr(separator + 1);
+        if ((!guild.empty() && !snowflake(guild)) || !std::all_of(name.begin(), name.end(), [](char c) {
+            return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_';
+        })) return {};
+        if (scope == "global") {
+            if (!subject.empty()) return {};
+        } else if ((scope != "user" && scope != "channel" && scope != "guild") ||
+                   !snowflake(subject) || subject == "0") return {};
+        return std::string(command) + ":" + std::string(scope) + ":" + std::string(subject);
+    }
+
+    void load(const std::string& name, int64_t now) {
+        auto candidate = snapshot_path<Failure>(name, "Invalid Discord cooldown store path");
+        if (lock && path == candidate) return;
+        if (lock || !entries.empty()) throw Failure("Discord cooldown storage cannot be changed after use");
+        auto held = std::make_unique<SnapshotLock<Failure>>(fs::path(candidate).concat(".lock"), "Discord cooldown store is in use");
+        auto raw = read_snapshot<Failure>(candidate, max_file, "Invalid Discord cooldown store file");
+        std::unordered_map<std::string, int64_t> restored;
+        if (raw) {
+            auto document = Json::parse(*raw, [](int depth, Json::parse_event_t, Json&) {
+                if (depth > 3) throw Failure("Invalid Discord cooldown store format");
+                return true;
+            });
+            const auto& values = document.at("Entries");
+            if (nonnegative(document.at("Version")) != 1 || !values.is_object() || values.size() > max_entries) {
+                throw Failure("Invalid Discord cooldown store format");
+            }
+            for (auto it = values.begin(); it != values.end(); ++it) {
+                const auto& key = it.key();
+                const auto first = key.find(':');
+                const auto second = first == std::string::npos ? first : key.find(':', first + 1);
+                if (second == std::string::npos || bucket(std::string_view(key).substr(0, first),
+                        std::string_view(key).substr(first + 1, second - first - 1),
+                        std::string_view(key).substr(second + 1)).empty()) throw Failure("Invalid Discord cooldown store key");
+                const auto expiry = nonnegative(it.value());
+                if (!expiry) throw Failure("Invalid Discord cooldown store expiry");
+                if (*expiry > now) restored.try_emplace(key, *expiry);
+            }
+        }
+        entries = std::move(restored);
+        path = std::move(candidate);
+        lock = std::move(held);
+    }
+
+    void save() {
+        if (!lock) return;
+        const auto data = Json{{"Version", 1}, {"Entries", entries}}.dump();
+        if (data.size() > max_file || !write_snapshot(path, data)) throw Failure("Could not persist Discord cooldown");
+    }
+};
+
+struct Overwrite {
+    std::string id, allow, deny;
+    bool operator==(const Overwrite& other) const {
+        return id == other.id && allow == other.allow && deny == other.deny;
+    }
+    Json payload() const { return {{"type", 0}, {"allow", allow}, {"deny", deny}}; }
+};
+
+bool success(const Response& response) { return response.status >= 200 && response.status < 300; }
+
+class ChannelLocks {
+public:
+    bool change(Rest& rest, const std::string& channel, const std::string& auth, std::string_view action) {
+        if (!snowflake(channel) || !token(auth) || (action != "lock" && action != "unlock")) {
+            throw Failure("Invalid Discord channel lock request");
+        }
+        auto known = snapshots.find(channel);
+        if (action == "unlock" && known == snapshots.end()) throw Failure("No native channel lock snapshot exists");
+        if (known != snapshots.end() && known->second.auth != auth) throw Failure("Channel lock belongs to a different bot");
+        const auto deadline = Clock::now() + 15s;
+        const auto path = "/api/v10/channels/" + channel;
+        auto fetched = rest.request("GET", path, auth, "", deadline);
+        if (!success(fetched)) return false;
+        const auto data = decode(fetched.body);
+        const auto guild = data.value("guild_id", "");
+        const auto type = nonnegative(data.at("type"));
+        const auto& overwrites = data.at("permission_overwrites");
+        if (!snowflake(guild) || !type || !overwrites.is_array() ||
+            (*type != 0 && *type != 2 && *type != 5 && *type != 13 && *type != 15 && *type != 16)) {
+            throw Failure("Channel type or permission overwrites do not support a lock");
+        }
+        auto current = Overwrite{};
+        for (const auto& item : overwrites) {
+            if (item.value("id", "") == guild && nonnegative(item.at("type")) == 0) {
+                current = {guild, item.at("allow").get<std::string>(), item.at("deny").get<std::string>()};
+                break;
+            }
+        }
+        const auto route = path + "/permissions/" + guild;
+        if (known != snapshots.end() && known->second.after.id != guild) throw Failure("Channel lock belongs to another guild");
+        if (action == "unlock") {
+            const auto& saved = known->second;
+            if (!(current == saved.before)) {
+                if (!(current == saved.after)) throw Failure("Channel permissions changed after lock");
+                const bool had_overwrite = !saved.before.id.empty();
+                auto response = rest.request(had_overwrite ? "PUT" : "DELETE", route, auth,
+                                             had_overwrite ? saved.before.payload().dump() : "", deadline);
+                if (!success(response)) return false;
+            }
+            snapshots.erase(known);
+            return true;
+        }
+        if (known != snapshots.end()) {
+            if (current == known->second.after) return true;
+            if (!(current == known->second.before)) throw Failure("Channel permissions changed after lock");
+        } else {
+            const auto allow = current.id.empty() ? std::optional<uint64_t>(0) : unsigned_decimal(current.allow);
+            const auto deny = current.id.empty() ? std::optional<uint64_t>(0) : unsigned_decimal(current.deny);
+            if (!allow || !deny) throw Failure("Invalid Discord channel permission bits");
+            constexpr uint64_t send_messages = 1 << 11;
+            Overwrite after{guild, std::to_string(*allow & ~send_messages), std::to_string(*deny | send_messages)};
+            if (current == after) return true; // A lock that another bot or an administrator already set.
+            if (snapshots.size() >= max_snapshots) throw Failure("Channel lock snapshot store is full");
+            // Preserve the snapshot across an ambiguous REST write.
+            known = snapshots.try_emplace(channel, Snapshot{std::move(current), std::move(after), auth}).first;
+        }
+        return success(rest.request("PUT", route, auth, known->second.after.payload().dump(), deadline));
+    }
+
+private:
+    struct Snapshot { Overwrite before, after; std::string auth; };
+    static constexpr size_t max_snapshots = 4096;
+    std::unordered_map<std::string, Snapshot> snapshots;
+};
+
+struct ModerationRole {
+    uint64_t id, permissions;
+    int64_t position;
+};
+
+bool above(const ModerationRole& left, const ModerationRole& right, uint64_t everyone) {
+    if (left.id == right.id || left.id == everyone) return false;
+    if (right.id == everyone) return true;
+    if (left.position != right.position) return left.position > right.position;
+    return left.id < right.id;
+}
+
+std::string authorize_moderation(Rest& rest, const std::string& auth, std::string_view payload, Clock::time_point deadline) {
+    if (!token(auth) || payload.empty() || payload.size() > 4096) return "unavailable";
+    const auto request = decode(payload);
+    const auto guild = request.value("guild", "");
+    const auto actor = request.value("actor", "");
+    const auto target = request.value("target", "");
+    const auto permission = nonnegative(request.at("permission"));
+    if (!snowflake(guild) || !snowflake(actor) || !snowflake(target) || !permission ||
+        (*permission != 1 && *permission != 2 && *permission != 28 && *permission != 40)) return "unavailable";
+    if (actor == target) return "self";
+    const auto get = [&](const std::string& route) {
+        auto response = rest.request("GET", route, auth, "", deadline);
+        if (!success(response)) throw Failure("Discord moderation lookup failed");
+        auto data = decode(response.body);
+        if (!data.is_object()) throw Failure("Invalid Discord moderation response");
+        return data;
+    };
+    const auto prefix = "/api/v10/guilds/" + guild;
+    const auto server = get(prefix);
+    const auto owner = server.value("owner_id", "");
+    if (!snowflake(owner)) return "unavailable";
+    if (target == owner) return "owner";
+    const auto bot = get("/api/v10/users/@me").value("id", "");
+    if (!snowflake(bot)) return "unavailable";
+    if (target == bot) return "self";
+
+    const auto& discord_roles = server.at("roles");
+    if (!discord_roles.is_array()) return "unavailable";
+    std::unordered_map<std::string, ModerationRole> roles;
+    for (const auto& role : discord_roles) {
+        const auto name = role.value("id", "");
+        const auto id = unsigned_decimal(name);
+        const auto position = nonnegative(role.at("position"));
+        const auto permissions = unsigned_decimal(role.value("permissions", ""));
+        if (!snowflake(name) || !id || !position || !permissions ||
+            !roles.try_emplace(name, ModerationRole{*id, *permissions, *position}).second) return "unavailable";
+    }
+    const auto baseline = roles.find(guild);
+    if (baseline == roles.end()) return "unavailable";
+    const auto everyone = baseline->second;
+
+    const auto membership = [&](const std::string& user) {
+        auto member = get(prefix + "/members/" + user);
+        const auto& assigned = member.at("roles");
+        if (!assigned.is_array()) throw Failure("Invalid Discord member roles");
+        auto highest = everyone;
+        uint64_t permissions = everyone.permissions;
+        for (const auto& id : assigned) {
+            const auto role = roles.find(id.get<std::string>());
+            if (role == roles.end()) throw Failure("Unknown Discord member role");
+            permissions |= role->second.permissions;
+            if (above(role->second, highest, everyone.id)) highest = role->second;
+        }
+        return std::make_pair(highest, permissions);
+    };
+    const auto [actor_role, actor_permissions] = membership(actor);
+    const auto [bot_role, bot_permissions] = membership(bot);
+    const auto [target_role, target_permissions] = membership(target);
+    constexpr uint64_t administrator = 1 << 3;
+    const auto needed = (uint64_t{1} << *permission) | administrator;
+    if (actor != owner && !(actor_permissions & needed)) return "actor_permission";
+    if (!(bot_permissions & needed)) return "bot_permission";
+    if (*permission == 40 && (target_permissions & administrator)) return "target_admin";
+    if (actor != owner && !above(actor_role, target_role, everyone.id)) return "actor_role";
+    if (!above(bot_role, target_role, everyone.id)) return "bot_role";
+    return "1";
+}
 
 std::string gateway_url(const std::string& raw) {
     if (!starts(raw, "wss://") || raw.size() > 512) throw Failure("Invalid Discord Gateway endpoint");
@@ -726,6 +1012,8 @@ struct DiscordService::State {
 
     HttpService& http;
     Rest rest;
+    Cooldowns cooldowns;
+    ChannelLocks channel_locks;
     std::unique_ptr<Gateway> gateway;
     Clock::time_point callback_deadline{};
     Clock::time_point terminal_grace{};
@@ -841,6 +1129,21 @@ struct DiscordService::State {
 
     std::string handle(uint32_t operation, const std::array<std::string, 3>& args) {
         const auto& [first, second, payload] = args;
+        if (operation == 14) {
+            if (!second.empty()) throw Failure("Invalid Discord cooldown frame");
+            return cooldowns.change(first, payload);
+        }
+        if (operation == 15) {
+            if (!first.empty()) throw Failure("Invalid Discord moderation frame");
+            auto deadline = Clock::now() + 15s;
+            if (callback_deadline != Clock::time_point{}) deadline = std::min(deadline, callback_deadline - 250ms);
+            try {
+                return authorize_moderation(rest, second, payload, deadline);
+            } catch (const std::exception&) {
+                return "unavailable";
+            }
+        }
+        if (operation == 16) return channel_locks.change(rest, first, second, payload) ? "1" : "";
         if (operation == 1) {
             if (gateway || first.empty() || first.size() > 4096 || !second.empty() || !payload.empty()) {
                 throw Failure("Invalid Discord Gateway start");
@@ -867,6 +1170,7 @@ struct DiscordService::State {
                 return "1";
             }
             if (!gateway) return "!";
+            cooldowns.prune(Cooldowns::now());
             if (served_http) {
                 auto event = gateway->poll(0ms);
                 if (!event.raw.empty() && event.raw != "!") {

@@ -123,7 +123,7 @@ jobs:
           set -euo pipefail
           suffix=''
           if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; fi
-          python compiler/test_native_discord.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" | tee "native-discord-$RUNNER_OS.json"
+          python compiler/test_native_discord.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix" --reference "./tripc$suffix" | tee "native-discord-$RUNNER_OS.json"
           python compiler/test_json_projection.py "native-dist/tripc$suffix"
       - name: Verify native UDP and TCP with an empty PATH
         shell: bash

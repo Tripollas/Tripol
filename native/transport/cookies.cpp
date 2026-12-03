@@ -1,5 +1,5 @@
 #include "cookies.hpp"
-#include "staged_file.hpp"
+#include "snapshot_file.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -9,11 +9,6 @@
 #include <ctime>
 #include <optional>
 #include <vector>
-
-#ifndef _WIN32
-#include <sys/file.h>
-#include <sys/stat.h>
-#endif
 
 namespace tripol {
 namespace {
@@ -177,112 +172,6 @@ std::optional<Cookie> split_cookie(std::string_view text, std::string_view host)
     return cookie;
 }
 
-class Lock {
-public:
-    explicit Lock(const fs::path& path) {
-#ifdef _WIN32
-        handle = CreateFileW(path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                             nullptr, OPEN_ALWAYS, FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
-        if (handle == INVALID_HANDLE_VALUE) throw CookieError("cookie_store_locked");
-        BY_HANDLE_FILE_INFORMATION info{};
-        OVERLAPPED at{};
-        if (!GetFileInformationByHandle(handle, &info) ||
-            (info.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) ||
-            !LockFileEx(handle, LOCKFILE_FAIL_IMMEDIATELY | LOCKFILE_EXCLUSIVE_LOCK, 0, 1, 0, &at)) {
-            CloseHandle(handle);
-            throw CookieError("cookie_store_locked");
-        }
-#else
-        handle = open(path.c_str(), O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, 0600);
-        if (handle < 0) throw CookieError("cookie_store_locked");
-        struct stat info{};
-        if (fstat(handle, &info) != 0 || !S_ISREG(info.st_mode) || flock(handle, LOCK_EX | LOCK_NB) != 0) {
-            close(handle);
-            throw CookieError("cookie_store_locked");
-        }
-#endif
-    }
-
-    ~Lock() {
-#ifdef _WIN32
-        CloseHandle(handle);
-#else
-        close(handle);
-#endif
-    }
-
-    Lock(const Lock&) = delete;
-    Lock& operator=(const Lock&) = delete;
-
-private:
-#ifdef _WIN32
-    HANDLE handle = INVALID_HANDLE_VALUE;
-#else
-    int handle = -1;
-#endif
-};
-
-fs::path store_path(const std::string& raw) {
-    if (raw.empty() || raw.find('\0') != std::string::npos) throw CookieError("cookie_store_path");
-    std::error_code problem;
-    auto path = fs::absolute(fs::u8path(raw), problem);
-    if (problem || path.filename().empty()) throw CookieError("cookie_store_path");
-#ifdef _WIN32
-    if (!fs::is_directory(path.parent_path(), problem)) throw CookieError("cookie_store_path");
-#else
-    struct stat parent{};
-    if (stat(path.parent_path().c_str(), &parent) != 0 || !S_ISDIR(parent.st_mode) ||
-        (parent.st_mode & 0022) != 0) throw CookieError("cookie_store_path");
-#endif
-    return path;
-}
-
-std::optional<std::string> read_snapshot(const fs::path& path) {
-    std::FILE* input = nullptr;
-#ifdef _WIN32
-    HANDLE handle = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
-                                FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
-    if (handle == INVALID_HANDLE_VALUE) {
-        if (GetLastError() == ERROR_FILE_NOT_FOUND) return std::nullopt;
-        throw CookieError("cookie_store_file");
-    }
-    BY_HANDLE_FILE_INFORMATION info{};
-    if (GetFileType(handle) != FILE_TYPE_DISK || !GetFileInformationByHandle(handle, &info) ||
-        (info.dwFileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) ||
-        info.nFileSizeHigh != 0 || info.nFileSizeLow > max_file) {
-        CloseHandle(handle);
-        throw CookieError("cookie_store_file");
-    }
-    const auto descriptor = _open_osfhandle(reinterpret_cast<intptr_t>(handle), _O_RDONLY | _O_BINARY);
-    if (descriptor < 0) CloseHandle(handle);
-    else {
-        input = _fdopen(descriptor, "rb");
-        if (!input) _close(descriptor);
-    }
-#else
-    int descriptor = open(path.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK);
-    if (descriptor < 0) {
-        if (errno == ENOENT) return std::nullopt;
-        throw CookieError("cookie_store_file");
-    }
-    struct stat info{};
-    if (fstat(descriptor, &info) == 0 && S_ISREG(info.st_mode) && (info.st_mode & 0077) == 0 &&
-        info.st_size >= 0 && static_cast<uint64_t>(info.st_size) <= max_file) input = fdopen(descriptor, "rb");
-    if (!input) close(descriptor);
-#endif
-    if (!input) throw CookieError("cookie_store_file");
-    auto close_file = [](std::FILE* file) { std::fclose(file); };
-    std::unique_ptr<std::FILE, decltype(close_file)> stream(input, close_file);
-    std::string contents;
-    std::array<char, 4096> chunk;
-    while (auto count = std::fread(chunk.data(), 1, chunk.size(), stream.get())) {
-        if (count > max_file - contents.size()) throw CookieError("cookie_store_file");
-        contents.append(chunk.data(), count);
-    }
-    if (std::ferror(stream.get())) throw CookieError("cookie_store_file");
-    return contents;
-}
-
 // Limit parser nesting before constructing a JSON tree from the disk file.
 bool shallow(std::string_view text) {
     unsigned depth = 0;
@@ -307,21 +196,22 @@ bool shallow(std::string_view text) {
 
 struct CookieStore::Storage {
     fs::path path;
-    Lock lock;
+    SnapshotLock<CookieError> lock;
     std::string origin, host;
     bool https;
     std::vector<Cookie> loaded;
     std::optional<std::string> pending;
 
     Storage(const std::string& raw, std::string scoped_origin, std::string scoped_host, bool secure)
-        : path(store_path(raw)), lock(fs::path(path).concat(".lock")),
+        : path(snapshot_path<CookieError>(raw, "cookie_store_path")),
+          lock(fs::path(path).concat(".lock"), "cookie_store_locked"),
           origin(std::move(scoped_origin)), host(normal_host(scoped_host)), https(secure) {
         if (!ascii_host(host)) throw CookieError("cookie_store_requires_base");
         read();
     }
 
     void read() {
-        auto body = read_snapshot(path);
+        auto body = read_snapshot<CookieError>(path, max_file, "cookie_store_file");
         if (!body) return;
         if (!shallow(*body)) throw CookieError("cookie_store_format");
         try {
@@ -391,11 +281,7 @@ bool CookieStore::save(const curl_slist* cookies) {
 
 bool CookieStore::flush() {
     if (!storage->pending) return true;
-    StagedFile file(storage->path, true);
-    const auto& data = *storage->pending;
-    if (!file.open() || std::fwrite(data.data(), 1, data.size(), file.stream) != data.size() || !file.publish()) {
-        return false;
-    }
+    if (!write_snapshot(storage->path, *storage->pending)) return false;
     storage->pending.reset();
     return true;
 }
