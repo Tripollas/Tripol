@@ -82,6 +82,7 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-openssl
             mingw-w64-ucrt-x86_64-zlib
             mingw-w64-ucrt-x86_64-nlohmann-json
       - name: Build native transport on Linux
@@ -100,7 +101,10 @@ jobs:
           set -euo pipefail
           mkdir -p transport-dist
           bash native/transport/build.sh transport-dist/tripol-net-run.exe
-          bash native/transport/stage_msys2.sh transport-dist/tripol-net-run.exe
+          shopt -s nullglob
+          crypto=(/ucrt64/bin/libcrypto-[34]-x64.dll)
+          test "${#crypto[@]}" -gt 0
+          bash native/transport/stage_msys2.sh transport-dist/tripol-net-run.exe "${crypto[@]}"
           echo "TRIPOL_TEST_OPENSSL=$(cygpath -w /ucrt64/bin/openssl.exe)" >> "$GITHUB_ENV"
           echo "TRIPOL_TEST_CC=$(cygpath -w /ucrt64/bin/gcc.exe)" >> "$GITHUB_ENV"
       - name: Verify C FFI and cross builds with an empty PATH
@@ -140,8 +144,9 @@ jobs:
           format=tar.gz
           target=linux
           if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; format=zip; target=windows; fi
-          python native/package_native.py "native-dist/tripc$suffix" transport-dist dev-package "tripol-v0.31-dev-$target-x64.$format" --target "$target" | tee "distribution-$RUNNER_OS.json"
-          python compiler/test_native_distribution.py dev-package | tee "distribution-test-$RUNNER_OS.json"
+          archive="tripol-v0.31-dev-$target-x64.$format"
+          python native/package_native.py "native-dist/tripc$suffix" transport-dist dev-package "$archive" --target "$target" | tee "distribution-$RUNNER_OS.json"
+          python compiler/test_native_distribution.py "$archive" | tee "distribution-test-$RUNNER_OS.json"
           python compiler/test_update.py "dev-package/tripc$suffix" "dev-package/tripol-net-run$suffix" | tee "native-update-$RUNNER_OS.json"
       - uses: actions/upload-artifact@v4
         with:

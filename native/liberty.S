@@ -3496,13 +3496,13 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov rax,[rbp-24]
  leave
  ret
-.macro bounded_bytes_read limit, recover
+.section .text.bytes_read,"ax"
 # rax=path, rcx=maximum bytes
  push rbp
  mov rbp,rsp
  sub rsp,320
  mov [rbp-8],rax
- cmp rcx,\limit
+ cmp rcx,65536
  ja file_error
  mov [rbp-16],rcx
  mov rax,rcx
@@ -3542,15 +3542,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov edx,1
  call file_chunk_read
  test rax,rax
- jz 6f
- .if \recover
- mov rax,[rbp-32]
- call file_close
- mov eax,14
- jmp guard_raise
- .else
- jmp file_error
- .endif
+ jnz file_error
 6: mov rax,[rbp-32]
  call file_close
  mov rax,[rbp-24]
@@ -3558,13 +3550,7 @@ discord_delete: .short 68,69,76,69,84,69,0
  mov [rax],rcx
  leave
  ret
-.endm
 
-.section .text.bytes_read,"ax"
- bounded_bytes_read 65536, 0
-
-.section .text.self_update_bytes,"ax"
- bounded_bytes_read 3145728, 1
 
 .section .text.list_new,"ax"
 # rax=capacity, stable list header = [capacity, ints backing pointer]

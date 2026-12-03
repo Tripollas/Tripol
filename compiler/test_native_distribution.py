@@ -6,7 +6,9 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tarfile
 import tempfile
+import zipfile
 
 from test_lsp import verify_lsp
 
@@ -43,10 +45,23 @@ def test_distribution(tree, sandbox):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tree", type=Path)
+    parser.add_argument("package", type=Path, help="native tree, .tar.gz or .zip")
     args = parser.parse_args()
+    package = args.package.resolve()
     with tempfile.TemporaryDirectory(prefix="tripol-distribution-") as temp:
-        print(json.dumps(test_distribution(args.tree.resolve(), Path(temp))))
+        sandbox = Path(temp)
+        if package.is_dir():
+            tree = package
+        else:
+            tree = sandbox / "unpacked development distribution"
+            tree.mkdir()
+            if package.suffix == ".zip":
+                with zipfile.ZipFile(package) as archive:
+                    archive.extractall(tree)
+            else:
+                with tarfile.open(package, "r:gz") as archive:
+                    archive.extractall(tree, filter="data")
+        print(json.dumps(test_distribution(tree, sandbox)))
 
 
 if __name__ == "__main__":

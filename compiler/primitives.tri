@@ -137,9 +137,10 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="native_buffer_store" {operation=205;first=7;second=3;result=2}
     else if name=="native_buffer_text" {operation=206;first=7;result=3}
     else if name=="native_octets_text" {operation=207;first=7;second=1;result=3}
-    if name=="native_update_bytes" {operation=208;first=3;second=1;result=7}
+    if name=="native_update_read" {operation=208;first=3;second=1}
     else if name=="native_publish_update_directory" {operation=209;first=3;second=3;third=3}
     else if name=="native_update_network" {operation=210;result=2}
+    else if name=="native_update_write" {operation=211;first=3;second=1;third=1;fourth=2;result=2}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -398,9 +399,10 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     if kind==205 {return self_native_call(image,"self_buffer_store")}
     if kind==206 {return self_native_call(image,"self_buffer_text")}
     if kind==207 {return self_native_call(image,"self_octets_text")}
-    if kind==208 {return self_native_call(image,"self_update_bytes")}
+    if kind==208 {return self_native_call(image,"update_read_asset")}
     if kind==209 {return self_native_call(image,"publish_update_directory")}
     if kind==210 {return self_native_call(image,"gw_host_available")}
+    if kind==211 {return self_native_call(image,"update_write_asset")}
     // The native compiler represents values of both types in 64-bit slots.
     assert kind==68 or kind==69,"Invalid native primitive"
     return 0

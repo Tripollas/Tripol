@@ -2,9 +2,18 @@
 # Copy the UCRT64 DLL dependency closure next to a portable launcher.
 set -euo pipefail
 executable=$1
+shift
 directory=$(dirname -- "$executable")
 declare -A seen contains_package
 queue=("$executable")
+for extra in "$@"; do
+    dll=$(basename -- "$extra")
+    cp -- "$extra" "$directory/"
+    seen["$dll"]=1
+    queue+=("$directory/$dll")
+    package=$(pacman -Qoq "$extra")
+    contains_package["$package"]=1
+done
 for ((index=0; index<${#queue[@]}; index++)); do
     while IFS= read -r dll; do
         dll=${dll,,}

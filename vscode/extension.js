@@ -15,12 +15,17 @@ function activate(context) {
  let server;
  const sent = new Map();
  const eligible = doc => doc?.languageId === "tripol" && doc.uri.scheme === "file" && vscode.workspace.isTrusted;
+ const nativeEnabled = doc => vscode.workspace.getConfiguration("tripol", doc.uri).get("nativeLanguageServer", false);
+ const compilerFor = doc => {
+  const config = vscode.workspace.getConfiguration("tripol", doc.uri);
+  return nativeEnabled(doc) ? config.get("nativeCompilerPath", "tripc") : config.get("compilerPath", "tripol");
+ };
  const positionOf = value => new vscode.Position(value.line, value.character);
  const rangeOf = value => new vscode.Range(positionOf(value.start), positionOf(value.end));
  function nativeServer(doc) {
-  if (!eligible(doc) || !vscode.workspace.getConfiguration("tripol").get("nativeLanguageServer", false)) return;
+  if (!eligible(doc) || !nativeEnabled(doc)) return;
   if (!server) {
-   const executable = vscode.workspace.getConfiguration("tripol").get("nativeCompilerPath", "tripc");
+   const executable = compilerFor(doc);
    server = startLanguageServer(executable, (method, params) => {
     if (method !== "textDocument/publishDiagnostics" || !params?.uri) return;
     const uri = vscode.Uri.parse(params.uri);
@@ -148,7 +153,7 @@ function activate(context) {
    if(!vscode.workspace.isTrusted)return [];
    const remote = await nativeRequest(doc, "formatting", { options }, token);
    if (remote) return remote.map(edit => vscode.TextEdit.replace(rangeOf(edit.range), edit.newText));
-   const exe=vscode.workspace.getConfiguration("tripol",doc.uri).get("compilerPath","tripol");
+   const exe=compilerFor(doc);
    return new Promise((resolve,reject)=>{
     const child=cp.execFile(exe,["fmt","--stdin"],{cwd:path.dirname(doc.uri.fsPath),timeout:30000,maxBuffer:4*1024*1024,windowsHide:true,env:{...process.env,TRIPOL_NO_UPDATE:"1"}},(err,stdout,stderr)=>{
      if(err){reject(new Error(stderr||err.message));return;}
@@ -164,14 +169,40 @@ function activate(context) {
   if(!vscode.workspace.isTrusted){vscode.window.showWarningMessage("TRIPOL requires a trusted workspace for compiler commands.");return;}
   if(!doc||doc.languageId!=="tripol"||doc.uri.scheme!=="file")return;
   if(doc.isDirty){vscode.window.showWarningMessage("Save the TRIPOL file first.");return;}
-  const exe=vscode.workspace.getConfiguration("tripol",doc.uri).get("compilerPath","tripol");
-  const args=[mode,doc.uri.fsPath];if(mode==="check")args.push("--diagnostics=json");
+  const exe=compilerFor(doc);
+  const args=[mode,doc.uri.fsPath];
+  const native = nativeEnabled(doc);
+  if(mode==="check"&&!native)args.push("--diagnostics=json");
   // execFile uses an argument vector, not shell interpolation.
   cp.execFile(exe,args,{cwd:path.dirname(doc.uri.fsPath),timeout:30000,maxBuffer:1024*1024,windowsHide:true,env:{...process.env,TRIPOL_NO_UPDATE:"1"}},(err,stdout,stderr)=>{
    output.appendLine("TRIPOL "+mode+" "+doc.uri.fsPath);output.append(stdout||"");output.append(stderr||"");
    if(mode==="check"){
-    const list=[];if(err){let found=false;for(const line of (stderr||"").split(/\r?\n/)){try{const d=JSON.parse(line);if(d.message){const i=Math.min(doc.lineCount-1,Math.max(0,(d.line||1)-1));const col=Math.min(doc.lineAt(i).text.length,Math.max(0,(d.column||1)-1));const item=new vscode.Diagnostic(new vscode.Range(i,col,i,Math.min(doc.lineAt(i).text.length,col+1)),[d.message,d.hint,d.suggestion&&"Did you mean "+d.suggestion+"?"].filter(Boolean).join("\n"),vscode.DiagnosticSeverity.Error);item.code=d.code;list.push(item);found=true;}}catch{}}
-    if(!found)list.push(new vscode.Diagnostic(new vscode.Range(0,0,0,1),err.message,vscode.DiagnosticSeverity.Error));}
+    const list=[];
+    if (err && native) {
+     const diagnostic = /^.*?:(\d+):(\d+): (.+)$/m.exec(stdout || stderr || "");
+     if (diagnostic) {
+      const line = Math.min(doc.lineCount - 1, Math.max(0, Number(diagnostic[1]) - 1));
+      const source = doc.lineAt(line).text;
+      const column = Math.min(source.length, Buffer.from(source).subarray(0, Number(diagnostic[2]) - 1).toString().length);
+      list.push(new vscode.Diagnostic(new vscode.Range(line, column, line, Math.min(source.length, column + 1)),
+       diagnostic[3], vscode.DiagnosticSeverity.Error));
+     }
+    } else if (err) {
+     for (const line of (stderr || "").split(/\r?\n/)) {
+      try {
+       const d = JSON.parse(line);
+       if (!d.message) continue;
+       const i = Math.min(doc.lineCount - 1, Math.max(0, (d.line || 1) - 1));
+       const column = Math.min(doc.lineAt(i).text.length, Math.max(0, (d.column || 1) - 1));
+       const item = new vscode.Diagnostic(new vscode.Range(i, column, i, Math.min(doc.lineAt(i).text.length, column + 1)),
+        [d.message, d.hint, d.suggestion && "Did you mean " + d.suggestion + "?"].filter(Boolean).join("\n"),
+        vscode.DiagnosticSeverity.Error);
+       item.code = d.code;
+       list.push(item);
+      } catch {}
+     }
+    }
+    if (err && !list.length) list.push(new vscode.Diagnostic(new vscode.Range(0,0,0,1),err.message,vscode.DiagnosticSeverity.Error));
     diagnostics.set(doc.uri,list);
    }else{output.show(true);if(err)vscode.window.showErrorMessage("TRIPOL "+mode+" failed; see output.");}
   });

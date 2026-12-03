@@ -215,3 +215,94 @@
  movzx eax,al
  leave
  ret
+
+# Read an exactly sized signed asset into a packed arena buffer.
+# RAX=filename, RCX=expected bytes. Returns zero on a size mismatch.
+.section .text.update_read_asset,"ax"
+ test rcx,rcx
+ jz bounds
+ cmp rcx,16777216
+ ja bounds
+ push rbp
+ mov rbp,rsp
+ sub rsp,48
+ mov [rbp-8],rax
+ mov [rbp-16],rcx
+ mov rax,rcx
+ call alloc
+ mov [rbp-24],rax
+ mov rax,[rbp-8]
+ xor edx,edx
+ call file_open
+ mov [rbp-32],rax
+ mov qword ptr [rbp-40],0
+.update_read_chunk:
+ mov rdx,[rbp-16]
+ sub rdx,[rbp-40]
+ jz .update_read_end
+ mov rax,[rbp-32]
+ mov rsi,[rbp-24]
+ add rsi,[rbp-40]
+ call file_chunk_read
+ test rax,rax
+ jle .update_read_mismatch
+ add [rbp-40],rax
+ jmp .update_read_chunk
+.update_read_end:
+ mov rax,[rbp-32]
+ lea rsi,[rbp-48]
+ mov edx,1
+ call file_chunk_read
+ test rax,rax
+ jz .update_read_close
+.update_read_mismatch:
+ mov qword ptr [rbp-24],0
+.update_read_close:
+ mov rax,[rbp-32]
+ call file_close
+ mov rax,[rbp-24]
+ leave
+ ret
+
+# Store the same bytes that the updater hashed. Create exclusively.
+# RAX=filename, RCX=packed buffer, RDX=length, R8=executable.
+.section .text.update_write_asset,"ax"
+ test rdx,rdx
+ jz bounds
+ cmp rdx,16777216
+ ja bounds
+ test rcx,rcx
+ jz bounds
+ push rbp
+ mov rbp,rsp
+ sub rsp,32
+ mov [rbp-8],rcx
+ mov [rbp-16],rdx
+ mov qword ptr [rbp-24],0
+ lea edx,[r8+3]
+ call file_open
+ mov [rbp-32],rax
+.update_write_chunk:
+ mov rdx,[rbp-16]
+ sub rdx,[rbp-24]
+ jz .update_write_close
+ mov rax,[rbp-32]
+ mov rsi,[rbp-8]
+ add rsi,[rbp-24]
+ call file_chunk_write
+ test rax,rax
+ jle .update_write_failed
+ add [rbp-24],rax
+ jmp .update_write_chunk
+.update_write_failed:
+ mov rax,[rbp-32]
+ call file_close
+ xor eax,eax
+ leave
+ ret
+.update_write_close:
+ mov rax,[rbp-32]
+ call file_close
+ mov eax,1
+ leave
+ ret

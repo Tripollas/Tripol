@@ -38,10 +38,11 @@ def assemble(compiler, launcher, target, version, destination):
         filename = ROOT / source
         shutil.copy2(filename, destination / filename.name)
     required = [destination / ("tripc" + extension), destination / ("tripol-net-run" + extension)]
-    if target == "windows":
-        required.append(destination / "libcrypto-3-x64.dll")
-    if any(not file.is_file() for file in required):
-        raise ValueError("The distribution is missing a required native executable or crypto dependency")
+    missing = [file.name for file in required if not file.is_file()]
+    if missing:
+        raise ValueError("The distribution is missing " + ", ".join(missing))
+    if target == "windows" and not any((destination / f"libcrypto-{abi}-x64.dll").is_file() for abi in (3, 4)):
+        raise ValueError("The distribution is missing the OpenSSL libcrypto DLL for the updater")
     if len(list(library.glob("*.tri"))) != 64:
         raise ValueError("The distribution must contain all standard libraries")
     entries = {}

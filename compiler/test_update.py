@@ -49,6 +49,8 @@ def verify_updates(compiler, launcher, workspace):
     fixture = bundle / ("tripc" + extension)
     subprocess.run([compiler, "build", source, "-o", fixture], check=True, capture_output=True)
     shutil.copy2(launcher, bundle / ("tripol-net-run" + extension))
+    large_asset = (b"binary\0asset" * 500000)
+    (bundle / "large-asset.bin").write_bytes(large_asset)
     stdlib = bundle / "stdlib"
     stdlib.mkdir()
     (stdlib / "math.tri").write_text("func triple(n:int)->int {return n*3}\n", encoding="utf-8")
@@ -106,6 +108,7 @@ def verify_updates(compiler, launcher, workspace):
     activated = installed / "0.31.1" / ("tripc" + extension)
     assert subprocess.check_output([activated, "--version"], env=clean).strip() == b"TRIPOL 0.31.1"
     assert activated.read_bytes() == preserved
+    assert (activated.parent / "large-asset.bin").read_bytes() == large_asset
     assert local().returncode == 101 and activated.read_bytes() == preserved
 
     tls, cert = local_tls(workspace, openssl)
@@ -126,7 +129,7 @@ def verify_updates(compiler, launcher, workspace):
             server.shutdown()
             thread.join()
     return {"ed25519": True, "sha256": True, "wrong_version": True, "unsafe_route": True,
-            "truncated_asset": True, "unchanged_installed_version": True,
+            "truncated_asset": True, "large_asset_bytes": len(large_asset), "unchanged_installed_version": True,
             "tls_trust_and_rejection": True, "path_empty": True}
 
 
