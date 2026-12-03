@@ -234,8 +234,12 @@ def serve(tls_config, state):
                         state["callback_received"].set()
                         response(tls, 204, None)
                     elif path == "/api/v10/fixture":
-                        assert method == "GET" and "authorization" not in headers
-                        assert state["callback_received"].is_set()
+                        assert "authorization" not in headers and state["callback_received"].is_set()
+                        if state.get("configured_request"):
+                            assert method == "POST" and headers.get("x-tripol-fixture") == "preserved"
+                            assert exact(data, int(headers["content-length"])) == b"fixture body"
+                        else:
+                            assert method == "GET"
                         response(tls, 200, {"message": "through the HTTP worker"})
                     elif path == "/api/v10/webhooks/72/token/messages/@original":
                         payload = json.loads(exact(data, int(headers["content-length"])))
@@ -445,6 +449,25 @@ show "automatic continuation verified"
 """
 
 
+AUTOMATIC_REQUEST = r"""
+import tripol.discord
+import tripol.http
+import tripol.json
+bot=discord.bot()
+bot.slash("fixture","Configured HTTP continuation",func(ctx) {
+ request=http.request("POST","https://discord.com/api/v10/fixture")
+ assert request.header("X-Tripol-Fixture","preserved")
+ assert request.text("fixture body")
+ assert request.timeout(3000)
+ ctx.respond(ctx.defer(false))
+ reply=await request.send()
+ ctx.edit_reply(json.unquote(json.get_raw_large(reply.text,"message")))
+})
+bot.start()
+show "automatic continuation verified"
+"""
+
+
 def run_program(launcher, binary, tls, cert, directory, state):
     with serve(tls, state) as proxy:
         thread = Thread(target=proxy.serve_forever)
@@ -462,7 +485,7 @@ def run_program(launcher, binary, tls, cert, directory, state):
             thread.join()
 
 
-def validate_automatic(source_compiler, launcher, tls, cert, directory, library=None, program=AUTOMATIC):
+def validate_automatic(source_compiler, launcher, tls, cert, directory, library=None, program=AUTOMATIC, configured_request=False):
     source = directory / "automatic.tri"
     source.write_text(program, encoding="utf-8")
     binary = directory / ("automatic.exe" if os.name == "nt" else "automatic")
@@ -477,7 +500,7 @@ def validate_automatic(source_compiler, launcher, tls, cert, directory, library=
     assert not image.endswith(marker)
     assert re.search(rb"TRIPOL_HTTP:tr-await-[0-9a-f]{16}\x00", image), "No compiled continuation routing key"
     state = dict(connections=0, discoveries=0, heartbeats=0, commands=0, resume=False,
-                 errors=[], callback_received=Event(), edit_received=Event())
+                 configured_request=configured_request, errors=[], callback_received=Event(), edit_received=Event())
     result = run_program(launcher, binary, tls, cert, directory, state)
     assert result.returncode == 0 and result.stdout.splitlines()[-1] == "automatic continuation verified", (
         result.returncode, result.stdout, result.stderr, state)
@@ -530,6 +553,7 @@ def main():
                              resume=True, uploads=1, webhooks=1, channel_writes=4, guild_reads=8), state
         validate_automatic(compiler, launcher, tls, cert, directory, library)
         validate_automatic(compiler, launcher, tls, cert, directory, library, AUTOMATIC_NAMED)
+        validate_automatic(compiler, launcher, tls, cert, directory, library, AUTOMATIC_REQUEST, configured_request=True)
         captured = directory / "captured.tri"
         captured.write_text(AUTOMATIC.replace('bot=discord.bot()', 'bot=discord.bot()\nheld="outer"')
                             .replace('ctx.edit_reply(json.', 'ctx.edit_reply(held+json.'), encoding="utf-8")
@@ -541,7 +565,7 @@ def main():
     print(json.dumps(dict(path_empty=True, wss=True, zlib_stream=True, fragmentation=True,
                           callback=True, http_continuation=True, cooldown_persistence=True,
                           reference_cooldown_format=bool(args.reference), protected_moderation=True,
-                          channel_restore=True, automatic_callbacks_from_self=2, continuation_capture_rejected=True,
+                          channel_restore=True, automatic_callbacks_from_self=3, configured_request_preserved=True, continuation_capture_rejected=True,
                           automatic_callback_from_reference=bool(args.reference), **state)))
 
 

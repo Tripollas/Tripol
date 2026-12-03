@@ -420,7 +420,7 @@ func self_check_block(context:SelfAnalysis,head:int,loops:int)->bool {
     return returns
 }
 
-func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
+func self_check_statements(context:SelfAnalysis,head:int,loops:int,discord_tail:SelfDiscordTail?=null)->bool {
     unit=context.unit
     p=unit.parser
     returns=false
@@ -438,7 +438,9 @@ func self_check_statements(context:SelfAnalysis,head:int,loops:int)->bool {
                 if not self_show_supported(p.types,typ) {self_error(p,ast_field(tree,link,3),"show expects scalar values or printable collections")}
                 link=ast_field(tree,link,2)
             }
-        } else if kind==11 {self_check_expr(context,row.value,0)
+        } else if kind==11 {
+            if discord_tail.has() {self_lower_discord_await(context,row,discord_tail.unwrap())}
+            self_check_expr(context,row.value,0)
         } else if kind==5 {
             if len(context.scratch_scopes)!=0 {self_error(p,row.token,"Return after leaving scratch. Save the result in an outer variable")}
             if len(context.protected)!=0 {self_error(p,row.token,"Return is not allowed inside try/catch/finally")}
@@ -535,9 +537,10 @@ func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:Sel
     params=fn.params
     kinds=fn.types
     for i in range(len(params)) {self_bind(context.locals,params[i],self_slot(context,fn.token,kinds[i]))}
-    if discord_callback or fn.result==3 {self_lower_discord_await(context,fn)}
     if fn.result==0 {self_tail_returns(unit,fn.body)}
-    always_returns=self_check_statements(context,fn.body,0)
+    let discord_tail:SelfDiscordTail?=null
+    if discord_callback or fn.result==3 {discord_tail=self_discord_tail(unit,fn)}
+    always_returns=self_check_statements(context,fn.body,0,discord_tail)
     if (context.result!=0 or fn.result!=0 and fn.result!=4) and not always_returns {
         self_error(unit.parser,fn.token,"Function "+fn.name+" may finish without returning a value")
     }
