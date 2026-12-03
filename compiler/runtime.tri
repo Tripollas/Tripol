@@ -565,7 +565,7 @@ func gen_function(image:SelfImage,unit:SelfProgram,index:int)->int {
     fn=self_fn(unit,index)
     gen_patch(code,21+(index-1)*5,len(code))
     if fn.record {return gen_record(image,fn)}
-    if fn.name=="json.__ascii_end" {
+    if fn.name=="json.__ascii_end" and not unit.locked {
         kinds=fn.types
         if len(kinds)==3 and kinds[0]==3 and kinds[1]==1 and kinds[2]==1 and fn.result==1 {
             gen_bytes(code,"488b442418488b4c2410488b542408")

@@ -82,24 +82,28 @@ show "native tasks verified"
     native_build(stage, source, image, target, library)
     assert run([image], cwd=directory, isolated=True).strip() == "native tasks verified"
 
-    stress = directory / "native-task-stress.tri"
-    stress_image = directory / ("native-task-stress" + extension)
-    stress.write_text('''import tripol.memory
+    tests = []
+    for count in (40_000, 100_000, 1_000_000):
+        stress = directory / f"native-task-stress-{count}.tri"
+        stress_image = directory / f"native-task-stress-{count}{extension}"
+        iterations = count // 2
+        expected = iterations * (iterations - 1) // 2 + 2 * iterations
+        stress.write_text(f'''import tripol.memory
 assert task_limit(4)
 total=0
 start=memory.used()
-for i in range(20000) {
-    first=async {i+1}
-    second=async {value=await first;value+1}
+for i in range({iterations}) {{
+    first=async {{i+1}}
+    second=async {{value=await first;value+1}}
     total+=await second
-}
-assert total==200030000 and not task_step()
+}}
+assert total=={expected} and not task_step()
 show memory.used()-start
 ''', encoding="utf-8")
-    native_build(stage, stress, stress_image, target, library)
-    growth = int(run([stress_image], cwd=directory, isolated=True).strip())
-    assert growth <= 1_280_064, growth
+        native_build(stage, stress, stress_image, target, library)
+        growth = int(run([stress_image], cwd=directory, isolated=True).strip())
+        assert growth <= count * 32 + 64, (count, growth)
+        tests.append({"completed_tasks": count, "arena_growth_bytes": growth})
     return {"ordered_join": True, "nested_wait": True, "error_and_cancellation_paths": 5,
             "reusable_jobs_preserve_handles": True, "full_queue_rejections_without_allocation": 1000,
-            "conditional_and_loop_awaits": True,
-            "stress_completed_tasks": 40000, "stress_arena_growth_bytes": growth}
+            "conditional_and_loop_awaits": True, "stress_workloads": tests}
