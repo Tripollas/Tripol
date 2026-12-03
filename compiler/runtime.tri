@@ -522,10 +522,7 @@ func gen_statements(image:SelfImage,unit:SelfProgram,head:int,stop:int,next:int)
     while id!=0 {
         row=self_stmt(unit,id)
         kind=row.kind
-        if kind<=3 {
-            gen_assignment(image,unit,row)
-            if self_task_result(unit.parser.types,ast_field(unit.expressions,row.value,4))!=0 {self_mark_terminal_task(unit,row)}
-        }
+        if kind<=3 {gen_assignment(image,unit,row)}
         else if kind==4 {
             tree=unit.expressions
             link=row.value
@@ -568,11 +565,15 @@ func gen_function(image:SelfImage,unit:SelfProgram,index:int)->int {
     fn=self_fn(unit,index)
     gen_patch(code,21+(index-1)*5,len(code))
     if fn.record {return gen_record(image,fn)}
-    if fn.name=="json.__ascii_end" and not unit.locked {
+    if unit.parser.namespace=="json" and not unit.locked {
         kinds=fn.types
-        if len(kinds)==3 and kinds[0]==3 and kinds[1]==1 and kinds[2]==1 and fn.result==1 {
+        if fn.name=="json.__ascii_end" and len(kinds)==3 and kinds[0]==3 and kinds[1]==1 and kinds[2]==1 and fn.result==1 {
             gen_bytes(code,"488b442418488b4c2410488b542408")
             return self_fix(image.link,gen_jump(code,"e9"),"self_json_ascii_end")
+        }
+        if fn.name=="json.__field_key" and len(kinds)==4 and kinds[0]==3 and kinds[1]==1 and kinds[2]==1 and kinds[3]==3 and fn.result==2 {
+            gen_bytes(code,"488b442420488b4c2418488b5424104c8b442408")
+            return self_fix(image.link,gen_jump(code,"e9"),"self_json_field_key")
         }
     }
     gen_bytes(code,"554889e5")

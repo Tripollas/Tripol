@@ -74,6 +74,13 @@ func verify(source:string,first:string,second:string)->bool {
             valid = "false"
         lines.append(f'assert json.valid({literal(raw)})=={valid}, "JSON differential case {index}"')
     lines.append('assert json.quoted("\\"abc\\"",0,8)==5 and json.quoted("\\"abc",0,4)==-1')
+    lines.extend((
+        'assert json.__field_key("prefixhello",6,5,"hello")',
+        'assert not json.__field_key("x",0,2,"y")',
+        'assert json.__field_key("x",-1,0,"")',
+        'try {show json.__field_key("x",0,2,"x");assert false} catch caught {assert caught==11}',
+        'try {show json.__field_key("xx",0,2,"x");assert false} catch caught {assert caught==11}',
+    ))
     lines.append('show "JSON projection verified"')
     with tempfile.TemporaryDirectory(prefix="tripol-json-projection-") as folder:
         directory = Path(folder)
@@ -84,7 +91,7 @@ func verify(source:string,first:string,second:string)->bool {
         run([compiler, "build", source, "-o", output, "--stdlib", library], cwd=directory, isolated=True)
         assert run([output], cwd=directory, isolated=True) == "JSON projection verified\n"
     print(json.dumps({"path_empty": True, "projection_cases": len(cases), "string_comparison_cases": 7,
-                      "differential_ascii_escape_cases": len(differential)}))
+                      "differential_ascii_escape_cases": len(differential), "bounded_key_cases": 5}))
 
 
 if __name__ == "__main__":

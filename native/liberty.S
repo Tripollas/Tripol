@@ -199,6 +199,51 @@
  mov rax,rcx
  ret
 
+// Compare a JSON key with a byte range. On a short range, preserve the
+// portable loop's ordering: a mismatch before the end returns false and
+// otherwise a missing byte traps. RAX source, RCX start, RDX width, R8 key.
+.section .text.self_json_field_key,"ax"
+ test rdx,rdx
+ jle .self_key_match
+ test rcx,rcx
+ js bounds
+ push rax
+ push rcx
+ push rdx
+ push r8
+ call self_text_length
+ mov rcx,[rsp+16]
+ cmp rcx,rax
+ jae bounds
+ sub rax,rcx
+ push rax
+ mov rax,[rsp+8]
+ call self_text_length
+ pop rcx
+ pop rdi
+ pop rdx
+ pop rsi
+ add rsi,[rsp]
+ add rsp,8
+ cmp rax,rcx
+ cmovb rcx,rax
+ cmp rcx,rdx
+ cmova rcx,rdx
+ mov r8,rcx
+ test rcx,rcx
+ jz bounds
+ cld
+ repe cmpsb
+ jne .self_key_different
+ cmp r8,rdx
+ jb bounds
+.self_key_match:
+ mov eax,1
+ ret
+.self_key_different:
+ xor eax,eax
+ ret
+
 .section .text.concat,"ax"
  push rbp
  mov rbp,rsp
