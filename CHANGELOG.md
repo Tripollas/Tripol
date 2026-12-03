@@ -1,5 +1,9 @@
 # TRIPOL v0.31.0 (development)
 
+- Recycle native async capture buffers and handles with proven exclusive ownership, including across direct task-returning calls.
+- Reject direct local task use inside scratch and add structured joins and cooperative cancellation in the self-hosted compiler.
+- Chain deferred Discord HTTP awaits with bounded scalar state and a single interaction deadline.
+- Reuse canonical JSON key spellings and compare checked field ranges in the native runtime.
 - Cache native string lengths across checked byte reads and invalidate entries across scratch rewinds and foreign calls.
 - Recycle scheduler job blocks separately from durable task handles. Check queue capacity before allocating captures.
 - Scan bounded JSON ASCII runs with SSE2 and copy emitted code directly into the finished ELF and PE images.

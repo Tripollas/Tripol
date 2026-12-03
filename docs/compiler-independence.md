@@ -1,5 +1,17 @@
 # TRIPOL v0.31.0 en desarrollo / Development status
 
+## Fase 4.4.1 · Propiedad y continuaciones / Phase 4.4.1 · Ownership and continuations
+
+| Área / Area | Estado y evidencia / Status and evidence |
+| --- | --- |
+| Propiedad / Ownership | La procedencia interprocedimental permite reciclar identificadores de tareas nuevas consumidas por `await`. Los aliases conservan resultados y errores. Las capturas usan buffers reutilizables. / Interprocedural provenance recycles fresh task handles consumed by `await`. Aliases retain results and errors. Captures use reusable buffers. |
+| Memoria / Memory | Un millón de esperas exclusivas dejó cero bytes de crecimiento tras calentar el pool. La prueba con identificadores duraderos conserva su semántica anterior. / One million exclusive awaits had zero arena growth after warming the pool. The durable-handle fixture preserves its prior semantics. [Pruebas / Tests](../compiler/test_tasks.py) |
+| Cancelación / Cancellation | `join()` conserva el fallo original, retira hermanos pendientes y señala tareas activas. Los checkpoints de la tarea cooperativa entregan la cancelación. / `join()` preserves the original failure, removes queued siblings and signals running siblings. Cooperative checkpoints deliver cancellation. |
+| Discord | El fixture verifica tres esperas sucesivas, estado escalar, método y cuerpo de una petición configurada, una confirmación y una edición. El plazo original sobrevive al cambio de recibo. / The fixture covers three successive awaits, scalar state, a configured request's method and body, one acknowledgement and one edit. The original deadline survives receipt renewal. [Fixture](../compiler/test_native_discord.py) |
+| JSON | Discord usa esquemas de claves ya entrecomilladas. La comparación nativa comprueba ambos rangos antes de leer y conserva el orden observable de errores. / Discord uses pre-quoted key schemas. Native key comparison checks both ranges before reading and preserves the visible error order. [Pruebas / Tests](../compiler/test_json_projection.py) |
+
+Persisten las limitaciones de análisis general y transporte. / General lifetime analysis and transport limitations remain. [Memoria / Memory](memory-async.md) · [Datos / Data](../benchmarks/self-v0.31-phase441-linux.json)
+
 ## Fase 4.4 · Memoria y asincronía / Phase 4.4 · Memory and async
 
 | Área / Area | Estado y evidencia / Status and evidence |

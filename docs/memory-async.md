@@ -2,6 +2,49 @@
 
 TRIPOL v0.31.0 en desarrollo. Compilador escrito en TRIPOL para Windows y Linux x86-64. / TRIPOL v0.31.0 development. TRIPOL-written compiler for Windows and Linux x86-64.
 
+## Fase 4.4.1 · Propiedad y cancelación / Phase 4.4.1 · Ownership and cancellation
+
+El compilador propio identifica tareas recién creadas en un `await` directo y sigue retornos directos a través de funciones que crean o reenvían una tarea nueva. Una prueba de procedencia con resultado incierto conserva el identificador duradero. Si la prueba es concluyente, el runtime recicla los 16 bytes del identificador después de entregar el resultado o propagar el error. Si la espera falla antes de ejecutar la tarea, primero la retira de la cola. Esta optimización conserva el orden FIFO.
+
+The self-hosted compiler recognizes fresh tasks in a direct `await` and follows direct returns across functions that create or forward a new task. Unproven provenance keeps a durable handle. With proven exclusive ownership the runtime recycles the 16-byte handle after delivering the result or raising the error. If the wait fails before dispatch, the task is first removed from the queue. The optimization preserves FIFO order.
+
+Las capturas generadas por `async` ahora usan buffers del planificador reutilizables. Se copian los valores de las capturas antes de ejecutar el trabajo. La devolución de un objeto conserva sus referencias subyacentes aunque se recicle el buffer o el identificador. Los identificadores almacenados, prestados o con alias conservan su resultado. El compilador rechaza crear, esperar o unir tareas locales directamente dentro de `scratch`. La comprobación dinámica cubre las llamadas indirectas.
+
+Compiler-generated `async` captures now use reusable scheduler buffers. Capture values are copied before dispatch. A returned object retains its underlying references when the buffer or handle is recycled. Stored, borrowed and aliased handles keep their result. The compiler rejects directly spawning, awaiting or joining local tasks within `scratch`. The runtime guard covers indirect calls. [Pruebas de propiedad y alias / Ownership and alias tests](../compiler/test_tasks.py)
+
+`jobs.join()` toma una instantánea de un `list[task[T]]`, devuelve los resultados en el orden de la lista y conserva el primer error que observa. Ante un fallo retira hermanos pendientes y solicita cancelación a los activos. `job.request_cancel()` señala una tarea activa y `task_checkpoint()` propaga el error 125 en el hilo cooperativo. Una espera que hace avanzar la cola también comprueba la señal. `job.cancel()` mantiene su contrato para tareas pendientes y `await jobs` mantiene la espera ordenada anterior.
+
+`jobs.join()` snapshots membership in a `list[task[T]]`, returns results in list order and preserves the first observed error. On failure it removes queued siblings and requests cancellation of active siblings. `job.request_cancel()` signals a running task and `task_checkpoint()` raises error 125 on the cooperative thread. An await that drives the queue also checks the signal. `job.cancel()` retains its queued-task contract and `await jobs` keeps the previous ordered wait. [Referencia del planificador / Scheduler reference](genesis.md#tareas-y-paquetes--tasks-and-packages)
+
+En Discord se pueden encadenar esperas HTTP de nivel superior tras el reconocimiento inicial. Los valores locales `int`, `bool` y `string` usados en las etapas siguientes se copian en el mensaje de continuación. El lanzador conserva la ruta y el plazo originales durante la cadena. Las referencias a objetos, las capturas iniciales y las suspensiones automáticas dentro de ramas o bucles tienen un alcance diferente del planificador general y siguen pendientes en Discord.
+
+Discord supports chained top-level HTTP awaits after the initial acknowledgement. Local `int`, `bool` and `string` values used by later stages are copied into the continuation message. The launcher retains the original route and deadline through the chain. Discord object references, initial captures and automatic suspension inside branches or loops are outside the supported callback pattern. [Guía de Discord / Discord guide](discord.md#espera-http-en-callbacks--awaiting-http-in-callbacks)
+
+### Mediciones de la Fase 4.4.1 / Phase 4.4.1 measurements
+
+Linux x86-64, AMD EPYC 7763, con dos CPU de cuota. Las cifras comparan la base `752f30f` recompilada con el código de esta fase, en el mismo entorno. Cada caso de tareas usa siete muestras alternadas. La carga exclusiva espera una tarea nueva a través de dos funciones. El programa de estabilidad repite esa carga en 50 tandas de 20.000 tareas, comprueba que la cola se vacía en cada tanda y conserva 88 B de arena usada de principio a fin durante 60,06 s.
+
+Linux x86-64 on an AMD EPYC 7763 with a two-CPU quota. The figures compare a rebuilt `752f30f` with this phase's code in the same environment. Each task case uses seven alternating samples. The exclusive case awaits a fresh task through two functions. The stability program repeats the case in 50 batches of 20,000 tasks, checks that the queue drains in every batch and holds arena use at 88 B throughout 60.06 s. [Arnés / Harness](../compiler/benchmark_memory.py) · [Muestras y código de la prueba de estabilidad / Samples and stability source](../benchmarks/self-v0.31-phase441-linux.json)
+
+| Carga / Workload | Base `752f30f` | Fase 4.4.1 |
+| --- | ---: | ---: |
+| 40.000 tareas, arena retenida / 40,000 tasks, retained arena | 1.280.064 B | 640.144 B |
+| 100.000 tareas, arena retenida / 100,000 tasks, retained arena | 3.200.064 B | 1.600.144 B |
+| 1.000.000 tareas, arena retenida / 1,000,000 tasks, retained arena | 32.000.064 B | 16.000.144 B |
+| 1.000.000 tareas, RSS pico / 1,000,000 tasks, peak RSS | 31.232 KiB | 15.616 KiB |
+| 1.000.000 tareas, tiempo interno / 1,000,000 tasks, internal time | 44,168 ms | 41,577 ms |
+| 1.000.000 esperas exclusivas, arena adicional / 1,000,000 exclusive awaits, additional arena | 32.000.000 B | 0 B |
+| 1.000.000 esperas exclusivas, tiempo interno / 1,000,000 exclusive awaits, internal time | 46,153 ms | 37,847 ms |
+| 24.000 funciones, tiempo / 24,000 functions, time | 486,276 ms | 429,239 ms |
+| 24.000 funciones, RSS pico / 24,000 functions, peak RSS | 189.960 KiB | 189.972 KiB |
+| Autocompilación Stage 2 / Stage 2 rebuild | 61,989 ms | 58,920 ms |
+
+El despacho local pasó de 238.121 a 289.675 eventos/s (p95 de 3,707 a 3,046 µs y p99 de 9,046 a 6,311 µs). La serialización de embeds con botón pasó de 288.983 a 299.638 payloads/s. Components V2 bajó de 1.427.611 a 1.298.016 payloads/s.
+
+Local dispatch went from 238,121 to 289,675 events/s (p95 from 3.707 to 3.046 µs and p99 from 9.046 to 6.311 µs). Embed and button serialization went from 288,983 to 299,638 payloads/s. Components V2 dropped from 1,427,611 to 1,298,016 payloads/s. [Metodología y comparadores / Methodology and comparators](../benchmarks/discord_sdks/README.md)
+
+## Fase 4.4 · Registro técnico / Phase 4.4 · Technical record
+
 ## Cadenas y JSON / Strings and JSON
 
 El ABI sigue pasando punteros a bytes terminados en NUL. El compilador propio comparte una caché de dos direcciones y longitudes entre `len` y `byte_at`. La primera consulta a una dirección recorre la cadena. Un acierto posterior devuelve la longitud en tiempo constante. `byte_at` conserva la comprobación de límites para índices negativos y fuera del rango. Las entradas se invalidan al rebobinar `scratch`, incluso tras una excepción, y al cruzar las llamadas y callbacks de C. El texto prestado a C sigue siendo de solo lectura.

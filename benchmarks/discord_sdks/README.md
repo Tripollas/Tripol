@@ -69,3 +69,18 @@ Use `--warmup 1 --raw-samples` to discard a short run per workload and record ev
 La carga conserva el paquete `GUILD_CREATE`, la verificación del callback, el mismo número de tandas y las validaciones de ambas cargas de serialización. Se volvió a ejecutar `0f1bc98` en la misma ronda. La prueba aislada de SSE2 usa `json.valid` con cadenas ASCII, comparando la versión nativa con la implementación escalar del mismo código fuente. Los resultados de esa prueba y los de Discord se guardan por separado.
 
 The fixture retains the `GUILD_CREATE` packet, callback check, batch count and validation of both serialization workloads. The comparison reruns `0f1bc98` in the same round. A separate ASCII `json.valid` fixture compares native SSE2 with the scalar implementation from the same source. The scanner and Discord samples are recorded separately. [Datos / Data](../self-v0.31-phase44-linux.json) · [Metodología / Methodology](../../docs/memory-async.md)
+
+## Fase 4.4.1 · Proyección de eventos / Event projection
+
+Las siete tandas de 20.000 operaciones usan el mismo programa de prueba, un calentamiento y la rotación de adaptadores descritos arriba. Cada compilador TRIPOL usa la biblioteca estándar de su revisión. El resultado incluye latencias, CPU, memoria residente y arranque, además de la tasa de despacho y serialización. El registro también conserva tamaños, versiones y muestras individuales.
+
+The seven batches of 20,000 operations use the same fixture, one warm-up and the adapter rotation described above. Each TRIPOL compiler uses the standard library from its revision. The results include latency, CPU, resident memory and startup as well as dispatch and serialization throughput. The record also contains sizes, versions and individual samples.
+
+| Adaptador / Adapter | Eventos/s | p95 (µs) | p99 (µs) | Components V2/s | Embed + botón/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TRIPOL `752f30f` | 238.121 | 3,707 | 9,046 | 1.427.611 | 288.983 |
+| TRIPOL Fase 4.4.1 | 289.675 | 3,046 | 6,311 | 1.298.016 | 299.638 |
+| JavaScript + discord.js | 750.133 | 1,934 | 2,624 | 158.001 | 36.573 |
+| TypeScript + discord.js | 774.125 | 1,313 | 2,474 | 153.943 | 37.393 |
+
+La mejora local de despacho fue del 21,6 %. Components V2 bajó un 9,1 % en la misma ronda. La carga mide el despacho dentro del proceso. La prueba de transporte local con WSS y REST, y las pruebas conectadas contra Discord, usan metodologías distintas. / Local dispatch improved by 21.6%. Components V2 declined by 9.1% in the same round. The fixture measures in-process dispatch. The WSS and REST loopback test and connected Discord tests use separate methods. [Datos / Data](../self-v0.31-phase441-linux.json) · [Validación conectada / Live validation](../../docs/discord-validation.md)
