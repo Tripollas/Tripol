@@ -1,5 +1,8 @@
 # TRIPOL v0.31.0 (development)
 
+- Execute Discord persistent cooldowns, moderation authorization and channel overwrite restoration in the native launcher. Keep the cooldown format compatible with the reference launcher.
+- Pass and return naturally aligned C records with scalar fields using System V AMD64 and Microsoft x64.
+- Add `--external-transport` to reference builds to run compiled automatic Discord continuations with the native launcher.
 - Add a libcurl WSS Gateway to `tripol-net-run`, with Resume, fragmented zlib-stream and an independent heartbeat worker. Reuse the HTTP worker for REST, Discord uploads, webhooks and explicit interaction continuations.
 - Add nonblocking IPv4 and IPv6 UDP and TCP exchanges with cancellation, binary UDP and cooperative waits.
 - Batch validated JSON field extraction, reuse the Gateway envelope in dispatch and serialize Components V2 with fewer intermediate strings.

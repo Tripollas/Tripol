@@ -209,6 +209,18 @@ def serve(tls_config, state):
                     elif path == "/api/v10/users/@me":
                         assert method == "GET" and headers.get("authorization") == "Bot local.native.test"
                         response(tls, 200, {"id": "92"})
+                    elif path == "/api/v10/oauth2/applications/@me":
+                        assert method == "GET" and headers.get("authorization") == "Bot local.native.test"
+                        response(tls, 200, {"id": "72"})
+                    elif path == "/api/v10/applications/72/commands":
+                        assert headers.get("authorization") == "Bot local.native.test"
+                        if method == "GET":
+                            response(tls, 200, [])
+                        else:
+                            payload = json.loads(exact(data, int(headers["content-length"])))
+                            assert method == "POST" and payload["name"] == "fixture"
+                            state["commands"] += 1
+                            response(tls, 200, {"id": "75"})
                     elif path == "/api/v10/webhooks/95/web-token?wait=true&with_components=true":
                         payload = json.loads(exact(data, int(headers["content-length"])))
                         assert method == "POST" and "authorization" not in headers
@@ -400,11 +412,69 @@ def validate_cooldowns(compiler, launcher, reference, directory):
     assert snapshot.read_text() == '{"Version":2,"Entries":{}}'
 
 
+AUTOMATIC = r"""
+import tripol.discord
+import tripol.http
+import tripol.json
+bot=discord.bot()
+bot.slash("fixture","Local HTTP continuation",func(ctx) {
+ ctx.respond(ctx.defer(false))
+ reply=await http.get("https://discord.com/api/v10/fixture")
+ ctx.edit_reply(json.unquote(json.get_raw_large(reply.text,"message")))
+})
+bot.start()
+show "automatic continuation verified"
+"""
+
+
+def run_program(launcher, binary, tls, cert, directory, state):
+    with serve(tls, state) as proxy:
+        thread = Thread(target=proxy.serve_forever)
+        thread.start()
+        try:
+            address = f"http://127.0.0.1:{proxy.server_address[1]}"
+            return subprocess.run([launcher, binary], cwd=directory, capture_output=True, stdin=subprocess.DEVNULL,
+                                  env=dict(os.environ, PATH="", NO_PROXY="", no_proxy="", TRIPOL_CA_BUNDLE=str(cert),
+                                           DISCORD_TOKEN="local.native.test",
+                                           HTTPS_PROXY=address, https_proxy=address, WSS_PROXY=address, wss_proxy=address,
+                                           ALL_PROXY=address, all_proxy=address),
+                                  timeout=30, text=True)
+        finally:
+            proxy.shutdown()
+            thread.join()
+
+
+def validate_automatic(source_compiler, launcher, tls, cert, directory):
+    source = directory / "automatic.tri"
+    source.write_text(AUTOMATIC, encoding="utf-8")
+    binary = directory / ("automatic.exe" if os.name == "nt" else "automatic")
+    command = [source_compiler, "build", source, "--external-transport", "-o", binary]
+    built = subprocess.run(command, cwd=directory, capture_output=True, text=True, timeout=30)
+    assert built.returncode == 0, (built.stdout, built.stderr)
+    marker = b"\0TRIPOL-DISCORD-ELF-V1\0"
+    assert not binary.read_bytes().endswith(marker)
+    state = dict(connections=0, discoveries=0, heartbeats=0, commands=0, resume=False,
+                 errors=[], callback_received=Event(), edit_received=Event())
+    result = run_program(launcher, binary, tls, cert, directory, state)
+    assert result.returncode == 0 and result.stdout.splitlines()[-1] == "automatic continuation verified", (
+        result.returncode, result.stdout, result.stderr, state)
+    assert not state["errors"] and state["edit_received"].is_set(), state
+    assert state["commands"] == 1 and state["heartbeats"] == 2 and state["resume"], state
+    if os.name != "nt":
+        bundled = directory / "automatic-bundled"
+        build = subprocess.run([source_compiler, "build", source, "-o", bundled], cwd=directory,
+                               capture_output=True, text=True, timeout=30)
+        assert build.returncode == 0 and bundled.read_bytes().endswith(marker), (build.stdout, build.stderr)
+        denied = subprocess.run([launcher, bundled], cwd=directory, capture_output=True, stdin=subprocess.DEVNULL,
+                                env=dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1"), timeout=5, text=True)
+        assert denied.returncode == 15 and "rebuild with --external-transport" in denied.stderr, denied
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("compiler", type=Path)
     parser.add_argument("launcher", type=Path)
-    parser.add_argument("--reference", type=Path, help="run the Go launcher only as a cooldown format oracle")
+    parser.add_argument("--reference", type=Path, help="check cooldown interoperability and compile an automatic continuation")
     args = parser.parse_args()
     compiler = args.compiler.resolve()
     launcher = args.launcher.resolve()
@@ -413,7 +483,8 @@ def main():
                  resume=False, errors=[], callback_received=Event(), edit_received=Event())
     with tempfile.TemporaryDirectory(prefix="tripol-native-discord-") as path:
         directory = Path(path)
-        validate_cooldowns(compiler, launcher, args.reference.resolve() if args.reference else None, directory)
+        reference = args.reference.resolve() if args.reference else None
+        validate_cooldowns(compiler, launcher, reference, directory)
         tls, cert = tls_context(directory)
         (directory / "fixture.txt").write_bytes(b"multipart \x00 fixture")
         source = directory / "bot.tri"
@@ -423,20 +494,7 @@ def main():
         result = subprocess.run([compiler, "build", source, "-o", binary, "--stdlib", library],
                                 capture_output=True, text=True, timeout=30)
         assert result.returncode == 0, (result.stdout, result.stderr)
-        with serve(tls, state) as proxy:
-            thread = Thread(target=proxy.serve_forever)
-            thread.start()
-            try:
-                address = f"http://127.0.0.1:{proxy.server_address[1]}"
-                result = subprocess.run([launcher, binary], cwd=directory, capture_output=True, stdin=subprocess.DEVNULL,
-                                        env=dict(os.environ, PATH="", NO_PROXY="", no_proxy="", TRIPOL_CA_BUNDLE=str(cert),
-                                                 DISCORD_TOKEN="local.native.test",
-                                                 HTTPS_PROXY=address, https_proxy=address, WSS_PROXY=address, wss_proxy=address,
-                                                 ALL_PROXY=address, all_proxy=address),
-                                        timeout=30, text=True)
-            finally:
-                proxy.shutdown()
-                thread.join()
+        result = run_program(launcher, binary, tls, cert, directory, state)
         assert result.returncode == 0 and result.stdout.strip() == "native Discord verified", (
             result.returncode, result.stdout, result.stderr, state)
         assert not state.pop("errors"), state
@@ -444,10 +502,12 @@ def main():
         assert state.pop("edit_received").is_set()
         assert state == dict(connections=2, discoveries=1, guild_attempts=2, heartbeats=2,
                              resume=True, uploads=1, webhooks=1, channel_writes=4, guild_reads=8), state
+        if reference:
+            validate_automatic(reference, launcher, tls, cert, directory)
     print(json.dumps(dict(path_empty=True, wss=True, zlib_stream=True, fragmentation=True,
                           callback=True, http_continuation=True, cooldown_persistence=True,
                           reference_cooldown_format=bool(args.reference), protected_moderation=True,
-                          channel_restore=True, **state)))
+                          channel_restore=True, automatic_callback_from_reference=bool(args.reference), **state)))
 
 
 if __name__ == "__main__":

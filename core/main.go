@@ -1919,7 +1919,7 @@ func cli() {
 		return
 	}
 	if len(args) == 0 || args[0] == "--help" {
-		fmt.Println("tripc — TRIPOL " + version + "\ntripc new NAME [--template basic|calculator|files|records|libraries|ecosystem|game|discord|discord-embeds|discord-components|discord-slash|discord-welcome|discord-moderation]\ntripc learn [es|en]\ntripc learn es|en list|LESSON\ntripc test [FILE.tri|DIRECTORY]\ntripc shell\ntripc doctor\ntripc explain CODE\ntripc ir [FILE.tri]\ntripc fmt [FILE.tri|--stdin]\ntripc lsp\ntripc self STAGE FILE -o OUTPUT [--target linux|windows] [--stdlib DIR]\ntripc self STAGE FILE --check [--stdlib DIR]\ntripc fix [FILE.tri]\ntripc libs\ntripc net-demo [PORT]\ntripc docs NAME\ntripc pkg add NAME FILE.tri --version X.Y.Z\ntripc pkg remove NAME\ntripc pkg list\ntripc pkg verify\ntripc bench --compare [--runs N] [--profile compact|balanced|fast|debug] [--case all|division|registers|fibonacci|arrays|copy|search|copy-reuse] [--timeout SECONDS] [--tripol-only] [--json FILE]\ntripc compile-report [FILE.tri] [--profile compact|balanced|fast|debug] [--target windows|linux] [--json]\ntripc bench-build [FILE.tri] [--runs N] [--profile compact|balanced|fast|debug]\ntripc run [FILE.tri] [--profile compact|balanced|fast|debug]\ntripc net-run FILE (Linux or Windows)\ntripc discord studio FILE.tri [--metrics FILE.jsonl] (Linux)\ntripc pgo-train FILE.tri -o PROFILE.json\ntripc build [FILE.tri] [-o OUTPUT] [--target windows|linux] [--profile compact|balanced|fast|debug] [--cache|--pgo PROFILE.json]\ntripc check [FILE.tri]\ntripc bench [FILE.tri] [--runs 1..100] [--internal] [--profile compact|balanced|fast|debug]\ntripc update [--check|--download-only|--install|--rollback|--history]\ntripc --version\nGlobal: --diagnostics=json | --lang=es | --trace")
+		fmt.Println("tripc — TRIPOL " + version + "\ntripc new NAME [--template basic|calculator|files|records|libraries|ecosystem|game|discord|discord-embeds|discord-components|discord-slash|discord-welcome|discord-moderation]\ntripc learn [es|en]\ntripc learn es|en list|LESSON\ntripc test [FILE.tri|DIRECTORY]\ntripc shell\ntripc doctor\ntripc explain CODE\ntripc ir [FILE.tri]\ntripc fmt [FILE.tri|--stdin]\ntripc lsp\ntripc self STAGE FILE -o OUTPUT [--target linux|windows] [--stdlib DIR]\ntripc self STAGE FILE --check [--stdlib DIR]\ntripc fix [FILE.tri]\ntripc libs\ntripc net-demo [PORT]\ntripc docs NAME\ntripc pkg add NAME FILE.tri --version X.Y.Z\ntripc pkg remove NAME\ntripc pkg list\ntripc pkg verify\ntripc bench --compare [--runs N] [--profile compact|balanced|fast|debug] [--case all|division|registers|fibonacci|arrays|copy|search|copy-reuse] [--timeout SECONDS] [--tripol-only] [--json FILE]\ntripc compile-report [FILE.tri] [--profile compact|balanced|fast|debug] [--target windows|linux] [--json]\ntripc bench-build [FILE.tri] [--runs N] [--profile compact|balanced|fast|debug]\ntripc run [FILE.tri] [--profile compact|balanced|fast|debug]\ntripc net-run FILE (Linux or Windows)\ntripc discord studio FILE.tri [--metrics FILE.jsonl] (Linux)\ntripc pgo-train FILE.tri -o PROFILE.json\ntripc build [FILE.tri] [-o OUTPUT] [--target windows|linux] [--profile compact|balanced|fast|debug] [--cache|--pgo PROFILE.json] [--external-transport]\ntripc check [FILE.tri]\ntripc bench [FILE.tri] [--runs 1..100] [--internal] [--profile compact|balanced|fast|debug]\ntripc update [--check|--download-only|--install|--rollback|--history]\ntripc --version\nGlobal: --diagnostics=json | --lang=es | --trace")
 		return
 	}
 	if args[0] == "--version" {
@@ -2011,6 +2011,7 @@ func cli() {
 	runs := 5
 	internal := false
 	useCache := false
+	externalTransport := false
 	pgoFile := ""
 	for i := 2; i < len(args); i++ {
 		switch args[i] {
@@ -2020,6 +2021,11 @@ func cli() {
 		case "--cache":
 			if cmd != "build" { die("--cache requires build") }
 			useCache = true
+		case "--external-transport":
+			if cmd != "build" {
+				die("--external-transport requires build")
+			}
+			externalTransport = true
 		case "--internal":
 			if cmd != "bench" {
 				die("--internal requires bench")
@@ -2112,7 +2118,9 @@ func cli() {
 			}
 		}
 	}
-	bin = packageDiscordExecutable(bin, target)
+	if !externalTransport {
+		bin = packageDiscordExecutable(bin, target)
+	}
 	write(out, bin)
 	fmt.Printf("Built %s (%d bytes)\n", out, len(bin))
 }

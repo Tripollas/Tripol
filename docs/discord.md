@@ -4,6 +4,10 @@ Para la v0.31 en desarrollo, `tripol-net-run` ejecuta Gateway WSS, REST, interac
 
 In v0.31 development, `tripol-net-run` handles WSS Gateway, REST, interactions, webhooks, uploads and explicit HTTP continuations for the documented APIs. The loopback fixture simulates paused consumption, Resume, a 429 and an interaction that defers its reply and edits it after an HTTP request finishes. [Estado del transporte / Transport status](native-transport.md)
 
+También ejecuta cooldowns persistentes y verificaciones de jerarquía de moderación, y restaura permisos de canal guardados por ese proceso. Para callbacks automáticos con `await`, el compilador de referencia admite `build --external-transport` y el ejecutable usa el mismo lanzador nativo. La validación contra un servidor real requiere una aplicación autorizada.
+
+The launcher also executes persistent cooldowns and moderation hierarchy checks and restores channel permissions saved by that process. For automatic `await` callbacks, build with the reference compiler and `--external-transport` to use the same native launcher. Live validation requires an authorized application. [Validación / Live validation](discord-validation.md)
+
 
 ## syntax bots / Bots con syntax
 

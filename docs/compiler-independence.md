@@ -10,11 +10,15 @@
 | FFI | Se verificaron argumentos UTF-16LE y buffers de retorno de longitud explícita en bibliotecas C. La conversión admite pares sustitutos válidos y rechaza secuencias truncadas, NUL internos y punteros nulos con longitud positiva. / C fixtures cover UTF-16LE arguments and explicitly bounded return buffers, including valid surrogate pairs and rejection of truncated sequences, embedded NUL and null pointers with positive length. [ABI](ffi.md) |
 | JSON | La proyección conserva rangos y analiza cada objeto una vez. El despachador reutiliza el resultado. Se mantiene la validación integral, los límites de profundidad, las claves duplicadas de primera aparición y el valor nulo. / Field projection stores ranges from one parse per object. Dispatch reuses the projection. Full validation, depth limits, first-key matching and JSON null are preserved. [API](json.md) · [Fixture](../compiler/test_json_projection.py) |
 
-Para cerrar la independencia quedan las operaciones de puente de cooldown, autorización de jerarquía de moderación y restauración de permisos de canal. El compilador propio aún debe transformar callbacks de Discord con `await` en continuaciones automáticas. También quedan estructuras C por valor y retornos agregados, callbacks con capturas o desde hilos externos, sockets persistentes y DNS general. La verificación contra Discord real requiere una aplicación y un servidor autorizados.
+La continuación desde `a1ce336` trasladó al lanzador nativo los cooldowns, la autorización de moderación y la restauración de permisos. Se reutiliza el bloqueo de archivos de cookies y la escritura atómica. El fixture comprueba el almacén v1 desde ambos lanzadores, la exclusión entre procesos, los permisos del operador y del bot, la jerarquía y los cambios de permisos observados antes de restaurar. Un callback automático compilado con `--external-transport` se ejecuta en el lanzador nativo y edita la respuesta. El ejecutable empaquetado con Go se rechaza en Linux.
 
-Remaining independence work covers bridge operations for cooldowns, moderation hierarchy authorization and channel permission restoration. Self still needs automatic lowering of Discord callbacks with `await`. By-value C records and aggregate returns, captured or foreign-thread callbacks, persistent sockets and general DNS remain pending. Live Discord testing requires an authorized application and server.
+The work after `a1ce336` moved cooldowns, moderation authorization and permission restoration into the native launcher. It reuses cookie file locking and atomic writes. The fixture covers the v1 cooldown store in both launchers, concurrent-writer exclusion, operator and bot permissions, role hierarchy and channel changes observed before restoration. An automatic callback compiled with `--external-transport` runs under the native launcher and edits the response. Linux rejects the Go-bundled executable. [Fixture](../compiler/test_native_discord.py)
 
-## Rendimiento local / Local performance
+La FFI admite estructuras planas con alineación natural. Ocho diseños prueban registros mixtos, argumentos que pasan a la pila y retornos indirectos. Quedan pendientes los formatos empaquetados y anidados, uniones, arrays internos, bit fields y callbacks C con capturas o desde hilos externos. En Discord, el compilador propio aún debe generar callbacks automáticos con `await`. Los sockets persistentes, DNS general y las pruebas contra un servidor Discord autorizado siguen pendientes.
+
+The FFI supports flat, naturally aligned C records. Eight layouts test mixed registers, stack-passed arguments and indirect returns. Packed and nested layouts, unions, array fields, bit fields and captured or foreign-thread C callbacks remain pending. The self-hosted compiler still needs to generate automatic Discord `await` callbacks. Persistent sockets, general DNS and authorized live Discord tests remain pending. [ABI C](ffi.md)
+
+## Rendimiento local en `c8ff98e` / Local performance in `c8ff98e`
 
 Siete muestras rotadas de 20.000 operaciones, con un proceso de calentamiento por adaptador y carga. Los intervalos de despacho incluyen validación JSON, proyección y callback. TRIPOL usa `GatewayEvents.preview()`. Los adaptadores Node.js usan `EventEmitter` en el mismo Node 24.22.3 y discord.js 14.25.1. TypeScript 5.9.3 ejecuta su salida JavaScript. La carga de transporte local se registra por separado. / Seven rotated samples of 20,000 operations, with one unrecorded process per adapter and workload. Dispatch includes JSON validation, field projection and the callback. The TRIPOL and Node adapters call `GatewayEvents.preview()` and `EventEmitter` respectively. Loopback transport runs are recorded separately. [Muestras y recursos / Samples and resources](../benchmarks/self-v0.31-phase431-linux.json)
 
@@ -41,6 +45,21 @@ El compilador propio contiene 7.296 líneas en `compiler/*.tri`. El adaptador EL
 
 El proceso separado conserva el aislamiento y reutiliza el pool HTTP. No se midió una alternativa directa mediante FFI. Las opciones variádicas de libcurl, los callbacks de escritura y la vida útil de los buffers requieren una interfaz C explícita. Tampoco se compararon IOCP y epoll. Windows usa `select` de Winsock con una cola acotada y Linux usa `curl_multi_poll`. / The separate process provides isolation and reuses the HTTP pool. A direct FFI architecture was not benchmarked. Variadic curl options, write callbacks and buffer lifetimes require an explicit C interface. IOCP and epoll were not compared. Windows uses bounded Winsock `select` and Linux uses `curl_multi_poll`.
 
+## Medición posterior a la FFI por valor / Measurements after by-value FFI
+
+Nueve muestras por compilador con `compiler/benchmark.py` y cinco pares con `compiler/test_scale.py --rss-tool` en el mismo host Linux x86-64. La referencia usa Stage 2 de `a1ce336`. Cada versión se autocompila con su propio código. El caso de 24.000 funciones usa la misma fuente y produce 2.112.764 B con ambas CLI portátiles. / Nine samples per compiler with `compiler/benchmark.py` and five pairs with `compiler/test_scale.py --rss-tool` on the same Linux x86-64 host. The baseline uses Stage 2 at `a1ce336`. Each version rebuilds its own source. The 24,000-function case uses the same source and both portable CLIs output 2,112,764 B. [Datos y muestras / Data and samples](../benchmarks/self-v0.31-phase431-followup-linux.json)
+
+| Mediana o tamaño / Median or size | a1ce336 | 6bbcad8 |
+| --- | ---: | ---: |
+| 1.500 funciones con Stage 2 / Stage 2, 1,500 functions | 24,613 ms | 24,543 ms |
+| Autocompilación con Stage 2 / Stage 2 rebuild | 68,029 ms | 70,808 ms |
+| 24.000 funciones con CLI portátil / Portable CLI, 24,000 functions | 546,358 ms | 524,883 ms |
+| RSS pico en 24.000 funciones / Peak RSS at 24,000 functions | 206.392 KiB | 206.468 KiB |
+| Stage 2 y Stage 3 / Stage 2 and Stage 3 | 387.371 B | 398.037 B |
+| CLI portátil / Portable CLI | 448.754 B | 459.435 B |
+| Líneas de `compiler/*.tri` / Lines in `compiler/*.tri` | 7.296 | 7.553 |
+| Hola Mundo ELF / PE | 710 / 2.560 B | 710 / 2.560 B |
+
 ## Validación / Validation
 
 Los registros de Compiler CI incluyen las sondas de las 64 bibliotecas, la auditoría de ejemplos, los hashes de Stage 2 y Stage 3, los perfiles, Unicode, Vault, FFI y las pruebas de transporte. La validación local de WebAssembly se ejecutó con Node y Chromium 156. El detector de carreras de Go cubre las suites de referencia. / Compiler CI records all 64 library probes, the example audit, Stage 2 and 3 hashes, profiles, Unicode, Vault, FFI and transport tests. Local WebAssembly validation ran in Node and Chromium 156. The Go race detector covers the reference suites. [Compiler CI](https://github.com/tripollang/Tripol/actions/workflows/ci.yml) · [Web Engine](https://github.com/tripollang/Tripol/actions/workflows/web-engine.yml) · [Public ecosystem](https://github.com/tripollang/Tripol/actions/workflows/public-ecosystem.yml) · [QUANTUM X](https://github.com/tripollang/Tripol/actions/workflows/quantum-benchmarks.yml)
@@ -49,7 +68,7 @@ Los registros de Compiler CI incluyen las sondas de las 64 bibliotecas, la audit
 
 El compilador propio incorpora llamadas C escalares, callbacks C síncronos y los programas HTTP pueden usar un lanzador nativo basado en libcurl. Las distribuciones de referencia y el bootstrap siguen disponibles. La v0.30.0 es la última versión publicada. [Implementación del transporte](native-transport.md) · [Referencia FFI](ffi.md)
 
-## Matriz actual
+## Matriz histórica de la Fase 4.3
 
 | Área | Estado y evidencia |
 | --- | --- |
@@ -96,7 +115,7 @@ El despacho TRIPOL mejoró en la muestra y fue más lento que ambos adaptadores 
 
 La base `e91d395` incluye los cambios de la migración a `tripollang/Tripol`. Antes de cambiar el compilador, la compilación estricta confirmó 64 sondas, 1.076 ejemplos compilables y Stage 2 y Stage 3 idénticos. La última versión distribuida sigue siendo la vista previa v0.30.0. [Base de validación](https://github.com/tripollang/Tripol/actions/runs/46700797814) · [Versión distribuida](https://github.com/tripollang/Tripol/releases/tag/v0.30.0)
 
-## Estado de las tecnologías
+## Estado histórico de las tecnologías en la Fase 4.2
 
 | Área | Estado y evidencia |
 | --- | --- |

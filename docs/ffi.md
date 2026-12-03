@@ -33,12 +33,28 @@ assert ffi_close(library), "No se pudo cerrar la biblioteca"
 | `bool` | `bool` y C `_Bool` / C `_Bool` and TRIPOL `bool`. |
 | `ptr` | Dirección como `int`. Abarca estructuras administradas por C y pasadas por referencia. An integer address, including pointers to C-owned structures. |
 | `utf8` | `string` prestada y terminada en NUL durante la llamada. Solo se acepta como parámetro. A NUL-terminated string borrowed for the call, available as a parameter. |
-| `utf16` | `string` convertida a un buffer UTF-16LE terminada en NUL para un parámetro `const uint16_t*`. A string converted to a NUL-terminated UTF-16LE buffer for a `const uint16_t*` parameter. |
+| `utf16` | `string` convertida a un buffer UTF-16LE terminado en NUL para un parámetro `const uint16_t*`. A string converted to a NUL-terminated UTF-16LE buffer for a `const uint16_t*` parameter. |
+| `Record[i32;f64]` | Estructura TRIPOL con campos `int` y `float`, empaquetada según la ABI de C. A TRIPOL record with `int` and `float` fields, passed or returned using the C ABI. |
 | `void` | Sin valor de retorno / No return value. |
 
-La firma verifica los tipos de TRIPOL. Usa bibliotecas de confianza y declara la firma C exacta. La biblioteca conserva la propiedad de los punteros que devuelve. Libera los recursos mediante su API antes de cerrarla y vacía los buffers C que necesites antes de salir. Las estructuras se pasan por puntero. La clasificación, el empaquetado y el retorno de estructuras por valor siguen pendientes.
+La firma verifica los tipos de TRIPOL. Usa bibliotecas de confianza y declara la firma C exacta. La biblioteca conserva la propiedad de los punteros que devuelve, salvo que su API transfiera la propiedad. Libera los recursos mediante su API antes de cerrarla y vacía los buffers C que necesites antes de salir.
 
-The signature checks TRIPOL argument types. Use trusted libraries and declare the exact C signature. The library owns the pointers it returns unless its API transfers ownership. Release resources through its API before unloading it and flush any buffered C output you need. Pass structures by pointer. By-value layout, classification and returns remain pending.
+The signature checks TRIPOL argument types. Use trusted libraries and declare the exact C signature. The library owns returned pointers unless its API transfers ownership. Release resources through its API before unloading it and flush any buffered C output you need.
+
+## Estructuras por valor / By-value records
+
+```tripol
+struct Point {x:int; y:float}
+
+move = ffi_symbol(library, "point_move")
+a = Point(-4, 6.25)
+b = ffi_call(move, "Point[i32;f64](Point[i32;f64],i64)", a, 5)
+show b.x, b.y
+```
+
+Declara los campos en el mismo orden y usa el tipo escalar C exacto. Este ejemplo corresponde a `struct Point {int32_t x; double y;}` en C. TRIPOL prepara una copia con alineación natural, la entrega en registros o en pila según la ABI y construye una estructura nueva para cada retorno. El almacenamiento temporal se libera al retornar de C. Un puntero contenido en un campo conserva las reglas de propiedad de la biblioteca. Usa un puntero explícito para estructuras empaquetadas, estructuras anidadas, uniones, arrays internos o bit fields.
+
+Declare fields in the same order and specify their exact C scalar types. This example matches `struct Point {int32_t x; double y;}` in C. TRIPOL packs a naturally aligned copy, passes it in registers or on the stack per ABI and constructs a fresh record on return. Temporary storage ends when the foreign call returns. Pointer fields keep the library's ownership rules. Use an explicit pointer for packed or nested records, unions, array fields and bit fields. [C fixtures / Pruebas C](../compiler/test_ffi.py)
 
 ## Buffers UTF-16 / UTF-16 buffers
 

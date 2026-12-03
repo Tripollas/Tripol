@@ -1,0 +1,301 @@
+{
+  "baseline": "a1ce3360bcb707465322f1a0c3d39ef6df262238",
+  "compiler_revision": "6bbcad81bce08888dfec1f9ab9a8c103d7702d67",
+  "cpu": "AMD EPYC 7763",
+  "cpu_quota": "200000 100000",
+  "compiler_source_lines": 7553,
+  "portable_compiler_bytes": {
+    "baseline": 448754,
+    "candidate": 459435
+  },
+  "stage2": {
+    "sha256": "7b1926506b801b907595e5b0eab3bd1a415bcb0810ca72d893ad9d2bac01f659",
+    "bytes": 398037,
+    "differential_programs": 4,
+    "invalid_programs": 16,
+    "native_stress_programs": 1
+  },
+  "stage3": {
+    "sha256": "7b1926506b801b907595e5b0eab3bd1a415bcb0810ca72d893ad9d2bac01f659",
+    "bytes": 398037,
+    "differential_programs": 4,
+    "invalid_programs": 16,
+    "native_stress_programs": 1
+  },
+  "compiler_benchmark": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "samples": 9,
+    "cases": {
+      "small": {
+        "source_bytes": 1371,
+        "functions": 24,
+        "compilers": {
+          "tripc": {
+            "median_ms": 3.152,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 1715
+          },
+          "stage1": {
+            "median_ms": 0.827,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 3022
+          },
+          "reference": {
+            "median_ms": 0.997,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 3022
+          },
+          "stage2": {
+            "median_ms": 1.055,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 3022
+          },
+          "native_cli_compact": {
+            "median_ms": 1.011,
+            "median_peak_rss_kib": 13056,
+            "image_bytes": 3022
+          }
+        }
+      },
+      "medium": {
+        "source_bytes": 15079,
+        "functions": 250,
+        "compilers": {
+          "tripc": {
+            "median_ms": 6.788,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 16290
+          },
+          "stage1": {
+            "median_ms": 3.871,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 24944
+          },
+          "reference": {
+            "median_ms": 4.343,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 24944
+          },
+          "stage2": {
+            "median_ms": 4.356,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 24944
+          },
+          "native_cli_compact": {
+            "median_ms": 4.407,
+            "median_peak_rss_kib": 13184,
+            "image_bytes": 24944
+          }
+        }
+      },
+      "large": {
+        "source_bytes": 94579,
+        "functions": 1500,
+        "compilers": {
+          "tripc": {
+            "median_ms": 29.21,
+            "median_peak_rss_kib": 17100,
+            "image_bytes": 111290
+          },
+          "stage1": {
+            "median_ms": 21.196,
+            "median_peak_rss_kib": 13312,
+            "image_bytes": 146194
+          },
+          "reference": {
+            "median_ms": 24.613,
+            "median_peak_rss_kib": 13312,
+            "image_bytes": 146194
+          },
+          "stage2": {
+            "median_ms": 24.543,
+            "median_peak_rss_kib": 13312,
+            "image_bytes": 146194
+          },
+          "native_cli_compact": {
+            "median_ms": 24.754,
+            "median_peak_rss_kib": 13312,
+            "image_bytes": 146194
+          }
+        }
+      },
+      "bootstrap": {
+        "source": "compiler/self.tri and imports",
+        "reference_source": "compiler/self.tri from the reference revision",
+        "compilers": {
+          "tripc": {
+            "median_ms": 57.241,
+            "median_peak_rss_kib": 22856,
+            "image_bytes": 297830
+          },
+          "stage1": {
+            "median_ms": 63.023,
+            "median_peak_rss_kib": 26624,
+            "image_bytes": 398037
+          },
+          "reference": {
+            "median_ms": 68.029,
+            "median_peak_rss_kib": 26300,
+            "image_bytes": 387371
+          },
+          "stage2": {
+            "median_ms": 70.808,
+            "median_peak_rss_kib": 26760,
+            "image_bytes": 398037
+          },
+          "native_cli_compact": {
+            "median_ms": 69.526,
+            "median_peak_rss_kib": 26244,
+            "image_bytes": 367286
+          }
+        }
+      }
+    }
+  },
+  "compiler_scale_paired": {
+    "baseline": {
+      "samples": [
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 1008.076,
+          "compiler_peak_rss_kib": 206344
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 529.971,
+          "compiler_peak_rss_kib": 206392
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 546.358,
+          "compiler_peak_rss_kib": 206392
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 540.178,
+          "compiler_peak_rss_kib": 206392
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 575.367,
+          "compiler_peak_rss_kib": 206392
+        }
+      ],
+      "median_ms": 546.358,
+      "median_rss_kib": 206392
+    },
+    "candidate": {
+      "samples": [
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 523.559,
+          "compiler_peak_rss_kib": 206468
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 545.444,
+          "compiler_peak_rss_kib": 206468
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 562.019,
+          "compiler_peak_rss_kib": 206468
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 512.791,
+          "compiler_peak_rss_kib": 206468
+        },
+        {
+          "target": "linux",
+          "functions": 24000,
+          "source_bytes": 4497975,
+          "image_bytes": 2112764,
+          "output": 36029,
+          "compile_wall_ms": 524.883,
+          "compiler_peak_rss_kib": 206468
+        }
+      ],
+      "median_ms": 524.883,
+      "median_rss_kib": 206468
+    }
+  },
+  "ffi_empty_path": {
+    "platform": "linux",
+    "ffi_image_bytes": {
+      "linux": 24992,
+      "windows": 24576
+    },
+    "plain_image_bytes": 710,
+    "abi": true,
+    "mixed_arguments": 17,
+    "signature_rejections": 10,
+    "path_empty": true,
+    "bounded_utf16": true,
+    "aggregate_layouts": 8,
+    "aggregate_spills": 2,
+    "aggregate_scratch_lifetime": true,
+    "callbacks": true,
+    "nested_ffi": true,
+    "callback_errors": true,
+    "foreign_thread_rejected": true
+  },
+  "discord_loopback_with_external_transport": {
+    "path_empty": true,
+    "wss": true,
+    "zlib_stream": true,
+    "fragmentation": true,
+    "callback": true,
+    "http_continuation": true,
+    "cooldown_persistence": true,
+    "reference_cooldown_format": true,
+    "protected_moderation": true,
+    "channel_restore": true,
+    "automatic_callback_from_reference": true,
+    "connections": 2,
+    "discoveries": 1,
+    "heartbeats": 2,
+    "guild_attempts": 2,
+    "uploads": 1,
+    "webhooks": 1,
+    "channel_writes": 4,
+    "guild_reads": 8,
+    "resume": true
+  }
+}

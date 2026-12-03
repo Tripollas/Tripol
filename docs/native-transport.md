@@ -56,8 +56,17 @@ El Gateway nativo usa WSS con certificados comprobados, una cola de 32 eventos, 
 
 The native Gateway uses certificate-validated WSS, a 32-event queue, zlib-stream and a session sequence. Its worker sends heartbeats independently of the program. A full queue leaves the last admitted sequence available for Resume. REST uses the shared HTTP worker. The bridge supports interaction responses, webhooks and multipart uploads. An explicit 429 can retry a JSON request up to twice. Regular files are streamed, and an upload that gets a 429 is left to the caller to retry.
 
-Los opcodes de cooldown persistente, autorización de jerarquía de moderación y restauración de permisos de canal siguen usando el lanzador de referencia. El transporte nativo acepta continuaciones HTTP registradas mediante `defer_http` y `queue_http`. El compilador propio conserva pendiente la transformación automática de callbacks con `await`. [Estado de Discord](discord-status.md) · [Sockets TCP y UDP](network.md)
+El lanzador también ejecuta cooldowns persistentes, verifica permisos y jerarquía antes de moderar y restaura los permisos de canal que guardó en el proceso. El archivo de cooldown versión 1 se comparte con el lanzador de referencia y usa un bloqueo exclusivo. El desbloqueo comprueba el valor leído antes de escribir. Discord aplica la lectura y la escritura en dos peticiones, por lo que los cambios externos simultáneos no forman parte de una transacción.
 
-Persistent cooldown, moderation hierarchy authorization and channel permission restoration still use the reference launcher. The native transport accepts HTTP continuations registered with `defer_http` and `queue_http`. Automatic callback lowering for `await` remains pending in the self-hosted compiler. [Discord status](discord-status.md) · [TCP and UDP sockets](network.md)
+The launcher also runs persistent cooldowns, checks permissions and role hierarchy for moderation and restores channel overwrites saved by the process. The version 1 cooldown file is shared with the reference launcher and uses an exclusive lock. Unlock checks the current value before writing. Discord handles the read and the write in separate requests, so concurrent external changes are outside a transaction.
+
+El compilador propio admite `defer_http` y `queue_http`. Para un callback automático con `await`, compila con el compilador de referencia actual y `--external-transport`. El programa resultante se ejecuta con `tripol-net-run`. En Linux, el lanzador detecta los paquetes que incorporan el motor Go y pide recompilar. [Estado de Discord](discord-status.md) · [Sockets TCP y UDP](network.md)
+
+The self-hosted compiler supports `defer_http` and `queue_http`. For an automatic callback with `await`, build with the current reference compiler and `--external-transport`. Run the resulting executable with `tripol-net-run`. On Linux the launcher detects Go-bundled programs and asks for a rebuild. [Discord status](discord-status.md) · [TCP and UDP sockets](network.md)
+
+```sh
+./tripc-go build bot.tri --external-transport -o bot
+./tripol-net-run ./bot
+```
 
 [Pruebas / Tests](../compiler/test_native_transport.py) · [Licencias / Licenses](../THIRD_PARTY_NOTICES.md) · [FFI](ffi.md)

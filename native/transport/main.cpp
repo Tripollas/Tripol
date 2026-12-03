@@ -21,6 +21,7 @@
 #else
 #include <csignal>
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -256,6 +257,25 @@ struct CurlRuntime {
     ~CurlRuntime() { curl_global_cleanup(); }
 };
 
+#ifndef _WIN32
+void reject_reference_bundle(const char* path) {
+    static constexpr char bytes[] = "\0TRIPOL-DISCORD-ELF-V1\0";
+    static constexpr std::string_view marker(bytes, sizeof(bytes) - 1);
+    File executable(open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK));
+    struct stat info{};
+    if (executable.handle == invalid || fstat(executable.handle, &info) != 0 ||
+        !S_ISREG(info.st_mode) || info.st_size < static_cast<off_t>(marker.size())) return;
+    std::array<char, marker.size()> footer{};
+    ssize_t count;
+    do {
+        count = pread(executable.handle, footer.data(), footer.size(), info.st_size - static_cast<off_t>(footer.size()));
+    } while (count < 0 && errno == EINTR);
+    if (count == static_cast<ssize_t>(footer.size()) && std::string_view(footer.data(), footer.size()) == marker) {
+        throw std::runtime_error("the executable includes a Go transport; rebuild with --external-transport");
+    }
+}
+#endif
+
 void bridge(Handle input, Handle output) {
     std::unique_ptr<CurlRuntime> runtime;
     std::unique_ptr<tripol::HttpService> service;
@@ -302,6 +322,9 @@ int launch(int count, Character** args) {
         return 2;
     }
     try {
+#ifndef _WIN32
+        reject_reference_bundle(args[1]);
+#endif
         Pipe requests, replies;
         Process child(args + 1, requests.output.handle, replies.input.handle);
         requests.output.reset();
