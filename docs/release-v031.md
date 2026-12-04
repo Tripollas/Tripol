@@ -1,0 +1,14 @@
+# TRIPOL v0.31.0 · Notas del candidato / Candidate release notes
+
+**A programming language for building native applications, automation tools and modern software with clear syntax.**
+
+`tripc` es el compilador y la CLI del candidato. Genera ELF64 para Linux, PE32+ para Windows y WebAssembly para el Playground independiente. El paquete nativo incluye el launcher para transporte, Vault local y el servidor de lenguaje. / `tripc` is the candidate compiler and CLI. It emits ELF64 for Linux, PE32+ for Windows and WebAssembly for the independent Playground. The native distribution includes the transport launcher, local Vault and the language server.
+
+- El catálogo contiene 56 bibliotecas, 733 funciones públicas, 307 métodos y 1.206 variantes de firmas. / The catalog contains 56 libraries, 733 public functions, 307 methods and 1,206 signature variants.
+- `tripol.web` reúne HTTP y HTTPS, incluyendo sesiones, descargas y las continuaciones de Discord. / `tripol.web` unifies HTTP and HTTPS, including sessions, downloads and Discord continuations.
+- El instalador de Windows integra el asistente bilingüe de `main-temporal` y empaqueta el compilador y los componentes nativos de la revisión candidata. Linux ofrece una instalación verificable desde terminal. / Windows Setup integrates the bilingual wizard from `main-temporal` and packages the candidate revision's compiler and native components. Linux supports verified terminal installation.
+- La API pública previa sigue disponible como documentación de v0.30.0. Los ejemplos de la versión candidata se verifican con su propio inventario. / The previous public API remains documented under v0.30.0. Candidate examples are verified against their own catalog.
+
+La firma Ed25519 de producción, la revisión visual interactiva en Windows y cualquier validación conectada a Discord tienen sus propias evidencias de aceptación. La v0.30.0 permanece como versión pública. Las referencias cruzadas y el renombrado seguro avanzados del LSP quedan para una versión posterior. / Production Ed25519 signing, interactive Windows visual review and connected Discord validation have separate acceptance evidence. v0.30.0 remains the public release. Advanced LSP references and safe renaming are deferred.
+
+[Informe técnico / Engineering report](phase6-stability.md) · [Instalación / Installation](native-distribution.md) · [Migración / Migration](migration-v031.md) · [Canal de actualizaciones / Update channel](update.md)

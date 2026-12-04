@@ -55,6 +55,13 @@ jobs:
           bin=tripc
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
           python compiler/test_scale.py "native-dist/$bin" | tee "self-scale-${{ runner.os }}.json"
+      - name: Exercise checked arithmetic and malformed sources across the native profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin=tripc
+          if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
+          python compiler/test_stability.py "native-dist/$bin" | tee "self-stability-$RUNNER_OS.json"
       - name: Verify native Unicode consoles, pipes and cross builds
         shell: bash
         run: |
@@ -146,7 +153,7 @@ jobs:
           format=tar.gz
           target=linux
           if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; format=zip; target=windows; fi
-          archive="tripol-v0.31-dev-$target-x64.$format"
+          archive="tripol-v0.31-rc-$target-x64.$format"
           python native/package_native.py "native-dist/tripc$suffix" transport-dist dev-package "$archive" --target "$target" | tee "distribution-$RUNNER_OS.json"
           python compiler/test_native_distribution.py "$archive" | tee "distribution-test-$RUNNER_OS.json"
           python compiler/test_update.py "dev-package/tripc$suffix" "dev-package/tripol-net-run$suffix" | tee "native-update-$RUNNER_OS.json"
@@ -154,10 +161,62 @@ jobs:
         with:
           name: native-development-${{ runner.os }}
           path: |
-            tripol-v0.31-dev-*
+            tripol-v0.31-rc-*
+            installer/install.sh
             distribution-${{ runner.os }}.json
             distribution-test-${{ runner.os }}.json
             native-update-${{ runner.os }}.json
+      - name: Install the Linux candidate on a clean system
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          package=tripol-v0.31-rc-linux-x64.tar.gz
+          digest=$(sha256sum "$package" | cut -d' ' -f1)
+          docker run --rm -v "$PWD:/candidate:ro" ubuntu:24.04 sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends ca-certificates libssl3t64 libnghttp2-14 libstdc++6 zlib1g
+            test -z "$(command -v go)"
+            prefix="/tmp/TRIPOL instalación"
+            sh /candidate/installer/install.sh "/candidate/$1" "$2" "$prefix"
+            sh /candidate/installer/install.sh "/candidate/$1" "$2" "$prefix"
+            env PATH= "$prefix/bin/tripc" libs | grep "^tripol.web"
+          ' -- "$package" "$digest" | tee linux-installation.log
+      - name: Build the offline Windows Setup from the verified native distribution
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Copy-Item LICENSE vscode/LICENSE
+          Push-Location vscode
+          try {
+            node generate-catalog.js
+            if ($LASTEXITCODE -ne 0) { throw 'Catalog generation failed' }
+            npx --yes @vscode/vsce@3 package --no-dependencies --out ../tripol-v0.31.vsix
+            if ($LASTEXITCODE -ne 0) { throw 'VSIX packaging failed' }
+          } finally { Pop-Location }
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE -ne 0) { throw 'Pillow build dependency failed' }
+          python installer/desktop/package.py dev-package --vsix tripol-v0.31.vsix
+          if ($LASTEXITCODE -ne 0) { throw 'Setup payload packaging failed' }
+          $env:CGO_ENABLED='0'
+          go run github.com/akavel/rsrc@v0.10.2 -ico installer/desktop/tripol.ico -o installer/desktop/rsrc_windows_amd64.syso
+          if ($LASTEXITCODE -ne 0) { throw 'Windows icon generation failed' }
+          go build -tags desktopsetup -trimpath -ldflags '-s -w -H windowsgui' -o TRIPOL-v0.31-Setup-x64.exe ./installer/desktop
+          if ($LASTEXITCODE -ne 0) { throw 'Setup build failed' }
+          ./installer/desktop/test_setup.ps1 -Installer TRIPOL-v0.31-Setup-x64.exe -Reports setup-reports
+          foreach ($file in 'TRIPOL-v0.31-Setup-x64.exe','tripol-v0.31-rc-windows-x64.zip','tripol-v0.31.vsix') {
+            $hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $file" | Add-Content -LiteralPath setup-reports/SHA256SUMS.txt -Encoding ascii
+          }
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: release-candidate-setup-Windows
+          if-no-files-found: error
+          path: |
+            TRIPOL-v0.31-Setup-x64.exe
+            tripol-v0.31.vsix
+            setup-reports/
       - name: Include transport notices in the portable artifact
         shell: bash
         run: cp LICENSE THIRD_PARTY_NOTICES.md native/transport/nlohmann-json-LICENSE.txt transport-dist/
@@ -178,7 +237,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
           git fetch origin refs/heads/gh-pages:refs/remotes/origin/gh-pages
           mkdir -p audited-site/playground
-          for file in examples-r3.js library-catalog-r6.1.js; do
+          for file in examples-r3.js library-catalog-r6.1.js examples-v031.js library-catalog-v031.js; do
             git show "origin/gh-pages:playground/$file" > "audited-site/playground/$file"
           done
           node compiler/audit_examples.cjs "native-dist/$bin" "./$bin" audited-site "$(git rev-parse origin/gh-pages)" "self-api-examples-${{ runner.os }}.json"
@@ -187,7 +246,7 @@ jobs:
             git show "origin/gh-pages:playground/engine-r3/$file" > "audited-site/playground/engine-r3/$file"
           done
           node --experimental-global-webcrypto compiler/audit_wasm_examples.cjs "native-dist/$bin" audited-site "self-wasm-examples-$RUNNER_OS.json" browser-compiler.wasm
-          node -e 'const r=require("./self-wasm-examples-"+process.env.RUNNER_OS+".json"); if(r.compiler!=="wasm"||r.total!==331||r.counts.matched!==321||r.counts["native-only"]!==10) process.exit(1)'
+          node -e 'const r=require("./self-wasm-examples-"+process.env.RUNNER_OS+".json"); if(r.compiler!=="wasm"||r.total!==297||r.counts.matched!==287||r.counts["native-only"]!==10) process.exit(1)'
       - uses: actions/upload-artifact@v4
         with:
           name: self-bootstrap-${{ runner.os }}
@@ -197,6 +256,7 @@ jobs:
             self-libraries-${{ runner.os }}.json
             self-api-examples-${{ runner.os }}.json
             self-scale-${{ runner.os }}.json
+            self-stability-${{ runner.os }}.json
             native-unicode-${{ runner.os }}.json
             tripc-native-${{ runner.os }}-x64.tar.gz
       - if: runner.os == 'Linux'

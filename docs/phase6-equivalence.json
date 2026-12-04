@@ -1,0 +1,7757 @@
+{
+  "playground": [
+    {
+      "index": 0,
+      "name": "Hello world",
+      "status": "conserved",
+      "current": 0,
+      "native": false
+    },
+    {
+      "index": 1,
+      "name": "Variables",
+      "status": "conserved",
+      "current": 1,
+      "native": false
+    },
+    {
+      "index": 2,
+      "name": "Arithmetic",
+      "status": "conserved",
+      "current": 2,
+      "native": false
+    },
+    {
+      "index": 3,
+      "name": "Constants",
+      "status": "conserved",
+      "current": 3,
+      "native": false
+    },
+    {
+      "index": 4,
+      "name": "Booleans",
+      "status": "conserved",
+      "current": 4,
+      "native": false
+    },
+    {
+      "index": 5,
+      "name": "Conditionals",
+      "status": "conserved",
+      "current": 5,
+      "native": false
+    },
+    {
+      "index": 6,
+      "name": "Range loop",
+      "status": "conserved",
+      "current": 6,
+      "native": false
+    },
+    {
+      "index": 7,
+      "name": "While loop",
+      "status": "conserved",
+      "current": 7,
+      "native": false
+    },
+    {
+      "index": 8,
+      "name": "Repeat",
+      "status": "conserved",
+      "current": 8,
+      "native": false
+    },
+    {
+      "index": 9,
+      "name": "Functions",
+      "status": "conserved",
+      "current": 9,
+      "native": false
+    },
+    {
+      "index": 10,
+      "name": "Short function",
+      "status": "conserved",
+      "current": 10,
+      "native": false
+    },
+    {
+      "index": 11,
+      "name": "Factorial",
+      "status": "conserved",
+      "current": 11,
+      "native": false
+    },
+    {
+      "index": 12,
+      "name": "Fibonacci",
+      "status": "conserved",
+      "current": 12,
+      "native": false
+    },
+    {
+      "index": 13,
+      "name": "Arrays",
+      "status": "conserved",
+      "current": 13,
+      "native": false
+    },
+    {
+      "index": 14,
+      "name": "Dynamic arrays",
+      "status": "conserved",
+      "current": 14,
+      "native": false
+    },
+    {
+      "index": 15,
+      "name": "Array updates",
+      "status": "conserved",
+      "current": 15,
+      "native": false
+    },
+    {
+      "index": 16,
+      "name": "Loop control",
+      "status": "conserved",
+      "current": 16,
+      "native": false
+    },
+    {
+      "index": 17,
+      "name": "Console input",
+      "status": "conserved",
+      "current": 17,
+      "native": false
+    },
+    {
+      "index": 18,
+      "name": "Assertions",
+      "status": "conserved",
+      "current": 18,
+      "native": false
+    },
+    {
+      "index": 19,
+      "name": "Prime checker",
+      "status": "conserved",
+      "current": 19,
+      "native": false
+    },
+    {
+      "index": 20,
+      "name": "String interpolation",
+      "status": "conserved",
+      "current": 20,
+      "native": false
+    },
+    {
+      "index": 21,
+      "name": "Array iteration",
+      "status": "conserved",
+      "current": 21,
+      "native": false
+    },
+    {
+      "index": 22,
+      "name": "Indexed iteration",
+      "status": "conserved",
+      "current": 22,
+      "native": false
+    },
+    {
+      "index": 23,
+      "name": "Even or odd",
+      "status": "conserved",
+      "current": 23,
+      "native": false
+    },
+    {
+      "index": 24,
+      "name": "Absolute value",
+      "status": "conserved",
+      "current": 24,
+      "native": false
+    },
+    {
+      "index": 25,
+      "name": "Maximum of three",
+      "status": "conserved",
+      "current": 25,
+      "native": false
+    },
+    {
+      "index": 26,
+      "name": "Minimum of three",
+      "status": "conserved",
+      "current": 26,
+      "native": false
+    },
+    {
+      "index": 27,
+      "name": "Triangle area",
+      "status": "conserved",
+      "current": 27,
+      "native": false
+    },
+    {
+      "index": 28,
+      "name": "Rectangle area",
+      "status": "conserved",
+      "current": 28,
+      "native": false
+    },
+    {
+      "index": 29,
+      "name": "Integer power",
+      "status": "conserved",
+      "current": 29,
+      "native": false
+    },
+    {
+      "index": 30,
+      "name": "Greatest common divisor",
+      "status": "conserved",
+      "current": 30,
+      "native": false
+    },
+    {
+      "index": 31,
+      "name": "Least common multiple",
+      "status": "conserved",
+      "current": 31,
+      "native": false
+    },
+    {
+      "index": 32,
+      "name": "Arithmetic progression",
+      "status": "conserved",
+      "current": 32,
+      "native": false
+    },
+    {
+      "index": 33,
+      "name": "Geometric progression",
+      "status": "conserved",
+      "current": 33,
+      "native": false
+    },
+    {
+      "index": 34,
+      "name": "Integer square root",
+      "status": "conserved",
+      "current": 34,
+      "native": false
+    },
+    {
+      "index": 35,
+      "name": "Digit sum",
+      "status": "conserved",
+      "current": 35,
+      "native": false
+    },
+    {
+      "index": 36,
+      "name": "Binary digit count",
+      "status": "conserved",
+      "current": 36,
+      "native": false
+    },
+    {
+      "index": 37,
+      "name": "Pythagorean triple",
+      "status": "conserved",
+      "current": 37,
+      "native": false
+    },
+    {
+      "index": 38,
+      "name": "Sum from 1 to N",
+      "status": "conserved",
+      "current": 38,
+      "native": false
+    },
+    {
+      "index": 39,
+      "name": "Sum of squares",
+      "status": "conserved",
+      "current": 39,
+      "native": false
+    },
+    {
+      "index": 40,
+      "name": "Count divisors",
+      "status": "conserved",
+      "current": 40,
+      "native": false
+    },
+    {
+      "index": 41,
+      "name": "Perfect number",
+      "status": "conserved",
+      "current": 41,
+      "native": false
+    },
+    {
+      "index": 42,
+      "name": "Reverse digits",
+      "status": "conserved",
+      "current": 42,
+      "native": false
+    },
+    {
+      "index": 43,
+      "name": "Numeric palindrome",
+      "status": "conserved",
+      "current": 43,
+      "native": false
+    },
+    {
+      "index": 44,
+      "name": "Collatz sequence",
+      "status": "conserved",
+      "current": 44,
+      "native": false
+    },
+    {
+      "index": 45,
+      "name": "Linear search",
+      "status": "conserved",
+      "current": 45,
+      "native": false
+    },
+    {
+      "index": 46,
+      "name": "Binary search",
+      "status": "conserved",
+      "current": 46,
+      "native": false
+    },
+    {
+      "index": 47,
+      "name": "Bubble sort",
+      "status": "conserved",
+      "current": 47,
+      "native": false
+    },
+    {
+      "index": 48,
+      "name": "Selection sort",
+      "status": "conserved",
+      "current": 48,
+      "native": false
+    },
+    {
+      "index": 49,
+      "name": "Insertion sort",
+      "status": "conserved",
+      "current": 49,
+      "native": false
+    },
+    {
+      "index": 50,
+      "name": "Prefix sums",
+      "status": "conserved",
+      "current": 50,
+      "native": false
+    },
+    {
+      "index": 51,
+      "name": "Maximum subarray",
+      "status": "conserved",
+      "current": 51,
+      "native": false
+    },
+    {
+      "index": 52,
+      "name": "Run length count",
+      "status": "conserved",
+      "current": 52,
+      "native": false
+    },
+    {
+      "index": 53,
+      "name": "Array sum",
+      "status": "conserved",
+      "current": 53,
+      "native": false
+    },
+    {
+      "index": 54,
+      "name": "Integer average",
+      "status": "conserved",
+      "current": 54,
+      "native": false
+    },
+    {
+      "index": 55,
+      "name": "Find largest item",
+      "status": "conserved",
+      "current": 55,
+      "native": false
+    },
+    {
+      "index": 56,
+      "name": "Find smallest item",
+      "status": "conserved",
+      "current": 56,
+      "native": false
+    },
+    {
+      "index": 57,
+      "name": "Count occurrences",
+      "status": "conserved",
+      "current": 57,
+      "native": false
+    },
+    {
+      "index": 58,
+      "name": "Reverse array",
+      "status": "conserved",
+      "current": 58,
+      "native": false
+    },
+    {
+      "index": 59,
+      "name": "Array copy",
+      "status": "conserved",
+      "current": 59,
+      "native": false
+    },
+    {
+      "index": 60,
+      "name": "Dot product",
+      "status": "conserved",
+      "current": 60,
+      "native": false
+    },
+    {
+      "index": 61,
+      "name": "Elementwise addition",
+      "status": "conserved",
+      "current": 61,
+      "native": false
+    },
+    {
+      "index": 62,
+      "name": "Scale vector",
+      "status": "conserved",
+      "current": 62,
+      "native": false
+    },
+    {
+      "index": 63,
+      "name": "Histogram",
+      "status": "conserved",
+      "current": 63,
+      "native": false
+    },
+    {
+      "index": 64,
+      "name": "Matrix indexing",
+      "status": "conserved",
+      "current": 64,
+      "native": false
+    },
+    {
+      "index": 65,
+      "name": "Diagonal sum",
+      "status": "conserved",
+      "current": 65,
+      "native": false
+    },
+    {
+      "index": 66,
+      "name": "Array rotation",
+      "status": "conserved",
+      "current": 66,
+      "native": false
+    },
+    {
+      "index": 67,
+      "name": "Count positive values",
+      "status": "conserved",
+      "current": 67,
+      "native": false
+    },
+    {
+      "index": 68,
+      "name": "Join strings",
+      "status": "conserved",
+      "current": 68,
+      "native": false
+    },
+    {
+      "index": 69,
+      "name": "String length",
+      "status": "conserved",
+      "current": 69,
+      "native": false
+    },
+    {
+      "index": 70,
+      "name": "Text equality",
+      "status": "conserved",
+      "current": 70,
+      "native": false
+    },
+    {
+      "index": 71,
+      "name": "Escaped quotes",
+      "status": "conserved",
+      "current": 71,
+      "native": false
+    },
+    {
+      "index": 72,
+      "name": "Escaped braces",
+      "status": "conserved",
+      "current": 72,
+      "native": false
+    },
+    {
+      "index": 73,
+      "name": "Text banner",
+      "status": "conserved",
+      "current": 73,
+      "native": false
+    },
+    {
+      "index": 74,
+      "name": "Numbered labels",
+      "status": "conserved",
+      "current": 74,
+      "native": false
+    },
+    {
+      "index": 75,
+      "name": "Greeting function",
+      "status": "conserved",
+      "current": 75,
+      "native": false
+    },
+    {
+      "index": 76,
+      "name": "Two inputs",
+      "status": "conserved",
+      "current": 76,
+      "native": false
+    },
+    {
+      "index": 77,
+      "name": "Boolean interpolation",
+      "status": "conserved",
+      "current": 77,
+      "native": false
+    },
+    {
+      "index": 78,
+      "name": "Temperature conversion",
+      "status": "conserved",
+      "current": 78,
+      "native": false
+    },
+    {
+      "index": 79,
+      "name": "Function composition",
+      "status": "conserved",
+      "current": 79,
+      "native": false
+    },
+    {
+      "index": 80,
+      "name": "Boolean function",
+      "status": "conserved",
+      "current": 80,
+      "native": false
+    },
+    {
+      "index": 81,
+      "name": "Recursive countdown",
+      "status": "conserved",
+      "current": 81,
+      "native": false
+    },
+    {
+      "index": 82,
+      "name": "Recursive power",
+      "status": "conserved",
+      "current": 82,
+      "native": false
+    },
+    {
+      "index": 83,
+      "name": "Return branches",
+      "status": "conserved",
+      "current": 83,
+      "native": false
+    },
+    {
+      "index": 84,
+      "name": "Local variables",
+      "status": "conserved",
+      "current": 84,
+      "native": false
+    },
+    {
+      "index": 85,
+      "name": "Forward function call",
+      "status": "conserved",
+      "current": 85,
+      "native": false
+    },
+    {
+      "index": 86,
+      "name": "Nested calls",
+      "status": "conserved",
+      "current": 86,
+      "native": false
+    },
+    {
+      "index": 87,
+      "name": "Function with array",
+      "status": "conserved",
+      "current": 87,
+      "native": false
+    },
+    {
+      "index": 88,
+      "name": "Shopping receipt",
+      "status": "conserved",
+      "current": 88,
+      "native": false
+    },
+    {
+      "index": 89,
+      "name": "Grade report",
+      "status": "conserved",
+      "current": 89,
+      "native": false
+    },
+    {
+      "index": 90,
+      "name": "Game score",
+      "status": "conserved",
+      "current": 90,
+      "native": false
+    },
+    {
+      "index": 91,
+      "name": "Health simulation",
+      "status": "conserved",
+      "current": 91,
+      "native": false
+    },
+    {
+      "index": 92,
+      "name": "Simple inventory",
+      "status": "conserved",
+      "current": 92,
+      "native": false
+    },
+    {
+      "index": 93,
+      "name": "Savings calculator",
+      "status": "conserved",
+      "current": 93,
+      "native": false
+    },
+    {
+      "index": 94,
+      "name": "Unit converter",
+      "status": "conserved",
+      "current": 94,
+      "native": false
+    },
+    {
+      "index": 95,
+      "name": "Trip cost",
+      "status": "conserved",
+      "current": 95,
+      "native": false
+    },
+    {
+      "index": 96,
+      "name": "ASCII rectangle",
+      "status": "conserved",
+      "current": 96,
+      "native": false
+    },
+    {
+      "index": 97,
+      "name": "ASCII staircase",
+      "status": "conserved",
+      "current": 97,
+      "native": false
+    },
+    {
+      "index": 98,
+      "name": "Multiplication table",
+      "status": "conserved",
+      "current": 98,
+      "native": false
+    },
+    {
+      "index": 99,
+      "name": "Simple chatbot",
+      "status": "conserved",
+      "current": 99,
+      "native": false
+    },
+    {
+      "index": 100,
+      "name": "Power with math",
+      "status": "conserved",
+      "current": 100,
+      "native": false
+    },
+    {
+      "index": 101,
+      "name": "Factorial with sequences",
+      "status": "conserved",
+      "current": 101,
+      "native": false
+    },
+    {
+      "index": 102,
+      "name": "Find a value",
+      "status": "conserved",
+      "current": 102,
+      "native": false
+    },
+    {
+      "index": 103,
+      "name": "Sort numbers",
+      "status": "conserved",
+      "current": 103,
+      "native": false
+    },
+    {
+      "index": 104,
+      "name": "Greatest common divisor",
+      "status": "conserved",
+      "current": 104,
+      "native": false
+    },
+    {
+      "index": 105,
+      "name": "Reverse an array",
+      "status": "conserved",
+      "current": 105,
+      "native": false
+    },
+    {
+      "index": 106,
+      "name": "Square root",
+      "status": "conserved",
+      "current": 106,
+      "native": false
+    },
+    {
+      "index": 107,
+      "name": "Clamp health",
+      "status": "conserved",
+      "current": 107,
+      "native": false
+    },
+    {
+      "index": 108,
+      "name": "Find the average",
+      "status": "conserved",
+      "current": 108,
+      "native": false
+    },
+    {
+      "index": 109,
+      "name": "Convert temperature",
+      "status": "conserved",
+      "current": 109,
+      "native": false
+    },
+    {
+      "index": 110,
+      "name": "console.line",
+      "status": "conserved",
+      "current": 110,
+      "native": false
+    },
+    {
+      "index": 111,
+      "name": "math.square",
+      "status": "conserved",
+      "current": 111,
+      "native": false
+    },
+    {
+      "index": 112,
+      "name": "math.cube",
+      "status": "conserved",
+      "current": 112,
+      "native": false
+    },
+    {
+      "index": 113,
+      "name": "math.clamp",
+      "status": "conserved",
+      "current": 113,
+      "native": false
+    },
+    {
+      "index": 114,
+      "name": "math.power",
+      "status": "conserved",
+      "current": 114,
+      "native": false
+    },
+    {
+      "index": 115,
+      "name": "math.gcd",
+      "status": "conserved",
+      "current": 115,
+      "native": false
+    },
+    {
+      "index": 116,
+      "name": "math.root",
+      "status": "conserved",
+      "current": 116,
+      "native": false
+    },
+    {
+      "index": 117,
+      "name": "math.pi",
+      "status": "conserved",
+      "current": 117,
+      "native": false
+    },
+    {
+      "index": 118,
+      "name": "math.percent",
+      "status": "conserved",
+      "current": 118,
+      "native": false
+    },
+    {
+      "index": 119,
+      "name": "math.sqrt_value",
+      "status": "conserved",
+      "current": 119,
+      "native": false
+    },
+    {
+      "index": 120,
+      "name": "math.absolute",
+      "status": "conserved",
+      "current": 120,
+      "native": false
+    },
+    {
+      "index": 121,
+      "name": "math.minimum",
+      "status": "conserved",
+      "current": 121,
+      "native": false
+    },
+    {
+      "index": 122,
+      "name": "math.maximum",
+      "status": "conserved",
+      "current": 122,
+      "native": false
+    },
+    {
+      "index": 123,
+      "name": "text.size",
+      "status": "conserved",
+      "current": 123,
+      "native": false
+    },
+    {
+      "index": 124,
+      "name": "text.empty",
+      "status": "conserved",
+      "current": 124,
+      "native": false
+    },
+    {
+      "index": 125,
+      "name": "text.from_int",
+      "status": "conserved",
+      "current": 125,
+      "native": false
+    },
+    {
+      "index": 126,
+      "name": "text.to_int",
+      "status": "conserved",
+      "current": 126,
+      "native": false
+    },
+    {
+      "index": 127,
+      "name": "text.part",
+      "status": "conserved",
+      "current": 127,
+      "native": false
+    },
+    {
+      "index": 128,
+      "name": "text.starts_with",
+      "status": "conserved",
+      "current": 128,
+      "native": false
+    },
+    {
+      "index": 129,
+      "name": "text.ends_with",
+      "status": "conserved",
+      "current": 129,
+      "native": false
+    },
+    {
+      "index": 130,
+      "name": "text.index_of",
+      "status": "conserved",
+      "current": 130,
+      "native": false
+    },
+    {
+      "index": 131,
+      "name": "text.contains",
+      "status": "conserved",
+      "current": 131,
+      "native": false
+    },
+    {
+      "index": 132,
+      "name": "convert.celsius_to_fahrenheit",
+      "status": "conserved",
+      "current": 132,
+      "native": false
+    },
+    {
+      "index": 133,
+      "name": "convert.fahrenheit_to_celsius",
+      "status": "conserved",
+      "current": 133,
+      "native": false
+    },
+    {
+      "index": 134,
+      "name": "convert.km_to_miles",
+      "status": "conserved",
+      "current": 134,
+      "native": false
+    },
+    {
+      "index": 135,
+      "name": "convert.miles_to_km",
+      "status": "conserved",
+      "current": 135,
+      "native": false
+    },
+    {
+      "index": 136,
+      "name": "convert.kg_to_lb",
+      "status": "conserved",
+      "current": 136,
+      "native": false
+    },
+    {
+      "index": 137,
+      "name": "convert.lb_to_kg",
+      "status": "conserved",
+      "current": 137,
+      "native": false
+    },
+    {
+      "index": 138,
+      "name": "convert.celsius_to_kelvin",
+      "status": "conserved",
+      "current": 138,
+      "native": false
+    },
+    {
+      "index": 139,
+      "name": "convert.kelvin_to_celsius",
+      "status": "conserved",
+      "current": 139,
+      "native": false
+    },
+    {
+      "index": 140,
+      "name": "random.next",
+      "status": "conserved",
+      "current": 140,
+      "native": false
+    },
+    {
+      "index": 141,
+      "name": "random.unit",
+      "status": "conserved",
+      "current": 141,
+      "native": false
+    },
+    {
+      "index": 142,
+      "name": "random.bounded",
+      "status": "conserved",
+      "current": 142,
+      "native": false
+    },
+    {
+      "index": 143,
+      "name": "datetime.leap",
+      "status": "conserved",
+      "current": 143,
+      "native": false
+    },
+    {
+      "index": 144,
+      "name": "datetime.days_in_month",
+      "status": "conserved",
+      "current": 144,
+      "native": false
+    },
+    {
+      "index": 145,
+      "name": "datetime.valid",
+      "status": "conserved",
+      "current": 145,
+      "native": false
+    },
+    {
+      "index": 146,
+      "name": "datetime.day_of_year",
+      "status": "conserved",
+      "current": 146,
+      "native": false
+    },
+    {
+      "index": 147,
+      "name": "datetime.weekday",
+      "status": "conserved",
+      "current": 147,
+      "native": false
+    },
+    {
+      "index": 148,
+      "name": "datetime.days_between",
+      "status": "conserved",
+      "current": 148,
+      "native": false
+    },
+    {
+      "index": 149,
+      "name": "arrays.make",
+      "status": "conserved",
+      "current": 149,
+      "native": false
+    },
+    {
+      "index": 150,
+      "name": "validate.digit",
+      "status": "conserved",
+      "current": 150,
+      "native": false
+    },
+    {
+      "index": 151,
+      "name": "validate.letter",
+      "status": "conserved",
+      "current": 151,
+      "native": false
+    },
+    {
+      "index": 152,
+      "name": "validate.whitespace",
+      "status": "conserved",
+      "current": 152,
+      "native": false
+    },
+    {
+      "index": 153,
+      "name": "errors.int_or",
+      "status": "conserved",
+      "current": 153,
+      "native": false
+    },
+    {
+      "index": 154,
+      "name": "errors.can_divide",
+      "status": "conserved",
+      "current": 154,
+      "native": false
+    },
+    {
+      "index": 155,
+      "name": "errors.div_or",
+      "status": "conserved",
+      "current": 155,
+      "native": false
+    },
+    {
+      "index": 156,
+      "name": "errors.message",
+      "status": "conserved",
+      "current": 156,
+      "native": false
+    },
+    {
+      "index": 157,
+      "name": "errors.message_es",
+      "status": "conserved",
+      "current": 157,
+      "native": false
+    },
+    {
+      "index": 158,
+      "name": "path.last_separator",
+      "status": "conserved",
+      "current": 158,
+      "native": false
+    },
+    {
+      "index": 159,
+      "name": "path.basename",
+      "status": "conserved",
+      "current": 159,
+      "native": false
+    },
+    {
+      "index": 160,
+      "name": "path.dirname",
+      "status": "conserved",
+      "current": 160,
+      "native": false
+    },
+    {
+      "index": 161,
+      "name": "path.extension",
+      "status": "conserved",
+      "current": 161,
+      "native": false
+    },
+    {
+      "index": 162,
+      "name": "path.join",
+      "status": "conserved",
+      "current": 162,
+      "native": false
+    },
+    {
+      "index": 163,
+      "name": "datetime.ordinal",
+      "status": "conserved",
+      "current": 163,
+      "native": false
+    },
+    {
+      "index": 164,
+      "name": "arrays.total",
+      "status": "conserved",
+      "current": 164,
+      "native": false
+    },
+    {
+      "index": 165,
+      "name": "arrays.count",
+      "status": "conserved",
+      "current": 165,
+      "native": false
+    },
+    {
+      "index": 166,
+      "name": "arrays.contains",
+      "status": "conserved",
+      "current": 166,
+      "native": false
+    },
+    {
+      "index": 167,
+      "name": "arrays.reversed",
+      "status": "conserved",
+      "current": 167,
+      "native": false
+    },
+    {
+      "index": 168,
+      "name": "arrays.length",
+      "status": "conserved",
+      "current": 168,
+      "native": false
+    },
+    {
+      "index": 169,
+      "name": "collections.append",
+      "status": "conserved",
+      "current": 169,
+      "native": false
+    },
+    {
+      "index": 170,
+      "name": "collections.part",
+      "status": "conserved",
+      "current": 170,
+      "native": false
+    },
+    {
+      "index": 171,
+      "name": "collections.remove_at",
+      "status": "conserved",
+      "current": 171,
+      "native": false
+    },
+    {
+      "index": 172,
+      "name": "collections.insert",
+      "status": "conserved",
+      "current": 172,
+      "native": false
+    },
+    {
+      "index": 173,
+      "name": "search.linear",
+      "status": "conserved",
+      "current": 173,
+      "native": false
+    },
+    {
+      "index": 174,
+      "name": "search.lower_bound",
+      "status": "conserved",
+      "current": 174,
+      "native": false
+    },
+    {
+      "index": 175,
+      "name": "search.binary",
+      "status": "conserved",
+      "current": 175,
+      "native": false
+    },
+    {
+      "index": 176,
+      "name": "search.last",
+      "status": "conserved",
+      "current": 176,
+      "native": false
+    },
+    {
+      "index": 177,
+      "name": "sort.ascending",
+      "status": "conserved",
+      "current": 177,
+      "native": false
+    },
+    {
+      "index": 178,
+      "name": "sort.descending",
+      "status": "conserved",
+      "current": 178,
+      "native": false
+    },
+    {
+      "index": 179,
+      "name": "sort.sorted",
+      "status": "conserved",
+      "current": 179,
+      "native": false
+    },
+    {
+      "index": 180,
+      "name": "validate.integer",
+      "status": "conserved",
+      "current": 180,
+      "native": false
+    },
+    {
+      "index": 181,
+      "name": "validate.ascii",
+      "status": "conserved",
+      "current": 181,
+      "native": false
+    },
+    {
+      "index": 182,
+      "name": "validate.identifier",
+      "status": "conserved",
+      "current": 182,
+      "native": false
+    },
+    {
+      "index": 183,
+      "name": "errors.is_int",
+      "status": "conserved",
+      "current": 183,
+      "native": false
+    },
+    {
+      "index": 184,
+      "name": "errors.get_or",
+      "status": "conserved",
+      "current": 184,
+      "native": false
+    },
+    {
+      "index": 185,
+      "name": "path.separator",
+      "status": "conserved",
+      "current": 185,
+      "native": false
+    },
+    {
+      "index": 186,
+      "name": "collections.concat",
+      "status": "conserved",
+      "current": 186,
+      "native": false
+    },
+    {
+      "index": 187,
+      "name": "collections.equal",
+      "status": "conserved",
+      "current": 187,
+      "native": false
+    },
+    {
+      "index": 188,
+      "name": "arrays.copy",
+      "status": "conserved",
+      "current": 188,
+      "native": false
+    },
+    {
+      "index": 189,
+      "name": "arrays.copy_into",
+      "status": "conserved",
+      "current": 189,
+      "native": false
+    },
+    {
+      "index": 190,
+      "name": "sort.sift",
+      "status": "conserved",
+      "current": 190,
+      "native": false
+    },
+    {
+      "index": 191,
+      "name": "sequences.arithmetic",
+      "status": "conserved",
+      "current": 191,
+      "native": false
+    },
+    {
+      "index": 192,
+      "name": "sequences.fibonacci",
+      "status": "conserved",
+      "current": 192,
+      "native": false
+    },
+    {
+      "index": 193,
+      "name": "sequences.factorial",
+      "status": "conserved",
+      "current": 193,
+      "native": false
+    },
+    {
+      "index": 194,
+      "name": "sequences.triangular",
+      "status": "conserved",
+      "current": 194,
+      "native": false
+    },
+    {
+      "index": 195,
+      "name": "testing.equal_int",
+      "status": "conserved",
+      "current": 195,
+      "native": false
+    },
+    {
+      "index": 196,
+      "name": "testing.equal_text",
+      "status": "conserved",
+      "current": 196,
+      "native": false
+    },
+    {
+      "index": 197,
+      "name": "testing.equal_bool",
+      "status": "conserved",
+      "current": 197,
+      "native": false
+    },
+    {
+      "index": 198,
+      "name": "testing.near",
+      "status": "conserved",
+      "current": 198,
+      "native": false
+    },
+    {
+      "index": 199,
+      "name": "time.seconds",
+      "status": "conserved",
+      "current": 199,
+      "native": false
+    },
+    {
+      "index": 200,
+      "name": "json.quote",
+      "status": "conserved",
+      "current": 200,
+      "native": false
+    },
+    {
+      "index": 201,
+      "name": "json.integer",
+      "status": "conserved",
+      "current": 201,
+      "native": false
+    },
+    {
+      "index": 202,
+      "name": "json.pair",
+      "status": "conserved",
+      "current": 202,
+      "native": false
+    },
+    {
+      "index": 203,
+      "name": "colors.rgb",
+      "status": "conserved",
+      "current": 203,
+      "native": false
+    },
+    {
+      "index": 204,
+      "name": "colors.valid",
+      "status": "conserved",
+      "current": 204,
+      "native": false
+    },
+    {
+      "index": 205,
+      "name": "colors.red",
+      "status": "conserved",
+      "current": 205,
+      "native": false
+    },
+    {
+      "index": 206,
+      "name": "colors.green",
+      "status": "conserved",
+      "current": 206,
+      "native": false
+    },
+    {
+      "index": 207,
+      "name": "colors.blue",
+      "status": "conserved",
+      "current": 207,
+      "native": false
+    },
+    {
+      "index": 208,
+      "name": "colors.invert",
+      "status": "conserved",
+      "current": 208,
+      "native": false
+    },
+    {
+      "index": 209,
+      "name": "colors.gray",
+      "status": "conserved",
+      "current": 209,
+      "native": false
+    },
+    {
+      "index": 210,
+      "name": "colors.mix",
+      "status": "conserved",
+      "current": 210,
+      "native": false
+    },
+    {
+      "index": 211,
+      "name": "geometry.rectangle",
+      "status": "conserved",
+      "current": 211,
+      "native": false
+    },
+    {
+      "index": 212,
+      "name": "geometry.circle",
+      "status": "conserved",
+      "current": 212,
+      "native": false
+    },
+    {
+      "index": 213,
+      "name": "geometry.circumference",
+      "status": "conserved",
+      "current": 213,
+      "native": false
+    },
+    {
+      "index": 214,
+      "name": "geometry.triangle",
+      "status": "conserved",
+      "current": 214,
+      "native": false
+    },
+    {
+      "index": 215,
+      "name": "geometry.distance",
+      "status": "conserved",
+      "current": 215,
+      "native": false
+    },
+    {
+      "index": 216,
+      "name": "geometry.lerp",
+      "status": "conserved",
+      "current": 216,
+      "native": false
+    },
+    {
+      "index": 217,
+      "name": "animation.clamp01",
+      "status": "retired",
+      "modules": [
+        "animation"
+      ]
+    },
+    {
+      "index": 218,
+      "name": "animation.linear",
+      "status": "retired",
+      "modules": [
+        "animation"
+      ]
+    },
+    {
+      "index": 219,
+      "name": "animation.ease_in",
+      "status": "retired",
+      "modules": [
+        "animation"
+      ]
+    },
+    {
+      "index": 220,
+      "name": "animation.ease_out",
+      "status": "retired",
+      "modules": [
+        "animation"
+      ]
+    },
+    {
+      "index": 221,
+      "name": "animation.smoothstep",
+      "status": "retired",
+      "modules": [
+        "animation"
+      ]
+    },
+    {
+      "index": 222,
+      "name": "animation.frame",
+      "status": "retired",
+      "modules": [
+        "animation"
+      ]
+    },
+    {
+      "index": 223,
+      "name": "vector.dot2",
+      "status": "conserved",
+      "current": 217,
+      "native": false
+    },
+    {
+      "index": 224,
+      "name": "vector.cross2",
+      "status": "conserved",
+      "current": 218,
+      "native": false
+    },
+    {
+      "index": 225,
+      "name": "vector.length2",
+      "status": "conserved",
+      "current": 219,
+      "native": false
+    },
+    {
+      "index": 226,
+      "name": "vector.distance2",
+      "status": "conserved",
+      "current": 220,
+      "native": false
+    },
+    {
+      "index": 227,
+      "name": "vector.normalized_x",
+      "status": "conserved",
+      "current": 221,
+      "native": false
+    },
+    {
+      "index": 228,
+      "name": "vector.normalized_y",
+      "status": "conserved",
+      "current": 222,
+      "native": false
+    },
+    {
+      "index": 229,
+      "name": "matrix.size",
+      "status": "conserved",
+      "current": 223,
+      "native": false
+    },
+    {
+      "index": 230,
+      "name": "matrix.zeros",
+      "status": "conserved",
+      "current": 224,
+      "native": false
+    },
+    {
+      "index": 231,
+      "name": "matrix.identity",
+      "status": "conserved",
+      "current": 225,
+      "native": false
+    },
+    {
+      "index": 232,
+      "name": "physics.overlap",
+      "status": "retired",
+      "modules": [
+        "physics"
+      ]
+    },
+    {
+      "index": 233,
+      "name": "physics.contains",
+      "status": "retired",
+      "modules": [
+        "physics"
+      ]
+    },
+    {
+      "index": 234,
+      "name": "physics.clamp_position",
+      "status": "retired",
+      "modules": [
+        "physics"
+      ]
+    },
+    {
+      "index": 235,
+      "name": "physics.integrate",
+      "status": "retired",
+      "modules": [
+        "physics"
+      ]
+    },
+    {
+      "index": 236,
+      "name": "physics.gravity",
+      "status": "retired",
+      "modules": [
+        "physics"
+      ]
+    },
+    {
+      "index": 237,
+      "name": "canvas.size",
+      "status": "retired",
+      "modules": [
+        "canvas"
+      ]
+    },
+    {
+      "index": 238,
+      "name": "sprite.solid",
+      "status": "retired",
+      "modules": [
+        "sprite"
+      ]
+    },
+    {
+      "index": 239,
+      "name": "camera.screen",
+      "status": "retired",
+      "modules": [
+        "camera"
+      ]
+    },
+    {
+      "index": 240,
+      "name": "camera.world",
+      "status": "retired",
+      "modules": [
+        "camera"
+      ]
+    },
+    {
+      "index": 241,
+      "name": "camera.follow",
+      "status": "retired",
+      "modules": [
+        "camera"
+      ]
+    },
+    {
+      "index": 242,
+      "name": "camera.visible",
+      "status": "retired",
+      "modules": [
+        "camera"
+      ]
+    },
+    {
+      "index": 243,
+      "name": "dictionary.create",
+      "status": "conserved",
+      "current": 226,
+      "native": false
+    },
+    {
+      "index": 244,
+      "name": "dictionary.capacity",
+      "status": "conserved",
+      "current": 227,
+      "native": false
+    },
+    {
+      "index": 245,
+      "name": "dictionary.locate",
+      "status": "conserved",
+      "current": 228,
+      "native": false
+    },
+    {
+      "index": 246,
+      "name": "dictionary.get",
+      "status": "conserved",
+      "current": 229,
+      "native": false
+    },
+    {
+      "index": 247,
+      "name": "buffer.create",
+      "status": "conserved",
+      "current": 230,
+      "native": false
+    },
+    {
+      "index": 248,
+      "name": "buffer.capacity",
+      "status": "conserved",
+      "current": 231,
+      "native": false
+    },
+    {
+      "index": 249,
+      "name": "stack.create",
+      "status": "conserved",
+      "current": 232,
+      "native": false
+    },
+    {
+      "index": 250,
+      "name": "stack.capacity",
+      "status": "conserved",
+      "current": 233,
+      "native": false
+    },
+    {
+      "index": 251,
+      "name": "stack.push",
+      "status": "conserved",
+      "current": 234,
+      "native": false
+    },
+    {
+      "index": 252,
+      "name": "queue.create",
+      "status": "conserved",
+      "current": 235,
+      "native": false
+    },
+    {
+      "index": 253,
+      "name": "queue.capacity",
+      "status": "conserved",
+      "current": 236,
+      "native": false
+    },
+    {
+      "index": 254,
+      "name": "queue.push",
+      "status": "conserved",
+      "current": 237,
+      "native": false
+    },
+    {
+      "index": 255,
+      "name": "stats.mean",
+      "status": "conserved",
+      "current": 238,
+      "native": false
+    },
+    {
+      "index": 256,
+      "name": "stats.minimum",
+      "status": "conserved",
+      "current": 239,
+      "native": false
+    },
+    {
+      "index": 257,
+      "name": "stats.maximum",
+      "status": "conserved",
+      "current": 240,
+      "native": false
+    },
+    {
+      "index": 258,
+      "name": "stats.variance",
+      "status": "conserved",
+      "current": 241,
+      "native": false
+    },
+    {
+      "index": 259,
+      "name": "stats.deviation",
+      "status": "conserved",
+      "current": 242,
+      "native": false
+    },
+    {
+      "index": 260,
+      "name": "stats.total",
+      "status": "conserved",
+      "current": 243,
+      "native": false
+    },
+    {
+      "index": 261,
+      "name": "time.elapsed",
+      "status": "conserved",
+      "current": 244,
+      "native": false
+    },
+    {
+      "index": 262,
+      "name": "time.elapsed_ns",
+      "status": "conserved",
+      "current": 245,
+      "native": false
+    },
+    {
+      "index": 263,
+      "name": "json.boolean",
+      "status": "conserved",
+      "current": 246,
+      "native": false
+    },
+    {
+      "index": 264,
+      "name": "json.integers",
+      "status": "conserved",
+      "current": 247,
+      "native": false
+    },
+    {
+      "index": 265,
+      "name": "json.valid",
+      "status": "conserved",
+      "current": 248,
+      "native": false
+    },
+    {
+      "index": 266,
+      "name": "json.get_raw_large",
+      "status": "conserved",
+      "current": 249,
+      "native": false
+    },
+    {
+      "index": 267,
+      "name": "json.ws",
+      "status": "conserved",
+      "current": 250,
+      "native": false
+    },
+    {
+      "index": 268,
+      "name": "json.hex",
+      "status": "conserved",
+      "current": 251,
+      "native": false
+    },
+    {
+      "index": 269,
+      "name": "json.digit",
+      "status": "conserved",
+      "current": 252,
+      "native": false
+    },
+    {
+      "index": 270,
+      "name": "json.quoted",
+      "status": "conserved",
+      "current": 253,
+      "native": false
+    },
+    {
+      "index": 271,
+      "name": "json.number",
+      "status": "conserved",
+      "current": 254,
+      "native": false
+    },
+    {
+      "index": 272,
+      "name": "json.value",
+      "status": "conserved",
+      "current": 255,
+      "native": false
+    },
+    {
+      "index": 273,
+      "name": "vector.scale",
+      "status": "conserved",
+      "current": 256,
+      "native": false
+    },
+    {
+      "index": 274,
+      "name": "matrix.transpose",
+      "status": "conserved",
+      "current": 257,
+      "native": false
+    },
+    {
+      "index": 275,
+      "name": "canvas.create",
+      "status": "retired",
+      "modules": [
+        "canvas"
+      ]
+    },
+    {
+      "index": 276,
+      "name": "canvas.line",
+      "status": "retired",
+      "modules": [
+        "canvas"
+      ]
+    },
+    {
+      "index": 277,
+      "name": "canvas.circle",
+      "status": "retired",
+      "modules": [
+        "canvas"
+      ]
+    },
+    {
+      "index": 278,
+      "name": "sprite.rotate90",
+      "status": "retired",
+      "modules": [
+        "sprite"
+      ]
+    },
+    {
+      "index": 279,
+      "name": "sprite.scale_nearest",
+      "status": "retired",
+      "modules": [
+        "sprite"
+      ]
+    },
+    {
+      "index": 280,
+      "name": "particles.create",
+      "status": "retired",
+      "modules": [
+        "particles"
+      ]
+    },
+    {
+      "index": 281,
+      "name": "particles.burst",
+      "status": "retired",
+      "modules": [
+        "particles"
+      ]
+    },
+    {
+      "index": 282,
+      "name": "image.flip_x",
+      "status": "conserved",
+      "current": 258,
+      "native": false
+    },
+    {
+      "index": 283,
+      "name": "image.flip_y",
+      "status": "conserved",
+      "current": 259,
+      "native": false
+    },
+    {
+      "index": 284,
+      "name": "image.crop",
+      "status": "conserved",
+      "current": 260,
+      "native": false
+    },
+    {
+      "index": 285,
+      "name": "image.grayscale",
+      "status": "conserved",
+      "current": 261,
+      "native": false
+    },
+    {
+      "index": 286,
+      "name": "dictionary.contains",
+      "status": "conserved",
+      "current": 262,
+      "native": false
+    },
+    {
+      "index": 287,
+      "name": "dictionary.size",
+      "status": "conserved",
+      "current": 263,
+      "native": false
+    },
+    {
+      "index": 288,
+      "name": "dictionary.set",
+      "status": "conserved",
+      "current": 264,
+      "native": false
+    },
+    {
+      "index": 289,
+      "name": "buffer.size",
+      "status": "conserved",
+      "current": 265,
+      "native": false
+    },
+    {
+      "index": 290,
+      "name": "buffer.get",
+      "status": "conserved",
+      "current": 266,
+      "native": false
+    },
+    {
+      "index": 291,
+      "name": "buffer.set",
+      "status": "conserved",
+      "current": 267,
+      "native": false
+    },
+    {
+      "index": 292,
+      "name": "buffer.pop",
+      "status": "conserved",
+      "current": 268,
+      "native": false
+    },
+    {
+      "index": 293,
+      "name": "buffer.values",
+      "status": "conserved",
+      "current": 269,
+      "native": false
+    },
+    {
+      "index": 294,
+      "name": "stack.size",
+      "status": "conserved",
+      "current": 270,
+      "native": false
+    },
+    {
+      "index": 295,
+      "name": "queue.size",
+      "status": "conserved",
+      "current": 271,
+      "native": false
+    },
+    {
+      "index": 296,
+      "name": "json.get_raw",
+      "status": "conserved",
+      "current": 272,
+      "native": false
+    },
+    {
+      "index": 297,
+      "name": "json.literal",
+      "status": "conserved",
+      "current": 273,
+      "native": false
+    },
+    {
+      "index": 298,
+      "name": "matrix.add",
+      "status": "conserved",
+      "current": 274,
+      "native": false
+    },
+    {
+      "index": 299,
+      "name": "matrix.dot",
+      "status": "conserved",
+      "current": 275,
+      "native": false
+    },
+    {
+      "index": 300,
+      "name": "Canvas preview",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas"
+      ]
+    },
+    {
+      "index": 301,
+      "name": "WebGPU triangle",
+      "status": "retired",
+      "modules": [
+        "game"
+      ]
+    },
+    {
+      "index": 302,
+      "name": "Moving square",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas"
+      ]
+    },
+    {
+      "index": 303,
+      "name": "Sprite preview",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas",
+        "sprite"
+      ]
+    },
+    {
+      "index": 304,
+      "name": "Particle burst",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas",
+        "particles"
+      ]
+    },
+    {
+      "index": 305,
+      "name": "Image flip preview",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas"
+      ]
+    },
+    {
+      "index": 306,
+      "name": "Animation frames",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas",
+        "animation"
+      ]
+    },
+    {
+      "index": 307,
+      "name": "Camera preview",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas",
+        "camera"
+      ]
+    },
+    {
+      "index": 308,
+      "name": "Collision preview",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas",
+        "physics"
+      ]
+    },
+    {
+      "index": 309,
+      "name": "RGB color preview",
+      "status": "retired",
+      "modules": [
+        "game",
+        "canvas"
+      ]
+    },
+    {
+      "index": 310,
+      "name": "SIMPLE R2 embed bot",
+      "status": "conserved",
+      "current": 276,
+      "native": false
+    },
+    {
+      "index": 311,
+      "name": "SIMPLE R2 Components V2 bot",
+      "status": "conserved",
+      "current": 277,
+      "native": false
+    },
+    {
+      "index": 312,
+      "name": "Discord button styles and emoji",
+      "status": "conserved",
+      "current": 278,
+      "native": false
+    },
+    {
+      "index": 313,
+      "name": "Discord user context menu",
+      "status": "conserved",
+      "current": 279,
+      "native": false
+    },
+    {
+      "index": 314,
+      "name": "Discord form attachment metadata",
+      "status": "conserved",
+      "current": 280,
+      "native": false
+    },
+    {
+      "index": 315,
+      "name": "Discord fractional command choices",
+      "status": "conserved",
+      "current": 281,
+      "native": false
+    },
+    {
+      "index": 316,
+      "name": "Discord stability bot (native)",
+      "status": "conserved",
+      "current": 282,
+      "native": true
+    },
+    {
+      "index": 317,
+      "name": "Discord slash cooldown setup",
+      "status": "conserved",
+      "current": 283,
+      "native": false
+    },
+    {
+      "index": 318,
+      "name": "Discord forum labels",
+      "status": "conserved",
+      "current": 284,
+      "native": false
+    },
+    {
+      "index": 319,
+      "name": "Discord daily points",
+      "status": "conserved",
+      "current": 285,
+      "native": true
+    },
+    {
+      "index": 320,
+      "name": "Discord channel moderation",
+      "status": "conserved",
+      "current": 286,
+      "native": true
+    },
+    {
+      "index": 321,
+      "name": "Discord resource management",
+      "status": "conserved",
+      "current": 287,
+      "native": true
+    },
+    {
+      "index": 322,
+      "name": "HTTP request builder",
+      "status": "migrated",
+      "current": 288,
+      "native": false
+    },
+    {
+      "index": 323,
+      "name": "HTTP local requests",
+      "status": "migrated",
+      "current": 289,
+      "native": true
+    },
+    {
+      "index": 324,
+      "name": "Discord deferred HTTP",
+      "status": "migrated",
+      "current": 290,
+      "native": true
+    },
+    {
+      "index": 325,
+      "name": "Discord HTTP services",
+      "status": "migrated",
+      "current": 291,
+      "native": true
+    },
+    {
+      "index": 326,
+      "name": "Decode a typed report",
+      "status": "conserved",
+      "current": 292,
+      "native": false
+    },
+    {
+      "index": 327,
+      "name": "SIMPLE R3 Final Polish",
+      "status": "conserved",
+      "current": 293,
+      "native": false
+    },
+    {
+      "index": 328,
+      "name": "Asynchronous HTTP group",
+      "status": "migrated",
+      "current": 294,
+      "native": true
+    },
+    {
+      "index": 329,
+      "name": "Native cooperative tasks",
+      "status": "migrated",
+      "current": 295,
+      "native": true
+    },
+    {
+      "index": 330,
+      "name": "Discord dashboard with HTTP await",
+      "status": "migrated",
+      "current": 296,
+      "native": true
+    }
+  ],
+  "api": [
+    {
+      "from": "arrays.make",
+      "to": "arrays.make",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.total",
+      "to": "arrays.total",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.count",
+      "to": "arrays.count",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.contains",
+      "to": "arrays.contains",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.reversed",
+      "to": "arrays.reversed",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.copy",
+      "to": "arrays.copy",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.length",
+      "to": "arrays.length",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.copy_into",
+      "to": "arrays.copy_into",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.zeros",
+      "to": "arrays.zeros",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.ones",
+      "to": "arrays.ones",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.range",
+      "to": "arrays.range",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.repeat",
+      "to": "arrays.repeat",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.concat",
+      "to": "arrays.concat",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.slice",
+      "to": "arrays.slice",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.from_list",
+      "to": "arrays.from_list",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.to_list",
+      "to": "arrays.to_list",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.index_of",
+      "to": "arrays.index_of",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.last_index_of",
+      "to": "arrays.last_index_of",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.find_all",
+      "to": "arrays.find_all",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.first",
+      "to": "arrays.first",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.last",
+      "to": "arrays.last",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.min",
+      "to": "arrays.min",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.max",
+      "to": "arrays.max",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.binary_search",
+      "to": "arrays.binary_search",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.fill",
+      "to": "arrays.fill",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.fill_range",
+      "to": "arrays.fill_range",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.reverse_in_place",
+      "to": "arrays.reverse_in_place",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.swap",
+      "to": "arrays.swap",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.replace",
+      "to": "arrays.replace",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.replace_all",
+      "to": "arrays.replace_all",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.rotate",
+      "to": "arrays.rotate",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.unique",
+      "to": "arrays.unique",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.sort",
+      "to": "arrays.sort",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.sorted",
+      "to": "arrays.sorted",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.is_sorted",
+      "to": "arrays.is_sorted",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.equal",
+      "to": "arrays.equal",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.add",
+      "to": "arrays.add",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.subtract",
+      "to": "arrays.subtract",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.multiply",
+      "to": "arrays.multiply",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.dot",
+      "to": "arrays.dot",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.map",
+      "to": "arrays.map",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.filter",
+      "to": "arrays.filter",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.reduce",
+      "to": "arrays.reduce",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.any",
+      "to": "arrays.any",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.all",
+      "to": "arrays.all",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.take",
+      "to": "arrays.take",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.drop",
+      "to": "arrays.drop",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.prefix_sum",
+      "to": "arrays.prefix_sum",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.cumulative_product",
+      "to": "arrays.cumulative_product",
+      "status": "conserved"
+    },
+    {
+      "from": "arrays.is_empty",
+      "to": "arrays.is_empty",
+      "status": "conserved"
+    },
+    {
+      "from": "cli.option_name",
+      "to": "cli.option_name",
+      "status": "conserved"
+    },
+    {
+      "from": "cli.find_option",
+      "to": "cli.find_option",
+      "status": "conserved"
+    },
+    {
+      "from": "cli.has",
+      "to": "cli.has",
+      "status": "conserved"
+    },
+    {
+      "from": "cli.value",
+      "to": "cli.value",
+      "status": "conserved"
+    },
+    {
+      "from": "cli.integer",
+      "to": "cli.integer",
+      "status": "conserved"
+    },
+    {
+      "from": "collections.append",
+      "to": "collections.append",
+      "status": "conserved"
+    },
+    {
+      "from": "collections.concat",
+      "to": "collections.concat",
+      "status": "conserved"
+    },
+    {
+      "from": "collections.part",
+      "to": "collections.part",
+      "status": "conserved"
+    },
+    {
+      "from": "collections.remove_at",
+      "to": "collections.remove_at",
+      "status": "conserved"
+    },
+    {
+      "from": "collections.insert",
+      "to": "collections.insert",
+      "status": "conserved"
+    },
+    {
+      "from": "collections.equal",
+      "to": "collections.equal",
+      "status": "conserved"
+    },
+    {
+      "from": "console.ask",
+      "to": "console.ask",
+      "status": "conserved"
+    },
+    {
+      "from": "console.ask_int",
+      "to": "console.ask_int",
+      "status": "conserved"
+    },
+    {
+      "from": "console.line",
+      "to": "console.line",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.celsius_to_fahrenheit",
+      "to": "convert.celsius_to_fahrenheit",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.fahrenheit_to_celsius",
+      "to": "convert.fahrenheit_to_celsius",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.km_to_miles",
+      "to": "convert.km_to_miles",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.miles_to_km",
+      "to": "convert.miles_to_km",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.kg_to_lb",
+      "to": "convert.kg_to_lb",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.lb_to_kg",
+      "to": "convert.lb_to_kg",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.celsius_to_kelvin",
+      "to": "convert.celsius_to_kelvin",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.kelvin_to_celsius",
+      "to": "convert.kelvin_to_celsius",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.to_int",
+      "to": "convert.to_int",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.to_float",
+      "to": "convert.to_float",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.to_string",
+      "to": "convert.to_string",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.to_bool",
+      "to": "convert.to_bool",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.try_int",
+      "to": "convert.try_int",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.try_float",
+      "to": "convert.try_float",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.try_bool",
+      "to": "convert.try_bool",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.type_of",
+      "to": "convert.type_of",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.to_binary",
+      "to": "convert.to_binary",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.from_binary",
+      "to": "convert.from_binary",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.to_hex",
+      "to": "convert.to_hex",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.from_hex",
+      "to": "convert.from_hex",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.to_octal",
+      "to": "convert.to_octal",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.from_octal",
+      "to": "convert.from_octal",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.to_base",
+      "to": "convert.to_base",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.from_base",
+      "to": "convert.from_base",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.length",
+      "to": "convert.length",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.mass",
+      "to": "convert.mass",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.temperature",
+      "to": "convert.temperature",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.volume",
+      "to": "convert.volume",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.speed",
+      "to": "convert.speed",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.storage",
+      "to": "convert.storage",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.duration",
+      "to": "convert.duration",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.angle",
+      "to": "convert.angle",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.meters_to_feet",
+      "to": "convert.meters_to_feet",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.feet_to_meters",
+      "to": "convert.feet_to_meters",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.cm_to_inches",
+      "to": "convert.cm_to_inches",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.inches_to_cm",
+      "to": "convert.inches_to_cm",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.meters_to_km",
+      "to": "convert.meters_to_km",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.km_to_meters",
+      "to": "convert.km_to_meters",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.grams_to_kg",
+      "to": "convert.grams_to_kg",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.kg_to_grams",
+      "to": "convert.kg_to_grams",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.liters_to_gallons",
+      "to": "convert.liters_to_gallons",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.gallons_to_liters",
+      "to": "convert.gallons_to_liters",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.bytes_to_kb",
+      "to": "convert.bytes_to_kb",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.kb_to_bytes",
+      "to": "convert.kb_to_bytes",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.bytes_to_mb",
+      "to": "convert.bytes_to_mb",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.mb_to_bytes",
+      "to": "convert.mb_to_bytes",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.bytes_to_gb",
+      "to": "convert.bytes_to_gb",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.gb_to_bytes",
+      "to": "convert.gb_to_bytes",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.bytes_to_tb",
+      "to": "convert.bytes_to_tb",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.tb_to_bytes",
+      "to": "convert.tb_to_bytes",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.bytes_to_bits",
+      "to": "convert.bytes_to_bits",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.bits_to_bytes",
+      "to": "convert.bits_to_bytes",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.kmh_to_mph",
+      "to": "convert.kmh_to_mph",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.mph_to_kmh",
+      "to": "convert.mph_to_kmh",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.ms_to_kmh",
+      "to": "convert.ms_to_kmh",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.kmh_to_ms",
+      "to": "convert.kmh_to_ms",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.hours_to_seconds",
+      "to": "convert.hours_to_seconds",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.seconds_to_hours",
+      "to": "convert.seconds_to_hours",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.fahrenheit_to_kelvin",
+      "to": "convert.fahrenheit_to_kelvin",
+      "status": "conserved"
+    },
+    {
+      "from": "convert.kelvin_to_fahrenheit",
+      "to": "convert.kelvin_to_fahrenheit",
+      "status": "conserved"
+    },
+    {
+      "from": "csv.escape",
+      "to": "csv.escape",
+      "status": "conserved"
+    },
+    {
+      "from": "csv.fields",
+      "to": "csv.fields",
+      "status": "conserved"
+    },
+    {
+      "from": "csv.valid",
+      "to": "csv.valid",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.leap",
+      "to": "datetime.leap",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.days_in_month",
+      "to": "datetime.days_in_month",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.valid",
+      "to": "datetime.valid",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.day_of_year",
+      "to": "datetime.day_of_year",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.ordinal",
+      "to": "datetime.ordinal",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.weekday",
+      "to": "datetime.weekday",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.days_between",
+      "to": "datetime.days_between",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.valid_time",
+      "to": "datetime.valid_time",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.valid_offset",
+      "to": "datetime.valid_offset",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.create",
+      "to": "datetime.create",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.from_ordinal",
+      "to": "datetime.from_ordinal",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.from_unix",
+      "to": "datetime.from_unix",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.parse",
+      "to": "datetime.parse",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.timezone_offset",
+      "to": "datetime.timezone_offset",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.now",
+      "to": "datetime.now",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.today",
+      "to": "datetime.today",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.utc",
+      "to": "datetime.utc",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.unix",
+      "to": "datetime.unix",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.to_unix",
+      "to": "datetime.DateTime.to_unix",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.format",
+      "to": "datetime.DateTime.format",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.iso",
+      "to": "datetime.DateTime.iso",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.weekday",
+      "to": "datetime.DateTime.weekday",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.day_of_year",
+      "to": "datetime.DateTime.day_of_year",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.is_weekend",
+      "to": "datetime.DateTime.is_weekend",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.is_leap_year",
+      "to": "datetime.DateTime.is_leap_year",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.add_days",
+      "to": "datetime.DateTime.add_days",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.add_months",
+      "to": "datetime.DateTime.add_months",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.add_years",
+      "to": "datetime.DateTime.add_years",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.add_seconds",
+      "to": "datetime.DateTime.add_seconds",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.add_minutes",
+      "to": "datetime.DateTime.add_minutes",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.add_hours",
+      "to": "datetime.DateTime.add_hours",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.diff_days",
+      "to": "datetime.DateTime.diff_days",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.diff_seconds",
+      "to": "datetime.DateTime.diff_seconds",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.compare",
+      "to": "datetime.DateTime.compare",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.start_of_month",
+      "to": "datetime.DateTime.start_of_month",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.end_of_month",
+      "to": "datetime.DateTime.end_of_month",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.with_offset",
+      "to": "datetime.DateTime.with_offset",
+      "status": "conserved"
+    },
+    {
+      "from": "datetime.DateTime.in_zone",
+      "to": "datetime.DateTime.in_zone",
+      "status": "conserved"
+    },
+    {
+      "from": "errors.is_int",
+      "to": "errors.is_int",
+      "status": "conserved"
+    },
+    {
+      "from": "errors.int_or",
+      "to": "errors.int_or",
+      "status": "conserved"
+    },
+    {
+      "from": "errors.can_divide",
+      "to": "errors.can_divide",
+      "status": "conserved"
+    },
+    {
+      "from": "errors.div_or",
+      "to": "errors.div_or",
+      "status": "conserved"
+    },
+    {
+      "from": "errors.get_or",
+      "to": "errors.get_or",
+      "status": "conserved"
+    },
+    {
+      "from": "errors.message",
+      "to": "errors.message",
+      "status": "conserved"
+    },
+    {
+      "from": "errors.message_es",
+      "to": "errors.message_es",
+      "status": "conserved"
+    },
+    {
+      "from": "files.read",
+      "to": "files.read",
+      "status": "conserved"
+    },
+    {
+      "from": "files.write",
+      "to": "files.write",
+      "status": "conserved"
+    },
+    {
+      "from": "files.append",
+      "to": "files.append",
+      "status": "conserved"
+    },
+    {
+      "from": "files.write_line",
+      "to": "files.write_line",
+      "status": "conserved"
+    },
+    {
+      "from": "files.append_line",
+      "to": "files.append_line",
+      "status": "conserved"
+    },
+    {
+      "from": "math.square",
+      "to": "math.square",
+      "status": "conserved"
+    },
+    {
+      "from": "math.cube",
+      "to": "math.cube",
+      "status": "conserved"
+    },
+    {
+      "from": "math.clamp",
+      "to": "math.clamp",
+      "status": "conserved"
+    },
+    {
+      "from": "math.power",
+      "to": "math.power",
+      "status": "conserved"
+    },
+    {
+      "from": "math.gcd",
+      "to": "math.gcd",
+      "status": "conserved"
+    },
+    {
+      "from": "math.root",
+      "to": "math.root",
+      "status": "conserved"
+    },
+    {
+      "from": "math.pi",
+      "to": "math.pi",
+      "status": "conserved"
+    },
+    {
+      "from": "math.percent",
+      "to": "math.percent",
+      "status": "conserved"
+    },
+    {
+      "from": "math.sqrt_value",
+      "to": "math.sqrt_value",
+      "status": "conserved"
+    },
+    {
+      "from": "math.absolute",
+      "to": "math.absolute",
+      "status": "conserved"
+    },
+    {
+      "from": "math.minimum",
+      "to": "math.minimum",
+      "status": "conserved"
+    },
+    {
+      "from": "math.maximum",
+      "to": "math.maximum",
+      "status": "conserved"
+    },
+    {
+      "from": "math.e",
+      "to": "math.e",
+      "status": "conserved"
+    },
+    {
+      "from": "math.tau",
+      "to": "math.tau",
+      "status": "conserved"
+    },
+    {
+      "from": "math.phi",
+      "to": "math.phi",
+      "status": "conserved"
+    },
+    {
+      "from": "math.epsilon",
+      "to": "math.epsilon",
+      "status": "conserved"
+    },
+    {
+      "from": "math.infinity",
+      "to": "math.infinity",
+      "status": "conserved"
+    },
+    {
+      "from": "math.nan",
+      "to": "math.nan",
+      "status": "conserved"
+    },
+    {
+      "from": "math.is_nan",
+      "to": "math.is_nan",
+      "status": "conserved"
+    },
+    {
+      "from": "math.is_finite",
+      "to": "math.is_finite",
+      "status": "conserved"
+    },
+    {
+      "from": "math.approximately",
+      "to": "math.approximately",
+      "status": "conserved"
+    },
+    {
+      "from": "math.trunc",
+      "to": "math.trunc",
+      "status": "conserved"
+    },
+    {
+      "from": "math.floor",
+      "to": "math.floor",
+      "status": "conserved"
+    },
+    {
+      "from": "math.ceil",
+      "to": "math.ceil",
+      "status": "conserved"
+    },
+    {
+      "from": "math.round",
+      "to": "math.round",
+      "status": "conserved"
+    },
+    {
+      "from": "math.sign",
+      "to": "math.sign",
+      "status": "conserved"
+    },
+    {
+      "from": "math.mod",
+      "to": "math.mod",
+      "status": "conserved"
+    },
+    {
+      "from": "math.fraction",
+      "to": "math.fraction",
+      "status": "conserved"
+    },
+    {
+      "from": "math.reciprocal",
+      "to": "math.reciprocal",
+      "status": "conserved"
+    },
+    {
+      "from": "math.radians",
+      "to": "math.radians",
+      "status": "conserved"
+    },
+    {
+      "from": "math.degrees",
+      "to": "math.degrees",
+      "status": "conserved"
+    },
+    {
+      "from": "math.sin",
+      "to": "math.sin",
+      "status": "conserved"
+    },
+    {
+      "from": "math.cos",
+      "to": "math.cos",
+      "status": "conserved"
+    },
+    {
+      "from": "math.tan",
+      "to": "math.tan",
+      "status": "conserved"
+    },
+    {
+      "from": "math.atan",
+      "to": "math.atan",
+      "status": "conserved"
+    },
+    {
+      "from": "math.atan2",
+      "to": "math.atan2",
+      "status": "conserved"
+    },
+    {
+      "from": "math.asin",
+      "to": "math.asin",
+      "status": "conserved"
+    },
+    {
+      "from": "math.acos",
+      "to": "math.acos",
+      "status": "conserved"
+    },
+    {
+      "from": "math.ln",
+      "to": "math.ln",
+      "status": "conserved"
+    },
+    {
+      "from": "math.log2",
+      "to": "math.log2",
+      "status": "conserved"
+    },
+    {
+      "from": "math.log10",
+      "to": "math.log10",
+      "status": "conserved"
+    },
+    {
+      "from": "math.log",
+      "to": "math.log",
+      "status": "conserved"
+    },
+    {
+      "from": "math.exp",
+      "to": "math.exp",
+      "status": "conserved"
+    },
+    {
+      "from": "math.pow",
+      "to": "math.pow",
+      "status": "conserved"
+    },
+    {
+      "from": "math.nth_root",
+      "to": "math.nth_root",
+      "status": "conserved"
+    },
+    {
+      "from": "math.cbrt",
+      "to": "math.cbrt",
+      "status": "conserved"
+    },
+    {
+      "from": "math.sinh",
+      "to": "math.sinh",
+      "status": "conserved"
+    },
+    {
+      "from": "math.cosh",
+      "to": "math.cosh",
+      "status": "conserved"
+    },
+    {
+      "from": "math.tanh",
+      "to": "math.tanh",
+      "status": "conserved"
+    },
+    {
+      "from": "math.hypot",
+      "to": "math.hypot",
+      "status": "conserved"
+    },
+    {
+      "from": "math.factorial",
+      "to": "math.factorial",
+      "status": "conserved"
+    },
+    {
+      "from": "math.fibonacci",
+      "to": "math.fibonacci",
+      "status": "conserved"
+    },
+    {
+      "from": "math.lcm",
+      "to": "math.lcm",
+      "status": "conserved"
+    },
+    {
+      "from": "math.is_even",
+      "to": "math.is_even",
+      "status": "conserved"
+    },
+    {
+      "from": "math.is_odd",
+      "to": "math.is_odd",
+      "status": "conserved"
+    },
+    {
+      "from": "math.is_prime",
+      "to": "math.is_prime",
+      "status": "conserved"
+    },
+    {
+      "from": "math.next_prime",
+      "to": "math.next_prime",
+      "status": "conserved"
+    },
+    {
+      "from": "math.divisors",
+      "to": "math.divisors",
+      "status": "conserved"
+    },
+    {
+      "from": "math.combinations",
+      "to": "math.combinations",
+      "status": "conserved"
+    },
+    {
+      "from": "math.permutations",
+      "to": "math.permutations",
+      "status": "conserved"
+    },
+    {
+      "from": "math.lerp",
+      "to": "math.lerp",
+      "status": "conserved"
+    },
+    {
+      "from": "math.inverse_lerp",
+      "to": "math.inverse_lerp",
+      "status": "conserved"
+    },
+    {
+      "from": "math.smoothstep",
+      "to": "math.smoothstep",
+      "status": "conserved"
+    },
+    {
+      "from": "math.smootherstep",
+      "to": "math.smootherstep",
+      "status": "conserved"
+    },
+    {
+      "from": "math.remap",
+      "to": "math.remap",
+      "status": "conserved"
+    },
+    {
+      "from": "math.distance",
+      "to": "math.distance",
+      "status": "conserved"
+    },
+    {
+      "from": "math.distance3d",
+      "to": "math.distance3d",
+      "status": "conserved"
+    },
+    {
+      "from": "math.wrap",
+      "to": "math.wrap",
+      "status": "conserved"
+    },
+    {
+      "from": "math.move_toward",
+      "to": "math.move_toward",
+      "status": "conserved"
+    },
+    {
+      "from": "math.angle",
+      "to": "math.angle",
+      "status": "conserved"
+    },
+    {
+      "from": "path.separator",
+      "to": "path.separator",
+      "status": "conserved"
+    },
+    {
+      "from": "path.last_separator",
+      "to": "path.last_separator",
+      "status": "conserved"
+    },
+    {
+      "from": "path.basename",
+      "to": "path.basename",
+      "status": "conserved"
+    },
+    {
+      "from": "path.dirname",
+      "to": "path.dirname",
+      "status": "conserved"
+    },
+    {
+      "from": "path.extension",
+      "to": "path.extension",
+      "status": "conserved"
+    },
+    {
+      "from": "path.join",
+      "to": "path.join",
+      "status": "conserved"
+    },
+    {
+      "from": "random.next",
+      "to": "random.next",
+      "status": "conserved"
+    },
+    {
+      "from": "random.unit",
+      "to": "random.unit",
+      "status": "conserved"
+    },
+    {
+      "from": "random.bounded",
+      "to": "random.bounded",
+      "status": "conserved"
+    },
+    {
+      "from": "random.seed",
+      "to": "random.seed",
+      "status": "conserved"
+    },
+    {
+      "from": "random.reset",
+      "to": "random.reset",
+      "status": "conserved"
+    },
+    {
+      "from": "random.int",
+      "to": "random.int",
+      "status": "conserved"
+    },
+    {
+      "from": "random.float",
+      "to": "random.float",
+      "status": "conserved"
+    },
+    {
+      "from": "random.bool",
+      "to": "random.bool",
+      "status": "conserved"
+    },
+    {
+      "from": "random.range",
+      "to": "random.range",
+      "status": "conserved"
+    },
+    {
+      "from": "random.sign",
+      "to": "random.sign",
+      "status": "conserved"
+    },
+    {
+      "from": "random.digit",
+      "to": "random.digit",
+      "status": "conserved"
+    },
+    {
+      "from": "random.chance",
+      "to": "random.chance",
+      "status": "conserved"
+    },
+    {
+      "from": "random.bernoulli",
+      "to": "random.bernoulli",
+      "status": "conserved"
+    },
+    {
+      "from": "random.uniform",
+      "to": "random.uniform",
+      "status": "conserved"
+    },
+    {
+      "from": "random.normal",
+      "to": "random.normal",
+      "status": "conserved"
+    },
+    {
+      "from": "random.exponential",
+      "to": "random.exponential",
+      "status": "conserved"
+    },
+    {
+      "from": "random.binomial",
+      "to": "random.binomial",
+      "status": "conserved"
+    },
+    {
+      "from": "random.poisson",
+      "to": "random.poisson",
+      "status": "conserved"
+    },
+    {
+      "from": "random.triangular",
+      "to": "random.triangular",
+      "status": "conserved"
+    },
+    {
+      "from": "random.permutation",
+      "to": "random.permutation",
+      "status": "conserved"
+    },
+    {
+      "from": "random.unique_ints",
+      "to": "random.unique_ints",
+      "status": "conserved"
+    },
+    {
+      "from": "random.weighted_choice",
+      "to": "random.weighted_choice",
+      "status": "conserved"
+    },
+    {
+      "from": "random.choice",
+      "to": "random.choice",
+      "status": "conserved"
+    },
+    {
+      "from": "random.choices",
+      "to": "random.choices",
+      "status": "conserved"
+    },
+    {
+      "from": "random.shuffle",
+      "to": "random.shuffle",
+      "status": "conserved"
+    },
+    {
+      "from": "random.sample",
+      "to": "random.sample",
+      "status": "conserved"
+    },
+    {
+      "from": "random.letter",
+      "to": "random.letter",
+      "status": "conserved"
+    },
+    {
+      "from": "random.lowercase",
+      "to": "random.lowercase",
+      "status": "conserved"
+    },
+    {
+      "from": "random.uppercase",
+      "to": "random.uppercase",
+      "status": "conserved"
+    },
+    {
+      "from": "random.string",
+      "to": "random.string",
+      "status": "conserved"
+    },
+    {
+      "from": "random.alphanumeric",
+      "to": "random.alphanumeric",
+      "status": "conserved"
+    },
+    {
+      "from": "random.hex",
+      "to": "random.hex",
+      "status": "conserved"
+    },
+    {
+      "from": "random.dice",
+      "to": "random.dice",
+      "status": "conserved"
+    },
+    {
+      "from": "random.coin",
+      "to": "random.coin",
+      "status": "conserved"
+    },
+    {
+      "from": "random.color",
+      "to": "random.color",
+      "status": "conserved"
+    },
+    {
+      "from": "random.angle",
+      "to": "random.angle",
+      "status": "conserved"
+    },
+    {
+      "from": "random.point2d",
+      "to": "random.point2d",
+      "status": "conserved"
+    },
+    {
+      "from": "random.point3d",
+      "to": "random.point3d",
+      "status": "conserved"
+    },
+    {
+      "from": "random.direction2d",
+      "to": "random.direction2d",
+      "status": "conserved"
+    },
+    {
+      "from": "random.direction3d",
+      "to": "random.direction3d",
+      "status": "conserved"
+    },
+    {
+      "from": "random.generator",
+      "to": "random.generator",
+      "status": "conserved"
+    },
+    {
+      "from": "random.Generator.seed",
+      "to": "random.Generator.seed",
+      "status": "conserved"
+    },
+    {
+      "from": "random.Generator.reset",
+      "to": "random.Generator.reset",
+      "status": "conserved"
+    },
+    {
+      "from": "random.Generator.int",
+      "to": "random.Generator.int",
+      "status": "conserved"
+    },
+    {
+      "from": "random.Generator.unit",
+      "to": "random.Generator.unit",
+      "status": "conserved"
+    },
+    {
+      "from": "random.Generator.float",
+      "to": "random.Generator.float",
+      "status": "conserved"
+    },
+    {
+      "from": "random.Generator.bool",
+      "to": "random.Generator.bool",
+      "status": "conserved"
+    },
+    {
+      "from": "search.linear",
+      "to": "search.linear",
+      "status": "conserved"
+    },
+    {
+      "from": "search.lower_bound",
+      "to": "search.lower_bound",
+      "status": "conserved"
+    },
+    {
+      "from": "search.binary",
+      "to": "search.binary",
+      "status": "conserved"
+    },
+    {
+      "from": "search.last",
+      "to": "search.last",
+      "status": "conserved"
+    },
+    {
+      "from": "sort.sift",
+      "to": "sort.sift",
+      "status": "conserved"
+    },
+    {
+      "from": "sort.ascending",
+      "to": "sort.ascending",
+      "status": "conserved"
+    },
+    {
+      "from": "sort.descending",
+      "to": "sort.descending",
+      "status": "conserved"
+    },
+    {
+      "from": "sort.sorted",
+      "to": "sort.sorted",
+      "status": "conserved"
+    },
+    {
+      "from": "text.size",
+      "to": "text.size",
+      "status": "conserved"
+    },
+    {
+      "from": "text.empty",
+      "to": "text.empty",
+      "status": "conserved"
+    },
+    {
+      "from": "text.from_int",
+      "to": "text.from_int",
+      "status": "conserved"
+    },
+    {
+      "from": "text.to_int",
+      "to": "text.to_int",
+      "status": "conserved"
+    },
+    {
+      "from": "text.part",
+      "to": "text.part",
+      "status": "conserved"
+    },
+    {
+      "from": "text.starts_with",
+      "to": "text.starts_with",
+      "status": "conserved"
+    },
+    {
+      "from": "text.ends_with",
+      "to": "text.ends_with",
+      "status": "conserved"
+    },
+    {
+      "from": "text.index_of",
+      "to": "text.index_of",
+      "status": "conserved"
+    },
+    {
+      "from": "text.contains",
+      "to": "text.contains",
+      "status": "conserved"
+    },
+    {
+      "from": "text.length",
+      "to": "text.length",
+      "status": "conserved"
+    },
+    {
+      "from": "text.valid_utf8",
+      "to": "text.valid_utf8",
+      "status": "conserved"
+    },
+    {
+      "from": "text.last_index_of",
+      "to": "text.last_index_of",
+      "status": "conserved"
+    },
+    {
+      "from": "text.count",
+      "to": "text.count",
+      "status": "conserved"
+    },
+    {
+      "from": "text.replace",
+      "to": "text.replace",
+      "status": "conserved"
+    },
+    {
+      "from": "text.replace_first",
+      "to": "text.replace_first",
+      "status": "conserved"
+    },
+    {
+      "from": "text.replace_last",
+      "to": "text.replace_last",
+      "status": "conserved"
+    },
+    {
+      "from": "text.remove",
+      "to": "text.remove",
+      "status": "conserved"
+    },
+    {
+      "from": "text.insert",
+      "to": "text.insert",
+      "status": "conserved"
+    },
+    {
+      "from": "text.before",
+      "to": "text.before",
+      "status": "conserved"
+    },
+    {
+      "from": "text.after",
+      "to": "text.after",
+      "status": "conserved"
+    },
+    {
+      "from": "text.between",
+      "to": "text.between",
+      "status": "conserved"
+    },
+    {
+      "from": "text.trim_start",
+      "to": "text.trim_start",
+      "status": "conserved"
+    },
+    {
+      "from": "text.trim_end",
+      "to": "text.trim_end",
+      "status": "conserved"
+    },
+    {
+      "from": "text.trim",
+      "to": "text.trim",
+      "status": "conserved"
+    },
+    {
+      "from": "text.is_blank",
+      "to": "text.is_blank",
+      "status": "conserved"
+    },
+    {
+      "from": "text.reverse",
+      "to": "text.reverse",
+      "status": "conserved"
+    },
+    {
+      "from": "text.repeat_text",
+      "to": "text.repeat_text",
+      "status": "conserved"
+    },
+    {
+      "from": "text.split",
+      "to": "text.split",
+      "status": "conserved"
+    },
+    {
+      "from": "text.join",
+      "to": "text.join",
+      "status": "conserved"
+    },
+    {
+      "from": "text.words",
+      "to": "text.words",
+      "status": "conserved"
+    },
+    {
+      "from": "text.lines",
+      "to": "text.lines",
+      "status": "conserved"
+    },
+    {
+      "from": "text.word_count",
+      "to": "text.word_count",
+      "status": "conserved"
+    },
+    {
+      "from": "text.line_count",
+      "to": "text.line_count",
+      "status": "conserved"
+    },
+    {
+      "from": "text.normalize_spaces",
+      "to": "text.normalize_spaces",
+      "status": "conserved"
+    },
+    {
+      "from": "text.truncate",
+      "to": "text.truncate",
+      "status": "conserved"
+    },
+    {
+      "from": "text.pad_start",
+      "to": "text.pad_start",
+      "status": "conserved"
+    },
+    {
+      "from": "text.pad_end",
+      "to": "text.pad_end",
+      "status": "conserved"
+    },
+    {
+      "from": "text.center",
+      "to": "text.center",
+      "status": "conserved"
+    },
+    {
+      "from": "text.upper",
+      "to": "text.upper",
+      "status": "conserved"
+    },
+    {
+      "from": "text.lower",
+      "to": "text.lower",
+      "status": "conserved"
+    },
+    {
+      "from": "text.capitalize",
+      "to": "text.capitalize",
+      "status": "conserved"
+    },
+    {
+      "from": "text.title",
+      "to": "text.title",
+      "status": "conserved"
+    },
+    {
+      "from": "text.is_numeric",
+      "to": "text.is_numeric",
+      "status": "conserved"
+    },
+    {
+      "from": "text.is_alpha",
+      "to": "text.is_alpha",
+      "status": "conserved"
+    },
+    {
+      "from": "text.is_alphanumeric",
+      "to": "text.is_alphanumeric",
+      "status": "conserved"
+    },
+    {
+      "from": "text.is_upper",
+      "to": "text.is_upper",
+      "status": "conserved"
+    },
+    {
+      "from": "text.is_lower",
+      "to": "text.is_lower",
+      "status": "conserved"
+    },
+    {
+      "from": "text.equals_ignore_case",
+      "to": "text.equals_ignore_case",
+      "status": "conserved"
+    },
+    {
+      "from": "text.remove_accents",
+      "to": "text.remove_accents",
+      "status": "conserved"
+    },
+    {
+      "from": "text.slug",
+      "to": "text.slug",
+      "status": "conserved"
+    },
+    {
+      "from": "validate.digit",
+      "to": "validate.digit",
+      "status": "conserved"
+    },
+    {
+      "from": "validate.letter",
+      "to": "validate.letter",
+      "status": "conserved"
+    },
+    {
+      "from": "validate.whitespace",
+      "to": "validate.whitespace",
+      "status": "conserved"
+    },
+    {
+      "from": "validate.integer",
+      "to": "validate.integer",
+      "status": "conserved"
+    },
+    {
+      "from": "validate.ascii",
+      "to": "validate.ascii",
+      "status": "conserved"
+    },
+    {
+      "from": "validate.identifier",
+      "to": "validate.identifier",
+      "status": "conserved"
+    },
+    {
+      "from": "animation.clamp01",
+      "status": "retired"
+    },
+    {
+      "from": "animation.linear",
+      "status": "retired"
+    },
+    {
+      "from": "animation.ease_in",
+      "status": "retired"
+    },
+    {
+      "from": "animation.ease_out",
+      "status": "retired"
+    },
+    {
+      "from": "animation.smoothstep",
+      "status": "retired"
+    },
+    {
+      "from": "animation.frame",
+      "status": "retired"
+    },
+    {
+      "from": "buffer.create",
+      "to": "buffer.create",
+      "status": "conserved"
+    },
+    {
+      "from": "buffer.capacity",
+      "to": "buffer.capacity",
+      "status": "conserved"
+    },
+    {
+      "from": "buffer.size",
+      "to": "buffer.size",
+      "status": "conserved"
+    },
+    {
+      "from": "buffer.push",
+      "to": "buffer.push",
+      "status": "conserved"
+    },
+    {
+      "from": "buffer.get",
+      "to": "buffer.get",
+      "status": "conserved"
+    },
+    {
+      "from": "buffer.set",
+      "to": "buffer.set",
+      "status": "conserved"
+    },
+    {
+      "from": "buffer.pop",
+      "to": "buffer.pop",
+      "status": "conserved"
+    },
+    {
+      "from": "buffer.values",
+      "to": "buffer.values",
+      "status": "conserved"
+    },
+    {
+      "from": "camera.screen",
+      "status": "retired"
+    },
+    {
+      "from": "camera.world",
+      "status": "retired"
+    },
+    {
+      "from": "camera.follow",
+      "status": "retired"
+    },
+    {
+      "from": "camera.visible",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.size",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.create",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.clear",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.pixel",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.get",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.rectangle",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.line",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.circle",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.blend",
+      "status": "retired"
+    },
+    {
+      "from": "canvas.tile_map",
+      "status": "retired"
+    },
+    {
+      "from": "colors.rgb",
+      "to": "colors.rgb",
+      "status": "conserved"
+    },
+    {
+      "from": "colors.valid",
+      "to": "colors.valid",
+      "status": "conserved"
+    },
+    {
+      "from": "colors.red",
+      "to": "colors.red",
+      "status": "conserved"
+    },
+    {
+      "from": "colors.green",
+      "to": "colors.green",
+      "status": "conserved"
+    },
+    {
+      "from": "colors.blue",
+      "to": "colors.blue",
+      "status": "conserved"
+    },
+    {
+      "from": "colors.invert",
+      "to": "colors.invert",
+      "status": "conserved"
+    },
+    {
+      "from": "colors.gray",
+      "to": "colors.gray",
+      "status": "conserved"
+    },
+    {
+      "from": "colors.mix",
+      "to": "colors.mix",
+      "status": "conserved"
+    },
+    {
+      "from": "dictionary.create",
+      "to": "dictionary.create",
+      "status": "conserved"
+    },
+    {
+      "from": "dictionary.capacity",
+      "to": "dictionary.capacity",
+      "status": "conserved"
+    },
+    {
+      "from": "dictionary.locate",
+      "to": "dictionary.locate",
+      "status": "conserved"
+    },
+    {
+      "from": "dictionary.contains",
+      "to": "dictionary.contains",
+      "status": "conserved"
+    },
+    {
+      "from": "dictionary.get",
+      "to": "dictionary.get",
+      "status": "conserved"
+    },
+    {
+      "from": "dictionary.size",
+      "to": "dictionary.size",
+      "status": "conserved"
+    },
+    {
+      "from": "dictionary.set",
+      "to": "dictionary.set",
+      "status": "conserved"
+    },
+    {
+      "from": "dictionary.remove",
+      "to": "dictionary.remove",
+      "status": "conserved"
+    },
+    {
+      "from": "geometry.rectangle",
+      "to": "geometry.rectangle",
+      "status": "conserved"
+    },
+    {
+      "from": "geometry.circle",
+      "to": "geometry.circle",
+      "status": "conserved"
+    },
+    {
+      "from": "geometry.circumference",
+      "to": "geometry.circumference",
+      "status": "conserved"
+    },
+    {
+      "from": "geometry.triangle",
+      "to": "geometry.triangle",
+      "status": "conserved"
+    },
+    {
+      "from": "geometry.distance",
+      "to": "geometry.distance",
+      "status": "conserved"
+    },
+    {
+      "from": "geometry.lerp",
+      "to": "geometry.lerp",
+      "status": "conserved"
+    },
+    {
+      "from": "heap.create",
+      "to": "heap.create",
+      "status": "conserved"
+    },
+    {
+      "from": "heap.capacity",
+      "to": "heap.capacity",
+      "status": "conserved"
+    },
+    {
+      "from": "heap.size",
+      "to": "heap.size",
+      "status": "conserved"
+    },
+    {
+      "from": "heap.push",
+      "to": "heap.push",
+      "status": "conserved"
+    },
+    {
+      "from": "heap.peek",
+      "to": "heap.peek",
+      "status": "conserved"
+    },
+    {
+      "from": "heap.pop",
+      "to": "heap.pop",
+      "status": "conserved"
+    },
+    {
+      "from": "image.flip_x",
+      "to": "image.flip_x",
+      "status": "conserved"
+    },
+    {
+      "from": "image.flip_y",
+      "to": "image.flip_y",
+      "status": "conserved"
+    },
+    {
+      "from": "image.crop",
+      "to": "image.crop",
+      "status": "conserved"
+    },
+    {
+      "from": "image.grayscale",
+      "to": "image.grayscale",
+      "status": "conserved"
+    },
+    {
+      "from": "image.ppm",
+      "to": "image.ppm",
+      "status": "conserved"
+    },
+    {
+      "from": "image.save_ppm",
+      "to": "image.save_ppm",
+      "status": "conserved"
+    },
+    {
+      "from": "io.read",
+      "to": "io.read",
+      "status": "conserved"
+    },
+    {
+      "from": "io.write",
+      "to": "io.write",
+      "status": "conserved"
+    },
+    {
+      "from": "json.quote",
+      "to": "json.quote",
+      "status": "conserved"
+    },
+    {
+      "from": "json.integer",
+      "to": "json.integer",
+      "status": "conserved"
+    },
+    {
+      "from": "json.boolean",
+      "to": "json.boolean",
+      "status": "conserved"
+    },
+    {
+      "from": "json.pair",
+      "to": "json.pair",
+      "status": "conserved"
+    },
+    {
+      "from": "json.integers",
+      "to": "json.integers",
+      "status": "conserved"
+    },
+    {
+      "from": "json.ws",
+      "to": "json.ws",
+      "status": "conserved"
+    },
+    {
+      "from": "json.hex",
+      "to": "json.hex",
+      "status": "conserved"
+    },
+    {
+      "from": "json.digit",
+      "to": "json.digit",
+      "status": "conserved"
+    },
+    {
+      "from": "json.quoted",
+      "to": "json.quoted",
+      "status": "conserved"
+    },
+    {
+      "from": "json.literal",
+      "to": "json.literal",
+      "status": "conserved"
+    },
+    {
+      "from": "json.number",
+      "to": "json.number",
+      "status": "conserved"
+    },
+    {
+      "from": "json.value",
+      "to": "json.value",
+      "status": "conserved"
+    },
+    {
+      "from": "json.valid",
+      "to": "json.valid",
+      "status": "conserved"
+    },
+    {
+      "from": "json.get_raw",
+      "to": "json.get_raw",
+      "status": "conserved"
+    },
+    {
+      "from": "json.get_raw_large",
+      "to": "json.get_raw_large",
+      "status": "conserved"
+    },
+    {
+      "from": "json.string_equals",
+      "to": "json.string_equals",
+      "status": "conserved"
+    },
+    {
+      "from": "json.unquote",
+      "to": "json.unquote",
+      "status": "conserved"
+    },
+    {
+      "from": "json.object",
+      "to": "json.object",
+      "status": "conserved"
+    },
+    {
+      "from": "json.fields",
+      "to": "json.fields",
+      "status": "conserved"
+    },
+    {
+      "from": "json.Object.set",
+      "to": "json.Object.set",
+      "status": "conserved"
+    },
+    {
+      "from": "json.Object.with",
+      "to": "json.Object.with",
+      "status": "conserved"
+    },
+    {
+      "from": "json.Object.encode",
+      "to": "json.Object.encode",
+      "status": "conserved"
+    },
+    {
+      "from": "json.Fields.raw",
+      "to": "json.Fields.raw",
+      "status": "conserved"
+    },
+    {
+      "from": "matrix.size",
+      "to": "matrix.size",
+      "status": "conserved"
+    },
+    {
+      "from": "matrix.zeros",
+      "to": "matrix.zeros",
+      "status": "conserved"
+    },
+    {
+      "from": "matrix.identity",
+      "to": "matrix.identity",
+      "status": "conserved"
+    },
+    {
+      "from": "matrix.transpose",
+      "to": "matrix.transpose",
+      "status": "conserved"
+    },
+    {
+      "from": "matrix.add",
+      "to": "matrix.add",
+      "status": "conserved"
+    },
+    {
+      "from": "matrix.dot",
+      "to": "matrix.dot",
+      "status": "conserved"
+    },
+    {
+      "from": "particles.create",
+      "status": "retired"
+    },
+    {
+      "from": "particles.count",
+      "status": "retired"
+    },
+    {
+      "from": "particles.step",
+      "status": "retired"
+    },
+    {
+      "from": "particles.alive",
+      "status": "retired"
+    },
+    {
+      "from": "particles.burst",
+      "status": "retired"
+    },
+    {
+      "from": "particles.draw",
+      "status": "retired"
+    },
+    {
+      "from": "physics.overlap",
+      "status": "retired"
+    },
+    {
+      "from": "physics.contains",
+      "status": "retired"
+    },
+    {
+      "from": "physics.clamp_position",
+      "status": "retired"
+    },
+    {
+      "from": "physics.integrate",
+      "status": "retired"
+    },
+    {
+      "from": "physics.gravity",
+      "status": "retired"
+    },
+    {
+      "from": "queue.create",
+      "to": "queue.create",
+      "status": "conserved"
+    },
+    {
+      "from": "queue.capacity",
+      "to": "queue.capacity",
+      "status": "conserved"
+    },
+    {
+      "from": "queue.size",
+      "to": "queue.size",
+      "status": "conserved"
+    },
+    {
+      "from": "queue.push",
+      "to": "queue.push",
+      "status": "conserved"
+    },
+    {
+      "from": "queue.peek",
+      "to": "queue.peek",
+      "status": "conserved"
+    },
+    {
+      "from": "queue.pop",
+      "to": "queue.pop",
+      "status": "conserved"
+    },
+    {
+      "from": "queue.clear",
+      "to": "queue.clear",
+      "status": "conserved"
+    },
+    {
+      "from": "regex.valid",
+      "to": "regex.valid",
+      "status": "conserved"
+    },
+    {
+      "from": "regex.matches",
+      "to": "regex.matches",
+      "status": "conserved"
+    },
+    {
+      "from": "sequences.arithmetic",
+      "to": "sequences.arithmetic",
+      "status": "conserved"
+    },
+    {
+      "from": "sequences.fibonacci",
+      "to": "sequences.fibonacci",
+      "status": "conserved"
+    },
+    {
+      "from": "sequences.factorial",
+      "to": "sequences.factorial",
+      "status": "conserved"
+    },
+    {
+      "from": "sequences.triangular",
+      "to": "sequences.triangular",
+      "status": "conserved"
+    },
+    {
+      "from": "sprite.draw_key",
+      "status": "retired"
+    },
+    {
+      "from": "sprite.draw",
+      "status": "retired"
+    },
+    {
+      "from": "sprite.solid",
+      "status": "retired"
+    },
+    {
+      "from": "sprite.rotate90",
+      "status": "retired"
+    },
+    {
+      "from": "sprite.scale_nearest",
+      "status": "retired"
+    },
+    {
+      "from": "sprite.draw_scaled",
+      "status": "retired"
+    },
+    {
+      "from": "stack.create",
+      "to": "stack.create",
+      "status": "conserved"
+    },
+    {
+      "from": "stack.capacity",
+      "to": "stack.capacity",
+      "status": "conserved"
+    },
+    {
+      "from": "stack.size",
+      "to": "stack.size",
+      "status": "conserved"
+    },
+    {
+      "from": "stack.push",
+      "to": "stack.push",
+      "status": "conserved"
+    },
+    {
+      "from": "stack.peek",
+      "to": "stack.peek",
+      "status": "conserved"
+    },
+    {
+      "from": "stack.pop",
+      "to": "stack.pop",
+      "status": "conserved"
+    },
+    {
+      "from": "stack.clear",
+      "to": "stack.clear",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.mean",
+      "to": "stats.mean",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.minimum",
+      "to": "stats.minimum",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.maximum",
+      "to": "stats.maximum",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.variance",
+      "to": "stats.variance",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.deviation",
+      "to": "stats.deviation",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.total",
+      "to": "stats.total",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.accumulator",
+      "to": "stats.accumulator",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.median",
+      "to": "stats.median",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.mode",
+      "to": "stats.mode",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.range",
+      "to": "stats.range",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.midrange",
+      "to": "stats.midrange",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.geometric_mean",
+      "to": "stats.geometric_mean",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.harmonic_mean",
+      "to": "stats.harmonic_mean",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.weighted_mean",
+      "to": "stats.weighted_mean",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.trimmed_mean",
+      "to": "stats.trimmed_mean",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.rms",
+      "to": "stats.rms",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.summary",
+      "to": "stats.summary",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.sample_variance",
+      "to": "stats.sample_variance",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.sample_deviation",
+      "to": "stats.sample_deviation",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.mean_absolute_deviation",
+      "to": "stats.mean_absolute_deviation",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.median_absolute_deviation",
+      "to": "stats.median_absolute_deviation",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.standard_error",
+      "to": "stats.standard_error",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.coefficient_variation",
+      "to": "stats.coefficient_variation",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.skewness",
+      "to": "stats.skewness",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.kurtosis",
+      "to": "stats.kurtosis",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.z_score",
+      "to": "stats.z_score",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.z_scores",
+      "to": "stats.z_scores",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.percentile",
+      "to": "stats.percentile",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.quantile",
+      "to": "stats.quantile",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.quartiles",
+      "to": "stats.quartiles",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.iqr",
+      "to": "stats.iqr",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.frequency",
+      "to": "stats.frequency",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.relative_frequency",
+      "to": "stats.relative_frequency",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.histogram",
+      "to": "stats.histogram",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.outliers",
+      "to": "stats.outliers",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.covariance",
+      "to": "stats.covariance",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.sample_covariance",
+      "to": "stats.sample_covariance",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.correlation",
+      "to": "stats.correlation",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.spearman",
+      "to": "stats.spearman",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.linear_regression",
+      "to": "stats.linear_regression",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.predict",
+      "to": "stats.predict",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.r_squared",
+      "to": "stats.r_squared",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.slope",
+      "to": "stats.slope",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.intercept",
+      "to": "stats.intercept",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.residuals",
+      "to": "stats.residuals",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.moving_average",
+      "to": "stats.moving_average",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.weighted_moving_average",
+      "to": "stats.weighted_moving_average",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.exponential_average",
+      "to": "stats.exponential_average",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.growth_rate",
+      "to": "stats.growth_rate",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.difference",
+      "to": "stats.difference",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.cumulative_mean",
+      "to": "stats.cumulative_mean",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.normalize",
+      "to": "stats.normalize",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.standardize",
+      "to": "stats.standardize",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.mae",
+      "to": "stats.mae",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.mse",
+      "to": "stats.mse",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.rmse",
+      "to": "stats.rmse",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.mape",
+      "to": "stats.mape",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.accuracy",
+      "to": "stats.accuracy",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.precision",
+      "to": "stats.precision",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.recall",
+      "to": "stats.recall",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.f1_score",
+      "to": "stats.f1_score",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.LinearModel.predict",
+      "to": "stats.LinearModel.predict",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.add",
+      "to": "stats.StatsAccumulator.add",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.count",
+      "to": "stats.StatsAccumulator.count",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.mean",
+      "to": "stats.StatsAccumulator.mean",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.total",
+      "to": "stats.StatsAccumulator.total",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.variance",
+      "to": "stats.StatsAccumulator.variance",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.sample_variance",
+      "to": "stats.StatsAccumulator.sample_variance",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.deviation",
+      "to": "stats.StatsAccumulator.deviation",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.minimum",
+      "to": "stats.StatsAccumulator.minimum",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.maximum",
+      "to": "stats.StatsAccumulator.maximum",
+      "status": "conserved"
+    },
+    {
+      "from": "stats.StatsAccumulator.reset",
+      "to": "stats.StatsAccumulator.reset",
+      "status": "conserved"
+    },
+    {
+      "from": "stream.create",
+      "to": "stream.create",
+      "status": "conserved"
+    },
+    {
+      "from": "stream.position",
+      "to": "stream.position",
+      "status": "conserved"
+    },
+    {
+      "from": "stream.remaining",
+      "to": "stream.remaining",
+      "status": "conserved"
+    },
+    {
+      "from": "stream.seek",
+      "to": "stream.seek",
+      "status": "conserved"
+    },
+    {
+      "from": "stream.read_byte",
+      "to": "stream.read_byte",
+      "status": "conserved"
+    },
+    {
+      "from": "stream.read_u16",
+      "to": "stream.read_u16",
+      "status": "conserved"
+    },
+    {
+      "from": "testing.equal_int",
+      "to": "testing.equal_int",
+      "status": "conserved"
+    },
+    {
+      "from": "testing.equal_text",
+      "to": "testing.equal_text",
+      "status": "conserved"
+    },
+    {
+      "from": "testing.equal_bool",
+      "to": "testing.equal_bool",
+      "status": "conserved"
+    },
+    {
+      "from": "testing.near",
+      "to": "testing.near",
+      "status": "conserved"
+    },
+    {
+      "from": "time.now_ms",
+      "to": "time.now_ms",
+      "status": "conserved"
+    },
+    {
+      "from": "time.elapsed",
+      "to": "time.elapsed",
+      "status": "conserved"
+    },
+    {
+      "from": "time.sleep",
+      "to": "time.sleep",
+      "status": "conserved"
+    },
+    {
+      "from": "time.seconds",
+      "to": "time.seconds",
+      "status": "conserved"
+    },
+    {
+      "from": "time.now_ns",
+      "to": "time.now_ns",
+      "status": "conserved"
+    },
+    {
+      "from": "time.elapsed_ns",
+      "to": "time.elapsed_ns",
+      "status": "conserved"
+    },
+    {
+      "from": "time.to_ms",
+      "to": "time.to_ms",
+      "status": "conserved"
+    },
+    {
+      "from": "time.minutes",
+      "to": "time.minutes",
+      "status": "conserved"
+    },
+    {
+      "from": "time.hours",
+      "to": "time.hours",
+      "status": "conserved"
+    },
+    {
+      "from": "time.days",
+      "to": "time.days",
+      "status": "conserved"
+    },
+    {
+      "from": "time.convert",
+      "to": "time.convert",
+      "status": "conserved"
+    },
+    {
+      "from": "time.format",
+      "to": "time.format",
+      "status": "conserved"
+    },
+    {
+      "from": "time.deadline",
+      "to": "time.deadline",
+      "status": "conserved"
+    },
+    {
+      "from": "time.remaining",
+      "to": "time.remaining",
+      "status": "conserved"
+    },
+    {
+      "from": "time.expired",
+      "to": "time.expired",
+      "status": "conserved"
+    },
+    {
+      "from": "time.timer",
+      "to": "time.timer",
+      "status": "conserved"
+    },
+    {
+      "from": "time.countdown",
+      "to": "time.countdown",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Timer.elapsed",
+      "to": "time.Timer.elapsed",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Timer.seconds",
+      "to": "time.Timer.seconds",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Timer.running",
+      "to": "time.Timer.running",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Timer.pause",
+      "to": "time.Timer.pause",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Timer.resume",
+      "to": "time.Timer.resume",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Timer.reset",
+      "to": "time.Timer.reset",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Countdown.remaining",
+      "to": "time.Countdown.remaining",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Countdown.finished",
+      "to": "time.Countdown.finished",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Countdown.elapsed",
+      "to": "time.Countdown.elapsed",
+      "status": "conserved"
+    },
+    {
+      "from": "time.Countdown.reset",
+      "to": "time.Countdown.reset",
+      "status": "conserved"
+    },
+    {
+      "from": "utf8.continuation",
+      "to": "utf8.continuation",
+      "status": "conserved"
+    },
+    {
+      "from": "utf8.width_at",
+      "to": "utf8.width_at",
+      "status": "conserved"
+    },
+    {
+      "from": "utf8.valid",
+      "to": "utf8.valid",
+      "status": "conserved"
+    },
+    {
+      "from": "utf8.count",
+      "to": "utf8.count",
+      "status": "conserved"
+    },
+    {
+      "from": "utf8.scalar_at",
+      "to": "utf8.scalar_at",
+      "status": "conserved"
+    },
+    {
+      "from": "vector.dot2",
+      "to": "vector.dot2",
+      "status": "conserved"
+    },
+    {
+      "from": "vector.cross2",
+      "to": "vector.cross2",
+      "status": "conserved"
+    },
+    {
+      "from": "vector.length2",
+      "to": "vector.length2",
+      "status": "conserved"
+    },
+    {
+      "from": "vector.distance2",
+      "to": "vector.distance2",
+      "status": "conserved"
+    },
+    {
+      "from": "vector.normalized_x",
+      "to": "vector.normalized_x",
+      "status": "conserved"
+    },
+    {
+      "from": "vector.normalized_y",
+      "to": "vector.normalized_y",
+      "status": "conserved"
+    },
+    {
+      "from": "vector.scale",
+      "to": "vector.scale",
+      "status": "conserved"
+    },
+    {
+      "from": "atomic.load",
+      "to": "atomic.load",
+      "status": "conserved"
+    },
+    {
+      "from": "atomic.exchange",
+      "to": "atomic.exchange",
+      "status": "conserved"
+    },
+    {
+      "from": "atomic.compare_exchange",
+      "to": "atomic.compare_exchange",
+      "status": "conserved"
+    },
+    {
+      "from": "atomic.add",
+      "to": "atomic.add",
+      "status": "conserved"
+    },
+    {
+      "from": "audio.wav_mono",
+      "to": "audio.wav_mono",
+      "status": "conserved"
+    },
+    {
+      "from": "audio.square_wave",
+      "to": "audio.square_wave",
+      "status": "conserved"
+    },
+    {
+      "from": "audio.save_wav",
+      "to": "audio.save_wav",
+      "status": "conserved"
+    },
+    {
+      "from": "audio.playback_supported",
+      "to": "audio.playback_supported",
+      "status": "conserved"
+    },
+    {
+      "from": "audio.play_file",
+      "to": "audio.play_file",
+      "status": "conserved"
+    },
+    {
+      "from": "audio.beep",
+      "to": "audio.beep",
+      "status": "conserved"
+    },
+    {
+      "from": "binary.is_byte",
+      "to": "binary.is_byte",
+      "status": "conserved"
+    },
+    {
+      "from": "binary.valid",
+      "to": "binary.valid",
+      "status": "conserved"
+    },
+    {
+      "from": "binary.read_u16_le",
+      "to": "binary.read_u16_le",
+      "status": "conserved"
+    },
+    {
+      "from": "binary.read_u32_le",
+      "to": "binary.read_u32_le",
+      "status": "conserved"
+    },
+    {
+      "from": "binary.u16_le",
+      "to": "binary.u16_le",
+      "status": "conserved"
+    },
+    {
+      "from": "binary.u32_le",
+      "to": "binary.u32_le",
+      "status": "conserved"
+    },
+    {
+      "from": "binary.read_u16_be",
+      "to": "binary.read_u16_be",
+      "status": "conserved"
+    },
+    {
+      "from": "binary.u16_be",
+      "to": "binary.u16_be",
+      "status": "conserved"
+    },
+    {
+      "from": "bits.mask",
+      "to": "bits.mask",
+      "status": "conserved"
+    },
+    {
+      "from": "bits.test",
+      "to": "bits.test",
+      "status": "conserved"
+    },
+    {
+      "from": "bits.set",
+      "to": "bits.set",
+      "status": "conserved"
+    },
+    {
+      "from": "bits.clear",
+      "to": "bits.clear",
+      "status": "conserved"
+    },
+    {
+      "from": "bits.toggle",
+      "to": "bits.toggle",
+      "status": "conserved"
+    },
+    {
+      "from": "bits.count",
+      "to": "bits.count",
+      "status": "conserved"
+    },
+    {
+      "from": "bitset.create",
+      "to": "bitset.create",
+      "status": "conserved"
+    },
+    {
+      "from": "bitset.capacity",
+      "to": "bitset.capacity",
+      "status": "conserved"
+    },
+    {
+      "from": "bitset.contains",
+      "to": "bitset.contains",
+      "status": "conserved"
+    },
+    {
+      "from": "bitset.add",
+      "to": "bitset.add",
+      "status": "conserved"
+    },
+    {
+      "from": "bitset.remove",
+      "to": "bitset.remove",
+      "status": "conserved"
+    },
+    {
+      "from": "bitset.count",
+      "to": "bitset.count",
+      "status": "conserved"
+    },
+    {
+      "from": "checksum.adler32",
+      "to": "checksum.adler32",
+      "status": "conserved"
+    },
+    {
+      "from": "checksum.sum8",
+      "to": "checksum.sum8",
+      "status": "conserved"
+    },
+    {
+      "from": "checksum.sum16",
+      "to": "checksum.sum16",
+      "status": "conserved"
+    },
+    {
+      "from": "compression.rle_encode",
+      "to": "compression.rle_encode",
+      "status": "conserved"
+    },
+    {
+      "from": "compression.rle_valid",
+      "to": "compression.rle_valid",
+      "status": "conserved"
+    },
+    {
+      "from": "compression.rle_decode",
+      "to": "compression.rle_decode",
+      "status": "conserved"
+    },
+    {
+      "from": "crypto.sha256_bytes",
+      "to": "crypto.sha256_bytes",
+      "status": "conserved"
+    },
+    {
+      "from": "crypto.sha256",
+      "to": "crypto.sha256",
+      "status": "conserved"
+    },
+    {
+      "from": "crypto.sha256_text",
+      "to": "crypto.sha256_text",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.gateway",
+      "to": "discord.gateway",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.api_host",
+      "to": "discord.api_host",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.token",
+      "to": "discord.token",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.channel_path",
+      "to": "discord.channel_path",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.send",
+      "to": "discord.send",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.latest",
+      "to": "discord.latest",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.message_id",
+      "to": "discord.message_id",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.matches",
+      "to": "discord.matches",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.listen",
+      "to": "discord.listen",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.login",
+      "to": "discord.login",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.login_env",
+      "to": "discord.login_env",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.channel",
+      "to": "discord.channel",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.reply",
+      "to": "discord.reply",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.reset",
+      "to": "discord.reset",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.configured",
+      "to": "discord.configured",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.preview",
+      "to": "discord.preview",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.dispatch",
+      "to": "discord.dispatch",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.send_to",
+      "to": "discord.send_to",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.has_channel",
+      "to": "discord.has_channel",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.all_channels",
+      "to": "discord.all_channels",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.say",
+      "to": "discord.say",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.parse_latest",
+      "to": "discord.parse_latest",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.run_rest",
+      "to": "discord.run_rest",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.setup",
+      "to": "discord.setup",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.status",
+      "to": "discord.status",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.activity",
+      "to": "discord.activity",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.welcome",
+      "to": "discord.welcome",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.connected",
+      "to": "discord.connected",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.ping",
+      "to": "discord.ping",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.identify_payload",
+      "to": "discord.identify_payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.heartbeat_payload",
+      "to": "discord.heartbeat_payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.event_channel",
+      "to": "discord.event_channel",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.gateway_reply",
+      "to": "discord.gateway_reply",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.run",
+      "to": "discord.run",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.bot",
+      "to": "discord.bot",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.embed",
+      "to": "discord.embed",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.ignore_message",
+      "to": "discord.ignore_message",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.event_id",
+      "to": "discord.event_id",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.dispatch_message",
+      "to": "discord.dispatch_message",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.run_handler",
+      "to": "discord.run_handler",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.media_url",
+      "to": "discord.media_url",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.components",
+      "to": "discord.components",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.run_session",
+      "to": "discord.run_session",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.ignore_interaction",
+      "to": "discord.ignore_interaction",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.empty_interactions",
+      "to": "discord.empty_interactions",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.interaction_selector",
+      "to": "discord.interaction_selector",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.interaction_matches",
+      "to": "discord.interaction_matches",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.dispatch_interaction",
+      "to": "discord.dispatch_interaction",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.deliver_interaction",
+      "to": "discord.deliver_interaction",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.slash_name",
+      "to": "discord.slash_name",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.slash_is_current",
+      "to": "discord.slash_is_current",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.sync_slash_commands",
+      "to": "discord.sync_slash_commands",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.modal_field_value",
+      "to": "discord.modal_field_value",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.modal",
+      "to": "discord.modal",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.select",
+      "to": "discord.select",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.timestamp_valid",
+      "to": "discord.timestamp_valid",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.embeds",
+      "to": "discord.embeds",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.slash_options",
+      "to": "discord.slash_options",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.slash_option_signature",
+      "to": "discord.slash_option_signature",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.button_row",
+      "to": "discord.button_row",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.interaction_message",
+      "to": "discord.interaction_message",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.interaction_context",
+      "to": "discord.interaction_context",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.interaction_option",
+      "to": "discord.interaction_option",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.first_command_option",
+      "to": "discord.first_command_option",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.command_choices",
+      "to": "discord.command_choices",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.slash_choice_signature",
+      "to": "discord.slash_choice_signature",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.ignore_gateway_event",
+      "to": "discord.ignore_gateway_event",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.events",
+      "to": "discord.events",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.gateway_intent",
+      "to": "discord.gateway_intent",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.gateway_event_name",
+      "to": "discord.gateway_event_name",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.deliver_gateway_event",
+      "to": "discord.deliver_gateway_event",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.guild",
+      "to": "discord.guild",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.post_message",
+      "to": "discord.post_message",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.rgb_color",
+      "to": "discord.rgb_color",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.button_style",
+      "to": "discord.button_style",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.container",
+      "to": "discord.container",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.channel_ref",
+      "to": "discord.channel_ref",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.attachment_name_valid",
+      "to": "discord.attachment_name_valid",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.attachment_url",
+      "to": "discord.attachment_url",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.attachment_media_url",
+      "to": "discord.attachment_media_url",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.send_attachments",
+      "to": "discord.send_attachments",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.interaction_key_end",
+      "to": "discord.interaction_key_end",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.permissions_bitset_valid",
+      "to": "discord.permissions_bitset_valid",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.command_permission_payload",
+      "to": "discord.command_permission_payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.file_types_payload",
+      "to": "discord.file_types_payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.emoji_payload",
+      "to": "discord.emoji_payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.role_payload",
+      "to": "discord.role_payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.upload_envelope",
+      "to": "discord.upload_envelope",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.permission_index",
+      "to": "discord.permission_index",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.interaction_values",
+      "to": "discord.interaction_values",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.slash_number_signature",
+      "to": "discord.slash_number_signature",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.cooldown_bucket",
+      "to": "discord.cooldown_bucket",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.invite_path",
+      "to": "discord.invite_path",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.invite_info",
+      "to": "discord.invite_info",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.revoke_invite",
+      "to": "discord.revoke_invite",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.archive_minutes",
+      "to": "discord.archive_minutes",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.forum_tags",
+      "to": "discord.forum_tags",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.webhook_ref",
+      "to": "discord.webhook_ref",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.cancel_http",
+      "to": "discord.cancel_http",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.prefix",
+      "to": "discord.Bot.prefix",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.status",
+      "to": "discord.Bot.status",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.activity",
+      "to": "discord.Bot.activity",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.command",
+      "to": "discord.Bot.command",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.preview",
+      "to": "discord.Bot.preview",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.start",
+      "to": "discord.Bot.start",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.title",
+      "to": "discord.Embed.title",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.description",
+      "to": "discord.Embed.description",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.footer",
+      "to": "discord.Embed.footer",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.color",
+      "to": "discord.Embed.color",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.field",
+      "to": "discord.Embed.field",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.payload",
+      "to": "discord.Embed.payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.send",
+      "to": "discord.Embed.send",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Message.matches",
+      "to": "discord.Message.matches",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Message.reply",
+      "to": "discord.Message.reply",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.on_message",
+      "to": "discord.Bot.on_message",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.preview_event",
+      "to": "discord.Bot.preview_event",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.url",
+      "to": "discord.Embed.url",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.image",
+      "to": "discord.Embed.image",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.thumbnail",
+      "to": "discord.Embed.thumbnail",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.append_entry",
+      "to": "discord.Components.append_entry",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.entries_json",
+      "to": "discord.Components.entries_json",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.text",
+      "to": "discord.Components.text",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.separator",
+      "to": "discord.Components.separator",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.link",
+      "to": "discord.Components.link",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.button",
+      "to": "discord.Components.button",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.section",
+      "to": "discord.Components.section",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.gallery",
+      "to": "discord.Components.gallery",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.container",
+      "to": "discord.Components.container",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.payload",
+      "to": "discord.Components.payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.send",
+      "to": "discord.Components.send",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.append_text",
+      "to": "discord.Components.append_text",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.select",
+      "to": "discord.Components.select",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.row",
+      "to": "discord.Components.row",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.bind_interaction",
+      "to": "discord.Bot.bind_interaction",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.slash",
+      "to": "discord.Bot.slash",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.slash_with_options",
+      "to": "discord.Bot.slash_with_options",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.on_button",
+      "to": "discord.Bot.on_button",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.on_select",
+      "to": "discord.Bot.on_select",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.on_modal",
+      "to": "discord.Bot.on_modal",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.preview_interaction",
+      "to": "discord.Bot.preview_interaction",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.reply",
+      "to": "discord.Interaction.reply",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.defer",
+      "to": "discord.Interaction.defer",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.ack",
+      "to": "discord.Interaction.ack",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.reply_components",
+      "to": "discord.Interaction.reply_components",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.update_components",
+      "to": "discord.Interaction.update_components",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.option",
+      "to": "discord.Interaction.option",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.option_text",
+      "to": "discord.Interaction.option_text",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.values",
+      "to": "discord.Interaction.values",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.field",
+      "to": "discord.Interaction.field",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.field_data",
+      "to": "discord.Interaction.field_data",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.open_modal",
+      "to": "discord.Interaction.open_modal",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.reply_embeds",
+      "to": "discord.Interaction.reply_embeds",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.add_label",
+      "to": "discord.Modal.add_label",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.text",
+      "to": "discord.Modal.text",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.payload",
+      "to": "discord.Modal.payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.select",
+      "to": "discord.Modal.select",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.help_text",
+      "to": "discord.Modal.help_text",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.file",
+      "to": "discord.Modal.file",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Select.placeholder",
+      "to": "discord.Select.placeholder",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Select.option",
+      "to": "discord.Select.option",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Select.default_id",
+      "to": "discord.Select.default_id",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Select.channels",
+      "to": "discord.Select.channels",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Select.payload",
+      "to": "discord.Select.payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Buttons.button",
+      "to": "discord.Buttons.button",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Buttons.link",
+      "to": "discord.Buttons.link",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.SlashOptions.add",
+      "to": "discord.SlashOptions.add",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.SlashOptions.payload",
+      "to": "discord.SlashOptions.payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.text_size",
+      "to": "discord.Embed.text_size",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.entry",
+      "to": "discord.Embed.entry",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.author",
+      "to": "discord.Embed.author",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.timestamp",
+      "to": "discord.Embed.timestamp",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embeds.add",
+      "to": "discord.Embeds.add",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embeds.payload",
+      "to": "discord.Embeds.payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embeds.send",
+      "to": "discord.Embeds.send",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.choice_group",
+      "to": "discord.Modal.choice_group",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.radio",
+      "to": "discord.Modal.radio",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.checkbox_group",
+      "to": "discord.Modal.checkbox_group",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Modal.checkbox",
+      "to": "discord.Modal.checkbox",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.checked",
+      "to": "discord.Interaction.checked",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.respond",
+      "to": "discord.Interaction.respond",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.edit_response",
+      "to": "discord.Interaction.edit_response",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.edit_reply",
+      "to": "discord.Interaction.edit_reply",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.followup",
+      "to": "discord.Interaction.followup",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.command_group",
+      "to": "discord.Interaction.command_group",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.subcommand",
+      "to": "discord.Interaction.subcommand",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.focused",
+      "to": "discord.Interaction.focused",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.on_autocomplete",
+      "to": "discord.Bot.on_autocomplete",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.SlashOptions.subcommand",
+      "to": "discord.SlashOptions.subcommand",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.SlashOptions.group",
+      "to": "discord.SlashOptions.group",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.SlashOptions.choose",
+      "to": "discord.SlashOptions.choose",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.CommandChoices.add",
+      "to": "discord.CommandChoices.add",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.CommandChoices.integer",
+      "to": "discord.CommandChoices.integer",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.CommandChoices.payload",
+      "to": "discord.CommandChoices.payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.autocomplete",
+      "to": "discord.Interaction.autocomplete",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvent.field",
+      "to": "discord.GatewayEvent.field",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvents.intent",
+      "to": "discord.GatewayEvents.intent",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvents.intent_mask",
+      "to": "discord.GatewayEvents.intent_mask",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvents.on",
+      "to": "discord.GatewayEvents.on",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvents.preview",
+      "to": "discord.GatewayEvents.preview",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.start_with_events",
+      "to": "discord.Bot.start_with_events",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.member",
+      "to": "discord.Guild.member",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.id",
+      "to": "discord.Member.id",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.read",
+      "to": "discord.Member.read",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.kick",
+      "to": "discord.Member.kick",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.ban",
+      "to": "discord.Member.ban",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.unban",
+      "to": "discord.Member.unban",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.nickname",
+      "to": "discord.Member.nickname",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.timeout",
+      "to": "discord.Member.timeout",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.role",
+      "to": "discord.Member.role",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Member.dm",
+      "to": "discord.Member.dm",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.premium",
+      "to": "discord.Components.premium",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Buttons.premium",
+      "to": "discord.Buttons.premium",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.edit_followup",
+      "to": "discord.Interaction.edit_followup",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.edit_followup_payload",
+      "to": "discord.Interaction.edit_followup_payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.delete_followup",
+      "to": "discord.Interaction.delete_followup",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.id",
+      "to": "discord.Channel.id",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.read",
+      "to": "discord.Channel.read",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.slowmode",
+      "to": "discord.Channel.slowmode",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.pin",
+      "to": "discord.Channel.pin",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.delete_message",
+      "to": "discord.Channel.delete_message",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.purge",
+      "to": "discord.Channel.purge",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.react",
+      "to": "discord.Channel.react",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.send_files",
+      "to": "discord.Components.send_files",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embed.send_files",
+      "to": "discord.Embed.send_files",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Embeds.send_files",
+      "to": "discord.Embeds.send_files",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Components.file",
+      "to": "discord.Components.file",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Select.disable",
+      "to": "discord.Select.disable",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Buttons.disable",
+      "to": "discord.Buttons.disable",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.user_menu",
+      "to": "discord.Bot.user_menu",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.message_menu",
+      "to": "discord.Bot.message_menu",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.target_id",
+      "to": "discord.Interaction.target_id",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.target",
+      "to": "discord.Interaction.target",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.channels",
+      "to": "discord.Guild.channels",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.create_channel",
+      "to": "discord.Guild.create_channel",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.audit",
+      "to": "discord.Guild.audit",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.roles",
+      "to": "discord.Guild.roles",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.create_role",
+      "to": "discord.Guild.create_role",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.role_ref",
+      "to": "discord.Guild.role_ref",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Role.id",
+      "to": "discord.Role.id",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Role.read",
+      "to": "discord.Role.read",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Role.permissions",
+      "to": "discord.Role.permissions",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Role.edit",
+      "to": "discord.Role.edit",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Role.delete",
+      "to": "discord.Role.delete",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.rename",
+      "to": "discord.Channel.rename",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.topic",
+      "to": "discord.Channel.topic",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.move",
+      "to": "discord.Channel.move",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.delete",
+      "to": "discord.Channel.delete",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.edit_message",
+      "to": "discord.Channel.edit_message",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.edit_components",
+      "to": "discord.Channel.edit_components",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.has_field",
+      "to": "discord.Interaction.has_field",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.field_values",
+      "to": "discord.Interaction.field_values",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.field_attachment",
+      "to": "discord.Interaction.field_attachment",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.target_username",
+      "to": "discord.Interaction.target_username",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.target_content",
+      "to": "discord.Interaction.target_content",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.can",
+      "to": "discord.Interaction.can",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.CommandChoices.number",
+      "to": "discord.CommandChoices.number",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.move_role",
+      "to": "discord.Guild.move_role",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.reply_files",
+      "to": "discord.Interaction.reply_files",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.cooldown",
+      "to": "discord.Bot.cooldown",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.persist_cooldowns",
+      "to": "discord.Bot.persist_cooldowns",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.permission",
+      "to": "discord.Bot.permission",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.bot_can",
+      "to": "discord.Interaction.bot_can",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.can_moderate",
+      "to": "discord.Interaction.can_moderate",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.cooldown_remaining",
+      "to": "discord.Interaction.cooldown_remaining",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.reset_cooldown",
+      "to": "discord.Interaction.reset_cooldown",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.CooldownBucket.remaining",
+      "to": "discord.CooldownBucket.remaining",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.CooldownBucket.reset",
+      "to": "discord.CooldownBucket.reset",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.move_channel",
+      "to": "discord.Guild.move_channel",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.private_channel",
+      "to": "discord.Guild.private_channel",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Guild.invites",
+      "to": "discord.Guild.invites",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.lock",
+      "to": "discord.Channel.lock",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.unlock",
+      "to": "discord.Channel.unlock",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.overwrite",
+      "to": "discord.Channel.overwrite",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.clear_overwrite",
+      "to": "discord.Channel.clear_overwrite",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.create_webhook",
+      "to": "discord.Channel.create_webhook",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.invite",
+      "to": "discord.Channel.invite",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.invites",
+      "to": "discord.Channel.invites",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.thread",
+      "to": "discord.Channel.thread",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.thread_from",
+      "to": "discord.Channel.thread_from",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.archive",
+      "to": "discord.Channel.archive",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.lock_thread",
+      "to": "discord.Channel.lock_thread",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.thread_member",
+      "to": "discord.Channel.thread_member",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.post",
+      "to": "discord.Channel.post",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.apply_tags",
+      "to": "discord.Channel.apply_tags",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.ForumTags.tag",
+      "to": "discord.ForumTags.tag",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.ForumTags.payload",
+      "to": "discord.ForumTags.payload",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Channel.set_forum_tags",
+      "to": "discord.Channel.set_forum_tags",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Webhook.id",
+      "to": "discord.Webhook.id",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Webhook.read",
+      "to": "discord.Webhook.read",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Webhook.edit",
+      "to": "discord.Webhook.edit",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Webhook.delete",
+      "to": "discord.Webhook.delete",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Webhook.send",
+      "to": "discord.Webhook.send",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Webhook.send_files",
+      "to": "discord.Webhook.send_files",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Bot.restrict",
+      "to": "discord.Bot.restrict",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.has_role",
+      "to": "discord.Interaction.has_role",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvents.on_http",
+      "to": "discord.GatewayEvents.on_http",
+      "status": "migrated"
+    },
+    {
+      "from": "discord.Interaction.defer_http",
+      "to": "discord.Interaction.defer_http",
+      "status": "migrated"
+    },
+    {
+      "from": "discord.GatewayEvent.http_response",
+      "to": "discord.GatewayEvent.http_response",
+      "status": "migrated"
+    },
+    {
+      "from": "discord.GatewayEvent.complete_http",
+      "to": "discord.GatewayEvent.complete_http",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvent.http_receipt",
+      "to": "discord.GatewayEvent.http_receipt",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvent.http_delivered",
+      "to": "discord.GatewayEvent.http_delivered",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvent.queue_http",
+      "to": "discord.GatewayEvent.queue_http",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.GatewayEvents.on_http_delivery",
+      "to": "discord.GatewayEvents.on_http_delivery",
+      "status": "conserved"
+    },
+    {
+      "from": "discord.Interaction.defer_http_task",
+      "to": "discord.Interaction.defer_http_task",
+      "status": "migrated"
+    },
+    {
+      "from": "discord.Interaction.defer_http_update",
+      "to": "discord.Interaction.defer_http_update",
+      "status": "migrated"
+    },
+    {
+      "from": "encoding.hex_digit",
+      "to": "encoding.hex_digit",
+      "status": "conserved"
+    },
+    {
+      "from": "encoding.hex_byte",
+      "to": "encoding.hex_byte",
+      "status": "conserved"
+    },
+    {
+      "from": "encoding.hex_int",
+      "to": "encoding.hex_int",
+      "status": "conserved"
+    },
+    {
+      "from": "encoding.hex_text",
+      "to": "encoding.hex_text",
+      "status": "conserved"
+    },
+    {
+      "from": "env.get",
+      "to": "env.get",
+      "status": "conserved"
+    },
+    {
+      "from": "events.pressed",
+      "to": "events.pressed",
+      "status": "migrated"
+    },
+    {
+      "from": "events.left",
+      "to": "events.left",
+      "status": "conserved"
+    },
+    {
+      "from": "events.right",
+      "to": "events.right",
+      "status": "conserved"
+    },
+    {
+      "from": "events.up",
+      "to": "events.up",
+      "status": "conserved"
+    },
+    {
+      "from": "events.down",
+      "to": "events.down",
+      "status": "conserved"
+    },
+    {
+      "from": "events.escape",
+      "to": "events.escape",
+      "status": "conserved"
+    },
+    {
+      "from": "events.space",
+      "to": "events.space",
+      "status": "conserved"
+    },
+    {
+      "from": "events.pad_connected",
+      "to": "events.pad_connected",
+      "status": "conserved"
+    },
+    {
+      "from": "events.pad_buttons",
+      "to": "events.pad_buttons",
+      "status": "conserved"
+    },
+    {
+      "from": "events.pad_axis",
+      "to": "events.pad_axis",
+      "status": "conserved"
+    },
+    {
+      "from": "events.pad_trigger",
+      "to": "events.pad_trigger",
+      "status": "conserved"
+    },
+    {
+      "from": "events.mouse_x",
+      "to": "events.mouse_x",
+      "status": "migrated"
+    },
+    {
+      "from": "events.mouse_y",
+      "to": "events.mouse_y",
+      "status": "migrated"
+    },
+    {
+      "from": "events.mouse_left",
+      "to": "events.mouse_left",
+      "status": "migrated"
+    },
+    {
+      "from": "game.window",
+      "status": "retired"
+    },
+    {
+      "from": "game.running",
+      "status": "retired"
+    },
+    {
+      "from": "game.present",
+      "status": "retired"
+    },
+    {
+      "from": "game.key",
+      "status": "retired"
+    },
+    {
+      "from": "game.close",
+      "status": "retired"
+    },
+    {
+      "from": "game.wait",
+      "status": "retired"
+    },
+    {
+      "from": "game.gl_frame",
+      "status": "retired"
+    },
+    {
+      "from": "http.get_raw",
+      "to": "web.get_raw",
+      "status": "migrated"
+    },
+    {
+      "from": "http.status",
+      "to": "web.status",
+      "status": "migrated"
+    },
+    {
+      "from": "http.body",
+      "to": "web.body",
+      "status": "migrated"
+    },
+    {
+      "from": "http.request",
+      "to": "web.request",
+      "status": "migrated"
+    },
+    {
+      "from": "http.secure_request",
+      "to": "web.secure_request",
+      "status": "migrated"
+    },
+    {
+      "from": "http.parse_response",
+      "to": "web.parse_response",
+      "status": "migrated"
+    },
+    {
+      "from": "http.secure_client",
+      "to": "web.secure_client",
+      "status": "migrated"
+    },
+    {
+      "from": "http.client",
+      "to": "web.client",
+      "status": "migrated"
+    },
+    {
+      "from": "http.get",
+      "to": "web.get",
+      "status": "migrated"
+    },
+    {
+      "from": "http.head",
+      "to": "web.head",
+      "status": "migrated"
+    },
+    {
+      "from": "http.options",
+      "to": "web.options",
+      "status": "migrated"
+    },
+    {
+      "from": "http.delete",
+      "to": "web.delete",
+      "status": "migrated"
+    },
+    {
+      "from": "http.post",
+      "to": "web.post",
+      "status": "migrated"
+    },
+    {
+      "from": "http.put",
+      "to": "web.put",
+      "status": "migrated"
+    },
+    {
+      "from": "http.patch",
+      "to": "web.patch",
+      "status": "migrated"
+    },
+    {
+      "from": "http.download",
+      "to": "web.download",
+      "status": "migrated"
+    },
+    {
+      "from": "http.group",
+      "to": "web.group",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.get",
+      "to": "web.Client.get",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.head",
+      "to": "web.Client.head",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.options",
+      "to": "web.Client.options",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.delete",
+      "to": "web.Client.delete",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.post",
+      "to": "web.Client.post",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.put",
+      "to": "web.Client.put",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.patch",
+      "to": "web.Client.patch",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.header",
+      "to": "web.Request.header",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.query",
+      "to": "web.Request.query",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.form",
+      "to": "web.Request.form",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.file",
+      "to": "web.Request.file",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.bearer",
+      "to": "web.Request.bearer",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.basic",
+      "to": "web.Request.basic",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.api_key",
+      "to": "web.Request.api_key",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.timeout",
+      "to": "web.Request.timeout",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.redirects",
+      "to": "web.Request.redirects",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.retries",
+      "to": "web.Request.retries",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.text",
+      "to": "web.Request.text",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.json",
+      "to": "web.Request.json",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.download_to",
+      "to": "web.Request.download_to",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.send",
+      "to": "web.Request.send",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Request.start",
+      "to": "web.Request.start",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Task.id",
+      "to": "web.Task.id",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Task.poll",
+      "to": "web.Task.poll",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Task.await",
+      "to": "web.Task.await",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Task.cancel",
+      "to": "web.Task.cancel",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Task.progress",
+      "to": "web.Task.progress",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Response.ok",
+      "to": "web.Response.ok",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Response.json",
+      "to": "web.Response.json",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Response.header",
+      "to": "web.Response.header",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.base_url",
+      "to": "web.Client.base_url",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.cookies",
+      "to": "web.Client.cookies",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.timeout",
+      "to": "web.Client.timeout",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.bearer",
+      "to": "web.Client.bearer",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.basic",
+      "to": "web.Client.basic",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.api_key",
+      "to": "web.Client.api_key",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.redirects",
+      "to": "web.Client.redirects",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.retries",
+      "to": "web.Client.retries",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.request",
+      "to": "web.Client.request",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.close",
+      "to": "web.Client.close",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.cookie_file",
+      "to": "web.Client.cookie_file",
+      "status": "migrated"
+    },
+    {
+      "from": "http.Client.metrics",
+      "to": "web.Client.metrics",
+      "status": "migrated"
+    },
+    {
+      "from": "http.TaskGroup.add",
+      "to": "web.TaskGroup.add",
+      "status": "migrated"
+    },
+    {
+      "from": "http.TaskGroup.cancel",
+      "to": "web.TaskGroup.cancel",
+      "status": "migrated"
+    },
+    {
+      "from": "http.TaskGroup.await",
+      "to": "web.TaskGroup.await",
+      "status": "migrated"
+    },
+    {
+      "from": "https.get",
+      "to": "web.secure_get",
+      "status": "migrated"
+    },
+    {
+      "from": "https.request",
+      "to": "web.secure_request",
+      "status": "migrated"
+    },
+    {
+      "from": "https.client",
+      "to": "web.secure_client",
+      "status": "migrated"
+    },
+    {
+      "from": "memory.capacity",
+      "to": "memory.capacity",
+      "status": "conserved"
+    },
+    {
+      "from": "memory.used",
+      "to": "memory.used",
+      "status": "conserved"
+    },
+    {
+      "from": "memory.committed",
+      "to": "memory.committed",
+      "status": "conserved"
+    },
+    {
+      "from": "memory.available",
+      "to": "memory.available",
+      "status": "conserved"
+    },
+    {
+      "from": "network.ipv4",
+      "to": "network.ipv4",
+      "status": "conserved"
+    },
+    {
+      "from": "network.exchange",
+      "to": "network.exchange",
+      "status": "conserved"
+    },
+    {
+      "from": "network.loopback",
+      "to": "network.loopback",
+      "status": "conserved"
+    },
+    {
+      "from": "network.datagram",
+      "to": "network.datagram",
+      "status": "conserved"
+    },
+    {
+      "from": "network.datagram_hex",
+      "to": "network.datagram_hex",
+      "status": "conserved"
+    },
+    {
+      "from": "network.tcp",
+      "to": "network.tcp",
+      "status": "conserved"
+    },
+    {
+      "from": "network.SocketTask.poll",
+      "to": "network.SocketTask.poll",
+      "status": "conserved"
+    },
+    {
+      "from": "network.SocketTask.wait",
+      "to": "network.SocketTask.wait",
+      "status": "conserved"
+    },
+    {
+      "from": "network.SocketTask.cancel",
+      "to": "network.SocketTask.cancel",
+      "status": "conserved"
+    },
+    {
+      "from": "network.SocketTask.close",
+      "to": "network.SocketTask.close",
+      "status": "conserved"
+    },
+    {
+      "from": "network.SocketResult.ok",
+      "to": "network.SocketResult.ok",
+      "status": "conserved"
+    },
+    {
+      "from": "process.id",
+      "to": "process.id",
+      "status": "conserved"
+    },
+    {
+      "from": "process.platform",
+      "to": "process.platform",
+      "status": "conserved"
+    },
+    {
+      "from": "process.exit",
+      "to": "process.exit",
+      "status": "conserved"
+    },
+    {
+      "from": "profiler.start",
+      "to": "profiler.start",
+      "status": "conserved"
+    },
+    {
+      "from": "profiler.elapsed",
+      "to": "profiler.elapsed",
+      "status": "conserved"
+    },
+    {
+      "from": "simd.equal",
+      "to": "simd.equal",
+      "status": "conserved"
+    },
+    {
+      "from": "system.platform",
+      "to": "system.platform",
+      "status": "conserved"
+    },
+    {
+      "from": "system.architecture",
+      "to": "system.architecture",
+      "status": "conserved"
+    },
+    {
+      "from": "system.compiler",
+      "to": "system.compiler",
+      "status": "conserved"
+    },
+    {
+      "from": "system.is_windows",
+      "to": "system.is_windows",
+      "status": "conserved"
+    },
+    {
+      "from": "system.is_linux",
+      "to": "system.is_linux",
+      "status": "conserved"
+    },
+    {
+      "from": "thread.supported",
+      "to": "thread.supported",
+      "status": "conserved"
+    },
+    {
+      "from": "thread.sum",
+      "to": "thread.sum",
+      "status": "conserved"
+    },
+    {
+      "from": "thread.sleep",
+      "to": "thread.sleep",
+      "status": "conserved"
+    },
+    {
+      "from": "ui.message",
+      "to": "ui.message",
+      "status": "conserved"
+    },
+    {
+      "from": "ui.confirm",
+      "to": "ui.confirm",
+      "status": "conserved"
+    },
+    {
+      "from": "ui.form",
+      "to": "ui.form",
+      "status": "conserved"
+    },
+    {
+      "from": "ui.warning",
+      "to": "ui.warning",
+      "status": "conserved"
+    },
+    {
+      "from": "ui.error",
+      "to": "ui.error",
+      "status": "conserved"
+    },
+    {
+      "from": "ui.retry",
+      "to": "ui.retry",
+      "status": "conserved"
+    },
+    {
+      "from": "ui.choose",
+      "to": "ui.choose",
+      "status": "conserved"
+    }
+  ]
+}

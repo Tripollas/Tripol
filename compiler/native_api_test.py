@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import shutil
 import ssl
 import subprocess
 from threading import Thread
@@ -116,12 +117,19 @@ def interact_with_dialog(binary, directory, title, replacement=None):
 
 def verify_apis(stage0, stage2, directory, extension, target, library):
     verified = {}
+    # Keep native graphics regressions exercising the runtime without shipping
+    # the retired standard library modules in installed distributions.
+    legacy_library = directory / "legacy-stdlib"
+    legacy_library.mkdir()
+    for module in [*library.glob("*.tri"), *(library / "legacy").glob("*.tri")]:
+        shutil.copy2(module, legacy_library / module.name)
 
     def build(name, code, signatures):
         source = directory / (name + ".tri")
         source.write_text(code, encoding="utf-8")
         binary = directory / (name + extension)
-        native_build(stage2, source, binary, target, library)
+        libraries = legacy_library if name in {"desktop_events", "desktop_window"} else library
+        native_build(stage2, source, binary, target, libraries)
         verified[name] = signatures
         return source, binary
 

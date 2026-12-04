@@ -244,22 +244,22 @@ def verify(compiler, launcher, library, stress, reference=None):
         (root / "existing.bin").write_bytes(b"prior content")
         with endpoint() as (other, other_stats), endpoint(other + "/auth") as (origin, stats):
             result = execute("http", f'''
-import tripol.http
+import tripol.web
 import tripol.thread
 base="{origin}"
-show http.get(base+"/gzip").text
-assert http.head(base+"/gzip").header("x-result")=="yes"
-q=http.request("GET",base+"/query")
+show web.get(base+"/gzip").text
+assert web.head(base+"/gzip").header("x-result")=="yes"
+q=web.request("GET",base+"/query")
 q.query("a","uno & 你好")
 q.query("n","2")
 assert q.send().text=="query"
-assert http.post(base+"/post",{{"tripol":true}}).status==201
+assert web.post(base+"/post",{{"tripol":true}}).status==201
 
-client=http.client()
+client=web.client()
 client.base_url(base)
 assert client.get("/set").ok()
 assert client.get("/cookie").text=="tripol=client"
-assert http.client().get(base+"/cookie").text==""
+assert web.client().get(base+"/cookie").text==""
 client.bearer("local-only")
 client.api_key("X-API-Key","test")
 assert client.get("/auth").text=="Bearer local-only test"
@@ -278,37 +278,37 @@ assert client.metrics().reused>0
 assert client.close()
 assert client.get("/cookie").error=="client_closed"
 
-retry=http.request("GET",base+"/follow-retry")
+retry=web.request("GET",base+"/follow-retry")
 retry.retries()
 retry.redirects()
 result=retry.send()
 assert result.status==200 and result.attempts==2
 
-header=http.request("GET",base)
+header=web.request("GET",base)
 header.header("Host","different")
 assert header.send().error=="invalid_header"
-assert http.get("file:///etc/passwd").error=="invalid_url"
-assert http.get(base+"/bad-utf8").error=="binary_body"
-assert http.get(base+"/binary").error=="body_too_large"
-assert http.get(base+"/interrupted").error=="connection"
+assert web.get("file:///etc/passwd").error=="invalid_url"
+assert web.get(base+"/bad-utf8").error=="binary_body"
+assert web.get(base+"/binary").error=="body_too_large"
+assert web.get(base+"/interrupted").error=="connection"
 
-up=http.request("POST",base+"/multipart")
+up=web.request("POST",base+"/multipart")
 up.form("meta","ok")
 up.file("file","upload.bin")
 uploaded=up.send()
 assert uploaded.text=="multipart" and uploaded.uploaded=={len(UPLOAD)} and uploaded.upload_total=={len(UPLOAD)}
-assert http.download(base+"/binary","binary.out").ok()
-assert http.download(base+"/binary","existing.bin").error=="file_exists"
-assert not http.download(base+"/interrupted","interrupted.out").ok()
-assert not http.download(base+"/interrupted","interrupted.out").ok()
+assert web.download(base+"/binary","binary.out").ok()
+assert web.download(base+"/binary","existing.bin").error=="file_exists"
+assert not web.download(base+"/interrupted","interrupted.out").ok()
+assert not web.download(base+"/interrupted","interrupted.out").ok()
 
-slow=http.request("GET",base+"/slow")
+slow=web.request("GET",base+"/slow")
 slow.timeout(80)
 job=slow.start()
-fast=http.request("GET",base).start()
+fast=web.request("GET",base).start()
 assert fast.await().text=="OK"
 assert job.await().error=="timeout"
-long=http.request("GET",base+"/cancel")
+long=web.request("GET",base+"/cancel")
 long.download_to("cancel.out")
 item=long.start()
 for i in range(100) {{
@@ -328,11 +328,11 @@ show "native HTTP transactions checked"
             assert not list(root.glob("*tripol-download-*"))
             began = time.monotonic()
             batch = execute("stress", f'''
-import tripol.http
+import tripol.web
 import tripol.memory
 import tripol.process
 show process.id()
-clients=http.client()
+clients=web.client()
 clients.base_url("{origin}")
 assert clients.metrics().error==""
 before=memory.used()
@@ -355,8 +355,8 @@ assert clients.close()
             stress_ms = round((time.monotonic() - began) * 1000)
 
             def cookies(url, filename):
-                return f'''import tripol.http
-c=http.client()
+                return f'''import tripol.web
+c=web.client()
 c.base_url("{url}")
 assert c.cookie_file("{filename}")
 '''
@@ -443,7 +443,7 @@ show response.protocol,response.text
         if socket.has_ipv6:
             try:
                 with endpoint(family=socket.AF_INET6) as (origin, _):
-                    result = execute("ipv6", f'import tripol.http\nshow http.get("{origin}").text\n')
+                    result = execute("ipv6", f'import tripol.web\nshow web.get("{origin}").text\n')
                     assert result.stdout.strip() == "OK", result
                     ipv6 = True
             except OSError as e:

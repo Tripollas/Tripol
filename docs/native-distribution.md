@@ -1,4 +1,4 @@
-# Distribución nativa v0.31 en desarrollo / Native v0.31 development distribution
+# Distribución candidata v0.31 / v0.31 candidate distribution
 
 Usa `tripol-net-run --tripc` para iniciar la CLI administrada desde el directorio del paquete. `tripol-net-run --tripc update` instala y activa una versión firmada desde la fuente configurada. Ejecuta `tripol-net-run --tripc update --rollback` para restaurar la selección anterior. [Actualizador](update.md)
 
@@ -11,6 +11,31 @@ Download `native-development-Linux` or `native-development-Windows` from Compile
 En Linux x86-64, la CLI de desarrollo usa glibc 2.34 o posterior. El lanzador requiere las bibliotecas indicadas en `DEPENDENCIES.txt` y un almacén de certificados TLS. En Windows x86-64, conserva las DLL distribuidas junto al lanzador y el compilador. La CLI utiliza el manifiesto de página de códigos UTF-8 disponible a partir de Windows 10 1903 para rutas Unicode en argumentos. Los programas ordinarios conservan sus dependencias nativas según las funciones que utilizan. La instalación y la comprobación del manifiesto se pueden realizar mediante el actualizador nativo con una clave de confianza.
 
 On x86-64 Linux, the development CLI requires glibc 2.34 or later. The launcher needs the libraries listed in `DEPENDENCIES.txt` and a TLS certificate store. On x86-64 Windows, keep the packaged DLLs beside the launcher and compiler. The CLI uses the UTF-8 code page manifest supported starting with Windows 10 1903 for Unicode paths passed as arguments. Ordinary compiled programs link only the native dependencies required by their operations. The native updater installs and verifies a signed manifest with a trusted public key. [Actualizador / Updater](update.md)
+
+## Instalación del candidato / Candidate installation
+
+### Windows x86-64
+
+Descarga `release-candidate-setup-Windows` desde Compiler CI. Comprueba la huella del EXE contra `setup-reports/SHA256SUMS.txt` mediante `Get-FileHash`. Abre el instalador y elige instalación, reparación o desinstalación. La instalación se realiza por usuario. La descarga de CI es un candidato y el EXE carece de firma Authenticode. / Download `release-candidate-setup-Windows` from Compiler CI. Compare the EXE digest against `setup-reports/SHA256SUMS.txt` with `Get-FileHash`. Open Setup and choose install, repair or uninstall. Setup runs per user. The CI candidate EXE does not carry an Authenticode signature.
+
+```powershell
+Get-FileHash ./TRIPOL-v0.31-Setup-x64.exe -Algorithm SHA256
+Start-Process ./TRIPOL-v0.31-Setup-x64.exe -Wait
+tripc --version
+```
+
+Extrae el ZIP de `native-development-Windows` para usarlo de forma portátil. Conserva el lanzador, las DLL y `stdlib` en el directorio extraído. / For portable use, extract the ZIP in `native-development-Windows`. Keep the launcher, DLLs and `stdlib` together.
+
+### Linux x86-64
+
+Descarga el archivo `native-development-Linux`. Usa el SHA-256 de su informe `distribution-Linux.json`. Ejecuta desde la raíz de la descarga. / Download the `native-development-Linux` artifact. Use the SHA-256 stated in `distribution-Linux.json`. Run these commands from the extracted artifact directory.
+
+```sh
+sh installer/install.sh tripol-v0.31-rc-linux-x64.tar.gz SHA256_FROM_REPORT
+"$HOME/.local/bin/tripc" --version
+```
+
+Puedes indicar un prefijo alternativo como tercer argumento. Usa el prefijo de usuario que ya esté en tu PATH o agrega su directorio `bin` en el perfil de tu terminal. El script utiliza `sh`, GNU coreutils, GNU tar y diffutils. / You can provide a different prefix as the third argument. Use a user prefix already on PATH or add its `bin` directory in your shell profile. The script uses `sh`, GNU coreutils, GNU tar and diffutils. [Compiler CI](https://github.com/tripollang/Tripol/actions/workflows/ci.yml)
 
 ## Bootstrap sin Go / Bootstrap without Go
 

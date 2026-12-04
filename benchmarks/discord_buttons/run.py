@@ -74,10 +74,11 @@ def http_response(peer, value=None):
 class Fixture(socketserver.ThreadingTCPServer):
     daemon_threads = True
 
-    def __init__(self, context, native, count):
+    def __init__(self, context, native, count, heartbeat_ms):
         super().__init__(('127.0.0.1', 0), Peer)
         self.context = context
         self.count = count
+        self.heartbeat_ms = heartbeat_ms
         self.endpoint = f'https://127.0.0.1:{self.server_address[1]}'
         self.gateway = 'wss://gateway.discord.gg' if native else self.endpoint.replace('https:', 'wss:')
         self.expected = {}
@@ -165,7 +166,7 @@ class Peer(socketserver.BaseRequestHandler):
             else:
                 frame(peer, 1, payload)
 
-        send(10, {'heartbeat_interval': 10000})
+        send(10, {'heartbeat_interval': server.heartbeat_ms})
         while True:
             opcode, payload = client_frame(stream)
             assert opcode == 1
@@ -218,8 +219,8 @@ def percentile(values, n):
     return sorted(values)[max(0, math.ceil(len(values) * n / 100) - 1)]
 
 
-def execute(command, native, context, cert, warmup, count):
-    with Fixture(context, native, warmup + count) as server, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+def execute(command, native, context, cert, warmup, count, timeout_s, heartbeat_ms):
+    with Fixture(context, native, warmup + count, heartbeat_ms) as server, tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
         thread = Thread(target=server.serve_forever, kwargs={'poll_interval': 0.02})
         thread.start()
         proxy = server.endpoint.replace('https:', 'http:')
@@ -233,13 +234,20 @@ def execute(command, native, context, cert, warmup, count):
         child = subprocess.Popen(command, stdout=output, stderr=errors, env=env, start_new_session=True)
         try:
             rss = 0
+            observed_rss = []
+            next_sample = before
             while True:
                 pid, status, usage = os.wait4(child.pid, os.WNOHANG)
                 if pid:
                     child.returncode = os.waitstatus_to_exitcode(status)
                     break
-                rss = max(rss, rss_tree(child.pid))
-                if server.failure or time.monotonic_ns() - before > 25_000_000_000:
+                now = time.monotonic_ns()
+                resident = rss_tree(child.pid)
+                rss = max(rss, resident)
+                if now >= next_sample:
+                    observed_rss.append([round((now - before) / 1e9, 3), resident])
+                    next_sample = now + 1_000_000_000
+                if server.failure or now - before > timeout_s * 1_000_000_000:
                     os.killpg(child.pid, signal.SIGTERM)
                     pid, status, usage = os.wait4(child.pid, 0)
                     child.returncode = os.waitstatus_to_exitcode(status)
@@ -269,6 +277,7 @@ def execute(command, native, context, cert, warmup, count):
             rows.sort(key=lambda row: int(row['id']))
             return {'startup_ns': server.ready-before, 'peak_rss_kib': rss,
                     'cpu_ms': (usage.ru_utime+usage.ru_stime)*1000, 'intents': server.intents,
+                    'elapsed_s': (time.monotonic_ns() - before) / 1e9, 'rss_by_second': observed_rss,
                     'samples': rows[warmup:]}
         finally:
             server.shutdown()
@@ -286,10 +295,12 @@ def main():
     parser.add_argument('--runs', type=int, default=5)
     parser.add_argument('--count', type=int, default=40)
     parser.add_argument('--warmup', type=int, default=5)
+    parser.add_argument('--timeout', type=int, default=25, help="seconds per process")
+    parser.add_argument('--heartbeat-ms', type=int, default=10000, help="loopback Gateway heartbeat interval")
     parser.add_argument('--only', choices=('TRIPOL', 'Python', 'JavaScript', 'TypeScript'))
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
-    if platform.system() != 'Linux' or min(args.runs, args.count) < 1 or args.warmup < 0:
+    if platform.system() != 'Linux' or min(args.runs, args.count) < 1 or args.warmup < 0 or args.timeout < 1 or not 1000 <= args.heartbeat_ms <= 300000:
         parser.error('Expected Linux, positive runs/count and nonnegative warmup')
     commands = {'TRIPOL': [args.launcher.resolve(), args.tripol.resolve()],
                 'Python': [args.python.absolute(), HERE / 'button.py'],
@@ -304,11 +315,11 @@ def main():
         cert, context = certificate(Path(path))
         labels = list(commands)
         for selection in labels:
-            execute(commands[selection], selection.startswith('TRIPOL'), context, cert, 0, 1)
+            execute(commands[selection], selection.startswith('TRIPOL'), context, cert, 0, 1, args.timeout, args.heartbeat_ms)
         for round_index in range(args.runs):
             offset = round_index % len(labels)
             for label in labels[offset:] + labels[:offset]:
-                samples[label].append(execute(commands[label], label.startswith('TRIPOL'), context, cert, args.warmup, args.count))
+                samples[label].append(execute(commands[label], label.startswith('TRIPOL'), context, cert, args.warmup, args.count, args.timeout, args.heartbeat_ms))
     summary = {}
     for label, runs in samples.items():
         rows = [row for run in runs for row in run['samples']]
@@ -335,7 +346,7 @@ def main():
     args.out.write_text(json.dumps({'platform': platform.platform(), 'cpu': cpu,
                                     'affinity': sorted(os.sched_getaffinity(0)), 'versions': versions,
                                     'binary_sha256': binaries, 'runs': args.runs, 'per_run': args.count,
-                                    'warmup': args.warmup, 'summary': summary, 'samples': samples}, indent=2)+'\n')
+                                    'warmup': args.warmup, 'heartbeat_ms': args.heartbeat_ms, 'summary': summary, 'samples': samples}, indent=2)+'\n')
     print(json.dumps(summary))
 
 

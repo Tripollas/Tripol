@@ -1,5 +1,11 @@
 # TRIPOL v0.31.0 (development)
 
+- Unify HTTP and HTTPS under `tripol.web`, including native asynchronous requests and Discord continuations.
+- Retain legacy HTTP and HTTPS imports as compatibility aliases with HTTPS-only validation preserved.
+- Ship 56 standard libraries, with seven former game and graphics modules retained for historical regression coverage.
+- Build the bilingual offline Windows Setup from the verified native payload. Add checksum-verified terminal installation on Linux.
+- Test production trust-anchor matching with disposable Ed25519 keys.
+
 - Recycle native async capture buffers and handles with proven exclusive ownership, including across direct task-returning calls.
 - Reject direct local task use inside scratch and add structured joins and cooperative cancellation in the self-hosted compiler.
 - Chain deferred Discord HTTP awaits with bounded scalar state and a single interaction deadline.

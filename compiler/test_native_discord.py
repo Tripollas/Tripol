@@ -273,12 +273,12 @@ def serve(tls_config, state):
 
 PROGRAM = r"""
 import tripol.discord
-import tripol.http
+import tripol.web
 import tripol.json
 import tripol.time
 
 func command(ctx:discord.Interaction)->string {
- assert ctx.defer_http(http.request("GET","https://discord.com/api/v10/fixture"),"local-test",false)
+ assert ctx.defer_http(web.request("GET","https://discord.com/api/v10/fixture"),"local-test",false)
  return ""
 }
 
@@ -435,12 +435,12 @@ def validate_cooldowns(compiler, launcher, reference, directory):
 
 AUTOMATIC = r"""
 import tripol.discord
-import tripol.http
+import tripol.web
 import tripol.json
 bot=discord.bot()
 bot.slash("fixture","Local HTTP continuation",func(ctx) {
  ctx.respond(ctx.defer(false))
- reply=await http.get("https://discord.com/api/v10/fixture")
+ reply=await web.get("https://discord.com/api/v10/fixture")
  ctx.edit_reply(json.unquote(json.get_raw_large(reply.text,"message")))
 })
 bot.start()
@@ -467,11 +467,11 @@ show "automatic continuation verified"
 
 AUTOMATIC_REQUEST = r"""
 import tripol.discord
-import tripol.http
+import tripol.web
 import tripol.json
 bot=discord.bot()
 bot.slash("fixture","Configured HTTP continuation",func(ctx) {
- request=http.request("POST","https://discord.com/api/v10/fixture")
+ request=web.request("POST","https://discord.com/api/v10/fixture")
  assert request.header("X-Tripol-Fixture","preserved")
  assert request.text("fixture body")
  assert request.timeout(3000)
@@ -486,17 +486,17 @@ show "automatic continuation verified"
 
 AUTOMATIC_CHAIN = r"""
 import tripol.discord
-import tripol.http
+import tripol.web
 import tripol.https
 import tripol.json
 bot=discord.bot()
 bot.slash("fixture","Three HTTP continuations",func(ctx) {
  ctx.respond(ctx.defer(false))
- first=await http.get("https://discord.com/api/v10/fixture")
+ first=await web.get("https://discord.com/api/v10/fixture")
  const label=json.unquote(json.get_raw_large(first.text,"message"))
  count=first.status
  ok=first.ok()
- request=http.request("POST","https://discord.com/api/v10/fixture-next")
+ request=web.request("POST","https://discord.com/api/v10/fixture-next")
  assert request.header("X-Tripol-Fixture","chained") and request.text(label)
  second=await request.send()
  count+=second.status

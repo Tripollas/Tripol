@@ -30,7 +30,7 @@ async function main() {
     vm.runInContext(fs.readFileSync(examplesPath, 'utf8'), context, { timeout: 2000 });
   }
   vm.runInContext(fs.readFileSync(catalogPath, 'utf8'), context, { timeout: 2000 });
-  const catalog = context.TripolLibraries;
+  const catalog = context.TripolCandidateLibraries || context.TripolLibraries;
   const go = new Go();
   const { instance } = await WebAssembly.instantiate(
     fs.readFileSync(path.join(__dirname, 'tripol-compiler.wasm')), go.importObject,
@@ -77,7 +77,7 @@ async function main() {
       const documentedMethods = Array.from(lib.methods || [], f => f.receiver + '.' + f.name).sort();
       assert.deepEqual(documentedMethods, methodNames, lib.name);
       const publicAPI = signatures.publicSignatures(module.stdout, lib.name);
-      const html = siteRef ? signatures.htmlSignatures(readSite(`docs/libraries/${lib.name}.html`), lib.name) : null;
+      const html = siteRef ? signatures.htmlSignatures(readSite(`docs/libraries/${context.TripolCandidateLibraries && lib.name === "discord" ? "discord-v031" : lib.name}.html`), lib.name) : null;
       for (const f of [...lib.functions, ...(lib.methods || [])]) {
         const name = [lib.name, f.receiver, f.name].filter(Boolean).join('.');
         assert.ok(f.en && f.es && f.signature && f.source, `missing documentation: ${name}`);
@@ -102,10 +102,10 @@ async function main() {
         (f.receiver ? methods : rows).push(row);
       }
     }
-    for (const [index, example] of (context.TripolExamples || []).entries()) {
+    for (const [index, example] of (context.TripolCandidateExamples || context.TripolExamples || []).entries()) {
       const [name, , source, expected, input] = example;
       const row = { index, name };
-      if (context.TripolExampleMeta[index].native) row.web = 'native-only';
+      if ((context.TripolCandidateExampleMeta || context.TripolExampleMeta)[index].native) row.web = 'native-only';
       else web(row, source, input, expected);
       examples.push(row);
     }

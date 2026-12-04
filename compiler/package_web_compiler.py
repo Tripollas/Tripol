@@ -26,14 +26,14 @@ def main():
     run([args.compiler.resolve(), "build", source_dir / "web_driver.tri", "--stdlib", stdlib,
          "--target", "wasm", "-o", driver], cwd=destination, isolated=True)
     libraries = {file.name: file.read_text(encoding="utf-8") for file in sorted(stdlib.glob("*.tri"))}
-    if len(libraries) != 64:
-        raise SystemExit(f"Expected 64 standard libraries, found {len(libraries)}")
+    if len(libraries) != 56:
+        raise SystemExit(f"Expected 56 standard libraries, found {len(libraries)}")
     (destination / "libraries.json").write_bytes((json.dumps(libraries, ensure_ascii=False) + "\n").encode())
     for name in ("wasm-host.js", "wasm-worker.js", "wasm-worker-host.js"):
         shutil.copyfile(source_dir / name, destination / name)
     files = {file.name: hashlib.sha256(file.read_bytes()).hexdigest() for file in sorted(destination.iterdir())}
     (destination / "manifest.json").write_text(json.dumps({"abi": 1, "engine": "tripol-development",
-                                                           "commit": args.revision, "files": files}) + "\n",
+                                                           "commit": args.revision, "library_count": len(libraries), "files": files}) + "\n",
                                                 encoding="ascii", newline="\n")
 
 

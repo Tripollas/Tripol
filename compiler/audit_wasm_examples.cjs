@@ -14,10 +14,13 @@ if (!compilerArg || !siteArg || !outputArg) throw Error("Usage: audit_wasm_examp
 const compiler = path.resolve(compilerArg);
 const site = path.resolve(siteArg);
 const catalog = vm.createContext({});
-for (const file of ["examples-r3.js", "library-catalog-r6.1.js"]) {
+for (const file of ["examples-r3.js", "library-catalog-r6.1.js", "examples-v031.js"]) {
   vm.runInContext(fs.readFileSync(path.join(site, "playground", file), "utf8"), catalog, { filename: file, timeout: 2000 });
 }
-const examples = catalog.TripolExamples;
+const examples = catalog.TripolCandidateExamples;
+const equivalent = new Map(require("../docs/phase6-equivalence.json").playground
+  .filter(row => row.status !== "retired").map(row => [row.current, row.index]));
+if (examples.length !== equivalent.size) throw Error("Playground equivalence matrix is incomplete");
 const engine = path.join(site, "playground/engine-r3");
 require(path.join(engine, "wasm_exec.js"));
 const reference = require(path.join(engine, "host-r3.js"));
@@ -93,11 +96,12 @@ async function audit() {
     for (const [index, [name, , source, expected, input, category]] of examples.entries()) {
       const row = { index, name, category };
       rows.push(row);
-      const metadata = catalog.TripolExampleMeta[index];
+      const metadata = catalog.TripolCandidateExampleMeta[index];
+      const referenceSource = catalog.TripolExamples[equivalent.get(index)][2];
       let previous;
       if (metadata.native) row.reference = "native-only";
       else try {
-        const emitted = tripolCompileWeb(source);
+        const emitted = tripolCompileWeb(referenceSource);
         if (!emitted.ok) throw Error(emitted.error);
         previous = reference.execute(emitted.wasm, { input: input || "" });
         if (metadata.source === "graphics" && previous.frames.length) row.reference = "expected-graphics";
@@ -162,7 +166,7 @@ async function audit() {
   for (const row of rows) counts[row.candidate] = (counts[row.candidate] || 0) + 1;
   fs.writeFileSync(outputArg, JSON.stringify({ total: rows.length, compiler: webCompiler ? 'wasm' : 'native', counts, rows }, null, 2) + "\n");
   console.log(JSON.stringify({ total: rows.length, counts }));
-  if (rows.length !== 331) throw Error("Expected all 331 public Playground examples");
+  if (rows.length !== equivalent.size) throw Error("Expected every in-scope Playground example");
 }
 
 audit().catch(error => { console.error(error); process.exitCode = 1; });

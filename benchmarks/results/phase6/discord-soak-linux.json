@@ -1,0 +1,193 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "affinity": [
+    2
+  ],
+  "versions": {},
+  "binary_sha256": {
+    "TRIPOL": "e70268e328be0b0e7368ea00e05d68836f8ca17cf27a24820cdffe58551cd098",
+    "launcher": "99cefe58ea1503bf8f84d033f2edd7fcde16430109f99e70f150872856f9d6e3"
+  },
+  "runs": 1,
+  "per_run": 60000,
+  "warmup": 25,
+  "heartbeat_ms": 180000,
+  "summary": {
+    "TRIPOL": {
+      "receive_ns": {
+        "p50": 175835,
+        "p95": 318719,
+        "p99": 428955
+      },
+      "callback_ns": {
+        "p50": 140,
+        "p95": 210,
+        "p99": 260
+      },
+      "reply_build_ns": {
+        "p50": 881,
+        "p95": 921,
+        "p99": 1141
+      },
+      "http_submit_ns": {
+        "p50": 136285,
+        "p95": 253532,
+        "p99": 364449
+      },
+      "http_confirmation_ns": {
+        "p50": 161664,
+        "p95": 332451,
+        "p99": 459711
+      },
+      "http_ns": {
+        "p50": 326251,
+        "p95": 527023,
+        "p99": 688816
+      },
+      "total_ns": {
+        "p50": 492471,
+        "p95": 738822,
+        "p99": 958638
+      },
+      "fixture_http_write_ns": {
+        "p50": 57086,
+        "p95": 140140,
+        "p99": 209295
+      },
+      "startup_ns": 25819713,
+      "peak_rss_kib": 8204,
+      "cpu_ms": 17313.601
+    }
+  },
+  "samples": {
+    "TRIPOL": [
+      {
+        "startup_ns": 25819713,
+        "peak_rss_kib": 8204,
+        "cpu_ms": 17313.601,
+        "intents": 1,
+        "elapsed_s": 28.291287639,
+        "rss_by_second": [
+          [
+            0.0,
+            4
+          ],
+          [
+            1.003,
+            8200
+          ],
+          [
+            2.004,
+            8200
+          ],
+          [
+            3.009,
+            8200
+          ],
+          [
+            4.014,
+            8204
+          ],
+          [
+            5.016,
+            8204
+          ],
+          [
+            6.018,
+            8204
+          ],
+          [
+            7.023,
+            8204
+          ],
+          [
+            8.026,
+            8204
+          ],
+          [
+            9.031,
+            8204
+          ],
+          [
+            10.032,
+            8204
+          ],
+          [
+            11.035,
+            8204
+          ],
+          [
+            12.039,
+            8204
+          ],
+          [
+            13.042,
+            8204
+          ],
+          [
+            14.045,
+            8204
+          ],
+          [
+            15.047,
+            8204
+          ],
+          [
+            16.048,
+            8204
+          ],
+          [
+            17.049,
+            8204
+          ],
+          [
+            18.049,
+            8204
+          ],
+          [
+            19.053,
+            8204
+          ],
+          [
+            20.057,
+            8204
+          ],
+          [
+            21.059,
+            8204
+          ],
+          [
+            22.06,
+            8204
+          ],
+          [
+            23.06,
+            8204
+          ],
+          [
+            24.065,
+            8204
+          ],
+          [
+            25.065,
+            8204
+          ],
+          [
+            26.067,
+            8204
+          ],
+          [
+            27.071,
+            8204
+          ]
+        ],
+        "verified_count": 60000
+      }
+    ]
+  },
+  "commands": [
+    "tripc build benchmarks/discord_buttons/button.tri --profile fast --stdlib stdlib -o button",
+    "taskset -c 2 python benchmarks/discord_buttons/run.py --tripol ./button --launcher /path/to/tripol-net-run --count 60000 --warmup 25 --runs 1 --timeout 160 --heartbeat-ms 180000 --only TRIPOL --out soak.json"
+  ]
+}

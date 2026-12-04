@@ -62,7 +62,7 @@ const library = path.join(__dirname, '..', 'stdlib');
 const target = process.platform === 'win32' ? 'windows' : 'linux';
 const extension = target === 'windows' ? '.exe' : '';
 const context = vm.createContext({});
-for (const filename of ['examples-r3.js', 'library-catalog-r6.1.js']) {
+for (const filename of ['examples-v031.js', 'library-catalog-v031.js']) {
   const data = fs.readFileSync(path.join(sitePath, 'playground', filename), 'utf8');
   vm.runInContext(data, context, { filename, timeout: 5000 });
 }
@@ -75,7 +75,7 @@ const cleanEnv = {
 if (target === 'windows') cleanEnv.SystemRoot = process.env.SystemRoot;
 const rows = [];
 try {
-  for (const module of context.TripolLibraries) {
+  for (const module of context.TripolCandidateLibraries) {
     const declared = publicSignatures(fs.readFileSync(path.join(library, module.name + '.tri'), 'utf8'), module.name);
     for (const example of [...module.functions, ...(module.methods || [])]) {
       const name = [module.name, example.receiver, example.name].filter(Boolean).join('.');

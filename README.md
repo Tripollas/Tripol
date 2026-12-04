@@ -53,9 +53,9 @@ tripc build
 
 Explore the [language documentation](https://tripollang.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollang.github.io/Tripol/playground/).
 
-The v0.31 development toolchain is available in the native CI archives for Windows and Linux. It includes the self-hosted `tripc`, its language server, offline Vault and the signed update path for test packages. [Development installation](docs/native-distribution.md)
+The v0.31 development toolchain is available in the native CI archives for Windows and Linux. It includes the self-hosted `tripc`, its language server, offline Vault and the offline Windows Setup and a terminal installer for Linux. [Candidate installation](docs/native-distribution.md)
 
-La distribución de desarrollo v0.31 está disponible en los archivos nativos de CI para Windows y Linux. Incluye `tripc`, el servidor de lenguaje, Vault sin conexión y el actualizador para paquetes firmados de prueba. [Instalación de desarrollo](docs/native-distribution.md)
+La distribución de desarrollo v0.31 está disponible en los archivos nativos de CI para Windows y Linux. Incluye `tripc`, el servidor de lenguaje, Vault sin conexión y el instalador sin conexión de Windows y la instalación por terminal en Linux. [Instalación del candidato](docs/native-distribution.md)
 
 The v0.31 development Playground can compile and run TRIPOL in a browser worker with the compiler written in TRIPOL. The public v0.30 channel keeps its stable engine. [Development Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) · [WebAssembly guide](docs/web-engine.md)
 
@@ -63,7 +63,7 @@ El Playground de desarrollo v0.31 compila y ejecuta TRIPOL dentro de un Web Work
 
 ## Standard library
 
-The current development branch includes **64 built-in libraries and 775 public functions**, excluding methods and duplicate overloads.
+The current development branch includes **56 standard libraries, 733 public functions and 307 methods**. Overloads are counted separately. [v0.31 catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
 
 | Area | Selected modules |
 | --- | --- |
@@ -88,6 +88,10 @@ show random.int(1, 100)
 Specialized integrations are available as dedicated modules. For example, [`tripol.discord`](docs/discord.md) provides APIs for developing applications that interact with the Discord platform. It is an optional library, not a requirement for using TRIPOL.
 
 See the [complete library reference](docs/libraries.md) for available APIs, examples and platform requirements.
+
+## Migrating from v0.30
+
+Use `tripol.web` for HTTP and HTTPS in new projects. The candidate keeps compatibility with old HTTP spellings and uses the same transport for both protocols. The seven graphics and game modules are documented in the historical v0.30 catalog. [Migration guide](docs/migration-v031.md) · [Candidate release notes](docs/release-v031.md)
 
 ## Project status
 
