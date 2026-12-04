@@ -1,0 +1,147 @@
+name: Publish TRIPOL v0.31.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v0.31.0.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: release-v0.31.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: aaa5389291ed478aa721e2fc594481a90e8cdb8a
+      BASE_SHA: 30d5ed14d0b81bd66b32a6aa9d3a973755457d94
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require validated source and no existing release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git merge-base --is-ancestor "$BASE_SHA" "$SOURCE_SHA"
+          for record in 47355624422:Compiler_CI 47355624635:Public_ecosystem 47351424533:Compiler_CI 47351424516:Public_ecosystem 47351460567:TRIPOL_Web_Engine 47351424454:QUANTUM_X_benchmarks; do
+            id=${record%%:*}
+            name=${record#*:}
+            expected="$BASE_SHA"
+            case "$id" in 47355624422|47355624635) expected="$SOURCE_SHA";; esac
+            gh api "repos/$GH_REPO/actions/runs/$id" | jq -e --arg sha "$expected" --arg name "${name//_/ }" '.head_sha==$sha and .name==$name and .status=="completed" and .conclusion=="success"'
+          done
+          # Web and benchmark CI were not triggered by the installer-only fix.
+          test "$(git diff --name-only "$BASE_SHA" "$SOURCE_SHA" | grep -v '^installer/desktop/' | wc -l)" -eq 0
+          if gh release view v0.31.0 >/dev/null 2>&1; then
+            echo 'Release exists; refusing to overwrite.'; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin refs/tags/v0.31.0 >/dev/null 2>&1; then
+            echo 'Tag already exists; refusing to overwrite.'; exit 1
+          fi
+      - name: Retrieve and verify exact-commit artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verified/{setup,windows,linux} dist
+          gh run download 47355624422 -n release-candidate-setup-Windows -D verified/setup
+          gh run download 47355624422 -n native-development-Windows -D verified/windows
+          gh run download 47355624422 -n native-development-Linux -D verified/linux
+          python3 - <<'PY'
+          import hashlib, json, pathlib, shutil
+          root = pathlib.Path('verified')
+          dist = pathlib.Path('dist')
+          def unique(directory, name):
+              paths = list((root / directory).rglob(name))
+              if len(paths) != 1 or not paths[0].is_file():
+                  raise ValueError(f'Expected one {name} in {directory}: {paths}')
+              return paths[0]
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          sums = {}
+          for line in unique('setup', 'SHA256SUMS.txt').read_text(encoding='utf-8-sig').splitlines():
+              digest, name = line.split()
+              sums[name] = digest
+          setup = unique('setup', 'TRIPOL-v0.31-Setup-x64.exe')
+          editor = unique('setup', 'tripol-v0.31.vsix')
+          report = json.loads(unique('setup', 'setup-results.json').read_text(encoding='utf-8-sig'))
+          if not report.get('wpf_worker_results'):
+              raise ValueError('Corrected interactive wizard tests missing')
+          for path in (setup, editor):
+              if sha(path) != sums[path.name]:
+                  raise ValueError(f'CI checksum mismatch: {path}')
+          for target, osname, ext in [('windows', 'Windows', 'zip'), ('linux', 'Linux', 'tar.gz')]:
+              archive = unique(target, f'tripol-v0.31-rc-{target}-x64.{ext}')
+              manifest = json.loads(unique(target, f'distribution-{osname}.json').read_text(encoding='utf-8-sig'))
+              if sha(archive) != manifest['archive_sha256'] or archive.stat().st_size != manifest['archive_bytes']:
+                  raise ValueError(f'Distribution mismatch: {archive}')
+              if target == 'windows' and sha(archive) != sums[archive.name]:
+                  raise ValueError('Windows archive differs from Setup CI checksum')
+              shutil.copyfile(archive, dist / f'TRIPOL-v0.31-{osname}-x64.{ext}')
+          shutil.copyfile(setup, dist / setup.name)
+          shutil.copyfile(editor, dist / 'tripol-language-0.31.0.vsix')
+          linux_install = unique('linux', 'install.sh')
+          if linux_install.read_bytes() != pathlib.Path('installer/install.sh').read_bytes():
+              raise ValueError('Linux installer differs from verified source')
+          shutil.copyfile(linux_install, dist / 'install.sh')
+          shutil.copyfile(unique('setup', 'GO-LICENSE.txt'), dist / 'GO-LICENSE.txt')
+          PY
+          (cd dist && sha256sum * > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - name: Publish verified pre-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<'EOF'
+          TRIPOL v0.31.0 — public preview for Windows and Linux x86-64.
+
+          A programming language for building native applications, automation tools and modern software with clear syntax.
+
+          ### Highlights
+          - Self-hosted compiler and CLI written in TRIPOL, emitting native ELF64 and PE32+ executables.
+          - Reproducible native bootstrap and independent browser compiler using WebAssembly.
+          - 56 standard libraries, 733 public functions, 307 methods and 1,206 signature variants.
+          - Unified HTTP and HTTPS with tripol.web; compatibility aliases for older imports.
+          - Native language server, Vault, improved compiler performance and bilingual offline Windows Setup.
+          - Installer completion fix, verified by CI and a manual Windows compilation test.
+
+          ### Downloads and installation
+          - Windows: Setup EXE or portable ZIP. Open a new terminal and run tripc --version.
+          - Linux: extract the distribution or download install.sh and run it with the archive and its SHA-256 digest. See the installation guide for runtime dependencies.
+          - VS Code: install the VSIX from this release.
+
+          Verify the SHA256SUMS.txt entries before installing. Windows Setup is not Authenticode-signed. The Ed25519 updater has been tested with disposable keys; the official signed feed is not active. Updates must be installed manually until a trusted production channel is deployed. Discord has been validated locally; live-server validation remains pending. This is a pre-1.0 experimental release, not a production-stability guarantee.
+
+          [Installation](https://github.com/tripollang/Tripol/blob/v0.31.0/docs/native-distribution.md) · [Migration](https://github.com/tripollang/Tripol/blob/v0.31.0/docs/migration-v031.md) · [Catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) · [Validation](https://github.com/tripollang/Tripol/actions/runs/47355624422)
+
+          Apache 2.0. All language features are free.
+          EOF
+          gh release create v0.31.0 --target "$SOURCE_SHA" --draft --prerelease --title 'TRIPOL v0.31.0' --notes-file release-notes.md dist/*
+          # Compare all uploaded asset bytes via GitHub's recorded digests before publication.
+          gh release view v0.31.0 --json assets > uploaded.json
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          assets = json.loads(pathlib.Path('uploaded.json').read_text())['assets']
+          local = {p.name: p for p in pathlib.Path('dist').iterdir()}
+          if set(local) != {a['name'] for a in assets}:
+              raise ValueError('Uploaded asset inventory mismatch')
+          for a in assets:
+              p = local[a['name']]
+              if a['size'] != p.stat().st_size:
+                  raise ValueError(f'Uploaded asset size mismatch: {p}')
+          PY
+          # Download the draft assets again to verify byte-for-byte equality.
+          mkdir uploaded
+          gh release download v0.31.0 -p '*' -D uploaded
+          (cd uploaded && sha256sum -c SHA256SUMS.txt)
+          cmp uploaded/SHA256SUMS.txt dist/SHA256SUMS.txt
+          gh release edit v0.31.0 --draft=false --prerelease
+          gh release view v0.31.0 --json url,isDraft,isPrerelease,tagName
