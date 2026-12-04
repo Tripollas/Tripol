@@ -95,7 +95,7 @@ def main():
         text = path.read_bytes().decode("utf-8")
         # Keep the reviewed v0.30 reference intact. Only the explicit v0.31
         # pages and the documentation landing page use the new release label.
-        current_pages = {"docs/index.html", "docs/genesis.html", "docs/libraries-v031.html", "docs/libraries/web.html", "docs/libraries/discord-v031.html"}
+        current_pages = {"docs/index.html", "docs/genesis.html", "docs/libraries-v031.html", "docs/libraries/web.html", "docs/libraries/discord-v031.html", "docs/inicio.html", "docs/build.html", "docs/update.html"}
         page_versions = dict(versions)
         if "historical" in versions and str(path.relative_to(ROOT)).replace("\\", "/") not in current_pages:
             page_versions["published"] = versions["historical"]
