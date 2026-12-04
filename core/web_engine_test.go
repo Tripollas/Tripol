@@ -12,6 +12,8 @@ func TestWebEngineR1(t *testing.T){
   "struct Counter {value:int=0}\nfunc Counter.add(self:Counter,step=1)->int {self.value=self.value+step;return self.value}\nshow Counter().add()",
   "import tripol.discord\nb=discord.bot()\nb.command(\"hola\",\"Hola!\")\nshow b.preview(\"hola\")",
   "import tripol.discord\ne=discord.embed()\ne.title(\"Hola\")\nshow e.payload()",
+  "import tripol.web\nr=web.request(\"GET\",\"https://example.com\")\nshow r.method",
+  "import tripol.http\nr=http.request(\"GET\",\"https://example.com\")\nshow r.method",
   "show 42",
   "import tripol.collections\nitems=[1,2]\nvalues=collections.append(items,3)\nshow values",
   "import tripol.arrays\nitems=[1,2,3]\nshow arrays.total(items)",
