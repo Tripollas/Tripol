@@ -78,6 +78,12 @@ LEGACY_CLI = re.compile(r'\btripol(?:\.exe)?\s+(?:--[\w-]+|(?:build|run|check|te
 def current_cli_issues(text):
     return ["Use tripc rather than the legacy executable: " + match.group(0) for match in LEGACY_CLI.finditer(text)]
 
+OBSOLETE_BRANDING = re.compile(r"\b(?:QUANTUM(?: X)?|ECLIPSE|DISCORD REVOLUTION|Infinity syntax|Nova collections)\b", re.I)
+def branding_issues(text):
+    # Only user-facing content, not historic fragment IDs or cache keys.
+    visible = unescape(re.sub(r"<[^>]*>", " ", text))
+    return ["Obsolete documentation branding: " + match.group(0) for match in OBSOLETE_BRANDING.finditer(visible)]
+
 def repository_issues(text):
     return ["Replace the obsolete repository URL with the official tripollang URL"] if OLD_REPOSITORY.search(text) else []
 
@@ -123,8 +129,10 @@ def main():
             if not args.check:
                 path.write_bytes(updated.encode("utf-8"))
         issues = validate_page(updated) + review_issues(updated, page_versions) + cli_issues(updated) + repository_issues(updated)
-        if str(path.relative_to(ROOT)).replace("\\", "/") in CURRENT_CLI_GUIDES:
+        if is_current or rel in CURRENT_CLI_GUIDES:
             issues += current_cli_issues(updated)
+        if is_current:
+            issues += branding_issues(updated)
         problems.extend(f"{path.relative_to(ROOT)}: {issue}" for issue in issues)
     home = ROOT / "index.html"
     original = home.read_bytes().decode("utf-8")

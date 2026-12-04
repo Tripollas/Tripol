@@ -1,5 +1,5 @@
 import unittest
-from docs_version import current_cli_issues, cli_issues, normalize, pinned_download_issues, repository_issues, review_issues, validate_page
+from docs_version import branding_issues, current_cli_issues, cli_issues, normalize, pinned_download_issues, repository_issues, review_issues, validate_page
 
 class VersionTests(unittest.TestCase):
     def test_legacy_and_future_release(self):
@@ -46,6 +46,10 @@ class VersionTests(unittest.TestCase):
     def test_current_cache_revision(self):
         source = '<script src="../docs/docs.js?v=old"></script>'
         self.assertIn("?v=docs-current-r2", normalize(source, {"published":"0.31.0","development":"0.31.0"}, "docs-current-r2"))
+
+    def test_obsolete_branding_in_visible_content(self):
+        self.assertTrue(branding_issues('<h2>Quantum syntax</h2>'))
+        self.assertEqual(branding_issues('<h2 id="quantum-syntax">Functions</h2>'), [])
 
     def test_repository_reference(self):
         self.assertEqual(repository_issues('https://github.com/tripollang/Tripol/releases/tag/v0.28.0'), [])
