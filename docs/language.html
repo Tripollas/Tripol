@@ -22,8 +22,8 @@ show f&quot;Hello {name}&quot;</code></pre><pre><code class="language-tripol">im
 d = datetime.create(2024,2,29,hour:12)
 show d.iso()</code></pre><h2 id="collections"><span data-es="Colecciones y estructuras">Collections and records</span></h2><p><span data-es="Se admiten listas tipadas, estructuras anidadas y métodos. Las asignaciones de referencias pueden compartir identidad; modificar un alias puede afectar a otro.">Typed lists, nested records and methods are supported. Assignments of reference values can share identity; changing one alias can affect another.</span></p><pre><code class="language-tripol">struct Point { x:int; y:int }
 p = Point(2, 3)
-show p.x + p.y</code></pre><h2 id="exceptions"><span data-es="Excepciones">Exceptions</span></h2><pre><code class="language-tripol">try {
-    show 10 / 0
+show p.x + p.y</code></pre><h2 id="exceptions"><span data-es="Excepciones">Exceptions</span></h2><p><span data-es="Usa throw para lanzar una excepción explícita recuperable tanto en el compilador nativo como en WebAssembly. Las trampas aritméticas dependen del destino; una división por cero en WebAssembly puede terminar la ejecución.">Use throw for an explicit recoverable exception in both the native compiler and WebAssembly. Arithmetic traps are target-dependent; division by zero in WebAssembly can terminate execution.</span></p><pre><code class="language-tripol">try {
+    throw 101
 } catch code {
     show code
 } finally {
