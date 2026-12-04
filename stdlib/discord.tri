@@ -385,14 +385,15 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
        if len(response)==0 and handler!=&ignore_message {response=dispatch_message(event,handler)}
        if len(response)>0 {send_to(channel_id,response)}
       }
-     } else if kind=="\"INTERACTION_CREATE\"" and keys.size()>0 {
-      selector=interaction_selector(event)
+     } else if kind=="\"INTERACTION_CREATE\"" and keys.size()>0 and envelope.raw(0)=="0" {
+      fields=__interaction_fields(envelope.raw(3))
+      selector=__interaction_selector(fields)
       for i in range(keys.size()) {
        key=keys.get(i)
        if interaction_matches(key,selector) {
         policy=""
         if i<policies.size() {policy=policies.get(i)}
-        deliver_interaction(event,key,handlers.get(i),policy)
+        __deliver_interaction(fields,key,handlers.get(i),policy)
         break
        }
       }
@@ -448,13 +449,14 @@ func GatewayEvents.__run(self:GatewayEvents,handler:func(Message)->string,intent
        if len(response)>0 {send_to(channel_id,response)}
       }
      } else if ready and kind=="\"INTERACTION_CREATE\"" and keys.size()>0 {
-      selector=interaction_selector(event)
+      fields=__interaction_fields(envelope.raw(3))
+      selector=__interaction_selector(fields)
       for i in range(keys.size()) {
        key=keys.get(i)
        if interaction_matches(key,selector) {
         policy=""
         if i<policies.size() {policy=policies.get(i)}
-        deliver_interaction(event,key,handlers.get(i),policy)
+        __deliver_interaction(fields,key,handlers.get(i),policy)
         break
        }
       }
@@ -1440,32 +1442,45 @@ func empty_interactions()->list[func(Interaction)->string] {
 // The prefix selects a protocol kind. The suffix retains Discord's JSON spelling
 // so escaped identifiers can be matched without decoding arbitrary input.
 func interaction_selector(event:string)->string {
- if json.get_raw_large(event,"op")!="0" or json.get_raw_large(event,"t")!="\"INTERACTION_CREATE\"" {return ""}
- payload=json.get_raw_large(event,"d")
- kind=json.get_raw_large(payload,"type")
- data=json.get_raw_large(payload,"data")
+ return __interaction_selector(__interaction_fields(__interaction_payload(event)))
+}
+
+func __interaction_payload(event:string)->string {
+ envelope=__gateway_fields(event)
+ if envelope.raw(0)!="0" or envelope.raw(1)!="\"INTERACTION_CREATE\"" {return ""}
+ return envelope.raw(3)
+}
+
+func __interaction_fields(payload:string)->json.Fields {
+ return json.__fields_quoted(payload,list(["\"type\"","\"data\"","\"member\"","\"user\"","\"id\"","\"application_id\"","\"guild_id\"","\"channel_id\"","\"channel\"","\"message\"","\"app_permissions\"","\"token\""]))
+}
+
+func __interaction_selector(payload:json.Fields)->string {
+ kind=payload.raw(0)
+ if kind!="2" and kind!="3" and kind!="4" and kind!="5" {return ""}
+ data=json.__fields_quoted(payload.raw(1),list(["\"type\"","\"name\"","\"guild_id\"","\"component_type\"","\"custom_id\""]))
  if kind=="2" {
-  command_type=json.get_raw_large(data,"type")
+  command_type=data.raw(0)
   route=""
   if command_type=="1" {route="s"}
   if command_type=="2" {route="u"}
   if command_type=="3" {route="p"}
   if route!="" {
-   scope=event_id(json.get_raw_large(data,"guild_id"))
-   return route+json.get_raw_large(data,"name")+"/"+scope
+   scope=event_id(data.raw(2))
+   return route+data.raw(1)+"/"+scope
   }
  }
  if kind=="4" {
-  scope=event_id(json.get_raw_large(data,"guild_id"))
-  return "a"+json.get_raw_large(data,"name")+"/"+scope
+  scope=event_id(data.raw(2))
+  return "a"+data.raw(1)+"/"+scope
  }
  if kind=="3" {
-  component=json.get_raw_large(data,"component_type")
-  id=json.get_raw_large(data,"custom_id")
+  component=data.raw(3)
+  id=data.raw(4)
   if component=="2" {return "b"+id}
   if component=="3" or component=="5" or component=="6" or component=="7" or component=="8" {return "c"+id}
  }
- if kind=="5" {return "m"+json.get_raw_large(data,"custom_id")}
+ if kind=="5" {return "m"+data.raw(4)}
  return ""
 }
 
@@ -1497,30 +1512,35 @@ func interaction_matches(key:string,selector:string)->bool {
 }
 
 func interaction_context(payload:string,key:string)->Interaction {
+ return __interaction_context(__interaction_fields(payload),key)
+}
+
+func __interaction_context(payload:json.Fields,key:string)->Interaction {
  assert len(key)>=2,"Invalid Discord interaction key"
- data=json.get_raw_large(payload,"data")
- kind=errors.int_or(json.get_raw_large(payload,"type"),0)
- member=json.get_raw_large(payload,"member")
- author=json.get_raw_large(payload,"user")
+ data=payload.raw(1)
+ kind=errors.int_or(payload.raw(0),0)
+ member=payload.raw(2)
+ author=payload.raw(3)
  if len(author)==0 {author=json.get_raw_large(member,"user")}
  name=slice(key,1,interaction_key_end(key))
- id=event_id(json.get_raw_large(payload,"id"))
- app=event_id(json.get_raw_large(payload,"application_id"))
- guild=event_id(json.get_raw_large(payload,"guild_id"))
- channel_id=event_id(json.get_raw_large(payload,"channel_id"))
- if channel_id=="" {channel_id=event_id(json.get_raw_large(json.get_raw_large(payload,"channel"),"id"))}
+ id=event_id(payload.raw(4))
+ app=event_id(payload.raw(5))
+ guild=event_id(payload.raw(6))
+ channel_id=event_id(payload.raw(7))
+ if channel_id=="" {channel_id=event_id(json.get_raw_large(payload.raw(8),"id"))}
  user=event_id(json.get_raw_large(author,"id"))
- has_message=len(json.get_raw_large(payload,"message"))>0
+ has_message=json.__field_present(payload,9)
  ctx=Interaction(kind,name,id,app,guild,channel_id,user,data,has_message)
  ctx.__member_permissions=json.unquote(json.get_raw_large(member,"permissions"))
  ctx.__member_roles=json.get_raw_large(member,"roles")
- ctx.__app_permissions=json.unquote(json.get_raw_large(payload,"app_permissions"))
+ ctx.__app_permissions=json.unquote(payload.raw(10))
  return ctx
 }
 
 func dispatch_interaction(event:string,key:string,handler:func(Interaction)->string)->string {
- if not interaction_matches(key,interaction_selector(event)) {return ""}
- return handler(interaction_context(json.get_raw_large(event,"d"),key))
+ fields=__interaction_fields(__interaction_payload(event))
+ if not interaction_matches(key,__interaction_selector(fields)) {return ""}
+ return handler(__interaction_context(fields,key))
 }
 
 func Interaction.__invoke(self:Interaction,handler:func(Interaction)->string)->string {
@@ -1528,9 +1548,13 @@ func Interaction.__invoke(self:Interaction,handler:func(Interaction)->string)->s
 }
 
 func deliver_interaction(event:string,key:string,handler:func(Interaction)->string,policy="")->bool {
- if not interaction_matches(key,interaction_selector(event)) {return false}
- payload=json.get_raw_large(event,"d")
- raw=json.get_raw_large(payload,"token")
+ fields=__interaction_fields(__interaction_payload(event))
+ if not interaction_matches(key,__interaction_selector(fields)) {return false}
+ return __deliver_interaction(fields,key,handler,policy)
+}
+
+func __deliver_interaction(payload:json.Fields,key:string,handler:func(Interaction)->string,policy:string)->bool {
+ raw=payload.raw(11)
  if len(raw)<3 or len(raw)>514 or byte_at(raw,0)!=34 or byte_at(raw,len(raw)-1)!=34 {return false}
  for i in range(1,len(raw)-1) {
   b=byte_at(raw,i)
@@ -1538,7 +1562,7 @@ func deliver_interaction(event:string,key:string,handler:func(Interaction)->stri
  }
  secret=slice(raw,1,len(raw)-1)
  if secret=="." or secret==".." {return false}
- context=interaction_context(payload,key)
+ context=__interaction_context(payload,key)
  if context.id=="" {return false}
  context.__interaction_token=secret
  if policy!="" {
@@ -1987,14 +2011,15 @@ func Bot.on_autocomplete(self:Bot,name:string,handler:func(Interaction)->string,
 }
 
 func Bot.preview_interaction(self:Bot,event:string)->string {
- selector=interaction_selector(event)
+ fields=__interaction_fields(__interaction_payload(event))
+ selector=__interaction_selector(fields)
  if len(selector)==0 {return ""}
  keys=self.interaction_keys
  handlers=self.interaction_handlers
  for i in range(keys.size()) {
   key=keys[i]
   if interaction_matches(key,selector) {
-   return interaction_context(json.get_raw_large(event,"d"),key).__invoke(handlers[i])
+   return __interaction_context(fields,key).__invoke(handlers[i])
   }
  }
  return ""

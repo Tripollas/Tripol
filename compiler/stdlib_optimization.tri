@@ -1,0 +1,35 @@
+import tripol.arrays
+import tripol.text
+func equal(a:ints,b:ints)->bool {
+ if len(a)!=len(b) {return false}
+ for i in range(len(a)) {if a[i]!=b[i] {return false}}
+ return true
+}
+minimum=-9223372036854775807-1
+maximum=9223372036854775807
+assert len(arrays.range(10,11))==1
+want0=[3,1,-1]
+assert equal(arrays.range(3,-3,-2),want0)
+want1=[3,2,1,0,-1,-2]
+assert equal(arrays.range(3,-3,-1),want1)
+want2=[-3,-1,1]
+assert equal(arrays.range(-3,3,2),want2)
+want3=[minimum,-1]
+assert equal(arrays.range(minimum,0,maximum),want3)
+want4=[maximum,-1]
+assert equal(arrays.range(maximum,minimum,minimum),want4)
+want5=[0]
+assert equal(arrays.range(0,minimum,minimum),want5)
+want6=[minimum,-1,maximum-1]
+assert equal(arrays.range(minimum,maximum,maximum),want6)
+assert len(arrays.range(5,2,1))==0
+assert len(arrays.range(0,0,-1))==0
+failed=false
+try {show arrays.range(0,4194305)} catch code {failed=code==12}
+assert failed
+assert text.repeat_text("ñ🚀",7)=="ñ🚀ñ🚀ñ🚀ñ🚀ñ🚀ñ🚀ñ🚀"
+assert len(text.repeat_text("x",4096))==4096
+assert text.repeat_text("",999999)==""
+assert text.count("aaaaa","aa")==2
+assert text.replace("héllo héllo","hé","ye")=="yello yello"
+show "range and text verified"

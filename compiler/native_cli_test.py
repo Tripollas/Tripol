@@ -195,12 +195,28 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     assert b"unreachable routine" in images["debug"]
     assert len({images[p] for p in ("compact", "balanced", "fast", "debug")}) == 4
     program.write_text(
+        "func scaled(n:int)->int {return n*(1+1)}\n"
+        "func negated(n:int)->int {return n * -1}\n"
+        "func zeroed(n:int)->int {return n*0}\n"
+        "func traced(n:int)->int {show n;return n}\n"
+        "func defaulted(n=5)->int {return n+2}\n"
+        "value=9223372036854775807\n"
+        "minimum=-9223372036854775807-1\n"
+        "divisor=-1\n"
         "try {show 9223372036854775807+1} catch code {show code}\n"
-        "value=9223372036854775807\ntry {show value+1} catch code {show code}\n",
+        "try {show scaled(value)} catch code {show code}\n"
+        "try {show negated(minimum)} catch code {show code}\n"
+        "try {show minimum/divisor} catch code {show code}\n"
+        "try {show minimum%divisor} catch code {show code}\n"
+        "try {show value/(divisor+1)} catch code {show code}\n"
+        "try {show zeroed(value+1)} catch code {show code}\n"
+        "show zeroed(traced(27)),scaled(21),defaulted(),defaulted(6),value-500\n"
+        "// " + "ñ" * 1025 + "\nshow 42\n// " + "x" * 1025,
         encoding="utf-8",
     )
-    for profile in ("balanced", "fast"):
-        assert cli("run", "--profile", profile) == "10\n10\n"
+    expected = "10\n" * 7 + "27\n0 42 7 8 9223372036854775307\n42\n"
+    for profile in ("compact", "balanced", "fast", "debug"):
+        assert cli("run", "--profile", profile) == expected
 
     program.write_text("show 42\n", encoding="utf-8")
     assert "Runs: 2" in cli("bench", "--runs", "2")
@@ -219,6 +235,8 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     )
     outcome = invoke([compiler, "check"], cwd=sandbox, isolated=True)
     assert outcome.returncode == 101 and "Add explicit callback parameter types" in outcome.stdout
+    optimization = Path(__file__).with_name("stdlib_optimization.tri")
+    assert cli("run", optimization, "--stdlib", library) == "range and text verified\n"
     verify_project_runner(compiler, sandbox, library, target)
     result = {
         "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt",

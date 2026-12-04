@@ -28,6 +28,19 @@ func zeros(n:int)->ints {return ints(n)}
 func ones(n:int)->ints {return make(n,1)}
 func __range_length(start:int,end:int,step:int)->int {
  assert step!=0,"Range step cannot be zero"
+ if (step>0 and start>=end) or (step<0 and start<=end) {return 0}
+ low=start;high=end
+ if step<0 {low=end;high=start}
+ // Count the inclusive span up to the last allowed integer when it fits.
+ // Keep the checked walk for extreme spans that cross the signed boundary.
+ if low>=0 or high<=0 or high-1<=9223372036854775807+low {
+  if step==(-9223372036854775807-1) {return 1}
+  stride=step
+  if stride<0 {stride=-stride}
+  last=(high-1-low)/stride
+  assert last<4194304,"Range exceeds array limit"
+  return last+1
+ }
  n=0;v=start
  while (step>0 and v<end) or (step<0 and v>end) {
   assert n<4194304,"Range exceeds array limit"
