@@ -20,7 +20,7 @@ if(sidebarVersion.includes('0.30.0')){
  note.append(label,link);document.querySelector('#article')?.prepend(note);
 }
 // One guide manifest for every documentation page. Historical content remains linked from its catalog, not duplicated in the sidebar.
-const GUIDE_NAV=[["index.html","Overview","Introducción"],["inicio.html","Quick start","Inicio rápido"],["language.html","Language","Lenguaje"],["libraries-v031.html","Standard library","Biblioteca estándar"],["build.html","Build & architecture","Compilación y arquitectura"],["discord.html","Discord guide","Guía de Discord"],["graphics.html","Graphics","Gráficos"],["errors.html","Errors","Errores"],["website.html","Web publishing","Publicación web"],["open-core.html","Open Core","Núcleo abierto"],["public-release.html","Public launch","Lanzamiento público"],["genesis.html","self","self"],["update.html","update","update"]];
+const GUIDE_NAV=[["index.html","Overview","Introducción"],["inicio.html","Quick start","Inicio rápido"],["language.html","Language","Lenguaje"],["libraries-v031.html","Standard library","Biblioteca estándar"],["build.html","Build & architecture","Compilación y arquitectura"],["discord.html","Discord guide","Guía de Discord"],["errors.html","Errors","Errores"],["website.html","Web publishing","Publicación web"],["open-core.html","Open source","Código abierto"],["public-release.html","Public releases","Versiones públicas"],["genesis.html","Compiler","Compilador"],["update.html","Updates","Actualizaciones"]];
 function installGuideNavigation(){
  const fragment=document.createDocumentFragment();
  for(const [file,en,es] of GUIDE_NAV){const a=document.createElement('a'),label=document.createElement('span');a.href=/^https?:/.test(file)?file:root+file;label.textContent=en;label.dataset.es=es;a.append(label);fragment.append(a)}
@@ -251,7 +251,7 @@ function liveLabel(e,en,es){e.textContent=translate(en,es);e._liveLabel=[en,es];
 function liveButton(en,es,action,cls='doc-copy'){const b=liveLabel(liveElement('button',cls),en,es);b.type='button';b.addEventListener('click',action);return b}
 function liveStatus(p,en,es,kind=''){p.message=[en,es];p.status.textContent=translate(en,es);p.status.dataset.state=kind}
 function liveRefresh(){for(const e of $$('.doc-live-action,.doc-live-panel button,.doc-live-label,.doc-live-help'))if(e._liveLabel)e.textContent=translate(...e._liveLabel);for(const p of livePanels){if(p.message)p.status.textContent=translate(...p.message);p.input.placeholder=translate('One line per input()','Una línea por input()');p.editor.setAttribute('aria-label',translate('Editable TRIPOL example','Ejemplo TRIPOL editable'));p.input.setAttribute('aria-label',translate('Program input','Entrada del programa'));p.output.setAttribute('aria-label',translate('Program output','Salida del programa'))}}
-function livePlayground(source){if(source.length>32768){toast(translate('Source exceeds 32 KiB','El código supera 32 KiB'));return}const u=new URL(root+'../playground/index.html',location.href);u.searchParams.set('lang',lang);u.hash='code='+encodeURIComponent(source);window.open(u.href,'_blank','noopener,noreferrer')}
+function livePlayground(source){if(source.length>32768){toast(translate('Source exceeds 32 KiB','El código supera 32 KiB'));return}const u=new URL(root+'../playground/index.html',location.href);u.searchParams.set('lang',lang);u.searchParams.set('engine','independent');u.hash='code='+encodeURIComponent(source);window.open(u.href,'_blank','noopener,noreferrer')}
 function livePaint(p){const frag=document.createDocumentFragment();for(const t of docsTokens(p.editor.value)){if(t.k==='plain')frag.append(document.createTextNode(t.v));else{const el=liveElement('span','doc-tok doc-tok-'+t.k,t.v);frag.append(el)}}frag.append(document.createTextNode('\n'));p.highlight.replaceChildren(frag);p.stack.classList.add('painted');liveScroll(p)}
 function liveScroll(p){p.highlight.scrollTop=p.editor.scrollTop;p.highlight.scrollLeft=p.editor.scrollLeft}
 function liveStop(p,message=true){if(!liveJob||liveJob.panel!==p)return;const j=liveJob;liveJob=null;clearTimeout(j.timer);j.worker.terminate();p.run.disabled=false;p.stop.hidden=true;if(message)liveStatus(p,'Stopped','Detenido')}
@@ -307,7 +307,7 @@ function installLive(source,host,original){
 function installAllLive(){
  for(const pre of $$('.docs-article pre')){
   // Function signatures and library implementation source are reference-only.
-  if(pre.classList.contains('signature')||pre.hasAttribute('data-native-only'))continue;
+  if(pre.classList.contains('signature')||pre.hasAttribute('data-native-only')||pre.closest('[data-tripol-current-api]'))continue;
   const lib=location.pathname.match(/\/docs\/libraries\/([^/]+)\.html$/)?.[1];const card=pre.closest('.function-card');if(card&&!pre.classList.contains('doc-usage')&&(!['game','canvas','sprite','image','particles','animation','camera','physics','colors'].includes(lib)||lib==='game'&&card.id==='key'||lib==='image'&&card.id==='save_ppm'))continue;
   if(!card&&document.querySelector('.doc-lib-guide[data-web-status="compiler-rejected"]'))continue;
   if(codeMode(pre.querySelector('code')||pre)!=='tripol')continue;
@@ -326,7 +326,7 @@ const LEARNING_STATUS={"animation":"executed","arrays":"executed","binary":"exec
 
 function learningReference(){
  const match=location.pathname.match(/\/docs\/libraries\/([^/]+)\.html$/);if(!match)return;
- const lib=match[1],article=$('.docs-article');if(!article||(lib==='web'&&candidateModules))return;
+ const lib=match[1],article=$('.docs-article');if(!article||article.hasAttribute('data-tripol-current-api'))return;
  const data=LEARNING_GUIDES,module=globalThis.TripolLibraries?.find(item=>item.name===lib);
  const status=LEARNING_STATUS[lib]||(module?.functions.some(f=>!f.native)?'executed':'unknown');
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
@@ -384,13 +384,6 @@ const candidateSearch=searchIndex.filter(item=>{
  const module=item.url.match(/^libraries\/([^/.]+)\.html/)?.[1];
  return !module||Object.hasOwn(LIBRARY_COUNTS,module==='discord-v031'?'discord':module);
 }).map(item=>({...item,url:item.url.replace(/^libraries\/discord\.html(?=#|$)/,'libraries/discord-v031.html').replace(/^libraries\.html$/,'libraries-v031.html')}));
-const webModule=candidateModules?.get('web');
-if(webModule){
- for(const entry of [...webModule.functions,...webModule.methods]){
-  const anchor=entry.receiver ? entry.receiver+'.'+entry.name : entry.name;
-  candidateSearch.push({title:'web.'+anchor,detail:entry.en,es:entry.es,url:'libraries/web.html#'+anchor});
- }
-}
 function normalizeSearch(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function findDocs(query,entries){
  const q=normalizeSearch(query),terms=q.split(/\s+/).filter(Boolean);

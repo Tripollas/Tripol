@@ -27,7 +27,7 @@ def load_versions(root=ROOT):
         raise ValueError("Development version precedes published release")
     return versions
 
-def normalize(text, versions):
+def normalize(text, versions, cache_revision="docs-version-r1"):
     published = versions["published"]
     values = dict(versions, sidebar="TRIPOL / " + published)
     text = SIDEBAR.sub(lambda m: m[1] + '<div class="side-kicker" data-tripol-version="sidebar">' + values["sidebar"] + '</div>', text)
@@ -35,7 +35,7 @@ def normalize(text, versions):
     text = SLOT.sub(lambda m: m[1] + values[m[3]] + m[4], text)
     text = LINK.sub(lambda m: m[1] + "https://github.com/tripollang/Tripol/blob/v" + published + "/" + m[2] + m[3], text)
     text = re.sub(r'(data-tripol-release-tag="true"\s+href=")https://github\.com/tripollang/Tripol/releases/tag/v[^"]+(")', lambda m: m[1] + "https://github.com/tripollang/Tripol/releases/tag/v" + published + m[2], text)
-    return CACHE.sub(r'\g<1>?v=docs-version-r1"', text)
+    return CACHE.sub(lambda m: m[1] + "?v=" + cache_revision + '"', text)
 
 def validate_page(text):
     issues = []
@@ -96,15 +96,28 @@ def main():
     paths = sorted((ROOT / "docs").rglob("*.html"))
     if not paths:
         raise SystemExit("No documentation pages found")
+    catalog_text = (ROOT / "playground/library-catalog-v031.js").read_text(encoding="utf-8")
+    catalog = json.loads(re.search(r"root\.TripolCandidateLibraries=(\[.*\]);\}\)", catalog_text, re.S)[1])
+    current_pages = {"docs/index.html", "docs/genesis.html", "docs/inicio.html", "docs/build.html", "docs/update.html"}
+    current_api_pages = {"docs/libraries-v031.html"}
+    for module in catalog:
+        name = module["name"]
+        rel = "docs/libraries/" + ("discord-v031" if name == "discord" else name) + ".html"
+        current_api_pages.add(rel)
+        expected = {(entry.get("receiver", "") + "." if entry.get("receiver") else "") + entry["name"] for entry in module["functions"] + module["methods"]}
+        ref_text = (ROOT / rel).read_text(encoding="utf-8")
+        actual = re.findall(r'<section class="function-card" id="([^"]+)"', ref_text)
+        if len(actual) != len(expected) or set(actual) != expected:
+            problems.append(rel + ": function reference does not match published catalog")
+    current_pages.update(current_api_pages)
     for path in paths:
         text = path.read_bytes().decode("utf-8")
-        # Keep the reviewed v0.30 reference intact. Only the explicit v0.31
-        # pages and the documentation landing page use the new release label.
-        current_pages = {"docs/index.html", "docs/genesis.html", "docs/libraries-v031.html", "docs/libraries/web.html", "docs/libraries/discord-v031.html", "docs/inicio.html", "docs/build.html", "docs/update.html"}
+        rel = path.relative_to(ROOT).as_posix()
+        is_current = rel in current_pages
         page_versions = dict(versions)
-        if "historical" in versions and str(path.relative_to(ROOT)).replace("\\", "/") not in current_pages:
+        if "historical" in versions and not is_current:
             page_versions["published"] = versions["historical"]
-        updated = normalize(text, page_versions)
+        updated = normalize(text, page_versions, "docs-current-r2" if rel in current_api_pages else "docs-version-r1")
         if updated != text:
             changed.append(str(path.relative_to(ROOT)))
             if not args.check:

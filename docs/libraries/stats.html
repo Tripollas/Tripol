@@ -1,336 +1,468 @@
 <!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#000000" name="theme-color"/><title>tripol.stats — TRIPOL Docs</title><link href="../../assets/tripol-emblem.png" rel="icon"/><link href="../../style.css" rel="stylesheet"/><link href="../../docs/docs.css?v=library-categories-r6" rel="stylesheet"/><script defer="" src="../../docs/search-data.js?v=docs-current-r2"></script><script defer src="../../playground/library-catalog-v031.js?v=docs-current-r2"></script><script defer="" src="../../docs/docs.js?v=docs-current-r2"></script></head><body class="docs-page" data-doc-root="../"><a class="skip" href="#article"><span data-es="Saltar al contenido">Skip to content</span></a><header class="docs-header"><nav class="docs-top"><a class="brand" href="../../index.html"><img alt="" height="36" src="../../assets/tripol-emblem.png" width="36"/>TRIPOL <small>DOCS</small></a><button aria-controls="doc-side" aria-expanded="false" class="doc-action" id="doc-menu"><span data-es="Menú">Menu</span></button><button class="doc-search-trigger" id="search-open"><span>⌕</span> <span data-es="Buscar documentación">Search documentation</span> <kbd>Ctrl K</kbd></button><div class="docs-top-right"><a href="../../index.html#download"><span data-es="Instalar">Install</span></a><button aria-label="Switch language" class="doc-action" id="doc-lang">ES</button></div></nav></header><main class="docs-shell"><aside class="docs-sidebar" id="doc-side"><div class="side-kicker" data-tripol-version="sidebar">TRIPOL / 0.31.0</div><h2><span data-es="Primeros pasos">Getting started</span></h2><nav aria-label="Guides"><a href="../index.html"><span data-es="Introducción">Overview</span></a><a href="../inicio.html"><span data-es="Inicio rápido">Quick start</span></a><a href="../language.html"><span data-es="Lenguaje">Language</span></a><a href="../libraries-v031.html"><span data-es="Biblioteca estándar">Standard library</span></a><a href="../build.html"><span data-es="Compilación y arquitectura">Build &amp; architecture</span></a><a href="../discord.html"><span data-es="Guía de Discord">Discord guide</span></a><a href="../errors.html"><span data-es="Errores">Errors</span></a><a href="../website.html"><span data-es="Publicación web">Web publishing</span></a><a href="../open-core.html"><span data-es="Código abierto">Open source</span></a><a href="../public-release.html"><span data-es="Versiones públicas">Public releases</span></a><a href="../genesis.html"><span data-es="Compilador">Compiler</span></a><a href="../update.html"><span data-es="Actualizaciones">Updates</span></a></nav><h2><span data-es="Referencia de bibliotecas">Library reference</span></h2><div class="side-filter"><input aria-label="Filter libraries" data-placeholder-es="Filtrar bibliotecas" id="side-filter" placeholder="Filter libraries" type="search"/></div><nav aria-label="Libraries" class="side-libs"><div class="side-lib-level" data-level="0" data-es="Principiante">Beginner</div><a data-level="0" href="../libraries/arrays.html"><span>arrays</span><small>50</small></a><a data-level="0" href="../libraries/cli.html"><span>cli</span><small>5</small></a><a data-level="0" href="../libraries/collections.html"><span>collections</span><small>6</small></a><a data-level="0" href="../libraries/console.html"><span>console</span><small>3</small></a><a data-level="0" href="../libraries/convert.html"><span>convert</span><small>60</small></a><a data-level="0" href="../libraries/csv.html"><span>csv</span><small>3</small></a><a data-level="0" href="../libraries/datetime.html"><span>datetime</span><small>38</small></a><a data-level="0" href="../libraries/errors.html"><span>errors</span><small>7</small></a><a data-level="0" href="../libraries/files.html"><span>files</span><small>5</small></a><a data-level="0" href="../libraries/math.html"><span>math</span><small>70</small></a><a data-level="0" href="../libraries/path.html"><span>path</span><small>6</small></a><a data-level="0" href="../libraries/random.html"><span>random</span><small>47</small></a><a data-level="0" href="../libraries/search.html"><span>search</span><small>4</small></a><a data-level="0" href="../libraries/sort.html"><span>sort</span><small>4</small></a><a data-level="0" href="../libraries/text.html"><span>text</span><small>50</small></a><a data-level="0" href="../libraries/validate.html"><span>validate</span><small>6</small></a><div class="side-lib-level" data-level="1" data-es="Intermedio">Intermediate</div><a data-level="1" href="../libraries/buffer.html"><span>buffer</span><small>8</small></a><a data-level="1" href="../libraries/colors.html"><span>colors</span><small>8</small></a><a data-level="1" href="../libraries/dictionary.html"><span>dictionary</span><small>8</small></a><a data-level="1" href="../libraries/geometry.html"><span>geometry</span><small>6</small></a><a data-level="1" href="../libraries/heap.html"><span>heap</span><small>6</small></a><a data-level="1" href="../libraries/image.html"><span>image</span><small>6</small></a><a data-level="1" href="../libraries/io.html"><span>io</span><small>2</small></a><a data-level="1" href="../libraries/json.html"><span>json</span><small>23</small></a><a data-level="1" href="../libraries/matrix.html"><span>matrix</span><small>6</small></a><a data-level="1" href="../libraries/queue.html"><span>queue</span><small>7</small></a><a data-level="1" href="../libraries/regex.html"><span>regex</span><small>2</small></a><a data-level="1" href="../libraries/sequences.html"><span>sequences</span><small>4</small></a><a data-level="1" href="../libraries/stack.html"><span>stack</span><small>7</small></a><a data-level="1" href="../libraries/stats.html"><span>stats</span><small>72</small></a><a data-level="1" href="../libraries/stream.html"><span>stream</span><small>6</small></a><a data-level="1" href="../libraries/testing.html"><span>testing</span><small>4</small></a><a data-level="1" href="../libraries/time.html"><span>time</span><small>27</small></a><a data-level="1" href="../libraries/utf8.html"><span>utf8</span><small>5</small></a><a data-level="1" href="../libraries/vector.html"><span>vector</span><small>7</small></a><div class="side-lib-level" data-level="2" data-es="Avanzado">Advanced</div><a data-level="2" href="../libraries/atomic.html"><span>atomic</span><small>4</small></a><a data-level="2" href="../libraries/audio.html"><span>audio</span><small>6</small></a><a data-level="2" href="../libraries/binary.html"><span>binary</span><small>8</small></a><a data-level="2" href="../libraries/bits.html"><span>bits</span><small>6</small></a><a data-level="2" href="../libraries/bitset.html"><span>bitset</span><small>6</small></a><a data-level="2" href="../libraries/checksum.html"><span>checksum</span><small>3</small></a><a data-level="2" href="../libraries/compression.html"><span>compression</span><small>3</small></a><a data-level="2" href="../libraries/crypto.html"><span>crypto</span><small>3</small></a><a data-level="2" href="../libraries/discord-v031.html"><span>discord</span><small>305</small></a><a data-level="2" href="../libraries/encoding.html"><span>encoding</span><small>4</small></a><a data-level="2" href="../libraries/env.html"><span>env</span><small>1</small></a><a data-level="2" href="../libraries/events.html"><span>events</span><small>14</small></a><a data-level="2" href="../libraries/memory.html"><span>memory</span><small>4</small></a><a data-level="2" href="../libraries/network.html"><span>network</span><small>11</small></a><a data-level="2" href="../libraries/process.html"><span>process</span><small>3</small></a><a data-level="2" href="../libraries/profiler.html"><span>profiler</span><small>2</small></a><a data-level="2" href="../libraries/simd.html"><span>simd</span><small>1</small></a><a data-level="2" href="../libraries/system.html"><span>system</span><small>5</small></a><a data-level="2" href="../libraries/thread.html"><span>thread</span><small>3</small></a><a data-level="2" href="../libraries/ui.html"><span>ui</span><small>7</small></a><a data-level="2" href="../libraries/web.html"><span>web</span><small>63</small></a></nav></aside><article class="docs-article api-reference" id="article" data-tripol-current-api="true"><div class="crumb"><a href="../index.html"><span data-es="Documentación">Documentation</span></a> / <span data-tripol-version="published">0.31.0</span></div><h1>tripol.stats</h1><p class="doc-lead"><span data-es="Referencia de la biblioteca estándar.">Standard library reference.</span></p><div class="lib-meta"><span><span data-es="Biblioteca estándar">Standard library</span></span><span>61 <span data-es="funciones">functions</span></span><span>11 <span data-es="métodos">methods</span></span></div><p><a href="https://github.com/tripollang/Tripol/blob/v0.31.0/stdlib/stats.tri"><span data-es="Ver código fuente en GitHub">View source on GitHub</span></a></p><h2 id="functions"><span data-es="Referencia de funciones">Function reference</span></h2><nav class="library-category-index" aria-label="API categories"><a href="#module-functions"><span data-es="Funciones">Functions</span><small>61</small></a><a href="#methods"><span data-es="Métodos">Methods</span><small>11</small></a></nav><section class="library-api-category" aria-labelledby="module-functions"><h2 id="module-functions"><span data-es="Funciones">Functions</span></h2><p class="category-meta">61 <span data-es="entradas de API">API entries</span></p><div class="function-index"><a href="#mean">mean</a><a href="#accumulator">accumulator</a><a href="#total">total</a><a href="#minimum">minimum</a><a href="#maximum">maximum</a><a href="#predict">predict</a><a href="#variance">variance</a><a href="#deviation">deviation</a><a href="#sample_variance">sample_variance</a><a href="#sample_deviation">sample_deviation</a><a href="#quantile">quantile</a><a href="#percentile">percentile</a><a href="#median">median</a><a href="#mode">mode</a><a href="#range">range</a><a href="#midrange">midrange</a><a href="#geometric_mean">geometric_mean</a><a href="#harmonic_mean">harmonic_mean</a><a href="#weighted_mean">weighted_mean</a><a href="#trimmed_mean">trimmed_mean</a><a href="#rms">rms</a><a href="#summary">summary</a><a href="#mean_absolute_deviation">mean_absolute_deviation</a><a href="#median_absolute_deviation">median_absolute_deviation</a><a href="#standard_error">standard_error</a><a href="#coefficient_variation">coefficient_variation</a><a href="#skewness">skewness</a><a href="#kurtosis">kurtosis</a><a href="#z_score">z_score</a><a href="#z_scores">z_scores</a><a href="#standardize">standardize</a><a href="#quartiles">quartiles</a><a href="#iqr">iqr</a><a href="#frequency">frequency</a><a href="#relative_frequency">relative_frequency</a><a href="#histogram">histogram</a><a href="#outliers">outliers</a><a href="#covariance">covariance</a><a href="#sample_covariance">sample_covariance</a><a href="#correlation">correlation</a><a href="#spearman">spearman</a><a href="#linear_regression">linear_regression</a><a href="#slope">slope</a><a href="#intercept">intercept</a><a href="#r_squared">r_squared</a><a href="#residuals">residuals</a><a href="#moving_average">moving_average</a><a href="#weighted_moving_average">weighted_moving_average</a><a href="#exponential_average">exponential_average</a><a href="#growth_rate">growth_rate</a><a href="#difference">difference</a><a href="#cumulative_mean">cumulative_mean</a><a href="#normalize">normalize</a><a href="#mae">mae</a><a href="#mse">mse</a><a href="#rmse">rmse</a><a href="#mape">mape</a><a href="#accuracy">accuracy</a><a href="#precision">precision</a><a href="#recall">recall</a><a href="#f1_score">f1_score</a></div><section class="function-card" id="mean"><h3>stats.mean</h3><p><span data-es="Calcula el promedio aritmético de un arreglo no vacío.">Calculate the arithmetic average of a nonempty array.</span></p><pre class="signature"><code>func stats.mean(a:ints) -&gt;float
+func stats.mean(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#000000" name="theme-color"/><title>tripol.stats — TRIPOL Docs</title><link href="../../assets/tripol-emblem.png" rel="icon"/><link href="../../style.css" rel="stylesheet"/><link href="../../docs/docs.css?v=learning-r3.3" rel="stylesheet"/><script defer="" src="../../docs/search-data.js?v=quantum-x"></script><script defer src="../../playground/library-catalog-r6.1.js?v=quantum-x"></script><script defer="" src="../../docs/docs.js?v=docs-version-r1"></script></head><body class="docs-page" data-doc-root="../"><a class="skip" href="#article"><span data-es="Saltar al contenido">Skip to content</span></a><header class="docs-header"><nav class="docs-top"><a class="brand" href="../../index.html"><img alt="" height="36" src="../../assets/tripol-emblem.png" width="36"/>TRIPOL <small>DOCS</small></a><button aria-controls="doc-side" aria-expanded="false" class="doc-action" id="doc-menu"><span data-es="Menú">Menu</span></button><button class="doc-search-trigger" id="search-open"><span>⌕</span> <span data-es="Buscar documentación">Search documentation</span> <kbd>Ctrl K</kbd></button><div class="docs-top-right"><a href="../../index.html#download"><span data-es="Instalar">Install</span></a><button aria-label="Switch language" class="doc-action" id="doc-lang">ES</button></div></nav></header><main class="docs-shell"><aside class="docs-sidebar" id="doc-side"><div class="side-kicker" data-tripol-version="sidebar">TRIPOL / 0.30.0</div><h2><span data-es="Primeros pasos">Getting started</span></h2><nav aria-label="Guides"><a href="../index.html"><span data-es="Introducción">Overview</span></a><a href="../inicio.html"><span data-es="Inicio rápido">Quick start</span></a><a href="../language.html"><span data-es="Lenguaje">Language</span></a><a href="../libraries.html"><span data-es="Biblioteca estándar">Standard library</span></a><a href="../build.html"><span data-es="Compilación y arquitectura">Build &amp; architecture</span></a><a href="../discord.html"><span data-es="Guía de Discord">Discord guide</span></a><a href="../graphics.html"><span data-es="Gráficos">Graphics</span></a><a href="../errors.html"><span data-es="Errores">Errors</span></a><a href="../website.html"><span data-es="Publicación web">Web publishing</span></a><a href="../open-core.html"><span data-es="Núcleo abierto">Open Core</span></a><a href="../public-release.html"><span data-es="Lanzamiento público">Public launch</span></a></nav><h2><span data-es="Referencia de bibliotecas">Library reference</span></h2><div class="side-filter"><input aria-label="Filter libraries" data-placeholder-es="Filtrar bibliotecas" id="side-filter" placeholder="Filter libraries" type="search"/></div><nav aria-label="Libraries" class="side-libs"><div class="side-lib-level" data-level="0" data-es="Principiante">Beginner</div><a data-level="0" href="../libraries/console.html"><span>console</span><small>3</small></a><a data-level="0" href="../libraries/math.html"><span>math</span><small>12</small></a><a data-level="0" href="../libraries/text.html"><span>text</span><small>9</small></a><a data-level="0" href="../libraries/convert.html"><span>convert</span><small>8</small></a><a data-level="0" href="../libraries/random.html"><span>random</span><small>3</small></a><a data-level="0" href="../libraries/datetime.html"><span>datetime</span><small>7</small></a><a data-level="0" href="../libraries/arrays.html"><span>arrays</span><small>8</small></a><a data-level="0" href="../libraries/collections.html"><span>collections</span><small>6</small></a><a data-level="0" href="../libraries/search.html"><span>search</span><small>4</small></a><a data-level="0" href="../libraries/sort.html"><span>sort</span><small>4</small></a><a data-level="0" href="../libraries/validate.html"><span>validate</span><small>6</small></a><a data-level="0" href="../libraries/errors.html"><span>errors</span><small>7</small></a><a data-level="0" href="../libraries/files.html"><span>files</span><small>5</small></a><a data-level="0" href="../libraries/path.html"><span>path</span><small>6</small></a><div class="side-lib-level" data-level="1" data-es="Intermedio">Intermediate</div><a data-level="1" href="../libraries/dictionary.html"><span>dictionary</span><small>8</small></a><a data-level="1" href="../libraries/buffer.html"><span>buffer</span><small>8</small></a><a data-level="1" href="../libraries/stack.html"><span>stack</span><small>7</small></a><a data-level="1" href="../libraries/queue.html"><span>queue</span><small>7</small></a><a data-level="1" href="../libraries/sequences.html"><span>sequences</span><small>4</small></a><a data-level="1" aria-current="page" href="../libraries/stats.html"><span>stats</span><small>61</small></a><a data-level="1" href="../libraries/testing.html"><span>testing</span><small>4</small></a><a data-level="1" href="../libraries/time.html"><span>time</span><small>6</small></a><a data-level="1" href="../libraries/json.html"><span>json</span><small>15</small></a><a data-level="1" href="../libraries/colors.html"><span>colors</span><small>8</small></a><a data-level="1" href="../libraries/geometry.html"><span>geometry</span><small>6</small></a><a data-level="1" href="../libraries/animation.html"><span>animation</span><small>6</small></a><a data-level="1" href="../libraries/vector.html"><span>vector</span><small>7</small></a><a data-level="1" href="../libraries/matrix.html"><span>matrix</span><small>6</small></a><a data-level="1" href="../libraries/physics.html"><span>physics</span><small>5</small></a><a data-level="1" href="../libraries/canvas.html"><span>canvas</span><small>10</small></a><a data-level="1" href="../libraries/sprite.html"><span>sprite</span><small>6</small></a><a data-level="1" href="../libraries/camera.html"><span>camera</span><small>4</small></a><a data-level="1" href="../libraries/particles.html"><span>particles</span><small>6</small></a><a data-level="1" href="../libraries/image.html"><span>image</span><small>6</small></a><div class="side-lib-level" data-level="2" data-es="Avanzado">Advanced</div><a data-level="2" href="../libraries/binary.html"><span>binary</span><small>8</small></a><a data-level="2" href="../libraries/bits.html"><span>bits</span><small>6</small></a><a data-level="2" href="../libraries/bitset.html"><span>bitset</span><small>6</small></a><a data-level="2" href="../libraries/encoding.html"><span>encoding</span><small>4</small></a><a data-level="2" href="../libraries/checksum.html"><span>checksum</span><small>3</small></a><a data-level="2" href="../libraries/compression.html"><span>compression</span><small>3</small></a><a data-level="2" href="../libraries/simd.html"><span>simd</span><small>1</small></a><a data-level="2" href="../libraries/memory.html"><span>memory</span><small>4</small></a><a data-level="2" href="../libraries/system.html"><span>system</span><small>5</small></a><a data-level="2" href="../libraries/profiler.html"><span>profiler</span><small>2</small></a><a data-level="2" href="../libraries/env.html"><span>env</span><small>1</small></a><a data-level="2" href="../libraries/ui.html"><span>ui</span><small>7</small></a><a data-level="2" href="../libraries/game.html"><span>game</span><small>7</small></a><a data-level="2" href="../libraries/events.html"><span>events</span><small>14</small></a><a data-level="2" href="../libraries/network.html"><span>network</span><small>3</small></a><a data-level="2" href="../libraries/http.html"><span>http</span><small>3</small></a><a data-level="2" href="../libraries/https.html"><span>https</span><small>1</small></a><a data-level="2" href="../libraries/discord.html"><span>discord</span><small>34</small></a></nav></aside><article class="docs-article" id="article"><div class="crumb"><a href="../index.html"><span data-es="Documentación">Documentation</span></a> / <span data-tripol-version="published">0.30.0</span></div><h1>tripol.stats</h1><p class="doc-lead"><span data-es="Estadística descriptiva, regresión, series temporales y evaluación de modelos.">Descriptive statistics, regression, time series and model evaluation.</span></p><div class="lib-meta"><span> 0.30 · development</span><span>61 <span data-es="funciones">functions</span></span></div><h2 id="example"><span data-es="Ejemplo">Example</span></h2><pre><code class="language-tripol">import tripol.stats
+a = [2, 4, 6]
+show stats.mean(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">4.000000
+</code></pre></div></section>
+<section class="function-card" id="accumulator"><h3>stats.accumulator</h3><p><span data-es="Crea un acumulador estadístico de memoria constante">Create a constant-space streaming statistics accumulator</span></p><pre class="signature"><code>func stats.accumulator() -&gt;StatsAccumulator</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+s.add(20)
+show s.mean()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">15.000000
+</code></pre></div></section>
+<section class="function-card" id="total"><h3>stats.total</h3><p><span data-es="Suma todos los elementos del arreglo.">Sum all array elements.</span></p><pre class="signature"><code>func stats.total(a:ints) -&gt; int
+func stats.total(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a = [2, 4, 6]
+show stats.total(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">12
+</code></pre></div></section>
+<section class="function-card" id="minimum"><h3>stats.minimum</h3><p><span data-es="Busca el menor elemento de un arreglo no vacío.">Find the smallest element of a nonempty array.</span></p><pre class="signature"><code>func stats.minimum(a:ints) -&gt; int
+func stats.minimum(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a = [2, 4, 6]
+show stats.minimum(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">2
+</code></pre></div></section>
+<section class="function-card" id="maximum"><h3>stats.maximum</h3><p><span data-es="Busca el mayor elemento de un arreglo no vacío.">Find the largest element of a nonempty array.</span></p><pre class="signature"><code>func stats.maximum(a:ints) -&gt; int
+func stats.maximum(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a = [2, 4, 6]
+show stats.maximum(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">6
+</code></pre></div></section>
+<section class="function-card" id="predict"><h3>stats.predict</h3><p><span data-es="Predice usando un modelo lineal ajustado">Predict from a fitted linear model</span></p><pre class="signature"><code>func stats.predict(model:LinearModel,x:float) -&gt;float
+func stats.predict(model:LinearModel,x:int) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
 a=[1,2,3,4,5]
-b=[10,20,30,40,50]
-show stats.mean(a),stats.median(a)
+b=[2,4,6,8,10]
 m=stats.linear_regression(a,b)
-show m.predict(6)
-s=stats.accumulator()
-s.add(10)
-s.add(20)
-show s.mean()</code></pre><div class="doc-note"><p><span data-es="61 funciones y 11 métodos separados. Datos finitos, enteros y listas Float64. Varianza poblacional Welford, suma compensada, cuantiles tipo 7, regresión de mínimos cuadrados y rango promedio para empates Spearman. Acumulador mutable de memoria constante; no seguro para hilos. Clasificación binaria; precisión Float64 y límites del navegador.">61 functions and 11 separate methods. Finite integer arrays and Float64 lists. Welford population variance, compensated sum, type-7 quantiles, least squares regression, average tied ranks for Spearman. Constant-space mutable accumulator, not thread-safe. Binary classification; Float64 precision and browser limits apply.</span></p></div><h2 id="functions"><span data-es="Referencia de funciones">Function reference</span></h2><div class="function-index"><a href="#mean">mean</a><a href="#minimum">minimum</a><a href="#maximum">maximum</a><a href="#variance">variance</a><a href="#deviation">deviation</a><a href="#total">total</a><a href="#accumulator">accumulator</a><a href="#median">median</a><a href="#mode">mode</a><a href="#range">range</a><a href="#midrange">midrange</a><a href="#geometric_mean">geometric_mean</a><a href="#harmonic_mean">harmonic_mean</a><a href="#weighted_mean">weighted_mean</a><a href="#trimmed_mean">trimmed_mean</a><a href="#rms">rms</a><a href="#summary">summary</a><a href="#sample_variance">sample_variance</a><a href="#sample_deviation">sample_deviation</a><a href="#mean_absolute_deviation">mean_absolute_deviation</a><a href="#median_absolute_deviation">median_absolute_deviation</a><a href="#standard_error">standard_error</a><a href="#coefficient_variation">coefficient_variation</a><a href="#skewness">skewness</a><a href="#kurtosis">kurtosis</a><a href="#z_score">z_score</a><a href="#z_scores">z_scores</a><a href="#percentile">percentile</a><a href="#quantile">quantile</a><a href="#quartiles">quartiles</a><a href="#iqr">iqr</a><a href="#frequency">frequency</a><a href="#relative_frequency">relative_frequency</a><a href="#histogram">histogram</a><a href="#outliers">outliers</a><a href="#covariance">covariance</a><a href="#sample_covariance">sample_covariance</a><a href="#correlation">correlation</a><a href="#spearman">spearman</a><a href="#linear_regression">linear_regression</a><a href="#predict">predict</a><a href="#r_squared">r_squared</a><a href="#slope">slope</a><a href="#intercept">intercept</a><a href="#residuals">residuals</a><a href="#moving_average">moving_average</a><a href="#weighted_moving_average">weighted_moving_average</a><a href="#exponential_average">exponential_average</a><a href="#growth_rate">growth_rate</a><a href="#difference">difference</a><a href="#cumulative_mean">cumulative_mean</a><a href="#normalize">normalize</a><a href="#standardize">standardize</a><a href="#mae">mae</a><a href="#mse">mse</a><a href="#rmse">rmse</a><a href="#mape">mape</a><a href="#accuracy">accuracy</a><a href="#precision">precision</a><a href="#recall">recall</a><a href="#f1_score">f1_score</a><a href="#LinearModel.predict">LinearModel.predict</a><a href="#StatsAccumulator.add">StatsAccumulator.add</a><a href="#StatsAccumulator.count">StatsAccumulator.count</a><a href="#StatsAccumulator.mean">StatsAccumulator.mean</a><a href="#StatsAccumulator.total">StatsAccumulator.total</a><a href="#StatsAccumulator.variance">StatsAccumulator.variance</a><a href="#StatsAccumulator.sample_variance">StatsAccumulator.sample_variance</a><a href="#StatsAccumulator.deviation">StatsAccumulator.deviation</a><a href="#StatsAccumulator.minimum">StatsAccumulator.minimum</a><a href="#StatsAccumulator.maximum">StatsAccumulator.maximum</a><a href="#StatsAccumulator.reset">StatsAccumulator.reset</a></div><section class="function-card" id="mean"><h3>stats.mean <a aria-label="Permalink" href="#mean">#</a></h3><p><span data-es="Calcula el promedio aritmético de un arreglo no vacío.">Calculate the arithmetic average of a nonempty array.</span></p><pre class="signature"><code>func stats.mean(a:ints)-&gt;float
-func stats.mean(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a = [2, 4, 6]
-show stats.mean(a)</code></pre><pre><code>4.000000</code></pre></section><section class="function-card" id="minimum"><h3>stats.minimum <a aria-label="Permalink" href="#minimum">#</a></h3><p><span data-es="Busca el menor elemento de un arreglo no vacío.">Find the smallest element of a nonempty array.</span></p><pre class="signature"><code>func stats.minimum(a:ints) -&gt; int
-func stats.minimum(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a = [2, 4, 6]
-show stats.minimum(a)</code></pre><pre><code>2</code></pre></section><section class="function-card" id="maximum"><h3>stats.maximum <a aria-label="Permalink" href="#maximum">#</a></h3><p><span data-es="Busca el mayor elemento de un arreglo no vacío.">Find the largest element of a nonempty array.</span></p><pre class="signature"><code>func stats.maximum(a:ints) -&gt; int
-func stats.maximum(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a = [2, 4, 6]
-show stats.maximum(a)</code></pre><pre><code>6</code></pre></section><section class="function-card" id="variance"><h3>stats.variance <a aria-label="Permalink" href="#variance">#</a></h3><p><span data-es="Calcula la varianza poblacional (divide entre n).">Calculate population variance (divide by n).</span></p><pre class="signature"><code>func stats.variance(a:ints)-&gt;float
-func stats.variance(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.predict(m,6)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">12.000000
+</code></pre></div></section>
+<section class="function-card" id="variance"><h3>stats.variance</h3><p><span data-es="Calcula la varianza poblacional (divide entre n).">Calculate population variance (divide by n).</span></p><pre class="signature"><code>func stats.variance(a:ints) -&gt;float
+func stats.variance(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a = [2, 4]
-show stats.variance(a)</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="deviation"><h3>stats.deviation <a aria-label="Permalink" href="#deviation">#</a></h3><p><span data-es="Calcula la desviación estándar poblacional.">Calculate population standard deviation.</span></p><pre class="signature"><code>func stats.deviation(a:ints)-&gt;float
-func stats.deviation(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.variance(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="deviation"><h3>stats.deviation</h3><p><span data-es="Calcula la desviación estándar poblacional.">Calculate population standard deviation.</span></p><pre class="signature"><code>func stats.deviation(a:ints) -&gt;float
+func stats.deviation(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a = [2, 4]
-show stats.deviation(a)</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="total"><h3>stats.total <a aria-label="Permalink" href="#total">#</a></h3><p><span data-es="Suma todos los elementos del arreglo.">Sum all array elements.</span></p><pre class="signature"><code>func stats.total(a:ints) -&gt; int
-func stats.total(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a = [2, 4, 6]
-show stats.total(a)</code></pre><pre><code>12</code></pre></section><section class="function-card" id="accumulator"><h3>stats.accumulator <a aria-label="Permalink" href="#accumulator">#</a></h3><p><span data-es="Crea un acumulador estadístico de memoria constante">Create a constant-space streaming statistics accumulator</span></p><pre class="signature"><code>func stats.accumulator()-&gt;StatsAccumulator</code></pre><pre><code class="language-tripol">import tripol.stats
-
-s=stats.accumulator()
-s.add(10)
-s.add(20)
-show s.mean()</code></pre><pre><code>15.000000</code></pre></section><section class="function-card" id="median"><h3>stats.median <a aria-label="Permalink" href="#median">#</a></h3><p><span data-es="Mediana interpolada tipo 7">Type-7 interpolated median</span></p><pre class="signature"><code>func stats.median(a:ints)-&gt;float
-func stats.median(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.deviation(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="sample_variance"><h3>stats.sample_variance</h3><p><span data-es="Varianza muestral con denominador n-1">Sample variance with n-1 denominator</span></p><pre class="signature"><code>func stats.sample_variance(a:ints) -&gt;float
+func stats.sample_variance(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.median(a)</code></pre><pre><code>3.000000</code></pre></section><section class="function-card" id="mode"><h3>stats.mode <a aria-label="Permalink" href="#mode">#</a></h3><p><span data-es="Moda; en empate elige el menor">Most frequent value; ties choose smallest</span></p><pre class="signature"><code>func stats.mode(a:ints)-&gt;int
-func stats.mode(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.sample_variance(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">2.500000
+</code></pre></div></section>
+<section class="function-card" id="sample_deviation"><h3>stats.sample_deviation</h3><p><span data-es="Desviación estándar muestral">Sample standard deviation</span></p><pre class="signature"><code>func stats.sample_deviation(a:ints) -&gt;float
+func stats.sample_deviation(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+b=[1,3]
+show stats.sample_deviation(b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.414214
+</code></pre></div></section>
+<section class="function-card" id="quantile"><h3>stats.quantile</h3><p><span data-es="Cuantil interpolado 0..1">Interpolated quantile 0..1</span></p><pre class="signature"><code>func stats.quantile(a:ints,q:float) -&gt;float
+func stats.quantile(a:float_list,q:float) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.mode(a)</code></pre><pre><code>1</code></pre></section><section class="function-card" id="range"><h3>stats.range <a aria-label="Permalink" href="#range">#</a></h3><p><span data-es="Máximo menos mínimo como decimal">Maximum minus minimum as float</span></p><pre class="signature"><code>func stats.range(a:ints)-&gt;float
-func stats.range(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.quantile(a,0.25)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">2.000000
+</code></pre></div></section>
+<section class="function-card" id="percentile"><h3>stats.percentile</h3><p><span data-es="Percentil interpolado 0..100">Interpolated percentile 0..100</span></p><pre class="signature"><code>func stats.percentile(a:ints,p:float) -&gt;float
+func stats.percentile(a:float_list,p:float) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.range(a)</code></pre><pre><code>4.000000</code></pre></section><section class="function-card" id="midrange"><h3>stats.midrange <a aria-label="Permalink" href="#midrange">#</a></h3><p><span data-es="Punto medio de los extremos">Midpoint of extrema</span></p><pre class="signature"><code>func stats.midrange(a:ints)-&gt;float
-func stats.midrange(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.percentile(a,75.0)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">4.000000
+</code></pre></div></section>
+<section class="function-card" id="median"><h3>stats.median</h3><p><span data-es="Mediana interpolada tipo 7">Type-7 interpolated median</span></p><pre class="signature"><code>func stats.median(a:ints) -&gt;float
+func stats.median(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.midrange(a)</code></pre><pre><code>3.000000</code></pre></section><section class="function-card" id="geometric_mean"><h3>stats.geometric_mean <a aria-label="Permalink" href="#geometric_mean">#</a></h3><p><span data-es="Media geométrica de valores no negativos">Geometric mean of nonnegative values</span></p><pre class="signature"><code>func stats.geometric_mean(a:ints)-&gt;float
-func stats.geometric_mean(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.median(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">3.000000
+</code></pre></div></section>
+<section class="function-card" id="mode"><h3>stats.mode</h3><p><span data-es="Moda; en empate elige el menor">Most frequent value; ties choose smallest</span></p><pre class="signature"><code>func stats.mode(a:ints) -&gt;int
+func stats.mode(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.mode(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1
+</code></pre></div></section>
+<section class="function-card" id="range"><h3>stats.range</h3><p><span data-es="Máximo menos mínimo como decimal">Maximum minus minimum as float</span></p><pre class="signature"><code>func stats.range(a:ints) -&gt;float
+func stats.range(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.range(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">4.000000
+</code></pre></div></section>
+<section class="function-card" id="midrange"><h3>stats.midrange</h3><p><span data-es="Punto medio de los extremos">Midpoint of extrema</span></p><pre class="signature"><code>func stats.midrange(a:ints) -&gt;float
+func stats.midrange(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.midrange(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">3.000000
+</code></pre></div></section>
+<section class="function-card" id="geometric_mean"><h3>stats.geometric_mean</h3><p><span data-es="Media geométrica de valores no negativos">Geometric mean of nonnegative values</span></p><pre class="signature"><code>func stats.geometric_mean(a:ints) -&gt;float
+func stats.geometric_mean(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 b=[4,4,4]
-show stats.geometric_mean(b)</code></pre><pre><code>4.000000</code></pre></section><section class="function-card" id="harmonic_mean"><h3>stats.harmonic_mean <a aria-label="Permalink" href="#harmonic_mean">#</a></h3><p><span data-es="Media armónica de valores positivos">Harmonic mean of positive values</span></p><pre class="signature"><code>func stats.harmonic_mean(a:ints)-&gt;float
-func stats.harmonic_mean(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.geometric_mean(b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">4.000000
+</code></pre></div></section>
+<section class="function-card" id="harmonic_mean"><h3>stats.harmonic_mean</h3><p><span data-es="Media armónica de valores positivos">Harmonic mean of positive values</span></p><pre class="signature"><code>func stats.harmonic_mean(a:ints) -&gt;float
+func stats.harmonic_mean(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 b=[4,4,4]
-show stats.harmonic_mean(b)</code></pre><pre><code>4.000000</code></pre></section><section class="function-card" id="weighted_mean"><h3>stats.weighted_mean <a aria-label="Permalink" href="#weighted_mean">#</a></h3><p><span data-es="Media con pesos decimales no negativos">Mean with nonnegative float weights</span></p><pre class="signature"><code>func stats.weighted_mean(a:ints,weights:float_list)-&gt;float
-func stats.weighted_mean(a:float_list,weights:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.harmonic_mean(b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">4.000000
+</code></pre></div></section>
+<section class="function-card" id="weighted_mean"><h3>stats.weighted_mean</h3><p><span data-es="Media con pesos decimales no negativos">Mean with nonnegative float weights</span></p><pre class="signature"><code>func stats.weighted_mean(a:ints,weights:float_list) -&gt;float
+func stats.weighted_mean(a:float_list,weights:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
 w=list([1.0,1.0,1.0,1.0,1.0])
-show stats.weighted_mean(a,w)</code></pre><pre><code>3.000000</code></pre></section><section class="function-card" id="trimmed_mean"><h3>stats.trimmed_mean <a aria-label="Permalink" href="#trimmed_mean">#</a></h3><p><span data-es="Media tras descartar floor(n*fracción) valores en cada extremo">Mean after removing floor(n*fraction) values at each end</span></p><pre class="signature"><code>func stats.trimmed_mean(a:ints,fraction:float)-&gt;float
-func stats.trimmed_mean(a:float_list,fraction:float)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.weighted_mean(a,w)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">3.000000
+</code></pre></div></section>
+<section class="function-card" id="trimmed_mean"><h3>stats.trimmed_mean</h3><p><span data-es="Media tras descartar floor(n*fracción) valores en cada extremo">Mean after removing floor(n*fraction) values at each end</span></p><pre class="signature"><code>func stats.trimmed_mean(a:ints,fraction:float) -&gt;float
+func stats.trimmed_mean(a:float_list,fraction:float) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.trimmed_mean(a,0.2)</code></pre><pre><code>3.000000</code></pre></section><section class="function-card" id="rms"><h3>stats.rms <a aria-label="Permalink" href="#rms">#</a></h3><p><span data-es="Media cuadrática escalada">Scaled root mean square</span></p><pre class="signature"><code>func stats.rms(a:ints)-&gt;float
-func stats.rms(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.trimmed_mean(a,0.2)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">3.000000
+</code></pre></div></section>
+<section class="function-card" id="rms"><h3>stats.rms</h3><p><span data-es="Media cuadrática escalada">Scaled root mean square</span></p><pre class="signature"><code>func stats.rms(a:ints) -&gt;float
+func stats.rms(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 b=[3,3,3]
-show stats.rms(b)</code></pre><pre><code>3.000000</code></pre></section><section class="function-card" id="summary"><h3>stats.summary <a aria-label="Permalink" href="#summary">#</a></h3><p><span data-es="Devuelve resumen con conteo, suma, media, mediana, extremos, varianza y desviación">Return summary record with count, total, mean, median, extrema, variance and deviation</span></p><pre class="signature"><code>func stats.summary(a:ints)-&gt;Summary
-func stats.summary(a:float_list)-&gt;Summary</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.rms(b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">3.000000
+</code></pre></div></section>
+<section class="function-card" id="summary"><h3>stats.summary</h3><p><span data-es="Devuelve resumen con conteo, suma, media, mediana, extremos, varianza y desviación">Return summary record with count, total, mean, median, extrema, variance and deviation</span></p><pre class="signature"><code>func stats.summary(a:ints) -&gt;Summary
+func stats.summary(a:float_list) -&gt;Summary</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
 s=stats.summary(a)
-show s.count,s.mean,s.variance</code></pre><pre><code>5 3.000000 2.000000</code></pre></section><section class="function-card" id="sample_variance"><h3>stats.sample_variance <a aria-label="Permalink" href="#sample_variance">#</a></h3><p><span data-es="Varianza muestral con denominador n-1">Sample variance with n-1 denominator</span></p><pre class="signature"><code>func stats.sample_variance(a:ints)-&gt;float
-func stats.sample_variance(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.count,s.mean,s.variance</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">5 3.000000 2.000000
+</code></pre></div></section>
+<section class="function-card" id="mean_absolute_deviation"><h3>stats.mean_absolute_deviation</h3><p><span data-es="Desviación absoluta media respecto de la media">Mean absolute deviation from mean</span></p><pre class="signature"><code>func stats.mean_absolute_deviation(a:ints) -&gt;float
+func stats.mean_absolute_deviation(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.sample_variance(a)</code></pre><pre><code>2.500000</code></pre></section><section class="function-card" id="sample_deviation"><h3>stats.sample_deviation <a aria-label="Permalink" href="#sample_deviation">#</a></h3><p><span data-es="Desviación estándar muestral">Sample standard deviation</span></p><pre class="signature"><code>func stats.sample_deviation(a:ints)-&gt;float
-func stats.sample_deviation(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-b=[1,3]
-show stats.sample_deviation(b)</code></pre><pre><code>1.414214</code></pre></section><section class="function-card" id="mean_absolute_deviation"><h3>stats.mean_absolute_deviation <a aria-label="Permalink" href="#mean_absolute_deviation">#</a></h3><p><span data-es="Desviación absoluta media respecto de la media">Mean absolute deviation from mean</span></p><pre class="signature"><code>func stats.mean_absolute_deviation(a:ints)-&gt;float
-func stats.mean_absolute_deviation(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.mean_absolute_deviation(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.200000
+</code></pre></div></section>
+<section class="function-card" id="median_absolute_deviation"><h3>stats.median_absolute_deviation</h3><p><span data-es="Desviación absoluta mediana respecto de la mediana">Median absolute deviation from median</span></p><pre class="signature"><code>func stats.median_absolute_deviation(a:ints) -&gt;float
+func stats.median_absolute_deviation(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.mean_absolute_deviation(a)</code></pre><pre><code>1.200000</code></pre></section><section class="function-card" id="median_absolute_deviation"><h3>stats.median_absolute_deviation <a aria-label="Permalink" href="#median_absolute_deviation">#</a></h3><p><span data-es="Desviación absoluta mediana respecto de la mediana">Median absolute deviation from median</span></p><pre class="signature"><code>func stats.median_absolute_deviation(a:ints)-&gt;float
-func stats.median_absolute_deviation(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.median_absolute_deviation(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="standard_error"><h3>stats.standard_error</h3><p><span data-es="Desviación muestral dividida por raíz de n">Sample deviation divided by square root of n</span></p><pre class="signature"><code>func stats.standard_error(a:ints) -&gt;float
+func stats.standard_error(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.median_absolute_deviation(a)</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="standard_error"><h3>stats.standard_error <a aria-label="Permalink" href="#standard_error">#</a></h3><p><span data-es="Desviación muestral dividida por raíz de n">Sample deviation divided by square root of n</span></p><pre class="signature"><code>func stats.standard_error(a:ints)-&gt;float
-func stats.standard_error(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.standard_error(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.707107
+</code></pre></div></section>
+<section class="function-card" id="coefficient_variation"><h3>stats.coefficient_variation</h3><p><span data-es="Desviación poblacional / valor absoluto de media">Population deviation / absolute mean</span></p><pre class="signature"><code>func stats.coefficient_variation(a:ints) -&gt;float
+func stats.coefficient_variation(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.standard_error(a)</code></pre><pre><code>0.707107</code></pre></section><section class="function-card" id="coefficient_variation"><h3>stats.coefficient_variation <a aria-label="Permalink" href="#coefficient_variation">#</a></h3><p><span data-es="Desviación poblacional / valor absoluto de media">Population deviation / absolute mean</span></p><pre class="signature"><code>func stats.coefficient_variation(a:ints)-&gt;float
-func stats.coefficient_variation(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.coefficient_variation(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.471405
+</code></pre></div></section>
+<section class="function-card" id="skewness"><h3>stats.skewness</h3><p><span data-es="Tercer momento poblacional estandarizado">Population standardized third moment</span></p><pre class="signature"><code>func stats.skewness(a:ints) -&gt;float
+func stats.skewness(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.coefficient_variation(a)</code></pre><pre><code>0.471405</code></pre></section><section class="function-card" id="skewness"><h3>stats.skewness <a aria-label="Permalink" href="#skewness">#</a></h3><p><span data-es="Tercer momento poblacional estandarizado">Population standardized third moment</span></p><pre class="signature"><code>func stats.skewness(a:ints)-&gt;float
-func stats.skewness(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.skewness(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.000000
+</code></pre></div></section>
+<section class="function-card" id="kurtosis"><h3>stats.kurtosis</h3><p><span data-es="Exceso de curtosis poblacional">Population excess kurtosis</span></p><pre class="signature"><code>func stats.kurtosis(a:ints) -&gt;float
+func stats.kurtosis(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.skewness(a)</code></pre><pre><code>0.000000</code></pre></section><section class="function-card" id="kurtosis"><h3>stats.kurtosis <a aria-label="Permalink" href="#kurtosis">#</a></h3><p><span data-es="Exceso de curtosis poblacional">Population excess kurtosis</span></p><pre class="signature"><code>func stats.kurtosis(a:ints)-&gt;float
-func stats.kurtosis(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.kurtosis(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">-1.300000
+</code></pre></div></section>
+<section class="function-card" id="z_score"><h3>stats.z_score</h3><p><span data-es="Puntuación estándar de una observación">Standard score of an observation</span></p><pre class="signature"><code>func stats.z_score(a:ints,value:float) -&gt;float
+func stats.z_score(a:ints,value:int) -&gt;float
+func stats.z_score(a:float_list,value:float) -&gt;float
+func stats.z_score(a:float_list,value:int) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
-show stats.kurtosis(a)</code></pre><pre><code>-1.300000</code></pre></section><section class="function-card" id="z_score"><h3>stats.z_score <a aria-label="Permalink" href="#z_score">#</a></h3><p><span data-es="Puntuación estándar de una observación">Standard score of an observation</span></p><pre class="signature"><code>func stats.z_score(a:ints,value:float)-&gt;float
-func stats.z_score(a:ints,value:int)-&gt;float
-func stats.z_score(a:float_list,value:float)-&gt;float
-func stats.z_score(a:float_list,value:int)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.z_score(a,3)</code></pre><pre><code>0.000000</code></pre></section><section class="function-card" id="z_scores"><h3>stats.z_scores <a aria-label="Permalink" href="#z_scores">#</a></h3><p><span data-es="Estandariza observaciones en orden original">Standardize observations in original order</span></p><pre class="signature"><code>func stats.z_scores(a:ints)-&gt;float_list
-func stats.z_scores(a:float_list)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.z_score(a,3)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.000000
+</code></pre></div></section>
+<section class="function-card" id="z_scores"><h3>stats.z_scores</h3><p><span data-es="Estandariza observaciones en orden original">Standardize observations in original order</span></p><pre class="signature"><code>func stats.z_scores(a:ints) -&gt;float_list
+func stats.z_scores(a:float_list) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
 b=stats.z_scores(a)
-show b[2]</code></pre><pre><code>0.000000</code></pre></section><section class="function-card" id="percentile"><h3>stats.percentile <a aria-label="Permalink" href="#percentile">#</a></h3><p><span data-es="Percentil interpolado 0..100">Interpolated percentile 0..100</span></p><pre class="signature"><code>func stats.percentile(a:ints,p:float)-&gt;float
-func stats.percentile(a:float_list,p:float)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.percentile(a,75.0)</code></pre><pre><code>4.000000</code></pre></section><section class="function-card" id="quantile"><h3>stats.quantile <a aria-label="Permalink" href="#quantile">#</a></h3><p><span data-es="Cuantil interpolado 0..1">Interpolated quantile 0..1</span></p><pre class="signature"><code>func stats.quantile(a:ints,q:float)-&gt;float
-func stats.quantile(a:float_list,q:float)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.quantile(a,0.25)</code></pre><pre><code>2.000000</code></pre></section><section class="function-card" id="quartiles"><h3>stats.quartiles <a aria-label="Permalink" href="#quartiles">#</a></h3><p><span data-es="Q1, mediana y Q3">Q1, median and Q3</span></p><pre class="signature"><code>func stats.quartiles(a:ints)-&gt;float_list
-func stats.quartiles(a:float_list)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.quartiles(a)</code></pre><pre><code>[2.000000, 3.000000, 4.000000]</code></pre></section><section class="function-card" id="iqr"><h3>stats.iqr <a aria-label="Permalink" href="#iqr">#</a></h3><p><span data-es="Rango intercuartílico">Interquartile range</span></p><pre class="signature"><code>func stats.iqr(a:ints)-&gt;float
-func stats.iqr(a:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.iqr(a)</code></pre><pre><code>2.000000</code></pre></section><section class="function-card" id="frequency"><h3>stats.frequency <a aria-label="Permalink" href="#frequency">#</a></h3><p><span data-es="Cuenta coincidencias exactas">Count exact matches</span></p><pre class="signature"><code>func stats.frequency(a:ints,value:int)-&gt;int
-func stats.frequency(a:float_list,value:float)-&gt;int</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.frequency(a,2)</code></pre><pre><code>1</code></pre></section><section class="function-card" id="relative_frequency"><h3>stats.relative_frequency <a aria-label="Permalink" href="#relative_frequency">#</a></h3><p><span data-es="Frecuencia dividida por número de observaciones">Frequency divided by observation count</span></p><pre class="signature"><code>func stats.relative_frequency(a:ints,value:int)-&gt;float
-func stats.relative_frequency(a:float_list,value:float)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.relative_frequency(a,2)</code></pre><pre><code>0.200000</code></pre></section><section class="function-card" id="histogram"><h3>stats.histogram <a aria-label="Permalink" href="#histogram">#</a></h3><p><span data-es="Conteos de histograma de ancho igual, máximo incluido">Equal-width histogram counts, maximum included</span></p><pre class="signature"><code>func stats.histogram(a:ints,bins:int)-&gt;ints
-func stats.histogram(a:float_list,bins:int)-&gt;ints</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.histogram(a,2)</code></pre><pre><code>[2, 3]</code></pre></section><section class="function-card" id="outliers"><h3>stats.outliers <a aria-label="Permalink" href="#outliers">#</a></h3><p><span data-es="Valores atípicos según cercas de Tukey, orden original">Tukey-fence outliers, original order</span></p><pre class="signature"><code>func stats.outliers(a:ints,factor=1.5)-&gt;list
-func stats.outliers(a:float_list,factor=1.5)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-b=[1,1,2,3,100]
-show stats.outliers(b)</code></pre><pre><code>[100]</code></pre></section><section class="function-card" id="covariance"><h3>stats.covariance <a aria-label="Permalink" href="#covariance">#</a></h3><p><span data-es="Covarianza poblacional de observaciones emparejadas">Population covariance of paired observations</span></p><pre class="signature"><code>func stats.covariance(a:ints,b:ints)-&gt;float
-func stats.covariance(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.covariance(a,b)</code></pre><pre><code>4.000000</code></pre></section><section class="function-card" id="sample_covariance"><h3>stats.sample_covariance <a aria-label="Permalink" href="#sample_covariance">#</a></h3><p><span data-es="Covarianza muestral de observaciones emparejadas">Sample covariance of paired observations</span></p><pre class="signature"><code>func stats.sample_covariance(a:ints,b:ints)-&gt;float
-func stats.sample_covariance(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.sample_covariance(a,b)</code></pre><pre><code>5.000000</code></pre></section><section class="function-card" id="correlation"><h3>stats.correlation <a aria-label="Permalink" href="#correlation">#</a></h3><p><span data-es="Correlación de Pearson">Pearson correlation</span></p><pre class="signature"><code>func stats.correlation(a:ints,b:ints)-&gt;float
-func stats.correlation(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.correlation(a,b)</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="spearman"><h3>stats.spearman <a aria-label="Permalink" href="#spearman">#</a></h3><p><span data-es="Correlación de Spearman con rangos promedio para empates">Spearman correlation with average tied ranks</span></p><pre class="signature"><code>func stats.spearman(a:ints,b:ints)-&gt;float
-func stats.spearman(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.spearman(a,b)</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="linear_regression"><h3>stats.linear_regression <a aria-label="Permalink" href="#linear_regression">#</a></h3><p><span data-es="Mínimos cuadrados ordinarios con intercepto">Ordinary least squares with intercept</span></p><pre class="signature"><code>func stats.linear_regression(a:ints,b:ints)-&gt;LinearModel
-func stats.linear_regression(a:float_list,b:float_list)-&gt;LinearModel</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-m=stats.linear_regression(a,b)
-show m.predict(6)</code></pre><pre><code>12.000000</code></pre></section><section class="function-card" id="predict"><h3>stats.predict <a aria-label="Permalink" href="#predict">#</a></h3><p><span data-es="Predice usando un modelo lineal ajustado">Predict from a fitted linear model</span></p><pre class="signature"><code>func stats.predict(model:LinearModel,x:float)-&gt;float
-func stats.predict(model:LinearModel,x:int)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-m=stats.linear_regression(a,b)
-show stats.predict(m,6)</code></pre><pre><code>12.000000</code></pre></section><section class="function-card" id="r_squared"><h3>stats.r_squared <a aria-label="Permalink" href="#r_squared">#</a></h3><p><span data-es="Coeficiente de determinación">Coefficient of determination</span></p><pre class="signature"><code>func stats.r_squared(a:ints,b:ints)-&gt;float
-func stats.r_squared(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.r_squared(a,b)</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="slope"><h3>stats.slope <a aria-label="Permalink" href="#slope">#</a></h3><p><span data-es="Pendiente de mínimos cuadrados">Least squares slope</span></p><pre class="signature"><code>func stats.slope(a:ints,b:ints)-&gt;float
-func stats.slope(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.slope(a,b)</code></pre><pre><code>2.000000</code></pre></section><section class="function-card" id="intercept"><h3>stats.intercept <a aria-label="Permalink" href="#intercept">#</a></h3><p><span data-es="Intercepto de mínimos cuadrados">Least squares intercept</span></p><pre class="signature"><code>func stats.intercept(a:ints,b:ints)-&gt;float
-func stats.intercept(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.intercept(a,b)</code></pre><pre><code>0.000000</code></pre></section><section class="function-card" id="residuals"><h3>stats.residuals <a aria-label="Permalink" href="#residuals">#</a></h3><p><span data-es="Observaciones menos valores ajustados">Observed minus fitted values</span></p><pre class="signature"><code>func stats.residuals(a:ints,b:ints)-&gt;float_list
-func stats.residuals(a:float_list,b:float_list)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.residuals(a,b)</code></pre><pre><code>[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]</code></pre></section><section class="function-card" id="moving_average"><h3>stats.moving_average <a aria-label="Permalink" href="#moving_average">#</a></h3><p><span data-es="Media móvil simple de ventanas completas">Full-window simple moving average</span></p><pre class="signature"><code>func stats.moving_average(a:ints,window:int)-&gt;float_list
-func stats.moving_average(a:float_list,window:int)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.moving_average(a,3)</code></pre><pre><code>[2.000000, 3.000000, 4.000000]</code></pre></section><section class="function-card" id="weighted_moving_average"><h3>stats.weighted_moving_average <a aria-label="Permalink" href="#weighted_moving_average">#</a></h3><p><span data-es="Media móvil linealmente ponderada de ventanas completas">Full-window linearly weighted moving average</span></p><pre class="signature"><code>func stats.weighted_moving_average(a:ints,window:int)-&gt;float_list
-func stats.weighted_moving_average(a:float_list,window:int)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.weighted_moving_average(a,2)</code></pre><pre><code>[1.666667, 2.666667, 3.666667, 4.666667]</code></pre></section><section class="function-card" id="exponential_average"><h3>stats.exponential_average <a aria-label="Permalink" href="#exponential_average">#</a></h3><p><span data-es="Media móvil exponencial inicializada con primer valor">Exponential moving average, initialized from first value</span></p><pre class="signature"><code>func stats.exponential_average(a:ints,alpha:float)-&gt;float_list
-func stats.exponential_average(a:float_list,alpha:float)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.exponential_average(a,0.5)</code></pre><pre><code>[1.000000, 1.500000, 2.250000, 3.125000, 4.062500]</code></pre></section><section class="function-card" id="growth_rate"><h3>stats.growth_rate <a aria-label="Permalink" href="#growth_rate">#</a></h3><p><span data-es="Crecimiento porcentual consecutivo">Consecutive percentage growth</span></p><pre class="signature"><code>func stats.growth_rate(a:ints)-&gt;float_list
-func stats.growth_rate(a:float_list)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.growth_rate(a)</code></pre><pre><code>[100.000000, 50.000000, 33.333333, 25.000000]</code></pre></section><section class="function-card" id="difference"><h3>stats.difference <a aria-label="Permalink" href="#difference">#</a></h3><p><span data-es="Diferencias consecutivas">Consecutive differences</span></p><pre class="signature"><code>func stats.difference(a:ints)-&gt;float_list
-func stats.difference(a:float_list)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.difference(a)</code></pre><pre><code>[1.000000, 1.000000, 1.000000, 1.000000]</code></pre></section><section class="function-card" id="cumulative_mean"><h3>stats.cumulative_mean <a aria-label="Permalink" href="#cumulative_mean">#</a></h3><p><span data-es="Media aritmética acumulativa">Running arithmetic mean</span></p><pre class="signature"><code>func stats.cumulative_mean(a:ints)-&gt;float_list
-func stats.cumulative_mean(a:float_list)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.cumulative_mean(a)</code></pre><pre><code>[1.000000, 1.500000, 2.000000, 2.500000, 3.000000]</code></pre></section><section class="function-card" id="normalize"><h3>stats.normalize <a aria-label="Permalink" href="#normalize">#</a></h3><p><span data-es="Normalización min-max; entrada constante da ceros">Min-max normalization; constant input yields zeros</span></p><pre class="signature"><code>func stats.normalize(a:ints)-&gt;float_list
-func stats.normalize(a:float_list)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.normalize(a)</code></pre><pre><code>[0.000000, 0.250000, 0.500000, 0.750000, 1.000000]</code></pre></section><section class="function-card" id="standardize"><h3>stats.standardize <a aria-label="Permalink" href="#standardize">#</a></h3><p><span data-es="Normalización poblacional z-score">Population z-score normalization</span></p><pre class="signature"><code>func stats.standardize(a:ints)-&gt;float_list
-func stats.standardize(a:float_list)-&gt;float_list</code></pre><pre><code class="language-tripol">import tripol.stats
+show b[2]</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.000000
+</code></pre></div></section>
+<section class="function-card" id="standardize"><h3>stats.standardize</h3><p><span data-es="Normalización poblacional z-score">Population z-score normalization</span></p><pre class="signature"><code>func stats.standardize(a:ints) -&gt;float_list
+func stats.standardize(a:float_list) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
 v=stats.standardize(a)
-show v[2]</code></pre><pre><code>0.000000</code></pre></section><section class="function-card" id="mae"><h3>stats.mae <a aria-label="Permalink" href="#mae">#</a></h3><p><span data-es="Error absoluto medio de predicción">Mean absolute prediction error</span></p><pre class="signature"><code>func stats.mae(a:ints,b:ints)-&gt;float
-func stats.mae(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show v[2]</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.000000
+</code></pre></div></section>
+<section class="function-card" id="quartiles"><h3>stats.quartiles</h3><p><span data-es="Q1, mediana y Q3">Q1, median and Q3</span></p><pre class="signature"><code>func stats.quartiles(a:ints) -&gt;float_list
+func stats.quartiles(a:float_list) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.quartiles(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[2.000000, 3.000000, 4.000000]
+</code></pre></div></section>
+<section class="function-card" id="iqr"><h3>stats.iqr</h3><p><span data-es="Rango intercuartílico">Interquartile range</span></p><pre class="signature"><code>func stats.iqr(a:ints) -&gt;float
+func stats.iqr(a:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.iqr(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">2.000000
+</code></pre></div></section>
+<section class="function-card" id="frequency"><h3>stats.frequency</h3><p><span data-es="Cuenta coincidencias exactas">Count exact matches</span></p><pre class="signature"><code>func stats.frequency(a:ints,value:int) -&gt;int
+func stats.frequency(a:float_list,value:float) -&gt;int</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.frequency(a,2)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1
+</code></pre></div></section>
+<section class="function-card" id="relative_frequency"><h3>stats.relative_frequency</h3><p><span data-es="Frecuencia dividida por número de observaciones">Frequency divided by observation count</span></p><pre class="signature"><code>func stats.relative_frequency(a:ints,value:int) -&gt;float
+func stats.relative_frequency(a:float_list,value:float) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.relative_frequency(a,2)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.200000
+</code></pre></div></section>
+<section class="function-card" id="histogram"><h3>stats.histogram</h3><p><span data-es="Conteos de histograma de ancho igual, máximo incluido">Equal-width histogram counts, maximum included</span></p><pre class="signature"><code>func stats.histogram(a:ints,bins:int) -&gt;ints
+func stats.histogram(a:float_list,bins:int) -&gt;ints</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.histogram(a,2)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[2, 3]
+</code></pre></div></section>
+<section class="function-card" id="outliers"><h3>stats.outliers</h3><p><span data-es="Valores atípicos según cercas de Tukey, orden original">Tukey-fence outliers, original order</span></p><pre class="signature"><code>func stats.outliers(a:ints,factor=1.5) -&gt;list
+func stats.outliers(a:float_list,factor=1.5) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+b=[1,1,2,3,100]
+show stats.outliers(b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[100]
+</code></pre></div></section>
+<section class="function-card" id="covariance"><h3>stats.covariance</h3><p><span data-es="Covarianza poblacional de observaciones emparejadas">Population covariance of paired observations</span></p><pre class="signature"><code>func stats.covariance(a:ints,b:ints) -&gt;float
+func stats.covariance(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
 b=[2,4,6,8,10]
-show stats.mae(a,b)</code></pre><pre><code>3.000000</code></pre></section><section class="function-card" id="mse"><h3>stats.mse <a aria-label="Permalink" href="#mse">#</a></h3><p><span data-es="Error cuadrático medio de predicción">Mean squared prediction error</span></p><pre class="signature"><code>func stats.mse(a:ints,b:ints)-&gt;float
-func stats.mse(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.covariance(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">4.000000
+</code></pre></div></section>
+<section class="function-card" id="sample_covariance"><h3>stats.sample_covariance</h3><p><span data-es="Covarianza muestral de observaciones emparejadas">Sample covariance of paired observations</span></p><pre class="signature"><code>func stats.sample_covariance(a:ints,b:ints) -&gt;float
+func stats.sample_covariance(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
 b=[2,4,6,8,10]
-show stats.mse(a,b)</code></pre><pre><code>11.000000</code></pre></section><section class="function-card" id="rmse"><h3>stats.rmse <a aria-label="Permalink" href="#rmse">#</a></h3><p><span data-es="Raíz del error cuadrático medio">Root mean squared prediction error</span></p><pre class="signature"><code>func stats.rmse(a:ints,b:ints)-&gt;float
-func stats.rmse(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.sample_covariance(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">5.000000
+</code></pre></div></section>
+<section class="function-card" id="correlation"><h3>stats.correlation</h3><p><span data-es="Correlación de Pearson">Pearson correlation</span></p><pre class="signature"><code>func stats.correlation(a:ints,b:ints) -&gt;float
+func stats.correlation(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
 b=[2,4,6,8,10]
-show stats.rmse(a,b)</code></pre><pre><code>3.316625</code></pre></section><section class="function-card" id="mape"><h3>stats.mape <a aria-label="Permalink" href="#mape">#</a></h3><p><span data-es="Error porcentual absoluto medio, valores reales no nulos">Mean absolute percentage error, nonzero actuals</span></p><pre class="signature"><code>func stats.mape(a:ints,b:ints)-&gt;float
-func stats.mape(a:float_list,b:float_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.correlation(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="spearman"><h3>stats.spearman</h3><p><span data-es="Correlación de Spearman con rangos promedio para empates">Spearman correlation with average tied ranks</span></p><pre class="signature"><code>func stats.spearman(a:ints,b:ints) -&gt;float
+func stats.spearman(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3,4,5]
 b=[2,4,6,8,10]
-show stats.mape(a,b)</code></pre><pre><code>100.000000</code></pre></section><section class="function-card" id="accuracy"><h3>stats.accuracy <a aria-label="Permalink" href="#accuracy">#</a></h3><p><span data-es="Exactitud de clasificación binaria">Binary classification accuracy</span></p><pre class="signature"><code>func stats.accuracy(a:ints,b:ints)-&gt;float
-func stats.accuracy(a:bool_list,b:bool_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.spearman(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="linear_regression"><h3>stats.linear_regression</h3><p><span data-es="Mínimos cuadrados ordinarios con intercepto">Ordinary least squares with intercept</span></p><pre class="signature"><code>func stats.linear_regression(a:ints,b:ints) -&gt;LinearModel
+func stats.linear_regression(a:float_list,b:float_list) -&gt;LinearModel</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+m=stats.linear_regression(a,b)
+show m.predict(6)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">12.000000
+</code></pre></div></section>
+<section class="function-card" id="slope"><h3>stats.slope</h3><p><span data-es="Pendiente de mínimos cuadrados">Least squares slope</span></p><pre class="signature"><code>func stats.slope(a:ints,b:ints) -&gt;float
+func stats.slope(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.slope(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">2.000000
+</code></pre></div></section>
+<section class="function-card" id="intercept"><h3>stats.intercept</h3><p><span data-es="Intercepto de mínimos cuadrados">Least squares intercept</span></p><pre class="signature"><code>func stats.intercept(a:ints,b:ints) -&gt;float
+func stats.intercept(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.intercept(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.000000
+</code></pre></div></section>
+<section class="function-card" id="r_squared"><h3>stats.r_squared</h3><p><span data-es="Coeficiente de determinación">Coefficient of determination</span></p><pre class="signature"><code>func stats.r_squared(a:ints,b:ints) -&gt;float
+func stats.r_squared(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.r_squared(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="residuals"><h3>stats.residuals</h3><p><span data-es="Observaciones menos valores ajustados">Observed minus fitted values</span></p><pre class="signature"><code>func stats.residuals(a:ints,b:ints) -&gt;float_list
+func stats.residuals(a:float_list,b:float_list) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.residuals(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]
+</code></pre></div></section>
+<section class="function-card" id="moving_average"><h3>stats.moving_average</h3><p><span data-es="Media móvil simple de ventanas completas">Full-window simple moving average</span></p><pre class="signature"><code>func stats.moving_average(a:ints,window:int) -&gt;float_list
+func stats.moving_average(a:float_list,window:int) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.moving_average(a,3)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[2.000000, 3.000000, 4.000000]
+</code></pre></div></section>
+<section class="function-card" id="weighted_moving_average"><h3>stats.weighted_moving_average</h3><p><span data-es="Media móvil linealmente ponderada de ventanas completas">Full-window linearly weighted moving average</span></p><pre class="signature"><code>func stats.weighted_moving_average(a:ints,window:int) -&gt;float_list
+func stats.weighted_moving_average(a:float_list,window:int) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.weighted_moving_average(a,2)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[1.666667, 2.666667, 3.666667, 4.666667]
+</code></pre></div></section>
+<section class="function-card" id="exponential_average"><h3>stats.exponential_average</h3><p><span data-es="Media móvil exponencial inicializada con primer valor">Exponential moving average, initialized from first value</span></p><pre class="signature"><code>func stats.exponential_average(a:ints,alpha:float) -&gt;float_list
+func stats.exponential_average(a:float_list,alpha:float) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.exponential_average(a,0.5)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[1.000000, 1.500000, 2.250000, 3.125000, 4.062500]
+</code></pre></div></section>
+<section class="function-card" id="growth_rate"><h3>stats.growth_rate</h3><p><span data-es="Crecimiento porcentual consecutivo">Consecutive percentage growth</span></p><pre class="signature"><code>func stats.growth_rate(a:ints) -&gt;float_list
+func stats.growth_rate(a:float_list) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.growth_rate(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[100.000000, 50.000000, 33.333333, 25.000000]
+</code></pre></div></section>
+<section class="function-card" id="difference"><h3>stats.difference</h3><p><span data-es="Diferencias consecutivas">Consecutive differences</span></p><pre class="signature"><code>func stats.difference(a:ints) -&gt;float_list
+func stats.difference(a:float_list) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.difference(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[1.000000, 1.000000, 1.000000, 1.000000]
+</code></pre></div></section>
+<section class="function-card" id="cumulative_mean"><h3>stats.cumulative_mean</h3><p><span data-es="Media aritmética acumulativa">Running arithmetic mean</span></p><pre class="signature"><code>func stats.cumulative_mean(a:ints) -&gt;float_list
+func stats.cumulative_mean(a:float_list) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.cumulative_mean(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[1.000000, 1.500000, 2.000000, 2.500000, 3.000000]
+</code></pre></div></section>
+<section class="function-card" id="normalize"><h3>stats.normalize</h3><p><span data-es="Normalización min-max; entrada constante da ceros">Min-max normalization; constant input yields zeros</span></p><pre class="signature"><code>func stats.normalize(a:ints) -&gt;float_list
+func stats.normalize(a:float_list) -&gt;float_list</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.normalize(a)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[0.000000, 0.250000, 0.500000, 0.750000, 1.000000]
+</code></pre></div></section>
+<section class="function-card" id="mae"><h3>stats.mae</h3><p><span data-es="Error absoluto medio de predicción">Mean absolute prediction error</span></p><pre class="signature"><code>func stats.mae(a:ints,b:ints) -&gt;float
+func stats.mae(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mae(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">3.000000
+</code></pre></div></section>
+<section class="function-card" id="mse"><h3>stats.mse</h3><p><span data-es="Error cuadrático medio de predicción">Mean squared prediction error</span></p><pre class="signature"><code>func stats.mse(a:ints,b:ints) -&gt;float
+func stats.mse(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mse(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">11.000000
+</code></pre></div></section>
+<section class="function-card" id="rmse"><h3>stats.rmse</h3><p><span data-es="Raíz del error cuadrático medio">Root mean squared prediction error</span></p><pre class="signature"><code>func stats.rmse(a:ints,b:ints) -&gt;float
+func stats.rmse(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.rmse(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">3.316625
+</code></pre></div></section>
+<section class="function-card" id="mape"><h3>stats.mape</h3><p><span data-es="Error porcentual absoluto medio, valores reales no nulos">Mean absolute percentage error, nonzero actuals</span></p><pre class="signature"><code>func stats.mape(a:ints,b:ints) -&gt;float
+func stats.mape(a:float_list,b:float_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mape(a,b)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">100.000000
+</code></pre></div></section>
+<section class="function-card" id="accuracy"><h3>stats.accuracy</h3><p><span data-es="Exactitud de clasificación binaria">Binary classification accuracy</span></p><pre class="signature"><code>func stats.accuracy(a:ints,b:ints) -&gt;float
+func stats.accuracy(a:bool_list,b:bool_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 actual=[1,1,0,0]
 pred=[1,0,1,0]
-show stats.accuracy(actual,pred)</code></pre><pre><code>0.500000</code></pre></section><section class="function-card" id="precision"><h3>stats.precision <a aria-label="Permalink" href="#precision">#</a></h3><p><span data-es="Precisión de clasificación binaria">Binary positive predictive value</span></p><pre class="signature"><code>func stats.precision(a:ints,b:ints)-&gt;float
-func stats.precision(a:bool_list,b:bool_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.accuracy(actual,pred)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.500000
+</code></pre></div></section>
+<section class="function-card" id="precision"><h3>stats.precision</h3><p><span data-es="Precisión de clasificación binaria">Binary positive predictive value</span></p><pre class="signature"><code>func stats.precision(a:ints,b:ints) -&gt;float
+func stats.precision(a:bool_list,b:bool_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 actual=[1,1,0,0]
 pred=[1,0,1,0]
-show stats.precision(actual,pred)</code></pre><pre><code>0.500000</code></pre></section><section class="function-card" id="recall"><h3>stats.recall <a aria-label="Permalink" href="#recall">#</a></h3><p><span data-es="Sensibilidad de clasificación binaria">Binary sensitivity</span></p><pre class="signature"><code>func stats.recall(a:ints,b:ints)-&gt;float
-func stats.recall(a:bool_list,b:bool_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.precision(actual,pred)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.500000
+</code></pre></div></section>
+<section class="function-card" id="recall"><h3>stats.recall</h3><p><span data-es="Sensibilidad de clasificación binaria">Binary sensitivity</span></p><pre class="signature"><code>func stats.recall(a:ints,b:ints) -&gt;float
+func stats.recall(a:bool_list,b:bool_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 actual=[1,1,0,0]
 pred=[1,0,1,0]
-show stats.recall(actual,pred)</code></pre><pre><code>0.500000</code></pre></section><section class="function-card" id="f1_score"><h3>stats.f1_score <a aria-label="Permalink" href="#f1_score">#</a></h3><p><span data-es="Puntuación F1 binaria">Binary F1 score</span></p><pre class="signature"><code>func stats.f1_score(a:ints,b:ints)-&gt;float
-func stats.f1_score(a:bool_list,b:bool_list)-&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.recall(actual,pred)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.500000
+</code></pre></div></section>
+<section class="function-card" id="f1_score"><h3>stats.f1_score</h3><p><span data-es="Puntuación F1 binaria">Binary F1 score</span></p><pre class="signature"><code>func stats.f1_score(a:ints,b:ints) -&gt;float
+func stats.f1_score(a:bool_list,b:bool_list) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 actual=[1,1,0,0]
 pred=[1,0,1,0]
-show stats.f1_score(actual,pred)</code></pre><pre><code>0.500000</code></pre></section><section class="function-card" id="LinearModel.predict"><h3>stats.LinearModel.predict <a aria-label="Permalink" href="#LinearModel.predict">#</a></h3><p><span data-es="Predice con un modelo ajustado">Predict from fitted model</span></p><pre class="signature"><code>func stats.LinearModel.predict(x:float) -&gt;float
-func stats.LinearModel.predict(x:int) -&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show stats.f1_score(actual,pred)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">0.500000
+</code></pre></div></section></section><section class="library-api-category" aria-labelledby="methods"><h2 id="methods"><span data-es="Métodos">Methods</span></h2><p class="category-meta">11 <span data-es="entradas de API">API entries</span></p><div class="function-index"><a href="#LinearModel.predict">LinearModel.predict</a><a href="#StatsAccumulator.add">StatsAccumulator.add</a><a href="#StatsAccumulator.count">StatsAccumulator.count</a><a href="#StatsAccumulator.mean">StatsAccumulator.mean</a><a href="#StatsAccumulator.total">StatsAccumulator.total</a><a href="#StatsAccumulator.variance">StatsAccumulator.variance</a><a href="#StatsAccumulator.sample_variance">StatsAccumulator.sample_variance</a><a href="#StatsAccumulator.deviation">StatsAccumulator.deviation</a><a href="#StatsAccumulator.minimum">StatsAccumulator.minimum</a><a href="#StatsAccumulator.maximum">StatsAccumulator.maximum</a><a href="#StatsAccumulator.reset">StatsAccumulator.reset</a></div><section class="function-card" id="LinearModel.predict"><h3>stats.LinearModel.predict</h3><p><span data-es="Predice con un modelo ajustado">Predict from fitted model</span></p><pre class="signature"><code>func stats.LinearModel.predict(x:float) -&gt;float
+func stats.LinearModel.predict(x:int) -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 a=[1,2,3]
 b=[2,4,6]
 m=stats.linear_regression(a,b)
-show m.predict(4)</code></pre><pre><code>8.000000</code></pre></section><section class="function-card" id="StatsAccumulator.add"><h3>stats.StatsAccumulator.add <a aria-label="Permalink" href="#StatsAccumulator.add">#</a></h3><p><span data-es="Añade una observación en línea">Add an observation online</span></p><pre class="signature"><code>func stats.StatsAccumulator.add(value:float) -&gt;int
-func stats.StatsAccumulator.add(value:int) -&gt;int</code></pre><pre><code class="language-tripol">import tripol.stats
+show m.predict(4)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">8.000000
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.add"><h3>stats.StatsAccumulator.add</h3><p><span data-es="Añade una observación en línea">Add an observation online</span></p><pre class="signature"><code>func stats.StatsAccumulator.add(value:float) -&gt;int
+func stats.StatsAccumulator.add(value:int) -&gt;int</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
-show s.add(5),s.add(6.0)</code></pre><pre><code>1 2</code></pre></section><section class="function-card" id="StatsAccumulator.count"><h3>stats.StatsAccumulator.count <a aria-label="Permalink" href="#StatsAccumulator.count">#</a></h3><p><span data-es="Lee el número de observaciones">Read observation count</span></p><pre class="signature"><code>func stats.StatsAccumulator.count() -&gt;int</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.add(5),s.add(6.0)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1 2
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.count"><h3>stats.StatsAccumulator.count</h3><p><span data-es="Lee el número de observaciones">Read observation count</span></p><pre class="signature"><code>func stats.StatsAccumulator.count() -&gt;int</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(10)
-show s.count()</code></pre><pre><code>1</code></pre></section><section class="function-card" id="StatsAccumulator.mean"><h3>stats.StatsAccumulator.mean <a aria-label="Permalink" href="#StatsAccumulator.mean">#</a></h3><p><span data-es="Lee la media acumulada">Read running mean</span></p><pre class="signature"><code>func stats.StatsAccumulator.mean() -&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.count()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.mean"><h3>stats.StatsAccumulator.mean</h3><p><span data-es="Lee la media acumulada">Read running mean</span></p><pre class="signature"><code>func stats.StatsAccumulator.mean() -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(10)
 s.add(20)
-show s.mean()</code></pre><pre><code>15.000000</code></pre></section><section class="function-card" id="StatsAccumulator.total"><h3>stats.StatsAccumulator.total <a aria-label="Permalink" href="#StatsAccumulator.total">#</a></h3><p><span data-es="Lee la suma compensada">Read compensated total</span></p><pre class="signature"><code>func stats.StatsAccumulator.total() -&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.mean()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">15.000000
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.total"><h3>stats.StatsAccumulator.total</h3><p><span data-es="Lee la suma compensada">Read compensated total</span></p><pre class="signature"><code>func stats.StatsAccumulator.total() -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(10)
 s.add(20)
-show s.total()</code></pre><pre><code>30.000000</code></pre></section><section class="function-card" id="StatsAccumulator.variance"><h3>stats.StatsAccumulator.variance <a aria-label="Permalink" href="#StatsAccumulator.variance">#</a></h3><p><span data-es="Lee la varianza poblacional">Read population variance</span></p><pre class="signature"><code>func stats.StatsAccumulator.variance() -&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.total()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">30.000000
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.variance"><h3>stats.StatsAccumulator.variance</h3><p><span data-es="Lee la varianza poblacional">Read population variance</span></p><pre class="signature"><code>func stats.StatsAccumulator.variance() -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(1)
 s.add(3)
-show s.variance()</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="StatsAccumulator.sample_variance"><h3>stats.StatsAccumulator.sample_variance <a aria-label="Permalink" href="#StatsAccumulator.sample_variance">#</a></h3><p><span data-es="Lee la varianza muestral">Read sample variance</span></p><pre class="signature"><code>func stats.StatsAccumulator.sample_variance() -&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.variance()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.sample_variance"><h3>stats.StatsAccumulator.sample_variance</h3><p><span data-es="Lee la varianza muestral">Read sample variance</span></p><pre class="signature"><code>func stats.StatsAccumulator.sample_variance() -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(1)
 s.add(3)
-show s.sample_variance()</code></pre><pre><code>2.000000</code></pre></section><section class="function-card" id="StatsAccumulator.deviation"><h3>stats.StatsAccumulator.deviation <a aria-label="Permalink" href="#StatsAccumulator.deviation">#</a></h3><p><span data-es="Lee la desviación estándar poblacional">Read population standard deviation</span></p><pre class="signature"><code>func stats.StatsAccumulator.deviation() -&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.sample_variance()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">2.000000
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.deviation"><h3>stats.StatsAccumulator.deviation</h3><p><span data-es="Lee la desviación estándar poblacional">Read population standard deviation</span></p><pre class="signature"><code>func stats.StatsAccumulator.deviation() -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(1)
 s.add(3)
-show s.deviation()</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="StatsAccumulator.minimum"><h3>stats.StatsAccumulator.minimum <a aria-label="Permalink" href="#StatsAccumulator.minimum">#</a></h3><p><span data-es="Lee el mínimo acumulado">Read running minimum</span></p><pre class="signature"><code>func stats.StatsAccumulator.minimum() -&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.deviation()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.minimum"><h3>stats.StatsAccumulator.minimum</h3><p><span data-es="Lee el mínimo acumulado">Read running minimum</span></p><pre class="signature"><code>func stats.StatsAccumulator.minimum() -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(3)
 s.add(1)
-show s.minimum()</code></pre><pre><code>1.000000</code></pre></section><section class="function-card" id="StatsAccumulator.maximum"><h3>stats.StatsAccumulator.maximum <a aria-label="Permalink" href="#StatsAccumulator.maximum">#</a></h3><p><span data-es="Lee el máximo acumulado">Read running maximum</span></p><pre class="signature"><code>func stats.StatsAccumulator.maximum() -&gt;float</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.minimum()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">1.000000
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.maximum"><h3>stats.StatsAccumulator.maximum</h3><p><span data-es="Lee el máximo acumulado">Read running maximum</span></p><pre class="signature"><code>func stats.StatsAccumulator.maximum() -&gt;float</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(3)
 s.add(1)
-show s.maximum()</code></pre><pre><code>3.000000</code></pre></section><section class="function-card" id="StatsAccumulator.reset"><h3>stats.StatsAccumulator.reset <a aria-label="Permalink" href="#StatsAccumulator.reset">#</a></h3><p><span data-es="Reinicia observaciones y momentos">Clear observations and moments</span></p><pre class="signature"><code>func stats.StatsAccumulator.reset() -&gt;bool</code></pre><pre><code class="language-tripol">import tripol.stats
+show s.maximum()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">3.000000
+</code></pre></div></section>
+<section class="function-card" id="StatsAccumulator.reset"><h3>stats.StatsAccumulator.reset</h3><p><span data-es="Reinicia observaciones y momentos">Clear observations and moments</span></p><pre class="signature"><code>func stats.StatsAccumulator.reset() -&gt;bool</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.stats
 
 s=stats.accumulator()
 s.add(1)
-show s.reset(),s.count()</code></pre><pre><code>true 0</code></pre></section><h2 id="cli"><span data-es="Consultar localmente">Inspect locally</span></h2><pre><code>tripol docs stats</code></pre><a class="textlink" href="../libraries.html">← <span data-es="Todas las bibliotecas">All libraries</span></a></article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
+show s.reset(),s.count()</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">true 0
+</code></pre></div></section></section><h2 id="cli"><span data-es="Consultar localmente">Inspect locally</span></h2><pre><code class="language-sh" data-tripol-cli="development">tripc docs stats</code></pre><p><a href="../libraries-v031.html"><span data-es="Todas las bibliotecas">All libraries</span></a></p></article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>

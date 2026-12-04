@@ -43,6 +43,10 @@ class VersionTests(unittest.TestCase):
         self.assertTrue(current_cli_issues('<code>tripol.exe docs discord</code>'))
         self.assertEqual(current_cli_issues('<code>tripc run main.tri</code><code>import tripol.discord</code><code>tripol-net-run bot.exe</code>'), [])
 
+    def test_current_cache_revision(self):
+        source = '<script src="../docs/docs.js?v=old"></script>'
+        self.assertIn("?v=docs-current-r2", normalize(source, {"published":"0.31.0","development":"0.31.0"}, "docs-current-r2"))
+
     def test_repository_reference(self):
         self.assertEqual(repository_issues('https://github.com/tripollang/Tripol/releases/tag/v0.28.0'), [])
         self.assertTrue(repository_issues('https://api.github.com/repos/Tripollas/Tripol/releases'))

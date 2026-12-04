@@ -1,188 +1,128 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#000000" name="theme-color"/><title>tripol.json — TRIPOL Docs</title><link href="../../assets/tripol-emblem.png" rel="icon"/><link href="../../style.css" rel="stylesheet"/><link href="../../docs/docs.css?v=learning-r3.3" rel="stylesheet"/><script defer="" src="../../docs/search-data.js?v=dipo-http-2"></script><script defer src="../../playground/library-catalog-r6.1.js?v=dipo-http-2"></script><script defer="" src="../../docs/docs.js?v=docs-version-r1"></script></head><body class="docs-page" data-doc-root="../"><a class="skip" href="#article"><span data-es="Saltar al contenido">Skip to content</span></a><header class="docs-header"><nav class="docs-top"><a class="brand" href="../../index.html"><img alt="" height="36" src="../../assets/tripol-emblem.png" width="36"/>TRIPOL <small>DOCS</small></a><button aria-controls="doc-side" aria-expanded="false" class="doc-action" id="doc-menu"><span data-es="Menú">Menu</span></button><button class="doc-search-trigger" id="search-open"><span>⌕</span> <span data-es="Buscar documentación">Search documentation</span> <kbd>Ctrl K</kbd></button><div class="docs-top-right"><a href="../../index.html#download"><span data-es="Instalar">Install</span></a><button aria-label="Switch language" class="doc-action" id="doc-lang">ES</button></div></nav></header><main class="docs-shell"><aside class="docs-sidebar" id="doc-side"><div class="side-kicker" data-tripol-version="sidebar">TRIPOL / 0.30.0</div><h2><span data-es="Primeros pasos">Getting started</span></h2><nav aria-label="Guides"><a href="../index.html"><span data-es="Introducción">Overview</span></a><a href="../inicio.html"><span data-es="Inicio rápido">Quick start</span></a><a href="../language.html"><span data-es="Lenguaje">Language</span></a><a href="../libraries.html"><span data-es="Biblioteca estándar">Standard library</span></a><a href="../build.html"><span data-es="Compilación y arquitectura">Build &amp; architecture</span></a><a href="../discord.html"><span data-es="Guía de Discord">Discord guide</span></a><a href="../graphics.html"><span data-es="Gráficos">Graphics</span></a><a href="../errors.html"><span data-es="Errores">Errors</span></a><a href="../website.html"><span data-es="Publicación web">Web publishing</span></a><a href="../open-core.html"><span data-es="Núcleo abierto">Open Core</span></a><a href="../public-release.html"><span data-es="Lanzamiento público">Public launch</span></a></nav><h2><span data-es="Referencia de bibliotecas">Library reference</span></h2><div class="side-filter"><input aria-label="Filter libraries" data-placeholder-es="Filtrar bibliotecas" id="side-filter" placeholder="Filter libraries" type="search"/></div><nav aria-label="Libraries" class="side-libs"><div class="side-lib-level" data-level="0" data-es="Principiante">Beginner</div><a data-level="0" href="../libraries/console.html"><span>console</span><small>3</small></a><a data-level="0" href="../libraries/math.html"><span>math</span><small>12</small></a><a data-level="0" href="../libraries/text.html"><span>text</span><small>9</small></a><a data-level="0" href="../libraries/convert.html"><span>convert</span><small>8</small></a><a data-level="0" href="../libraries/random.html"><span>random</span><small>3</small></a><a data-level="0" href="../libraries/datetime.html"><span>datetime</span><small>7</small></a><a data-level="0" href="../libraries/arrays.html"><span>arrays</span><small>8</small></a><a data-level="0" href="../libraries/collections.html"><span>collections</span><small>6</small></a><a data-level="0" href="../libraries/search.html"><span>search</span><small>4</small></a><a data-level="0" href="../libraries/sort.html"><span>sort</span><small>4</small></a><a data-level="0" href="../libraries/validate.html"><span>validate</span><small>6</small></a><a data-level="0" href="../libraries/errors.html"><span>errors</span><small>7</small></a><a data-level="0" href="../libraries/files.html"><span>files</span><small>5</small></a><a data-level="0" href="../libraries/path.html"><span>path</span><small>6</small></a><div class="side-lib-level" data-level="1" data-es="Intermedio">Intermediate</div><a data-level="1" href="../libraries/dictionary.html"><span>dictionary</span><small>8</small></a><a data-level="1" href="../libraries/buffer.html"><span>buffer</span><small>8</small></a><a data-level="1" href="../libraries/stack.html"><span>stack</span><small>7</small></a><a data-level="1" href="../libraries/queue.html"><span>queue</span><small>7</small></a><a data-level="1" href="../libraries/sequences.html"><span>sequences</span><small>4</small></a><a data-level="1" href="../libraries/stats.html"><span>stats</span><small>6</small></a><a data-level="1" href="../libraries/testing.html"><span>testing</span><small>4</small></a><a data-level="1" href="../libraries/time.html"><span>time</span><small>6</small></a><a data-level="1" aria-current="page" href="../libraries/json.html"><span>json</span><small>17</small></a><a data-level="1" href="../libraries/colors.html"><span>colors</span><small>8</small></a><a data-level="1" href="../libraries/geometry.html"><span>geometry</span><small>6</small></a><a data-level="1" href="../libraries/animation.html"><span>animation</span><small>6</small></a><a data-level="1" href="../libraries/vector.html"><span>vector</span><small>7</small></a><a data-level="1" href="../libraries/matrix.html"><span>matrix</span><small>6</small></a><a data-level="1" href="../libraries/physics.html"><span>physics</span><small>5</small></a><a data-level="1" href="../libraries/canvas.html"><span>canvas</span><small>10</small></a><a data-level="1" href="../libraries/sprite.html"><span>sprite</span><small>6</small></a><a data-level="1" href="../libraries/camera.html"><span>camera</span><small>4</small></a><a data-level="1" href="../libraries/particles.html"><span>particles</span><small>6</small></a><a data-level="1" href="../libraries/image.html"><span>image</span><small>6</small></a><div class="side-lib-level" data-level="2" data-es="Avanzado">Advanced</div><a data-level="2" href="../libraries/binary.html"><span>binary</span><small>8</small></a><a data-level="2" href="../libraries/bits.html"><span>bits</span><small>6</small></a><a data-level="2" href="../libraries/bitset.html"><span>bitset</span><small>6</small></a><a data-level="2" href="../libraries/encoding.html"><span>encoding</span><small>4</small></a><a data-level="2" href="../libraries/checksum.html"><span>checksum</span><small>3</small></a><a data-level="2" href="../libraries/compression.html"><span>compression</span><small>3</small></a><a data-level="2" href="../libraries/simd.html"><span>simd</span><small>1</small></a><a data-level="2" href="../libraries/memory.html"><span>memory</span><small>4</small></a><a data-level="2" href="../libraries/system.html"><span>system</span><small>5</small></a><a data-level="2" href="../libraries/profiler.html"><span>profiler</span><small>2</small></a><a data-level="2" href="../libraries/env.html"><span>env</span><small>1</small></a><a data-level="2" href="../libraries/ui.html"><span>ui</span><small>7</small></a><a data-level="2" href="../libraries/game.html"><span>game</span><small>7</small></a><a data-level="2" href="../libraries/events.html"><span>events</span><small>14</small></a><a data-level="2" href="../libraries/network.html"><span>network</span><small>3</small></a><a data-level="2" href="../libraries/http.html"><span>http</span><small>3</small></a><a data-level="2" href="../libraries/https.html"><span>https</span><small>1</small></a><a data-level="2" href="../libraries/discord.html"><span>discord</span><small>36</small></a></nav></aside><article class="docs-article" id="article"><div class="crumb"><a href="../index.html"><span data-es="Documentación">Documentation</span></a> / <span data-tripol-version="published">0.30.0</span></div><h1>tripol.json</h1><p class="doc-lead"><span data-es="Serialización JSON limitada y análisis de valores sin decodificar.">Bounded JSON serialization and raw-value parsing.</span></p><div class="lib-meta"><span>TRIPOL 0.28</span><span>17 <span data-es="funciones">functions</span></span></div><div class="doc-note"><strong><span data-es="Por dónde empezar">Where to start</span></strong><p><span data-es="Empieza aquí: utiliza quote(), pair() e integers() para crear JSON; valid() para validarlo; get_raw() para leer propiedades del objeto principal. Las demás funciones del analizador son auxiliares avanzadas. Los valores se devuelven como texto, no como objetos decodificados.">Start here: use quote(), pair() and integers() to create JSON; valid() to validate it; get_raw() to read top-level properties. The remaining scanner functions are advanced helpers. JSON values are returned as text, not general decoded objects.</span></p></div><h2 id="example"><span data-es="Ejemplo">Example</span></h2><pre><code class="language-tripol">import tripol.json
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#000000" name="theme-color"/><title>tripol.json — TRIPOL Docs</title><link href="../../assets/tripol-emblem.png" rel="icon"/><link href="../../style.css" rel="stylesheet"/><link href="../../docs/docs.css?v=library-categories-r6" rel="stylesheet"/><script defer="" src="../../docs/search-data.js?v=docs-current-r2"></script><script defer src="../../playground/library-catalog-v031.js?v=docs-current-r2"></script><script defer="" src="../../docs/docs.js?v=docs-current-r2"></script></head><body class="docs-page" data-doc-root="../"><a class="skip" href="#article"><span data-es="Saltar al contenido">Skip to content</span></a><header class="docs-header"><nav class="docs-top"><a class="brand" href="../../index.html"><img alt="" height="36" src="../../assets/tripol-emblem.png" width="36"/>TRIPOL <small>DOCS</small></a><button aria-controls="doc-side" aria-expanded="false" class="doc-action" id="doc-menu"><span data-es="Menú">Menu</span></button><button class="doc-search-trigger" id="search-open"><span>⌕</span> <span data-es="Buscar documentación">Search documentation</span> <kbd>Ctrl K</kbd></button><div class="docs-top-right"><a href="../../index.html#download"><span data-es="Instalar">Install</span></a><button aria-label="Switch language" class="doc-action" id="doc-lang">ES</button></div></nav></header><main class="docs-shell"><aside class="docs-sidebar" id="doc-side"><div class="side-kicker" data-tripol-version="sidebar">TRIPOL / 0.31.0</div><h2><span data-es="Primeros pasos">Getting started</span></h2><nav aria-label="Guides"><a href="../index.html"><span data-es="Introducción">Overview</span></a><a href="../inicio.html"><span data-es="Inicio rápido">Quick start</span></a><a href="../language.html"><span data-es="Lenguaje">Language</span></a><a href="../libraries-v031.html"><span data-es="Biblioteca estándar">Standard library</span></a><a href="../build.html"><span data-es="Compilación y arquitectura">Build &amp; architecture</span></a><a href="../discord.html"><span data-es="Guía de Discord">Discord guide</span></a><a href="../errors.html"><span data-es="Errores">Errors</span></a><a href="../website.html"><span data-es="Publicación web">Web publishing</span></a><a href="../open-core.html"><span data-es="Código abierto">Open source</span></a><a href="../public-release.html"><span data-es="Versiones públicas">Public releases</span></a><a href="../genesis.html"><span data-es="Compilador">Compiler</span></a><a href="../update.html"><span data-es="Actualizaciones">Updates</span></a></nav><h2><span data-es="Referencia de bibliotecas">Library reference</span></h2><div class="side-filter"><input aria-label="Filter libraries" data-placeholder-es="Filtrar bibliotecas" id="side-filter" placeholder="Filter libraries" type="search"/></div><nav aria-label="Libraries" class="side-libs"><div class="side-lib-level" data-level="0" data-es="Principiante">Beginner</div><a data-level="0" href="../libraries/arrays.html"><span>arrays</span><small>50</small></a><a data-level="0" href="../libraries/cli.html"><span>cli</span><small>5</small></a><a data-level="0" href="../libraries/collections.html"><span>collections</span><small>6</small></a><a data-level="0" href="../libraries/console.html"><span>console</span><small>3</small></a><a data-level="0" href="../libraries/convert.html"><span>convert</span><small>60</small></a><a data-level="0" href="../libraries/csv.html"><span>csv</span><small>3</small></a><a data-level="0" href="../libraries/datetime.html"><span>datetime</span><small>38</small></a><a data-level="0" href="../libraries/errors.html"><span>errors</span><small>7</small></a><a data-level="0" href="../libraries/files.html"><span>files</span><small>5</small></a><a data-level="0" href="../libraries/math.html"><span>math</span><small>70</small></a><a data-level="0" href="../libraries/path.html"><span>path</span><small>6</small></a><a data-level="0" href="../libraries/random.html"><span>random</span><small>47</small></a><a data-level="0" href="../libraries/search.html"><span>search</span><small>4</small></a><a data-level="0" href="../libraries/sort.html"><span>sort</span><small>4</small></a><a data-level="0" href="../libraries/text.html"><span>text</span><small>50</small></a><a data-level="0" href="../libraries/validate.html"><span>validate</span><small>6</small></a><div class="side-lib-level" data-level="1" data-es="Intermedio">Intermediate</div><a data-level="1" href="../libraries/buffer.html"><span>buffer</span><small>8</small></a><a data-level="1" href="../libraries/colors.html"><span>colors</span><small>8</small></a><a data-level="1" href="../libraries/dictionary.html"><span>dictionary</span><small>8</small></a><a data-level="1" href="../libraries/geometry.html"><span>geometry</span><small>6</small></a><a data-level="1" href="../libraries/heap.html"><span>heap</span><small>6</small></a><a data-level="1" href="../libraries/image.html"><span>image</span><small>6</small></a><a data-level="1" href="../libraries/io.html"><span>io</span><small>2</small></a><a data-level="1" href="../libraries/json.html"><span>json</span><small>23</small></a><a data-level="1" href="../libraries/matrix.html"><span>matrix</span><small>6</small></a><a data-level="1" href="../libraries/queue.html"><span>queue</span><small>7</small></a><a data-level="1" href="../libraries/regex.html"><span>regex</span><small>2</small></a><a data-level="1" href="../libraries/sequences.html"><span>sequences</span><small>4</small></a><a data-level="1" href="../libraries/stack.html"><span>stack</span><small>7</small></a><a data-level="1" href="../libraries/stats.html"><span>stats</span><small>72</small></a><a data-level="1" href="../libraries/stream.html"><span>stream</span><small>6</small></a><a data-level="1" href="../libraries/testing.html"><span>testing</span><small>4</small></a><a data-level="1" href="../libraries/time.html"><span>time</span><small>27</small></a><a data-level="1" href="../libraries/utf8.html"><span>utf8</span><small>5</small></a><a data-level="1" href="../libraries/vector.html"><span>vector</span><small>7</small></a><div class="side-lib-level" data-level="2" data-es="Avanzado">Advanced</div><a data-level="2" href="../libraries/atomic.html"><span>atomic</span><small>4</small></a><a data-level="2" href="../libraries/audio.html"><span>audio</span><small>6</small></a><a data-level="2" href="../libraries/binary.html"><span>binary</span><small>8</small></a><a data-level="2" href="../libraries/bits.html"><span>bits</span><small>6</small></a><a data-level="2" href="../libraries/bitset.html"><span>bitset</span><small>6</small></a><a data-level="2" href="../libraries/checksum.html"><span>checksum</span><small>3</small></a><a data-level="2" href="../libraries/compression.html"><span>compression</span><small>3</small></a><a data-level="2" href="../libraries/crypto.html"><span>crypto</span><small>3</small></a><a data-level="2" href="../libraries/discord-v031.html"><span>discord</span><small>305</small></a><a data-level="2" href="../libraries/encoding.html"><span>encoding</span><small>4</small></a><a data-level="2" href="../libraries/env.html"><span>env</span><small>1</small></a><a data-level="2" href="../libraries/events.html"><span>events</span><small>14</small></a><a data-level="2" href="../libraries/memory.html"><span>memory</span><small>4</small></a><a data-level="2" href="../libraries/network.html"><span>network</span><small>11</small></a><a data-level="2" href="../libraries/process.html"><span>process</span><small>3</small></a><a data-level="2" href="../libraries/profiler.html"><span>profiler</span><small>2</small></a><a data-level="2" href="../libraries/simd.html"><span>simd</span><small>1</small></a><a data-level="2" href="../libraries/system.html"><span>system</span><small>5</small></a><a data-level="2" href="../libraries/thread.html"><span>thread</span><small>3</small></a><a data-level="2" href="../libraries/ui.html"><span>ui</span><small>7</small></a><a data-level="2" href="../libraries/web.html"><span>web</span><small>63</small></a></nav></aside><article class="docs-article api-reference" id="article" data-tripol-current-api="true"><div class="crumb"><a href="../index.html"><span data-es="Documentación">Documentation</span></a> / <span data-tripol-version="published">0.31.0</span></div><h1>tripol.json</h1><p class="doc-lead"><span data-es="Referencia de la biblioteca estándar.">Standard library reference.</span></p><div class="lib-meta"><span><span data-es="Biblioteca estándar">Standard library</span></span><span>19 <span data-es="funciones">functions</span></span><span>4 <span data-es="métodos">methods</span></span></div><p><a href="https://github.com/tripollang/Tripol/blob/v0.31.0/stdlib/json.tri"><span data-es="Ver código fuente en GitHub">View source on GitHub</span></a></p><h2 id="functions"><span data-es="Referencia de funciones">Function reference</span></h2><nav class="library-category-index" aria-label="API categories"><a href="#module-functions"><span data-es="Funciones">Functions</span><small>19</small></a><a href="#methods"><span data-es="Métodos">Methods</span><small>4</small></a></nav><section class="library-api-category" aria-labelledby="module-functions"><h2 id="module-functions"><span data-es="Funciones">Functions</span></h2><p class="category-meta">19 <span data-es="entradas de API">API entries</span></p><div class="function-index"><a href="#quote">quote</a><a href="#integer">integer</a><a href="#boolean">boolean</a><a href="#pair">pair</a><a href="#integers">integers</a><a href="#ws">ws</a><a href="#hex">hex</a><a href="#digit">digit</a><a href="#quoted">quoted</a><a href="#string_equals">string_equals</a><a href="#unquote">unquote</a><a href="#literal">literal</a><a href="#number">number</a><a href="#value">value</a><a href="#valid">valid</a><a href="#get_raw">get_raw</a><a href="#get_raw_large">get_raw_large</a><a href="#fields">fields</a><a href="#object">object</a></div><section class="function-card" id="quote"><h3>json.quote</h3><p><span data-es="Escapa un texto y lo rodea de comillas JSON.">Escape text and surround it with JSON quotes.</span></p><pre class="signature"><code>func json.quote(s:string) -&gt; string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
 
-data = json.pair("name", "Alice")
-show json.valid(data)
-show json.get_raw(data, "name")</code></pre><div class="doc-note"><strong><span data-es="Notas importantes">Important notes</span></strong><p>Raw lookup preserves quotes and escapes. Scanner helpers use byte offsets; bounded depth and input size. See implementation for parser contracts.</p><p><span data-es="La versión nativa en desarrollo usa SSE2 para tramos ASCII dentro del rango y conserva comprobaciones escalares para escapes y Unicode.">The development native compiler uses SSE2 for bounded ASCII runs and retains scalar checks for escapes and Unicode.</span></p></div><h2 id="functions"><span data-es="Referencia de funciones">Function reference</span></h2><div class="function-index"><a href="#string_equals">string_equals</a><a href="#quote">quote</a><a href="#integer">integer</a><a href="#boolean">boolean</a><a href="#pair">pair</a><a href="#integers">integers</a><a href="#ws">ws</a><a href="#hex">hex</a><a href="#digit">digit</a><a href="#quoted">quoted</a><a href="#literal">literal</a><a href="#number">number</a><a href="#value">value</a><a href="#valid">valid</a><a href="#get_raw">get_raw</a><a href="#get_raw_large">get_raw_large</a></div><section class="function-card" id="string_equals"><h3>json.string_equals <a aria-label="Permalink" href="#string_equals">#</a></h3><p><span data-es="Compara una cadena JSON entre comillas con texto UTF-8 después de interpretar sus escapes.">Compare a quoted JSON string to UTF-8 text after interpreting JSON escapes.</span></p><pre class="signature"><code>func json.string_equals(raw:string, value:string) -&gt; bool</code></pre></section><section class="function-card" id="quote"><h3>json.quote <a aria-label="Permalink" href="#quote">#</a></h3><p>Escape and quote string</p><pre class="signature"><code>func json.quote(s:string) -&gt; string</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func quote(s:string) -&gt; string {
-    assert len(s)&lt;=512, "JSON string limit 512 bytes"
-    result="\""
-    for i in range(len(s)) {
-        b=byte_at(s,i)
-        if b==34 {result+="\\\""}
-        else if b==92 {result+="\\\\"}
-        else if b&lt;32 {result+="\\u00"+encoding.hex_byte(b)}
-        else {result+=slice(s,i,i+1)}
-    }
-    return result+"\""
-}</code></pre></details></section><section class="function-card" id="integer"><h3>json.integer <a aria-label="Permalink" href="#integer">#</a></h3><p>Serialize integer</p><pre class="signature"><code>func json.integer(n:int) -&gt; string</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func integer(n:int) -&gt; string {return text(n)}</code></pre></details></section><section class="function-card" id="boolean"><h3>json.boolean <a aria-label="Permalink" href="#boolean">#</a></h3><p>Serialize boolean</p><pre class="signature"><code>func json.boolean(b:bool) -&gt; string</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func boolean(b:bool) -&gt; string {if b {return "true"}; return "false"}</code></pre></details></section><section class="function-card" id="pair"><h3>json.pair <a aria-label="Permalink" href="#pair">#</a></h3><p>Serialize one string property object</p><pre class="signature"><code>func json.pair(key:string,value:string) -&gt; string</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func pair(key:string,value:string) -&gt; string {return "{"+quote(key)+":"+quote(value)+"}"}</code></pre></details></section><section class="function-card" id="integers"><h3>json.integers <a aria-label="Permalink" href="#integers">#</a></h3><p>Serialize integer array</p><pre class="signature"><code>func json.integers(a:ints) -&gt; string</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func integers(a:ints) -&gt; string {
-    assert len(a)&lt;=128, "JSON array limit 128 integers"
-    result="["
-    for i in range(len(a)) {if i&gt;0 {result+=","}; result+=text(a[i])}
-    return result+"]"
-}</code></pre></details></section><section class="function-card" id="ws"><h3>json.ws <a aria-label="Permalink" href="#ws">#</a></h3><p>Skip whitespace at cursor</p><pre class="signature"><code>func json.ws(s:string,i:int,n:int) -&gt; int</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func ws(s:string,i:int,n:int)-&gt;int {
- while i&lt;n {b=byte_at(s,i); if b!=32 and b!=9 and b!=10 and b!=13 {return i}; i+=1}
- return i
-}</code></pre></details></section><section class="function-card" id="hex"><h3>json.hex <a aria-label="Permalink" href="#hex">#</a></h3><p>Test ASCII hex byte</p><pre class="signature"><code>func json.hex(b:int) -&gt; bool</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func hex(b:int)-&gt;bool {return (b&gt;=48 and b&lt;=57) or (b&gt;=65 and b&lt;=70) or (b&gt;=97 and b&lt;=102)}</code></pre></details></section><section class="function-card" id="digit"><h3>json.digit <a aria-label="Permalink" href="#digit">#</a></h3><p>Test ASCII digit byte</p><pre class="signature"><code>func json.digit(b:int) -&gt; bool</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func digit(b:int)-&gt;bool {return b&gt;=48 and b&lt;=57}</code></pre></details></section><section class="function-card" id="quoted"><h3>json.quoted <a aria-label="Permalink" href="#quoted">#</a></h3><p>Scan quoted string</p><pre class="signature"><code>func json.quoted(s:string,i:int,n:int) -&gt; int</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func quoted(s:string,i:int,n:int)-&gt;int {
- if i&gt;=n or byte_at(s,i)!=34 {return -1}
- i+=1
- while i&lt;n {
-  b=byte_at(s,i); i+=1
-  if b==34 {return i}
-  if b&lt;32 {return -1}
-  if b==92 {
-   if i&gt;=n {return -1}
-   b=byte_at(s,i);i+=1
-   if b==117 {repeat 4 {if i&gt;=n or not hex(byte_at(s,i)) {return -1};i+=1}}
-   else if b!=34 and b!=92 and b!=47 and b!=98 and b!=102 and b!=110 and b!=114 and b!=116 {return -1}
-  } else if b&gt;=128 {
-   // Reject invalid UTF-8 including overlong encodings and surrogate bytes.
-   count=0; lo=128; hi=191
-   if b&gt;=194 and b&lt;=223 {count=1}
-   else if b&gt;=224 and b&lt;=239 {count=2;if b==224 {lo=160};if b==237 {hi=159}}
-   else if b&gt;=240 and b&lt;=244 {count=3;if b==240 {lo=144};if b==244 {hi=143}}
-   else {return -1}
-   if i+count&gt;n {return -1}
-   c=byte_at(s,i);if c&lt;lo or c&gt;hi {return -1};i+=1
-   repeat count-1 {c=byte_at(s,i);if c&lt;128 or c&gt;191 {return -1};i+=1}
-  }
- }
- return -1
-}</code></pre></details></section><section class="function-card" id="literal"><h3>json.literal <a aria-label="Permalink" href="#literal">#</a></h3><p>Scan literal at cursor</p><pre class="signature"><code>func json.literal(s:string,i:int,n:int,w:string) -&gt; int</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func literal(s:string,i:int,n:int,w:string)-&gt;int {
- k=len(w);if i+k&gt;n {return -1}
- for j in range(k) {if byte_at(s,i+j)!=byte_at(w,j) {return -1}}
- return i+k
-}</code></pre></details></section><section class="function-card" id="number"><h3>json.number <a aria-label="Permalink" href="#number">#</a></h3><p>Scan JSON number</p><pre class="signature"><code>func json.number(s:string,i:int,n:int) -&gt; int</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func number(s:string,i:int,n:int)-&gt;int {
- if i&lt;n and byte_at(s,i)==45 {i+=1}
- if i&gt;=n {return -1}
- if byte_at(s,i)==48 {i+=1}
- else {if not digit(byte_at(s,i)) {return -1};while i&lt;n and digit(byte_at(s,i)) {i+=1}}
- if i&lt;n and byte_at(s,i)==46 {i+=1;start=i;while i&lt;n and digit(byte_at(s,i)) {i+=1};if i==start {return -1}}
- if i&lt;n and (byte_at(s,i)==101 or byte_at(s,i)==69) {
-  i+=1;if i&lt;n and (byte_at(s,i)==43 or byte_at(s,i)==45) {i+=1}
-  begin=i;while i&lt;n and digit(byte_at(s,i)) {i+=1};if i==begin {return -1}
- }
- return i
-}</code></pre></details></section><section class="function-card" id="value"><h3>json.value <a aria-label="Permalink" href="#value">#</a></h3><p>Scan value with nesting depth</p><pre class="signature"><code>func json.value(s:string,i:int,n:int,depth:int) -&gt; int</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func value(s:string,i:int,n:int,depth:int)-&gt;int {
- if depth&gt;32 {return -1}; i=ws(s,i,n);if i&gt;=n {return -1}
- b=byte_at(s,i)
- if b==34 {return quoted(s,i,n)}
- if b==116 {return literal(s,i,n,"true")}
- if b==102 {return literal(s,i,n,"false")}
- if b==110 {return literal(s,i,n,"null")}
- if b==123 or b==91 {
-  closing=93;if b==123 {closing=125}
-  i=ws(s,i+1,n);if i&lt;n and byte_at(s,i)==closing {return i+1}
-  while i&lt;n {
-   if b==123 {i=quoted(s,i,n);if i&lt;0 {return -1};i=ws(s,i,n);if i&gt;=n or byte_at(s,i)!=58 {return -1};i+=1}
-   i=value(s,i,n,depth+1);if i&lt;0 {return -1};i=ws(s,i,n)
-   if i&gt;=n {return -1};if byte_at(s,i)==closing {return i+1}
-   if byte_at(s,i)!=44 {return -1};i=ws(s,i+1,n)
-  }
-  return -1
- }
- return number(s,i,n)
-}</code></pre></details></section><section class="function-card" id="valid"><h3>json.valid <a aria-label="Permalink" href="#valid">#</a></h3><p>Validate complete JSON</p><pre class="signature"><code>func json.valid(s:string) -&gt; bool</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func valid(s:string)-&gt;bool {
- n=len(s);if n&gt;4096 {return false};i=value(s,0,n,0);return i&gt;=0 and ws(s,i,n)==n
-}</code></pre></details></section><section class="function-card" id="get_raw"><h3>json.get_raw <a aria-label="Permalink" href="#get_raw">#</a></h3><p>Get raw property value using standard bound</p><pre class="signature"><code>func json.get_raw(s:string,key:string) -&gt; string</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func get_raw(s:string,key:string)-&gt;string {
- if len(s)&gt;4096 {return ""};return get_raw_large(s,key)
-}</code></pre></details></section><section class="function-card" id="get_raw_large"><h3>json.get_raw_large <a aria-label="Permalink" href="#get_raw_large">#</a></h3><p>Get raw property value using larger bound</p><pre class="signature"><code>func json.get_raw_large(s:string,key:string) -&gt; string</code></pre><details><summary><span data-es="Ver implementación">View implementation</span></summary><pre><code class="language-tripol">func get_raw_large(s:string,key:string)-&gt;string {
- n=len(s);if len(key)&gt;512 or n&gt;65535 {return ""};end=value(s,0,n,0);if end&lt;0 or ws(s,end,n)!=n {return ""};i=ws(s,0,n)
- if byte_at(s,i)!=123 {return ""};i=ws(s,i+1,n)
- if byte_at(s,i)==125 {return ""}
- wanted=quote(key)
- while i&lt;n {
-  end=quoted(s,i,n);if end&lt;0 {return ""};match=end-i==len(wanted)
-  if match {for j in range(end-i) {if byte_at(s,i+j)!=byte_at(wanted,j) {match=false;break}}}
-  i=ws(s,end,n)+1;i=ws(s,i,n);end=value(s,i,n,1)
-  if match {return slice(s,i,end)}
-  i=ws(s,end,n);if byte_at(s,i)==125 {return ""};i=ws(s,i+1,n)
- }
- return ""
-}</code></pre></details></section><h2 id="cli"><span data-es="Consultar el módulo localmente">Inspect the module locally</span></h2><pre><code>tripol docs json</code></pre><a class="textlink" href="../libraries.html">← <span data-es="Todas las bibliotecas">All libraries</span></a><section class="function-card" id="unquote"><h3>json.unquote <a aria-label="Permalink" href="#unquote">#</a></h3><p><span data-es="Decodifica escapes JSON y pares de sustitutos Unicode.">Decode JSON escapes and Unicode surrogate pairs.</span></p><pre class="signature"><code>func json.unquote(raw:string) -&gt; string</code></pre></section>
-<h2 id="json-objects"><span data-es="Objetos JSON">JSON objects</span></h2>
-<section class="function-card" id="object"><h3>json.object <a href="#object" aria-label="Permalink">#</a></h3><p><span data-es="Crea un objeto JSON tipado vacío.">Create an empty typed JSON object.</span></p>
-<pre class="signature"><code>func json.object() -&gt; Object</code></pre><pre><code class="language-tripol">import tripol.json
+show json.quote(&quot;Hola \&quot;TRIPOL\&quot;&quot;)</code></pre><p class="doc-function-note"><span data-es="El codificador nativo reserva una cadena de salida. El resultado respeta la capacidad de cadena de TRIPOL.">The native encoder allocates one output string. The encoded result respects the TRIPOL string capacity.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">&quot;Hola \&quot;TRIPOL\&quot;&quot;
+</code></pre></div></section>
+<section class="function-card" id="integer"><h3>json.integer</h3><p><span data-es="Convierte un entero en texto numérico JSON.">Convert an integer to JSON numeric text.</span></p><pre class="signature"><code>func json.integer(n:int) -&gt; string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+show json.integer(-42)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">-42
+</code></pre></div></section>
+<section class="function-card" id="boolean"><h3>json.boolean</h3><p><span data-es="Convierte un booleano en texto JSON.">Convert a boolean into JSON text.</span></p><pre class="signature"><code>func json.boolean(b:bool) -&gt; string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+show json.boolean(true)
+show json.boolean(false)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">true
+false
+</code></pre></div></section>
+<section class="function-card" id="pair"><h3>json.pair</h3><p><span data-es="Crea un objeto JSON con una propiedad de texto.">Create a JSON object containing one string property.</span></p><pre class="signature"><code>func json.pair(key:string,value:string) -&gt; string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+show json.pair(&quot;name&quot;, &quot;TRIPOL&quot;)</code></pre><p class="doc-function-note"><span data-es="La clave y el valor son textos, no valores JSON sin procesar.">Both key and value are strings, not raw JSON values.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">{&quot;name&quot;:&quot;TRIPOL&quot;}
+</code></pre></div></section>
+<section class="function-card" id="integers"><h3>json.integers</h3><p><span data-es="Convierte un arreglo de enteros en texto de arreglo JSON.">Convert an integer array into JSON array text.</span></p><pre class="signature"><code>func json.integers(a:ints) -&gt; string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+numbers = [1, 2, 3]
+show json.integers(numbers)</code></pre><p class="doc-function-note"><span data-es="Máximo 128 enteros.">Maximum 128 integers.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">[1,2,3]
+</code></pre></div></section>
+<section class="function-card" id="ws"><h3>json.ws</h3><p><span data-es="Salta los espacios en blanco JSON desde un índice de bytes.">Skip JSON whitespace from a byte offset.</span></p><pre class="signature"><code>func json.ws(s:string,i:int,n:int) -&gt;int</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+s = &quot;  42&quot;
+show json.ws(s, 0, len(s))</code></pre><p class="doc-function-note"><span data-es="Función avanzada del analizador; los índices empiezan en cero y n es el límite exclusivo.">Advanced scanner helper; offsets start at zero and n is the exclusive end.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">2
+</code></pre></div></section>
+<section class="function-card" id="hex"><h3>json.hex</h3><p><span data-es="Comprueba si un byte es un dígito hexadecimal ASCII.">Check whether a byte is an ASCII hexadecimal digit.</span></p><pre class="signature"><code>func json.hex(b:int) -&gt;bool</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+show json.hex(65)
+show json.hex(71)</code></pre><p class="doc-function-note"><span data-es="65 representa A y 71 representa G.">65 is A, 71 is G.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">true
+false
+</code></pre></div></section>
+<section class="function-card" id="digit"><h3>json.digit</h3><p><span data-es="Comprueba si un byte es un dígito decimal ASCII.">Check whether a byte is an ASCII decimal digit.</span></p><pre class="signature"><code>func json.digit(b:int) -&gt;bool</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+show json.digit(57)
+show json.digit(65)</code></pre><p class="doc-function-note"><span data-es="57 representa 9 y 65 representa A.">57 is 9, 65 is A.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">true
+false
+</code></pre></div></section>
+<section class="function-card" id="quoted"><h3>json.quoted</h3><p><span data-es="Analiza una cadena JSON entre comillas y devuelve el índice de bytes justo después de ella.">Scan a JSON quoted string and return the byte offset immediately after it.</span></p><pre class="signature"><code>func json.quoted(s:string,i:int,n:int) -&gt;int</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+s = &quot;\&quot;hola\&quot;&quot;
+show json.quoted(s, 0, len(s))</code></pre><p class="doc-function-note"><span data-es="Devuelve -1 si la cadena no es válida. Usa quote() para crear cadenas.">Returns -1 if the string is invalid. Use quote() for creating strings.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">6
+</code></pre></div></section>
+<section class="function-card" id="string_equals"><h3>json.string_equals</h3><p><span data-es="Compara una cadena JSON entre comillas con texto UTF-8 después de interpretar sus escapes.">Compare a quoted JSON string to UTF-8 text after interpreting JSON escapes.</span></p><pre class="signature"><code>func json.string_equals(raw:string,value:string) -&gt;bool</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+raw = &quot;\&quot;caf\\u00e9\\/\\ud83d\\ude00\&quot;&quot;
+show json.string_equals(raw, &quot;café/😀&quot;)
+show json.string_equals(raw, &quot;cafe/😀&quot;)</code></pre><p class="doc-function-note"><span data-es="La comparación acepta hasta 512 bytes UTF-8 decodificados y devuelve false para escapes inválidos o pares sustitutos incompletos.">The comparison accepts up to 512 decoded UTF-8 bytes and returns false for invalid escape sequences or unpaired surrogates.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">true
+false
+</code></pre></div></section>
+<section class="function-card" id="unquote"><h3>json.unquote</h3><p><span data-es="Decodifica escapes JSON y pares de sustitutos Unicode.">Decode JSON escapes and Unicode surrogate pairs.</span></p><pre class="signature"><code>func json.unquote(raw:string) -&gt;string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+show json.unquote(&quot;\&quot;caf\\u00e9 \\ud83d\\ude00\&quot;&quot;)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">café 😀
+</code></pre></div></section>
+<section class="function-card" id="literal"><h3>json.literal</h3><p><span data-es="Comprueba si un literal coincide desde el índice de bytes indicado.">Match a literal token at the current byte offset.</span></p><pre class="signature"><code>func json.literal(s:string,i:int,n:int,w:string) -&gt;int</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+s = &quot;true&quot;
+show json.literal(s, 0, len(s), &quot;true&quot;)
+show json.literal(s, 0, len(s), &quot;null&quot;)</code></pre><p class="doc-function-note"><span data-es="Devuelve el índice posterior a la coincidencia o -1. No valida un documento JSON completo.">Returns the offset after the match or -1. It does not validate a complete JSON document.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">4
+-1
+</code></pre></div></section>
+<section class="function-card" id="number"><h3>json.number</h3><p><span data-es="Analiza un número JSON y devuelve dónde termina, sin convertirlo a un número.">Scan a JSON number and return where it ends, without converting it to a number.</span></p><pre class="signature"><code>func json.number(s:string,i:int,n:int) -&gt;int</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+s = &quot;-12.5&quot;
+show json.number(s, 0, len(s))</code></pre><p class="doc-function-note"><span data-es="Devuelve -1 para sintaxis numérica inválida; usa valid() para validar toda la entrada.">Returns -1 for invalid number syntax; use valid() to validate the complete input.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">5
+</code></pre></div></section>
+<section class="function-card" id="value"><h3>json.value</h3><p><span data-es="Analiza un valor JSON (objeto, arreglo, número, texto, booleano o null).">Scan one JSON value (object, array, number, string, boolean or null).</span></p><pre class="signature"><code>func json.value(s:string,i:int,n:int,depth:int) -&gt;int</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+s = &quot;[1,2]&quot;
+show json.value(s, 0, len(s), 0)</code></pre><p class="doc-function-note"><span data-es="Analizador avanzado; devuelve el siguiente índice de bytes o -1. Profundidad máxima 32.">Advanced scanner; returns the next byte offset or -1. Nesting is limited to depth 32.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">5
+</code></pre></div></section>
+<section class="function-card" id="valid"><h3>json.valid</h3><p><span data-es="Comprueba si toda la cadena contiene JSON válido.">Check whether the entire string contains valid JSON.</span></p><pre class="signature"><code>func json.valid(s:string) -&gt;bool</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+show json.valid(&quot;{\&quot;score\&quot;:100}&quot;)
+show json.valid(&quot;{score:100}&quot;)</code></pre><p class="doc-function-note"><span data-es="Máximo 4096 bytes de entrada y profundidad 32.">Maximum input 4096 bytes; nesting depth limited to 32.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">true
+false
+</code></pre></div></section>
+<section class="function-card" id="get_raw"><h3>json.get_raw</h3><p><span data-es="Lee el texto JSON original de una propiedad del objeto principal.">Read the original JSON text of a top-level property.</span></p><pre class="signature"><code>func json.get_raw(s:string,key:string) -&gt;string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+profile = &quot;{\&quot;name\&quot;:\&quot;TRIPOL\&quot;,\&quot;score\&quot;:100}&quot;
+show json.get_raw(profile, &quot;name&quot;)
+show json.get_raw(profile, &quot;score&quot;)</code></pre><p class="doc-function-note"><span data-es="Máximo 4096 bytes. Los valores de texto conservan sus comillas. Las propiedades ausentes o inválidas devuelven texto vacío; no es un decodificador general.">Maximum 4096 bytes. String values retain their quotes. Missing or invalid properties return empty text; this is not a general object decoder.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">&quot;TRIPOL&quot;
+100
+</code></pre></div></section>
+<section class="function-card" id="get_raw_large"><h3>json.get_raw_large</h3><p><span data-es="Lee una propiedad del objeto principal de un documento JSON más grande.">Read a top-level property from a larger JSON document.</span></p><pre class="signature"><code>func json.get_raw_large(s:string,key:string) -&gt;string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+event = &quot;{\&quot;data\&quot;:{\&quot;score\&quot;:100}}&quot;
+show json.get_raw_large(event, &quot;data&quot;)</code></pre><p class="doc-function-note"><span data-es="Máximo 65535 bytes de entrada y 512 bytes de clave. Devuelve JSON sin procesar, no un objeto decodificado.">Maximum 65535 input bytes and 512 key bytes. Returns raw JSON, not a decoded object.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">{&quot;score&quot;:100}
+</code></pre></div></section>
+<section class="function-card" id="fields"><h3>json.fields</h3><p><span data-es="Valida el objeto una vez y conserva los rangos de las claves solicitadas.">Validate an object once and retain ranges for the requested keys.</span></p><pre class="signature"><code>func json.fields(s:string,keys:string_list) -&gt;Fields</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+projected = json.fields(&quot;{\&quot;id\&quot;:42,\&quot;name\&quot;:\&quot;TRIPOL\&quot;}&quot;, list([&quot;id&quot;, &quot;name&quot;]))
+show projected.raw(0)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">42
+</code></pre></div></section>
+<section class="function-card" id="object"><h3>json.object</h3><p><span data-es="Crea un objeto JSON tipado vacío.">Create an empty typed JSON object.</span></p><pre class="signature"><code>func json.object() -&gt;Object</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
 
 obj=json.object()
-show obj.encode()</code></pre>
-<p><span data-es="Resultado esperado: {}">Expected: {}</span></p>
-<p><span data-es="Funciona sin red. El ejemplo no abre una conexión.">Runs offline. The example does not open a socket.</span></p>
-</section>
-<section class="function-card" id="Object.set"><h3>json.Object.set <a href="#Object.set" aria-label="Permalink">#</a></h3><p><span data-es="Guarda texto, entero, booleano u objeto anidado por clave.">Store a string, integer, boolean or nested object by key.</span></p>
-<pre class="signature"><code>func json.Object.set(key:string,value:string) -&gt; bool
-func json.Object.set(key:string,value:int) -&gt; bool
-func json.Object.set(key:string,value:bool) -&gt; bool
-func json.Object.set(key:string,value:Object) -&gt; bool</code></pre><pre><code class="language-tripol">import tripol.json
+show obj.encode()</code></pre><p class="doc-function-note"><span data-es="Funciona sin red. El ejemplo no abre una conexión.">Runs offline. The example does not open a socket.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">{}
+</code></pre></div></section></section><section class="library-api-category" aria-labelledby="methods"><h2 id="methods"><span data-es="Métodos">Methods</span></h2><p class="category-meta">4 <span data-es="entradas de API">API entries</span></p><div class="function-index"><a href="#Fields.raw">Fields.raw</a><a href="#Object.set">Object.set</a><a href="#Object.encode">Object.encode</a><a href="#Object.with">Object.with</a></div><section class="function-card" id="Fields.raw"><h3>json.Fields.raw</h3><p><span data-es="Lee el valor JSON crudo en el índice de un selector, empezando desde cero.">Read the raw JSON value at a zero-based selector index.</span></p><pre class="signature"><code>func json.Fields.raw(index:int) -&gt;string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
+
+projected = json.fields(&quot;{\&quot;id\&quot;:42,\&quot;name\&quot;:\&quot;TRIPOL\&quot;}&quot;, list([&quot;id&quot;, &quot;name&quot;]))
+show projected.raw(0)</code></pre><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">42
+</code></pre></div></section>
+<section class="function-card" id="Object.set"><h3>json.Object.set</h3><p><span data-es="Guarda texto, entero, booleano u objeto anidado por clave.">Store a string, integer, boolean or nested object by key.</span></p><pre class="signature"><code>func json.Object.set(key:string,value:string) -&gt;bool
+func json.Object.set(key:string,value:int) -&gt;bool
+func json.Object.set(key:string,value:bool) -&gt;bool
+func json.Object.set(key:string,value:Object) -&gt;bool</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
 
 obj=json.object()
-show obj.set(&quot;n&quot;,42)</code></pre>
-<p><span data-es="Resultado esperado: true">Expected: true</span></p>
-<p><span data-es="Funciona sin red. El ejemplo no abre una conexión.">Runs offline. The example does not open a socket.</span></p>
-</section>
-<section class="function-card" id="Object.with"><h3>json.Object.with <a href="#Object.with" aria-label="Permalink">#</a></h3><p><span data-es="Asigna un campo y devuelve el objeto para encadenar.">Set a field and return the object for chaining.</span></p>
-<pre class="signature"><code>func json.Object.with(key:string,value:string) -&gt; Object
-func json.Object.with(key:string,value:int) -&gt; Object
-func json.Object.with(key:string,value:bool) -&gt; Object
-func json.Object.with(key:string,value:Object) -&gt; Object</code></pre><pre><code class="language-tripol">import tripol.json
-
-obj=json.object().with(&quot;status&quot;,true)
-show obj.encode()</code></pre>
-<p><span data-es="Resultado esperado: {&quot;status&quot;:true}">Expected: {&quot;status&quot;:true}</span></p>
-<p><span data-es="Funciona sin red. El ejemplo no abre una conexión.">Runs offline. The example does not open a socket.</span></p>
-</section>
-<section class="function-card" id="Object.encode"><h3>json.Object.encode <a href="#Object.encode" aria-label="Permalink">#</a></h3><p><span data-es="Serializa el objeto como texto JSON.">Serialize the current object as JSON text.</span></p>
-<pre class="signature"><code>func json.Object.encode() -&gt; string</code></pre><pre><code class="language-tripol">import tripol.json
+show obj.set(&quot;n&quot;,42)</code></pre><p class="doc-function-note"><span data-es="Funciona sin red. El ejemplo no abre una conexión.">Runs offline. The example does not open a socket.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">true
+</code></pre></div></section>
+<section class="function-card" id="Object.encode"><h3>json.Object.encode</h3><p><span data-es="Serializa el objeto como texto JSON.">Serialize the current object as JSON text.</span></p><pre class="signature"><code>func json.Object.encode() -&gt;string</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
 
 obj=json.object()
 obj.set(&quot;n&quot;,42)
-show obj.encode()</code></pre>
-<p><span data-es="Resultado esperado: {&quot;n&quot;:42}">Expected: {&quot;n&quot;:42}</span></p>
-<p><span data-es="Funciona sin red. El ejemplo no abre una conexión.">Runs offline. The example does not open a socket.</span></p>
-</section>
-<h2 id="typed-decoding"><span data-es="Decodifica a tus propias estructuras">Decode into your own structures</span></h2><p><span data-es="json.decode(Tipo, texto) lee números, booleanos, estructuras y listas tipados. Los campos ausentes pueden tener valores predeterminados y los opcionales aceptan null.">json.decode(Type, text) reads typed numbers, booleans, records and lists. Default values apply to missing fields and optional fields accept null.</span></p><pre><code class="language-tripol">import tripol.json
+show obj.encode()</code></pre><p class="doc-function-note"><span data-es="Funciona sin red. El ejemplo no abre una conexión.">Runs offline. The example does not open a socket.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">{&quot;n&quot;:42}
+</code></pre></div></section>
+<section class="function-card" id="Object.with"><h3>json.Object.with</h3><p><span data-es="Asigna un campo y devuelve el objeto para encadenar.">Set a field and return the object for chaining.</span></p><pre class="signature"><code>func json.Object.with(key:string,value:string) -&gt;Object
+func json.Object.with(key:string,value:int) -&gt;Object
+func json.Object.with(key:string,value:bool) -&gt;Object
+func json.Object.with(key:string,value:Object) -&gt;Object</code></pre><h4 class="doc-example-title"><span data-es="Ejemplo de uso">Usage example</span></h4><pre class="doc-usage"><code class="language-tripol">import tripol.json
 
-struct Row {
-    title:string
-    values:list[int]
-}
-
-struct Report {
-    ready:bool
-    rows:list[Row]
-}
-
-report=json.decode(Report, &quot;{\&quot;ready\&quot;:true,\&quot;rows\&quot;:[{\&quot;title\&quot;:\&quot;Temperatura\&quot;,\&quot;values\&quot;:[20,21]}]}&quot;)
-rows=report.rows
-for row in rows {
-    show row.title,row.values.get(0),row.values.get(1)
-}
-</code></pre><p><code>Temperatura 20 21</code></p><h2 id="typed-encoding"><span data-es="Valores opcionales y serialización tipada">Optional values and typed serialization</span></h2><pre><code class="language-tripol">import tripol.json
-
-struct Player {
-    name:string
-    health:int = 100
-    speed:float = 1.5
-    points:int? = null
-}
-
-player = json.decode(Player, &quot;{\&quot;name\&quot;:\&quot;Alex\&quot;}&quot;)
-show player.name, player.health, player.speed
-show player.points.or_else(0)
-
-other = Player(speed: 2.75, name: &quot;Lina&quot;, points: some(7))
-show json.encode(Player, other)
-
-bonus = 3
-adjusted = func(points:int) { points + bonus }
-bonus = 10
-show adjusted(7)
-</code></pre>
-<section class="function-card" id="fields"><h3>json.fields <a href="#fields" aria-label="Permalink">#</a></h3><p><span data-es="Valida el objeto una vez y conserva los rangos de las claves solicitadas.">Validate an object once and retain ranges for the requested keys.</span></p><pre class="signature"><code>func json.fields(s:string,keys:string_list) -&gt; Fields</code></pre><pre><code class="language-tripol">import tripol.json
-
-projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
-show projected.raw(0)</code></pre></section>
-<section class="function-card" id="Fields.raw"><h3>json.Fields.raw <a href="#Fields.raw" aria-label="Permalink">#</a></h3><p><span data-es="Lee el valor JSON crudo en el índice de un selector, empezando desde cero.">Read the raw JSON value at a zero-based selector index.</span></p><pre class="signature"><code>func json.Fields.raw(index:int) -&gt; string</code></pre><pre><code class="language-tripol">import tripol.json
-
-projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
-show projected.raw(0)</code></pre></section>
-</article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
+obj=json.object().with(&quot;status&quot;,true)
+show obj.encode()</code></pre><p class="doc-function-note"><span data-es="Funciona sin red. El ejemplo no abre una conexión.">Runs offline. The example does not open a socket.</span></p><div class="doc-expected"><strong><span data-es="Resultado esperado">Expected output</span></strong><pre><code class="language-output">{&quot;status&quot;:true}
+</code></pre></div></section></section><h2 id="cli"><span data-es="Consultar localmente">Inspect locally</span></h2><pre><code class="language-sh" data-tripol-cli="development">tripc docs json</code></pre><p><a href="../libraries-v031.html"><span data-es="Todas las bibliotecas">All libraries</span></a></p></article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
