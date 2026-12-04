@@ -192,7 +192,7 @@ func (r *simpleResolver) contextualExpression(e *expr) bool {
 		if _, member, ok := strings.Cut(e.s, "."); ok && r.overloadMembers[member] {
 			return true
 		}
-		if f := r.functions[e.s]; f != nil && (f.inferRet || hasInferredParameter(*f)) {
+		if f := r.functions[e.s]; f != nil && (strings.Contains(e.s,".") || f.inferRet || hasInferredParameter(*f)) {
 			return true
 		}
 	case "method":

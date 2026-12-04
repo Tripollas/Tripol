@@ -137,3 +137,8 @@ func TestAtlasMixedModules(t *testing.T) {
 		t.Fatalf("%q %v", out, e)
 	}
 }
+
+// Importing FILES R2 must not steal list methods from a lexical receiver.
+func TestFilesModuleLocalReceiver(t *testing.T) {
+    runCase(t, "import tripol.files\nfunc count()->int {files=list([1,2,3]);return files.size()}\nshow count()", "3\n", false)
+}

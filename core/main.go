@@ -917,6 +917,15 @@ func (c *compiler) expression(e *expr) string {
 			}
 			c.err("unknown standard intrinsic " + b.s)
 		}
+		// Lexical receivers take precedence over qualified module names.
+		if name, member, qualified := strings.Cut(e.s, "."); qualified {
+			if v, exists := c.lookup(name); exists {
+				if isList(v.typ) || c.isRecord(v.typ) || optionalElement(v.typ)!="" || taskResult(v.typ)!="" {
+					c.a.load(v.off)
+					return c.emitMethodCall(v.typ, member, e.args)
+				}
+			}
+		}
 		f, ok := c.fs[e.s]
 		if !ok {
 			if t, handled := c.listMethod(e); handled {return t}
