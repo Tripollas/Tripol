@@ -98,7 +98,7 @@ def main():
         raise SystemExit("No documentation pages found")
     catalog_text = (ROOT / "playground/library-catalog-v031.js").read_text(encoding="utf-8")
     catalog = json.loads(re.search(r"root\.TripolCandidateLibraries=(\[.*\]);\}\)", catalog_text, re.S)[1])
-    current_pages = {"docs/index.html", "docs/genesis.html", "docs/inicio.html", "docs/build.html", "docs/update.html", "docs/language.html", "docs/discord.html"}
+    current_pages = {"docs/index.html", "docs/inicio.html", "docs/language.html", "docs/build.html", "docs/discord.html", "docs/errors.html", "docs/website.html", "docs/open-core.html", "docs/public-release.html", "docs/genesis.html", "docs/update.html", "docs/learn.html"}
     current_api_pages = {"docs/libraries-v031.html"}
     for module in catalog:
         name = module["name"]
@@ -117,7 +117,7 @@ def main():
         page_versions = dict(versions)
         if "historical" in versions and not is_current:
             page_versions["published"] = versions["historical"]
-        updated = normalize(text, page_versions, "docs-current-r2" if rel in current_api_pages or rel in {"docs/index.html", "docs/language.html", "docs/discord.html"} else "docs-version-r1")
+        updated = normalize(text, page_versions, "docs-current-r2" if is_current else "docs-version-r1")
         if updated != text:
             changed.append(str(path.relative_to(ROOT)))
             if not args.check:
