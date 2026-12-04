@@ -3,7 +3,11 @@
 ./tripc check demo/main.tri
 ./tripc test demo/main.tri
 ./tripc run demo/main.tri
-./tripc build demo/main.tri</code></pre><h2 id="native-transport"><span data-es="Transporte nativo e interoperabilidad C">Native transport and C interoperability</span></h2>
+./tripc build demo/main.tri</code></pre><h2 id="optimization"><span data-es="Perfiles y optimización">Profiles and optimization</span></h2>
+<p><span data-es="compact conserva los cuerpos alcanzables. balanced añade plegado constante e inmediatos cortos. fast integra funciones escalares sencillas. debug conserva todos los cuerpos. Los cuatro perfiles conservan las comprobaciones aritméticas.">compact emits reachable bodies. balanced adds constant folding and short immediates. fast inlines simple scalar wrappers. debug retains all bodies. All four profiles preserve arithmetic checks.</span></p>
+<pre><code class="language-sh" data-tripol-cli="development">./tripc compile-report demo/main.tri --profile fast --json</code></pre>
+<p><a href="https://github.com/tripollang/Tripol/blob/main/docs/phase5-optimization.md"><span data-es="Mediciones reproducibles y límites ↗">Reproducible measurements and limits ↗</span></a></p>
+<h2 id="native-transport"><span data-es="Transporte nativo e interoperabilidad C">Native transport and C interoperability</span></h2>
 <p><span data-es="tripol-net-run ejecuta HTTP, HTTPS, Gateway WSS de Discord y tareas TCP y UDP de la versión en desarrollo. La CLI nativa admite argumentos UTF-16LE, la lectura acotada de buffers UTF-16LE, estructuras C planas por valor y callbacks C síncronos.">tripol-net-run runs HTTP, HTTPS, the Discord WSS Gateway and TCP and UDP tasks in development builds. The native CLI supports UTF-16LE arguments, bounded UTF-16LE buffer reads, flat C records by value and synchronous C callbacks.</span></p>
 <p><a href="https://github.com/tripollang/Tripol/blob/main/docs/native-transport.md"><span data-es="Guía de compatibilidad y dependencias ↗">Compatibility and dependency guide ↗</span></a> · <a href="https://github.com/tripollang/Tripol/blob/main/docs/ffi.md"><span data-es="Referencia de FFI ↗">FFI reference ↗</span></a> · <a href="https://github.com/tripollang/Tripol/blob/main/docs/network.md"><span data-es="Sockets TCP y UDP ↗">TCP and UDP sockets ↗</span></a> · <a href="https://github.com/tripollang/Tripol/blob/main/docs/json.md"><span data-es="Proyecciones JSON ↗">JSON projections ↗</span></a></p>
 <h2 id="development-tools"><span data-es="Herramientas nativas de desarrollo">Native development tools</span></h2>
