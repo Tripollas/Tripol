@@ -28,19 +28,26 @@ const libs=side.querySelector('.side-libs');
 const candidateLibraries=globalThis.TripolCandidateLibraries;
 const candidateModules=candidateLibraries && new Map(candidateLibraries.map(module=>[module.name,module]));
 if(!candidateLibraries)for(const [name,before,count] of [['queue','random',7],['stack','stats',7],['bitset','buffer',6],['profiler','queue',2]]){if(!libs.querySelector('a[href$="/'+name+'.html"]')){const a=document.createElement('a');a.href=root+'libraries/'+name+'.html';const label=document.createElement('span');label.textContent=name;const n=document.createElement('small');n.textContent=String(count);a.append(label,n);libs.insertBefore(a,libs.querySelector('a[href$="/'+before+'.html"]'));}}
-const LIBRARY_LEVELS=[{"en":"Beginner","es":"Principiante","names":["console","math","text","convert","random","datetime","arrays","collections","search","sort","validate","errors","files","path","cli","csv"]},{"en":"Intermediate","es":"Intermedio","names":["dictionary","buffer","stack","queue","sequences","stats","testing","time","json","colors","geometry","animation","vector","matrix","physics","canvas","sprite","camera","particles","image","heap","io","regex","stream","utf8"]},{"en":"Advanced","es":"Avanzado","names":["binary","bits","bitset","encoding","checksum","compression","simd","memory","system","profiler","env","ui","game","events","network","http","https","discord","atomic","audio","crypto","process","thread"]}];
-const LIBRARY_COUNTS={"arrays":50,"cli":5,"collections":6,"console":3,"convert":60,"csv":3,"datetime":18,"errors":7,"files":5,"math":70,"path":6,"random":41,"search":4,"sort":4,"text":50,"validate":6,"animation":6,"buffer":8,"camera":4,"canvas":10,"colors":8,"dictionary":8,"geometry":6,"heap":6,"image":6,"io":2,"json":18,"matrix":6,"particles":6,"physics":5,"queue":7,"regex":2,"sequences":4,"sprite":6,"stack":7,"stats":61,"stream":6,"testing":4,"time":17,"utf8":5,"vector":7,"atomic":4,"audio":6,"binary":8,"bits":6,"bitset":6,"checksum":3,"compression":3,"crypto":3,"discord":99,"encoding":4,"env":1,"events":14,"game":7,"http":17,"https":3,"memory":4,"network":3,"process":3,"profiler":2,"simd":1,"system":5,"thread":3,"ui":7};
+const LIBRARY_LEVELS=[{"en":"Beginner","es":"Principiante","names":["console","math","text","convert","random","datetime","arrays","collections","search","sort","validate","errors","files","path","cli","csv"]},{"en":"Intermediate","es":"Intermedio","names":["dictionary","buffer","stack","queue","sequences","stats","testing","time","json","colors","geometry","animation","vector","matrix","physics","canvas","sprite","camera","particles","image","heap","io","regex","stream","utf8"]},{"en":"Advanced","es":"Avanzado","names":["binary","bits","bitset","encoding","checksum","compression","simd","memory","system","profiler","env","ui","game","events","network","http","https","web","discord","atomic","audio","crypto","process","thread"]}];
+const LIBRARY_COUNTS={"arrays":50,"cli":5,"collections":6,"console":3,"convert":60,"csv":3,"datetime":18,"errors":7,"files":5,"math":70,"path":6,"random":41,"search":4,"sort":4,"text":50,"validate":6,"animation":6,"buffer":8,"camera":4,"canvas":10,"colors":8,"dictionary":8,"geometry":6,"heap":6,"image":6,"io":2,"json":18,"matrix":6,"particles":6,"physics":5,"queue":7,"regex":2,"sequences":4,"sprite":6,"stack":7,"stats":61,"stream":6,"testing":4,"time":17,"utf8":5,"vector":7,"atomic":4,"audio":6,"binary":8,"bits":6,"bitset":6,"checksum":3,"compression":3,"crypto":3,"discord":305,"web":63,"encoding":4,"env":1,"events":14,"game":7,"http":17,"https":3,"memory":4,"network":3,"process":3,"profiler":2,"simd":1,"system":5,"thread":3,"ui":7};
 
+// Current API references must agree on every page, including historical pages.
+const CURRENT_API_REFERENCES={discord:'discord-v031',web:'web'};
 function libraryCount(name){
+ const sections=Object.hasOwn(CURRENT_API_REFERENCES,name)?LIBRARY_CATEGORY_NAV[name]:null;
+ if(sections)return sections.reduce((total,section)=>total+section.count,0);
  const module=candidateModules?.get(name);
  return module ? module.functions.length + module.methods.length : LIBRARY_COUNTS[name];
+}
+function libraryReference(name,kind){
+ return (kind==='side'||candidateLibraries)&&Object.hasOwn(CURRENT_API_REFERENCES,name)?CURRENT_API_REFERENCES[name]:name;
 }
 
 function libraryLearningOrder(){
  const groups=candidateLibraries ? LIBRARY_LEVELS.map((group,level)=>({
   ...group,names:candidateLibraries.filter(module=>module.level===level).map(module=>module.name)
  })) : LIBRARY_LEVELS;
- const nameOf=a=>a.getAttribute('href')?.match(/\/?([^/]+)\.html(?:[?#].*)?$/)?.[1];
+ const nameOf=a=>{const name=a.getAttribute('href')?.match(/\/?([^/]+)\.html(?:[?#].*)?$/)?.[1];return name==='discord-v031'?'discord':name};
  function reorder(container,selector,kind){
   if(!container)return;
   const links=new Map([...container.querySelectorAll(selector)].map(a=>[nameOf(a),a]));
@@ -51,9 +58,9 @@ function libraryLearningOrder(){
    header.dataset.es=g.es;header.textContent=g.en;header.dataset.level=String(i);fragment.append(header);
    for(const name of g.names){
     let a=links.get(name);
-    if(!a&&kind==='side'){a=document.createElement('a');a.href=root+'libraries/'+(name==='discord'&&candidateLibraries?'discord-v031':name)+'.html';const label=document.createElement('span'),n=document.createElement('small');label.textContent=name;a.append(label,n)}
+    if(!a&&kind==='side'){a=document.createElement('a');a.href=root+'libraries/'+libraryReference(name,kind)+'.html';const label=document.createElement('span'),n=document.createElement('small');label.textContent=name;a.append(label,n)}
     if(!a)continue;
-    links.delete(name);if(candidateLibraries&&name==='discord')a.href=root+'libraries/discord-v031.html';a.dataset.level=String(i);
+    links.delete(name);if(Object.hasOwn(CURRENT_API_REFERENCES,name)&&(kind==='side'||candidateLibraries))a.href=root+'libraries/'+libraryReference(name,kind)+'.html';a.dataset.level=String(i);
     const n=a.querySelector('small');if(n){if(kind==='side')n.textContent=String(libraryCount(name));else if(n.firstChild?.nodeType===3)n.firstChild.nodeValue=String(libraryCount(name))+' '}
     if(kind==='catalog'&&typeof a.dataset.filter==='string'){a.dataset.filter+=' '+g.en+' '+g.es+' '+(typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH).filter(x=>x.url.startsWith('libraries/'+name+'.html#')).map(x=>x.title).join(' ')}
     fragment.append(a)
@@ -71,11 +78,11 @@ function refreshLevelHeadings(container){
  for(const h of container.querySelectorAll('.side-lib-level,.catalog-lib-level'))h.hidden=![...container.querySelectorAll('[data-level="'+h.dataset.level+'"]:is(a,.side-library-group)')].some(a=>!a.hidden)
 }
 
-libraryLearningOrder();
-
 /* Library category navigation: register additional modules here as their pages are grouped. */
 const LIBRARY_CATEGORY_NAV={"http":[{"id":"http-guide","en":"HTTP guide","es":"Guía HTTP","count":0},{"id":"http-start","en":"Getting started","es":"Primeros pasos","count":1},{"id":"http-requests","en":"Requests","es":"Peticiones","count":4},{"id":"http-responses","en":"Responses","es":"Respuestas","count":6},{"id":"http-methods","en":"HTTP methods","es":"Métodos HTTP","count":15},{"id":"http-auth","en":"Headers & authentication","es":"Encabezados y autenticación","count":7},{"id":"http-json","en":"JSON & forms","es":"JSON y formularios","count":2},{"id":"http-clients","en":"Clients & sessions","es":"Clientes y sesiones","count":4},{"id":"http-cookies","en":"Cookies","es":"Cookies","count":2},{"id":"http-files","en":"Files & downloads","es":"Archivos y descargas","count":2},{"id":"http-streaming","en":"Streaming","es":"Transmisión por flujo","count":2},{"id":"http-concurrent","en":"Concurrent requests","es":"Peticiones concurrentes","count":9},{"id":"http-security","en":"HTTPS & security","es":"HTTPS y seguridad","count":4},{"id":"http-errors","en":"Errors & diagnostics","es":"Errores y diagnóstico","count":4},{"id":"http-discord","en":"Discord integration","es":"Integración con Discord","count":0}],"discord":[{"id":"api-start","en":"Getting started & connection","es":"Primeros pasos y conexión","count":19},{"id":"api-commands","en":"Commands & context menus","es":"Comandos y menús contextuales","count":55},{"id":"api-events","en":"Events & messages","es":"Eventos y mensajes","count":22},{"id":"api-embeds","en":"Embeds","es":"Embeds","count":23},{"id":"api-components","en":"Components V2","es":"Components V2","count":16},{"id":"api-buttons","en":"Buttons & emojis","es":"Botones y emojis","count":11},{"id":"api-selects","en":"Select menus","es":"Selectores","count":11},{"id":"api-forms","en":"Forms & modals","es":"Formularios","count":21},{"id":"api-files","en":"Files & attachments","es":"Archivos y adjuntos","count":10},{"id":"api-moderation","en":"Moderation & permissions","es":"Moderación y permisos","count":25},{"id":"api-economy","en":"Cooldowns & economy","es":"Cooldowns y economía","count":7},{"id":"api-servers","en":"Servers, channels & roles","es":"Servidores, canales y roles","count":27},{"id":"api-webhooks","en":"Webhooks & invitations","es":"Webhooks e invitaciones","count":14},{"id":"api-threads","en":"Threads & forums","es":"Hilos y foros","count":12},{"id":"api-helpers","en":"Low-level helpers & legacy API","es":"Utilidades de bajo nivel y API clásica","count":21},{"id":"api-http","en":"Deferred HTTP integration","es":"Integración HTTP diferida","count":11}]};
 LIBRARY_CATEGORY_NAV.web=[{"id":"web-requests","en":"Requests & HTTP methods","es":"Peticiones y métodos HTTP","count":13},{"id":"web-responses","en":"Responses & parsing","es":"Respuestas y análisis","count":4},{"id":"web-auth","en":"Headers, authentication & bodies","es":"Encabezados, autenticación y cuerpos","count":7},{"id":"web-clients","en":"Clients & cookies","es":"Clientes y cookies","count":20},{"id":"web-files","en":"Downloads & multipart","es":"Descargas y multipart","count":3},{"id":"web-tasks","en":"Tasks & concurrency","es":"Tareas y concurrencia","count":10},{"id":"web-security","en":"HTTPS & security","es":"HTTPS y seguridad","count":3},{"id":"web-legacy","en":"Raw HTTP helpers","es":"Utilidades HTTP de bajo nivel","count":3}];
+libraryLearningOrder();
+
 function installLibraryCategories(){
  for(const [name,sections] of Object.entries(LIBRARY_CATEGORY_NAV)){
   const original=[...libs.querySelectorAll(':scope > a')].find(a=>(new URL(a.href,location.href).pathname.endsWith('/libraries/'+name+'.html')||(name==='discord'&&new URL(a.href,location.href).pathname.endsWith('/libraries/discord-v031.html'))));
