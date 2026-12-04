@@ -5,7 +5,7 @@ let lang='en';try{if(localStorage.getItem('tripol-language')==='es')lang='es'}ca
 const chosen=new URLSearchParams(location.search).get('lang');if(chosen==='en'||chosen==='es')lang=chosen;
 const root=document.body.dataset.docRoot||'./';
 // A freshly loaded script must also load its matching stylesheet.
-for(const link of document.querySelectorAll('link[rel="stylesheet"]')){const u=new URL(link.href,location.href);if(u.pathname.endsWith('/docs/docs.css')&&u.searchParams.get('v')!=='library-categories-r4'){u.searchParams.set('v','library-categories-r4');link.href=u.href}}
+for(const link of document.querySelectorAll('link[rel="stylesheet"]')){const u=new URL(link.href,location.href);if(u.pathname.endsWith('/docs/docs.css')&&u.searchParams.get('v')!=='library-categories-r5'){u.searchParams.set('v','library-categories-r5');link.href=u.href}}
 function localLinks(){for(const a of $$('a[href]')){const raw=a.getAttribute('href');if(!raw||raw.startsWith('#')||/^(https?:|mailto:)/i.test(raw)&&a.origin!==location.origin)continue;const u=new URL(raw,location.href);if(!u.pathname.endsWith('.html'))continue;u.searchParams.set('lang',lang);a.href=u.href;}}
 // Shared navigation and current release label on all reference pages.
 const side=document.querySelector('#doc-side');
@@ -75,14 +75,7 @@ libraryLearningOrder();
 
 /* Library category navigation: register additional modules here as their pages are grouped. */
 const LIBRARY_CATEGORY_NAV={"http":[{"id":"http-guide","en":"HTTP guide","es":"Guía HTTP","count":0},{"id":"http-start","en":"Getting started","es":"Primeros pasos","count":1},{"id":"http-requests","en":"Requests","es":"Peticiones","count":4},{"id":"http-responses","en":"Responses","es":"Respuestas","count":6},{"id":"http-methods","en":"HTTP methods","es":"Métodos HTTP","count":15},{"id":"http-auth","en":"Headers & authentication","es":"Encabezados y autenticación","count":7},{"id":"http-json","en":"JSON & forms","es":"JSON y formularios","count":2},{"id":"http-clients","en":"Clients & sessions","es":"Clientes y sesiones","count":4},{"id":"http-cookies","en":"Cookies","es":"Cookies","count":2},{"id":"http-files","en":"Files & downloads","es":"Archivos y descargas","count":2},{"id":"http-streaming","en":"Streaming","es":"Transmisión por flujo","count":2},{"id":"http-concurrent","en":"Concurrent requests","es":"Peticiones concurrentes","count":9},{"id":"http-security","en":"HTTPS & security","es":"HTTPS y seguridad","count":4},{"id":"http-errors","en":"Errors & diagnostics","es":"Errores y diagnóstico","count":4},{"id":"http-discord","en":"Discord integration","es":"Integración con Discord","count":0}],"discord":[{"id":"api-start","en":"Getting started & connection","es":"Primeros pasos y conexión","count":19},{"id":"api-commands","en":"Commands & context menus","es":"Comandos y menús contextuales","count":55},{"id":"api-events","en":"Events & messages","es":"Eventos y mensajes","count":22},{"id":"api-embeds","en":"Embeds","es":"Embeds","count":23},{"id":"api-components","en":"Components V2","es":"Components V2","count":16},{"id":"api-buttons","en":"Buttons & emojis","es":"Botones y emojis","count":11},{"id":"api-selects","en":"Select menus","es":"Selectores","count":11},{"id":"api-forms","en":"Forms & modals","es":"Formularios","count":21},{"id":"api-files","en":"Files & attachments","es":"Archivos y adjuntos","count":10},{"id":"api-moderation","en":"Moderation & permissions","es":"Moderación y permisos","count":25},{"id":"api-economy","en":"Cooldowns & economy","es":"Cooldowns y economía","count":7},{"id":"api-servers","en":"Servers, channels & roles","es":"Servidores, canales y roles","count":27},{"id":"api-webhooks","en":"Webhooks & invitations","es":"Webhooks e invitaciones","count":14},{"id":"api-threads","en":"Threads & forums","es":"Hilos y foros","count":12},{"id":"api-helpers","en":"Low-level helpers & legacy API","es":"Utilidades de bajo nivel y API clásica","count":21},{"id":"api-http","en":"Deferred HTTP integration","es":"Integración HTTP diferida","count":11}]};
-LIBRARY_CATEGORY_NAV.web=[
- {id:'request',en:'Requests',es:'Peticiones'},
- {id:'Response.ok',en:'Responses',es:'Respuestas'},
- {id:'client',en:'Clients and cookies',es:'Clientes y cookies'},
- {id:'download',en:'Downloads and multipart',es:'Descargas y multipart'},
- {id:'Task.await',en:'Tasks',es:'Tareas'},
- {id:'secure_request',en:'Require HTTPS',es:'Exigir HTTPS'}
-];
+LIBRARY_CATEGORY_NAV.web=[{"id":"web-requests","en":"Requests & HTTP methods","es":"Peticiones y métodos HTTP","count":13},{"id":"web-responses","en":"Responses & parsing","es":"Respuestas y análisis","count":4},{"id":"web-auth","en":"Headers, authentication & bodies","es":"Encabezados, autenticación y cuerpos","count":7},{"id":"web-clients","en":"Clients & cookies","es":"Clientes y cookies","count":20},{"id":"web-files","en":"Downloads & multipart","es":"Descargas y multipart","count":3},{"id":"web-tasks","en":"Tasks & concurrency","es":"Tareas y concurrencia","count":10},{"id":"web-security","en":"HTTPS & security","es":"HTTPS y seguridad","count":3},{"id":"web-legacy","en":"Raw HTTP helpers","es":"Utilidades HTTP de bajo nivel","count":3}];
 function installLibraryCategories(){
  for(const [name,sections] of Object.entries(LIBRARY_CATEGORY_NAV)){
   const original=[...libs.querySelectorAll(':scope > a')].find(a=>(new URL(a.href,location.href).pathname.endsWith('/libraries/'+name+'.html')||(name==='discord'&&new URL(a.href,location.href).pathname.endsWith('/libraries/discord-v031.html'))));
@@ -391,7 +384,7 @@ const dialog=$('#doc-search'),input=$('#global-search');
 const searchIndex=typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH;
 const candidateSearch=candidateModules && searchIndex.filter(item=>{
  const module=item.url.match(/^libraries\/([^/.]+)\.html/)?.[1];
- return !module||candidateModules.has(module);
+ return !module||candidateModules.has(module==='discord-v031'?'discord':module);
 }).map(item=>({...item,url:item.url.replace(/^libraries\/discord\.html(?=#|$)/,'libraries/discord-v031.html')}));
 const webModule=candidateModules?.get('web');
 if(webModule){
