@@ -142,7 +142,9 @@ def fixture(root, name, tool, ext, content, flags, runtime=None):
     else:
         product = root / "program"
         build = [tool, *flags, str(source), "-o", str(product)]
-        if name == "Go":
+        if name.startswith("TRIPOL"):
+            build = [tool, "build", str(source), *flags[1:], "-o", str(product)]
+        elif name == "Go":
             build = [tool, *flags, "-o", str(product), str(source)]
         if name == "Zig":
             build = [tool, *flags, "-femit-bin=" + str(product), str(source)]
