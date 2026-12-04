@@ -85,7 +85,7 @@ LIBRARY_CATEGORY_NAV.web=[
 ];
 function installLibraryCategories(){
  for(const [name,sections] of Object.entries(LIBRARY_CATEGORY_NAV)){
-  const original=[...libs.querySelectorAll(':scope > a')].find(a=>new URL(a.href,location.href).pathname.endsWith('/libraries/'+name+'.html'));
+  const original=[...libs.querySelectorAll(':scope > a')].find(a=>(new URL(a.href,location.href).pathname.endsWith('/libraries/'+name+'.html')||(name==='discord'&&new URL(a.href,location.href).pathname.endsWith('/libraries/discord-v031.html'))));
   if(!original)continue;
   const url=new URL(original.href,location.href),group=document.createElement('details');
   group.className='side-library-group';group.dataset.library=name;group.dataset.level=original.dataset.level||'';
@@ -392,7 +392,7 @@ const searchIndex=typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH;
 const candidateSearch=candidateModules && searchIndex.filter(item=>{
  const module=item.url.match(/^libraries\/([^/.]+)\.html/)?.[1];
  return !module||candidateModules.has(module);
-});
+}).map(item=>({...item,url:item.url.replace(/^libraries\/discord\.html(?=#|$)/,'libraries/discord-v031.html')}));
 const webModule=candidateModules?.get('web');
 if(webModule){
  for(const entry of [...webModule.functions,...webModule.methods]){
