@@ -13,12 +13,21 @@ const meta=document.querySelector('.lib-meta > span:first-child');if(meta)meta.t
 const guide=side.querySelector('nav[aria-label="Guides"]');
 for(const [file,label] of [['genesis','self'],['update','update']]){let a=guide.querySelector('a[href$="'+file+'.html"]');if(!a){a=document.createElement('a');a.href=root+file+'.html';guide.append(a);}a.textContent=label;}
 const libs=side.querySelector('.side-libs');
-for(const [name,before,count] of [['queue','random',7],['stack','stats',7],['bitset','buffer',6],['profiler','queue',2]]){if(!libs.querySelector('a[href$="/'+name+'.html"]')){const a=document.createElement('a');a.href=root+'libraries/'+name+'.html';const label=document.createElement('span');label.textContent=name;const n=document.createElement('small');n.textContent=String(count);a.append(label,n);libs.insertBefore(a,libs.querySelector('a[href$="/'+before+'.html"]'));}}
+const candidateLibraries=globalThis.TripolCandidateLibraries;
+const candidateModules=candidateLibraries && new Map(candidateLibraries.map(module=>[module.name,module]));
+if(!candidateLibraries)for(const [name,before,count] of [['queue','random',7],['stack','stats',7],['bitset','buffer',6],['profiler','queue',2]]){if(!libs.querySelector('a[href$="/'+name+'.html"]')){const a=document.createElement('a');a.href=root+'libraries/'+name+'.html';const label=document.createElement('span');label.textContent=name;const n=document.createElement('small');n.textContent=String(count);a.append(label,n);libs.insertBefore(a,libs.querySelector('a[href$="/'+before+'.html"]'));}}
 const LIBRARY_LEVELS=[{"en":"Beginner","es":"Principiante","names":["console","math","text","convert","random","datetime","arrays","collections","search","sort","validate","errors","files","path","cli","csv"]},{"en":"Intermediate","es":"Intermedio","names":["dictionary","buffer","stack","queue","sequences","stats","testing","time","json","colors","geometry","animation","vector","matrix","physics","canvas","sprite","camera","particles","image","heap","io","regex","stream","utf8"]},{"en":"Advanced","es":"Avanzado","names":["binary","bits","bitset","encoding","checksum","compression","simd","memory","system","profiler","env","ui","game","events","network","http","https","discord","atomic","audio","crypto","process","thread"]}];
 const LIBRARY_COUNTS={"arrays":50,"cli":5,"collections":6,"console":3,"convert":60,"csv":3,"datetime":18,"errors":7,"files":5,"math":70,"path":6,"random":41,"search":4,"sort":4,"text":50,"validate":6,"animation":6,"buffer":8,"camera":4,"canvas":10,"colors":8,"dictionary":8,"geometry":6,"heap":6,"image":6,"io":2,"json":18,"matrix":6,"particles":6,"physics":5,"queue":7,"regex":2,"sequences":4,"sprite":6,"stack":7,"stats":61,"stream":6,"testing":4,"time":17,"utf8":5,"vector":7,"atomic":4,"audio":6,"binary":8,"bits":6,"bitset":6,"checksum":3,"compression":3,"crypto":3,"discord":99,"encoding":4,"env":1,"events":14,"game":7,"http":17,"https":3,"memory":4,"network":3,"process":3,"profiler":2,"simd":1,"system":5,"thread":3,"ui":7};
 
+function libraryCount(name){
+ const module=candidateModules?.get(name);
+ return module ? module.functions.length + module.methods.length : LIBRARY_COUNTS[name];
+}
+
 function libraryLearningOrder(){
- const groups=LIBRARY_LEVELS;
+ const groups=candidateLibraries ? LIBRARY_LEVELS.map((group,level)=>({
+  ...group,names:candidateLibraries.filter(module=>module.level===level).map(module=>module.name)
+ })) : LIBRARY_LEVELS;
  const nameOf=a=>a.getAttribute('href')?.match(/\/?([^/]+)\.html(?:[?#].*)?$/)?.[1];
  function reorder(container,selector,kind){
   if(!container)return;
@@ -33,13 +42,13 @@ function libraryLearningOrder(){
     if(!a&&kind==='side'){a=document.createElement('a');a.href=root+'libraries/'+name+'.html';const label=document.createElement('span'),n=document.createElement('small');label.textContent=name;a.append(label,n)}
     if(!a)continue;
     links.delete(name);a.dataset.level=String(i);
-    const n=a.querySelector('small');if(n){if(kind==='side')n.textContent=String(LIBRARY_COUNTS[name]);else if(n.firstChild?.nodeType===3)n.firstChild.nodeValue=String(LIBRARY_COUNTS[name])+' '}
+    const n=a.querySelector('small');if(n){if(kind==='side')n.textContent=String(libraryCount(name));else if(n.firstChild?.nodeType===3)n.firstChild.nodeValue=String(libraryCount(name))+' '}
     if(kind==='catalog'&&typeof a.dataset.filter==='string'){a.dataset.filter+=' '+g.en+' '+g.es+' '+(typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH).filter(x=>x.url.startsWith('libraries/'+name+'.html#')).map(x=>x.title).join(' ')}
     fragment.append(a)
    }
   });
   // Preserve future modules even before they receive a difficulty classification.
-  for(const a of links.values())fragment.append(a);
+  if(!candidateLibraries)for(const a of links.values())fragment.append(a);
   container.replaceChildren(fragment)
  }
  reorder(document.querySelector('.side-libs'),'a','side');
@@ -54,6 +63,14 @@ libraryLearningOrder();
 
 /* Library category navigation: register additional modules here as their pages are grouped. */
 const LIBRARY_CATEGORY_NAV={"http":[{"id":"http-guide","en":"HTTP guide","es":"Guía HTTP","count":0},{"id":"http-start","en":"Getting started","es":"Primeros pasos","count":1},{"id":"http-requests","en":"Requests","es":"Peticiones","count":4},{"id":"http-responses","en":"Responses","es":"Respuestas","count":6},{"id":"http-methods","en":"HTTP methods","es":"Métodos HTTP","count":15},{"id":"http-auth","en":"Headers & authentication","es":"Encabezados y autenticación","count":7},{"id":"http-json","en":"JSON & forms","es":"JSON y formularios","count":2},{"id":"http-clients","en":"Clients & sessions","es":"Clientes y sesiones","count":4},{"id":"http-cookies","en":"Cookies","es":"Cookies","count":2},{"id":"http-files","en":"Files & downloads","es":"Archivos y descargas","count":2},{"id":"http-streaming","en":"Streaming","es":"Transmisión por flujo","count":2},{"id":"http-concurrent","en":"Concurrent requests","es":"Peticiones concurrentes","count":9},{"id":"http-security","en":"HTTPS & security","es":"HTTPS y seguridad","count":4},{"id":"http-errors","en":"Errors & diagnostics","es":"Errores y diagnóstico","count":4},{"id":"http-discord","en":"Discord integration","es":"Integración con Discord","count":0}],"discord":[{"id":"api-start","en":"Getting started & connection","es":"Primeros pasos y conexión","count":19},{"id":"api-commands","en":"Commands & context menus","es":"Comandos y menús contextuales","count":55},{"id":"api-events","en":"Events & messages","es":"Eventos y mensajes","count":22},{"id":"api-embeds","en":"Embeds","es":"Embeds","count":23},{"id":"api-components","en":"Components V2","es":"Components V2","count":16},{"id":"api-buttons","en":"Buttons & emojis","es":"Botones y emojis","count":11},{"id":"api-selects","en":"Select menus","es":"Selectores","count":11},{"id":"api-forms","en":"Forms & modals","es":"Formularios","count":21},{"id":"api-files","en":"Files & attachments","es":"Archivos y adjuntos","count":10},{"id":"api-moderation","en":"Moderation & permissions","es":"Moderación y permisos","count":25},{"id":"api-economy","en":"Cooldowns & economy","es":"Cooldowns y economía","count":7},{"id":"api-servers","en":"Servers, channels & roles","es":"Servidores, canales y roles","count":27},{"id":"api-webhooks","en":"Webhooks & invitations","es":"Webhooks e invitaciones","count":14},{"id":"api-threads","en":"Threads & forums","es":"Hilos y foros","count":12},{"id":"api-helpers","en":"Low-level helpers & legacy API","es":"Utilidades de bajo nivel y API clásica","count":21},{"id":"api-http","en":"Deferred HTTP integration","es":"Integración HTTP diferida","count":11}]};
+LIBRARY_CATEGORY_NAV.web=[
+ {id:'request',en:'Requests',es:'Peticiones'},
+ {id:'Response.ok',en:'Responses',es:'Respuestas'},
+ {id:'client',en:'Clients and cookies',es:'Clientes y cookies'},
+ {id:'download',en:'Downloads and multipart',es:'Descargas y multipart'},
+ {id:'Task.await',en:'Tasks',es:'Tareas'},
+ {id:'secure_request',en:'Require HTTPS',es:'Exigir HTTPS'}
+];
 function installLibraryCategories(){
  for(const [name,sections] of Object.entries(LIBRARY_CATEGORY_NAV)){
   const original=[...libs.querySelectorAll(':scope > a')].find(a=>new URL(a.href,location.href).pathname.endsWith('/libraries/'+name+'.html'));
@@ -61,7 +78,7 @@ function installLibraryCategories(){
   const url=new URL(original.href,location.href),group=document.createElement('details');
   group.className='side-library-group';group.dataset.library=name;group.dataset.level=original.dataset.level||'';
   const summary=document.createElement('summary'),label=document.createElement('span'),count=document.createElement('small');
-  label.textContent=name;count.textContent=String(LIBRARY_COUNTS[name]);summary.append(label,count);
+  label.textContent=name;count.textContent=String(libraryCount(name));summary.append(label,count);
   group.append(summary);
   const list=document.createElement('div');list.className='side-library-categories';
   function add(en,es,hash='',href=url.href){
@@ -323,7 +340,7 @@ const LEARNING_STATUS={"animation":"executed","arrays":"executed","binary":"exec
 
 function learningReference(){
  const match=location.pathname.match(/\/docs\/libraries\/([^/]+)\.html$/);if(!match)return;
- const lib=match[1],article=$('.docs-article');if(!article)return;
+ const lib=match[1],article=$('.docs-article');if(!article||(lib==='web'&&candidateModules))return;
  const data=LEARNING_GUIDES,module=globalThis.TripolLibraries?.find(item=>item.name===lib);
  const status=LEARNING_STATUS[lib]||(module?.functions.some(f=>!f.native)?'executed':'unknown');
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
@@ -359,6 +376,18 @@ learningReference();
 $$('.docs-article pre').forEach(pre=>{if(pre.classList.contains('signature'))return;const shell=document.createElement('div');shell.className='code-shell';const head=document.createElement('div');head.className='code-head';const title=document.createElement('span');const mode=codeMode(pre.querySelector('code')||pre);title.textContent=mode==='tripol'?'TRIPOL':['cmd','sh','bash','shell','powershell','ps1'].includes(mode)?(mode==='powershell'?'POWERSHELL':'TERMINAL'):mode==='text'?'CODE':mode.toUpperCase();const copy=document.createElement('button');copy.className='doc-copy';copy.dataset.es='Copiar';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.textContent);toast(translate('Copied to clipboard','Copiado al portapapeles'))}catch{const range=document.createRange();range.selectNodeContents(pre);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);toast(translate('Selected — copy manually','Seleccionado — copia manualmente'))}});head.append(title,copy);pre.before(shell);shell.append(head,pre)});
 function buildToc(){const target=$('#toc-links');target.replaceChildren();$$('.docs-article h2,.docs-article h3[id],.docs-article .function-card h3').filter(h=>!h.closest('.library-api-category .function-card')).forEach((h,i)=>{const id=h.id||h.closest('.function-card')?.id||('section-'+i);if(!h.id&&!h.closest('.function-card'))h.id=id;const a=document.createElement('a');a.href='#'+id;a.textContent=h.textContent.replace(/\s*#\s*$/,'');if(h.tagName==='H3')a.className='sub';target.append(a)});}
 const dialog=$('#doc-search'),input=$('#global-search');
+const searchIndex=typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH;
+const candidateSearch=candidateModules && searchIndex.filter(item=>{
+ const module=item.url.match(/^libraries\/([^/.]+)\.html/)?.[1];
+ return !module||candidateModules.has(module);
+});
+const webModule=candidateModules?.get('web');
+if(webModule){
+ for(const entry of [...webModule.functions,...webModule.methods]){
+  const anchor=entry.receiver ? entry.receiver+'.'+entry.name : entry.name;
+  candidateSearch.push({title:'web.'+anchor,detail:entry.en,es:entry.es,url:'libraries/web.html#'+anchor});
+ }
+}
 function normalizeSearch(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
 function findDocs(query,entries){
  const q=normalizeSearch(query),terms=q.split(/\s+/).filter(Boolean);
@@ -372,7 +401,7 @@ function findDocs(query,entries){
 }
 function renderSearch(){
  const results=$('#search-results');if(!results||!input)return;
- const list=findDocs(input.value,typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH);
+ const list=findDocs(input.value,candidateSearch||searchIndex);
  results.replaceChildren();
  if(!list.length){const p=document.createElement('p');p.textContent=typeof DOC_SEARCH==='undefined'?translate('Search index unavailable. Reload the page.','Índice de búsqueda no disponible. Recarga la página.'):translate('No results. Try a library, topic or function name.','Sin resultados. Prueba una biblioteca, tema o función.');results.append(p);return}
  for(const item of list){const a=document.createElement('a');a.className='search-item';const u=new URL(root+item.url,location.href);u.searchParams.set('lang',lang);a.href=u.href;const title=document.createElement('strong');title.textContent=item.title;const detail=document.createElement('small');detail.textContent=lang==='es'&&item.es?item.es:item.detail;a.append(title,detail);results.append(a)}
