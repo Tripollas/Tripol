@@ -256,3 +256,8 @@
 html.categorized-doc{scroll-behavior:auto!important;scroll-padding-top:0!important}
 html.categorized-doc .docs-article [id]{scroll-margin-top:calc(var(--docs-header-height,76px) + 24px)}
 html.categorized-doc .side-library-categories a{transition:none}
+
+/* Clear section boundaries for the two large API references. */
+.docs-page .docs-sidebar .side-library-group:is([data-library="discord"],[data-library="web"]) .side-library-categories a + a{border-top:1px solid #303030;border-radius:0;margin-top:3px;padding-top:8px;padding-bottom:8px}
+.docs-page .docs-sidebar .side-library-group:is([data-library="discord"],[data-library="web"]) .side-library-categories a:is(:hover,.category-active,[aria-current="location"]){border-radius:5px}
+.docs-page .docs-article .library-category-index + .library-api-category,.docs-page .docs-article .library-api-category + .library-api-category{border-top:1px solid #484848;margin-top:48px;padding-top:28px}
