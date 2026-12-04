@@ -192,7 +192,7 @@ func (r *simpleResolver) contextualExpression(e *expr) bool {
 		if _, member, ok := strings.Cut(e.s, "."); ok && r.overloadMembers[member] {
 			return true
 		}
-		if f := r.functions[e.s]; f != nil && (strings.Contains(e.s,".") || f.inferRet || hasInferredParameter(*f)) {
+		if f := r.functions[e.s]; f != nil && (f.inferRet || hasInferredParameter(*f)) {
 			return true
 		}
 	case "method":
@@ -625,6 +625,12 @@ func (r *simpleResolver) call(e *expr, want string, scope simpleScope) string {
 		_, local := scope.locals[receiver]
 		_, captured := scope.captures[receiver]
 		if (local || captured) && (r.functions[e.s] != nil || len(r.overloads[e.s]) != 0) {
+			typ, _ := r.binding(e, receiver, "", scope)
+			if isList(typ) {
+				// Preserve the original lexical call: computed receivers cannot
+				// mutate lists, whereas mutable named bindings can.
+				return r.listMethod(typ, member, e.args, scope)
+			}
 			call := *e
 			call.op, call.s = "method", member
 			call.args = append([]*expr{{op:"var",s:receiver,line:e.line,col:e.col}}, e.args...)
