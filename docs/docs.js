@@ -1,12 +1,12 @@
 'use strict';
 (()=>{
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const selectOne=s=>document.querySelector(s), selectAll=s=>[...document.querySelectorAll(s)];
 let lang='en';try{if(localStorage.getItem('tripol-language')==='es')lang='es'}catch{}
 const chosen=new URLSearchParams(location.search).get('lang');if(chosen==='en'||chosen==='es')lang=chosen;
 const root=document.body.dataset.docRoot||'./';
 // A freshly loaded script must also load its matching stylesheet.
 for(const link of document.querySelectorAll('link[rel="stylesheet"]')){const u=new URL(link.href,location.href);if(u.pathname.endsWith('/docs/docs.css')&&u.searchParams.get('v')!=='library-categories-r6'){u.searchParams.set('v','library-categories-r6');link.href=u.href}}
-function localLinks(){for(const a of $$('a[href]')){const raw=a.getAttribute('href');if(!raw||raw.startsWith('#')||/^(https?:|mailto:)/i.test(raw)&&a.origin!==location.origin)continue;const u=new URL(raw,location.href);if(!u.pathname.endsWith('.html'))continue;u.searchParams.set('lang',lang);a.href=u.href;}}
+function localLinks(){for(const a of selectAll('a[href]')){const raw=a.getAttribute('href');if(!raw||raw.startsWith('#')||/^(https?:|mailto:)/i.test(raw)&&a.origin!==location.origin)continue;const u=new URL(raw,location.href);if(!u.pathname.endsWith('.html'))continue;u.searchParams.set('lang',lang);a.href=u.href;}}
 // Shared navigation and current release label on all reference pages.
 const side=document.querySelector('#doc-side');
 const meta=document.querySelector('.lib-meta > span:first-child');if(meta)meta.textContent='Standard library';
@@ -70,7 +70,7 @@ function installLibraryCategories(){
   function add(en,es,hash='',href=url.href){
    const a=document.createElement('a'),title=document.createElement('span');
    title.textContent=en;title.dataset.es=es;a.append(title);a.href=href+(hash?'#'+hash:'');
-   if(location.pathname===url.pathname&&hash){a.addEventListener('click',()=>{side.classList.remove('open');$('#doc-menu').setAttribute('aria-expanded','false')})}
+   if(location.pathname===url.pathname&&hash){a.addEventListener('click',()=>{side.classList.remove('open');selectOne('#doc-menu').setAttribute('aria-expanded','false')})}
    list.append(a);
   }
   add('Overview / all functions','Introducción / todas las funciones');
@@ -141,7 +141,7 @@ function installLibraryCategoryTracking(){
   if(target&&!target.closest('.docs-article'))return;
   event.preventDefault();
   if(location.hash!==url.hash){history.pushState(null,'',location.pathname+location.search+url.hash)}
-  if(side.classList.contains('open')){side.classList.remove('open');$('#doc-menu').setAttribute('aria-expanded','false')}
+  if(side.classList.contains('open')){side.classList.remove('open');selectOne('#doc-menu').setAttribute('aria-expanded','false')}
   jump(target);
   // Keyboard activation moves focus to the destination without scrolling again.
   if(event.detail===0&&target){if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true})}
@@ -179,7 +179,7 @@ const pagePath=path=>path.replace(/\/index\.html$/,'/');
 for(const a of side.querySelectorAll('nav a')){a.removeAttribute('aria-current');const url=new URL(a.href,location.href);if(url.origin===location.origin&&pagePath(url.pathname)===pagePath(location.pathname)&&!url.hash)a.setAttribute('aria-current','page');}
 const translate=(en,es)=>lang==='es'?es:en;
 let labels=[], placeholders=[];
-function registerLabels(){labels=$$('[data-es]').map(el=>({el,en:el.textContent,es:el.dataset.es}));placeholders=$$('[data-placeholder-es]').map(el=>({el,en:el.placeholder,es:el.dataset.placeholderEs}));}
+function registerLabels(){labels=selectAll('[data-es]').map(el=>({el,en:el.textContent,es:el.dataset.es}));placeholders=selectAll('[data-placeholder-es]').map(el=>({el,en:el.placeholder,es:el.dataset.placeholderEs}));}
 function docsTokens(source,mode='tripol'){
  const keywords=new Set('show let const func return if else while for in repeat break continue assert and or not import struct try catch finally throw scratch async await'.split(' '));
  const types=new Set('int float bool string ints list string_list bool_list float_list void task'.split(' '));
@@ -251,7 +251,7 @@ function liveElement(tag,cls,text){const e=document.createElement(tag);if(cls)e.
 function liveLabel(e,en,es){e.textContent=translate(en,es);e._liveLabel=[en,es];return e}
 function liveButton(en,es,action,cls='doc-copy'){const b=liveLabel(liveElement('button',cls),en,es);b.type='button';b.addEventListener('click',action);return b}
 function liveStatus(p,en,es,kind=''){p.message=[en,es];p.status.textContent=translate(en,es);p.status.dataset.state=kind}
-function liveRefresh(){for(const e of $$('.doc-live-action,.doc-live-panel button,.doc-live-label,.doc-live-help'))if(e._liveLabel)e.textContent=translate(...e._liveLabel);for(const p of livePanels){if(p.message)p.status.textContent=translate(...p.message);p.input.placeholder=translate('One line per input()','Una línea por input()');p.editor.setAttribute('aria-label',translate('Editable TRIPOL example','Ejemplo TRIPOL editable'));p.input.setAttribute('aria-label',translate('Program input','Entrada del programa'));p.output.setAttribute('aria-label',translate('Program output','Salida del programa'))}}
+function liveRefresh(){for(const e of selectAll('.doc-live-action,.doc-live-panel button,.doc-live-label,.doc-live-help'))if(e._liveLabel)e.textContent=translate(...e._liveLabel);for(const p of livePanels){if(p.message)p.status.textContent=translate(...p.message);p.input.placeholder=translate('One line per input()','Una línea por input()');p.editor.setAttribute('aria-label',translate('Editable TRIPOL example','Ejemplo TRIPOL editable'));p.input.setAttribute('aria-label',translate('Program input','Entrada del programa'));p.output.setAttribute('aria-label',translate('Program output','Salida del programa'))}}
 function livePlayground(source){if(source.length>32768){toast(translate('Source exceeds 32 KiB','El código supera 32 KiB'));return}const u=new URL(root+'../playground/index.html',location.href);u.searchParams.set('lang',lang);u.searchParams.set('engine',currentDocumentation?'independent':'wasm');u.hash='code='+encodeURIComponent(source);window.open(u.href,'_blank','noopener,noreferrer')}
 function livePaint(p){const frag=document.createDocumentFragment();for(const t of docsTokens(p.editor.value)){if(t.k==='plain')frag.append(document.createTextNode(t.v));else{const el=liveElement('span','doc-tok doc-tok-'+t.k,t.v);frag.append(el)}}frag.append(document.createTextNode('\n'));p.highlight.replaceChildren(frag);p.stack.classList.add('painted');liveScroll(p)}
 function liveScroll(p){p.highlight.scrollTop=p.editor.scrollTop;p.highlight.scrollLeft=p.editor.scrollLeft}
@@ -306,7 +306,7 @@ function installLive(source,host,original){
  button.setAttribute('aria-expanded','false');host.append(button)
 }
 function installAllLive(){
- for(const pre of $$('.docs-article pre')){
+ for(const pre of selectAll('.docs-article pre')){
   // Function signatures and library implementation source are reference-only.
   if(pre.classList.contains('signature')||pre.hasAttribute('data-native-only'))continue;
   const lib=location.pathname.match(/\/docs\/libraries\/([^/]+)\.html$/)?.[1];const card=pre.closest('.function-card');if(card&&!pre.classList.contains('doc-usage')&&(!['game','canvas','sprite','image','particles','animation','camera','physics','colors'].includes(lib)||lib==='game'&&card.id==='key'||lib==='image'&&card.id==='save_ppm'))continue;
@@ -319,15 +319,15 @@ function installAllLive(){
 }
 window.addEventListener('pagehide',()=>{if(liveJob)liveStop(liveJob.panel,false)});
 
-function apply(){document.documentElement.lang=lang;labels.forEach(({el,en,es})=>el.textContent=translate(en,es));placeholders.forEach(({el,en,es})=>el.placeholder=translate(en,es));$('#doc-lang').textContent=lang==='en'?'ES':'EN';$('#doc-lang').setAttribute('aria-label',translate('Switch to Spanish','Cambiar a inglés'));try{localStorage.setItem('tripol-language',lang)}catch{};try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u.href)}catch{};localLinks();highlightDocs();liveRefresh();buildToc();if($('#doc-search')?.open)renderSearch();}
-let timer;function toast(msg){const t=$('#doc-toast');t.textContent=msg;t.classList.add('visible');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('visible'),1800)}
+function apply(){document.documentElement.lang=lang;labels.forEach(({el,en,es})=>el.textContent=translate(en,es));placeholders.forEach(({el,en,es})=>el.placeholder=translate(en,es));selectOne('#doc-lang').textContent=lang==='en'?'ES':'EN';selectOne('#doc-lang').setAttribute('aria-label',translate('Switch to Spanish','Cambiar a inglés'));try{localStorage.setItem('tripol-language',lang)}catch{};try{const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u.href)}catch{};localLinks();highlightDocs();liveRefresh();buildToc();if(selectOne('#doc-search')?.open)renderSearch();}
+let timer;function toast(msg){const t=selectOne('#doc-toast');t.textContent=msg;t.classList.add('visible');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('visible'),1800)}
 const LEARNING_GUIDES = Object.fromEntries((globalThis.TripolLibraries || []).flatMap(lib =>
  [...lib.functions, ...(lib.methods || [])].map(f => [lib.name + '.' + (f.receiver ? f.receiver + '.' : '') + f.name, f])));
 const LEARNING_STATUS={"animation":"executed","arrays":"executed","binary":"executed","bits":"executed","bitset":"executed","buffer":"executed","camera":"executed","canvas":"executed","checksum":"executed","collections":"executed","colors":"executed","compression":"executed","console":"executed","convert":"executed","datetime":"executed","dictionary":"executed","discord":"executed","encoding":"executed","env":"compiler-rejected","errors":"executed","events":"compiler-rejected","files":"executed","game":"graphics-preview","geometry":"executed","http":"compiled-only","https":"compiler-rejected","image":"executed","json":"executed","math":"executed","matrix":"executed","memory":"executed","network":"compiled-only","particles":"executed","path":"executed","physics":"executed","profiler":"compiled-only","queue":"executed","random":"executed","search":"executed","sequences":"executed","simd":"executed","sort":"executed","sprite":"executed","stack":"executed","stats":"executed","system":"executed","testing":"executed","text":"executed","time":"compiled-only","ui":"compiler-rejected","validate":"executed","vector":"executed"};
 
 function learningReference(){
  const match=location.pathname.match(/\/docs\/libraries\/([^/]+)\.html$/);if(!match)return;
- const lib=match[1],article=$('.docs-article');if(!article||article.hasAttribute('data-tripol-current-api'))return;
+ const lib=match[1],article=selectOne('.docs-article');if(!article||article.hasAttribute('data-tripol-current-api'))return;
  const data=LEARNING_GUIDES,module=globalThis.TripolLibraries?.find(item=>item.name===lib);
  const status=LEARNING_STATUS[lib]||(module?.functions.some(f=>!f.native)?'executed':'unknown');
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
@@ -368,7 +368,7 @@ function currentLibraryCLI(module){
  return null;
 }
 function normalizeLibraryCLI(){
- for(const code of $('.docs-article pre code')){
+ for(const code of document.querySelectorAll('.docs-article pre code')){
   const match=code.textContent.trim().match(/^tripol(?:\.exe)?\s+docs\s+([a-z][a-z0-9_]*)$/);
   if(!match)continue;
   const command=currentLibraryCLI(match[1]);
@@ -381,8 +381,8 @@ function wrapCodeBlocks(){
  document.querySelectorAll('.docs-article pre').forEach(pre=>{if(pre.classList.contains('signature')||pre.closest('.code-shell'))return;const shell=document.createElement('div');shell.className='code-shell';const head=document.createElement('div');head.className='code-head';const title=document.createElement('span');const mode=codeMode(pre.querySelector('code')||pre);title.textContent=mode==='tripol'?'TRIPOL':['cmd','sh','bash','shell','powershell','ps1'].includes(mode)?(mode==='powershell'?'POWERSHELL':'TERMINAL'):mode==='text'?'CODE':mode.toUpperCase();const copy=document.createElement('button');copy.className='doc-copy';copy.dataset.es='Copiar';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.textContent);toast(translate('Copied to clipboard','Copiado al portapapeles'))}catch{const range=document.createRange();range.selectNodeContents(pre);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);toast(translate('Selected — copy manually','Seleccionado — copia manualmente'))}});head.append(title,copy);pre.before(shell);shell.append(head,pre)});
 }
 wrapCodeBlocks();
-function buildToc(){const target=$('#toc-links');target.replaceChildren();$$('.docs-article h2,.docs-article h3[id],.docs-article .function-card h3').filter(h=>!h.closest('.library-api-category .function-card')).forEach((h,i)=>{const id=h.id||h.closest('.function-card')?.id||('section-'+i);if(!h.id&&!h.closest('.function-card'))h.id=id;const a=document.createElement('a');a.href='#'+id;a.textContent=h.textContent.replace(/\s*#\s*$/,'');if(h.tagName==='H3')a.className='sub';target.append(a)});}
-const dialog=$('#doc-search'),input=$('#global-search');
+function buildToc(){const target=selectOne('#toc-links');target.replaceChildren();selectAll('.docs-article h2,.docs-article h3[id],.docs-article .function-card h3').filter(h=>!h.closest('.library-api-category .function-card')).forEach((h,i)=>{const id=h.id||h.closest('.function-card')?.id||('section-'+i);if(!h.id&&!h.closest('.function-card'))h.id=id;const a=document.createElement('a');a.href='#'+id;a.textContent=h.textContent.replace(/\s*#\s*$/,'');if(h.tagName==='H3')a.className='sub';target.append(a)});}
+const dialog=selectOne('#doc-search'),input=selectOne('#global-search');
 const searchIndex=typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH;
 const candidateSearch=searchIndex.filter(item=>{
  const module=item.url.match(/^libraries\/([^/.]+)\.html/)?.[1];
@@ -400,7 +400,7 @@ function findDocs(query,entries){
  }).filter(Boolean).sort((a,b)=>b.score-a.score||a.i-b.i).slice(0,40).map(x=>x.item)
 }
 function renderSearch(){
- const results=$('#search-results');if(!results||!input)return;
+ const results=selectOne('#search-results');if(!results||!input)return;
  const list=findDocs(input.value,candidateSearch||searchIndex);
  results.replaceChildren();
  if(!list.length){const p=document.createElement('p');p.textContent=typeof DOC_SEARCH==='undefined'?translate('Search index unavailable. Reload the page.','Índice de búsqueda no disponible. Recarga la página.'):translate('No results. Try a library, topic or function name.','Sin resultados. Prueba una biblioteca, tema o función.');results.append(p);return}
@@ -408,12 +408,12 @@ function renderSearch(){
 }
 function openSearch(){if(!dialog||!input)return;if(!dialog.open)dialog.showModal();renderSearch();input.focus()}
 if(dialog&&input){
- $('#search-open')?.addEventListener('click',openSearch);
- $('#search-close')?.addEventListener('click',()=>dialog.close());
+ selectOne('#search-open')?.addEventListener('click',openSearch);
+ selectOne('#search-close')?.addEventListener('click',()=>dialog.close());
  input.addEventListener('input',renderSearch);
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
- input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();$('#search-results a')?.focus()}else if(e.key==='Enter'){e.preventDefault();$('#search-results a')?.click()}});
- document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}if(e.key==='Escape'&&side.classList.contains('open')){side.classList.remove('open');$('#doc-menu').setAttribute('aria-expanded','false')}});
+ input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();selectOne('#search-results a')?.focus()}else if(e.key==='Enter'){e.preventDefault();selectOne('#search-results a')?.click()}});
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch()}if(e.key==='Escape'&&side.classList.contains('open')){side.classList.remove('open');selectOne('#doc-menu').setAttribute('aria-expanded','false')}});
 }
 
 
@@ -445,10 +445,10 @@ function installAIReference(){
 installAIReference();
 
 for(const a of document.querySelectorAll('a[href]')){if(/(?:^|\/)arena\.html(?:[?#]|$)|#benchmarks$/.test(a.getAttribute('href')))a.remove();}
-installAllLive();registerLabels();apply();installLibraryCategoryTracking();$('#doc-lang').addEventListener('click',()=>{lang=lang==='en'?'es':'en';apply()});
-$('#doc-menu').addEventListener('click',()=>{$('#doc-menu').setAttribute('aria-expanded',String(side.classList.toggle('open')))});
-$('#side-filter').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();filterLibraryNavigation(q)});
-const lf=$('#library-filter');if(lf)lf.addEventListener('input',()=>{let n=0;const q=lf.value.trim().toLowerCase();$$('.library-card').forEach(a=>{a.hidden=!a.dataset.filter.toLowerCase().includes(q);if(!a.hidden)n++});$('#library-empty').hidden=!!n;refreshLevelHeadings($('#library-grid'))});
+installAllLive();registerLabels();apply();installLibraryCategoryTracking();selectOne('#doc-lang').addEventListener('click',()=>{lang=lang==='en'?'es':'en';apply()});
+selectOne('#doc-menu').addEventListener('click',()=>{selectOne('#doc-menu').setAttribute('aria-expanded',String(side.classList.toggle('open')))});
+selectOne('#side-filter').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();filterLibraryNavigation(q)});
+const lf=selectOne('#library-filter');if(lf)lf.addEventListener('input',()=>{let n=0;const q=lf.value.trim().toLowerCase();selectAll('.library-card').forEach(a=>{a.hidden=!a.dataset.filter.toLowerCase().includes(q);if(!a.hidden)n++});selectOne('#library-empty').hidden=!!n;refreshLevelHeadings(selectOne('#library-grid'))});
 
 const active=side.querySelector('[aria-current=page]');if(active&&active.offsetTop>side.clientHeight-90)side.scrollTop=active.offsetTop-100;
 })();
