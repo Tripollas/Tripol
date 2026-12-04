@@ -1,5 +1,5 @@
 import unittest
-from docs_version import cli_issues, normalize, pinned_download_issues, repository_issues, review_issues, validate_page
+from docs_version import current_cli_issues, cli_issues, normalize, pinned_download_issues, repository_issues, review_issues, validate_page
 
 class VersionTests(unittest.TestCase):
     def test_legacy_and_future_release(self):
@@ -37,6 +37,11 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(cli_issues('<code data-tripol-cli="published">tripol.exe build --profile turbo</code>'), [])
         self.assertEqual(len(cli_issues('<code data-tripol-cli="development">tripol build --profile nano</code>')), 2)
         self.assertTrue(cli_issues('<code data-tripol-cli="unknown">tripc build</code>'))
+
+    def test_current_cli_uses_tripc_without_changing_namespace(self):
+        self.assertTrue(current_cli_issues('<code>tripol run main.tri</code>'))
+        self.assertTrue(current_cli_issues('<code>tripol.exe docs discord</code>'))
+        self.assertEqual(current_cli_issues('<code>tripc run main.tri</code><code>import tripol.discord</code><code>tripol-net-run bot.exe</code>'), [])
 
     def test_repository_reference(self):
         self.assertEqual(repository_issues('https://github.com/tripollang/Tripol/releases/tag/v0.28.0'), [])
