@@ -24,7 +24,9 @@ async function loadCompiler() {
   }
   const [compiler, stdlib] = await Promise.all([read('tripol-compiler.wasm', 1048576), read('libraries.json', 4 * 1048576)]);
   const libraries = Object.entries(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(stdlib)));
-  if (libraries.length !== 64 || libraries.some(([name, source]) => !/^\w+\.tri$/.test(name) || typeof source !== 'string')) {
+  const count = manifest.library_count ?? 64;
+  if (!Number.isInteger(count) || count < 1 || count > 64 ||
+      libraries.length !== count || libraries.some(([name, source]) => !/^\w+\.tri$/.test(name) || typeof source !== 'string')) {
     throw Error('Invalid development standard libraries');
   }
   importScripts(asset('wasm-host.js').href);
