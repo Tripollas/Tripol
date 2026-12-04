@@ -57,8 +57,9 @@ struct DnsTask {
     __id:int
     error:string
 }
-func resolve_async(host:string,timeout=5000)->DnsTask {
-    fields=json.fields(__stream("dns_start",0,",\"host\":"+json.quote(host)+",\"timeout\":"+text(timeout)),list(["id","error"]))
+func resolve_async(host:string,timeout=5000,nameserver="")->DnsTask {
+    options=",\"host\":"+json.quote(host)+",\"timeout\":"+text(timeout)+",\"nameserver\":"+json.quote(nameserver)
+    fields=json.fields(__stream("dns_start",0,options),list(["id","error"]))
     return DnsTask(errors.int_or(fields.raw(0),0),json.unquote(fields.raw(1)))
 }
 func DnsTask.poll(self:DnsTask)->ResolveResult {

@@ -323,7 +323,7 @@
     "datagram_hex": "func network.datagram_hex(address:string,port:int,data:string,timeout=1000) ->SocketTask",
     "tcp": "func network.tcp(address:string,port:int,data:string,timeout=5000) ->SocketTask",
     "resolve": "func network.resolve(host:string) ->ResolveResult",
-    "resolve_async": "func network.resolve_async(host:string,timeout=5000) ->DnsTask",
+    "resolve_async": "func network.resolve_async(host:string,timeout=5000,nameserver=\"\") ->DnsTask",
     "connect_start": "func network.connect_start(host:string,port:int) ->Connection",
     "connect": "func network.connect(host:string,port:int,timeout=5000) ->Connection",
     "decode_text": "func network.decode_text(hex:string) ->string",

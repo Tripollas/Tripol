@@ -420,7 +420,9 @@ class DnsRequests {
         std::string error;
         std::array<std::array<char, 64>, 32> hosts{};
         size_t count = 0;
+        int remaining = 0;
         bool done = false;
+        bool timed_out = false;
 
         ~Query() { if (channel) ares_destroy(channel); }
 
@@ -433,8 +435,9 @@ class DnsRequests {
                                     nullptr, 0, NI_NUMERICHOST) == 0) ++query.count;
                 }
             }
+            query.timed_out = query.timed_out || status == ARES_ETIMEOUT;
             if (result) ares_freeaddrinfo(result);
-            query.done = true;
+            query.done = --query.remaining == 0;
         }
 
         void pump() {
@@ -464,7 +467,7 @@ class DnsRequests {
             }
             if (Clock::now() >= deadline && !done) {
                 ares_cancel(channel);
-                error = "timeout";
+                if (!count) error = "timeout";
             } else if (!done) {
                 ares_process_fd(channel, ARES_SOCKET_BAD, ARES_SOCKET_BAD);
             }
@@ -473,7 +476,7 @@ class DnsRequests {
         Json response() const {
             if (!error.empty()) return stream_error(error);
             if (!done) return stream_error("pending");
-            if (!count) return stream_error("dns");
+            if (!count) return stream_error(timed_out ? "timeout" : "dns");
             std::set<std::string_view> unique;
             auto result = Json::array();
             for (size_t i = 0; i < count; ++i)
@@ -497,16 +500,25 @@ public:
             if (startup != ARES_SUCCESS) return stream_error("dns");
             const auto host = request.at("host").get<std::string>();
             const auto timeout = request.at("timeout").get<int64_t>();
+            const auto nameserver = request.value("nameserver", std::string{});
             if (host.empty() || host.size() > 253 ||
                 host.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._:%") != std::string::npos)
                 return stream_error("invalid_address");
             if (timeout < 1 || timeout > 60000) return stream_error("invalid_timeout");
+            if (nameserver.size() > 64 ||
+                nameserver.find_first_not_of("0123456789abcdefABCDEF:.[]") != std::string::npos)
+                return stream_error("invalid_nameserver");
             if (queries.size() >= 32) return stream_error("dns_capacity");
             auto query = std::make_unique<Query>();
-            if (ares_init(&query->channel) != ARES_SUCCESS) return stream_error("dns");
+            ares_options options{};
+            options.timeout = static_cast<int>(std::clamp<int64_t>(timeout / 4, 10, 1000));
+            options.tries = 3;
+            if (ares_init_options(&query->channel, &options, ARES_OPT_TIMEOUTMS | ARES_OPT_TRIES) != ARES_SUCCESS)
+                return stream_error("dns");
+            if (!nameserver.empty() && ares_set_servers_ports_csv(query->channel, nameserver.c_str()) != ARES_SUCCESS)
+                return stream_error("invalid_nameserver");
             query->deadline = Clock::now() + std::chrono::milliseconds(timeout);
             ares_addrinfo_hints hints{};
-            hints.ai_family = AF_UNSPEC;
             hints.ai_socktype = SOCK_STREAM;
             auto numeric = addresses(host, "0", AI_NUMERICHOST);
             if (numeric) {
@@ -514,7 +526,12 @@ public:
                                 nullptr, 0, NI_NUMERICHOST) == 0) query->count = 1;
                 query->done = true;
             } else {
-                ares_getaddrinfo(query->channel, host.c_str(), nullptr, &hints, Query::complete, query.get());
+                // Keep each family's usable results even if the other times out.
+                query->remaining = 2;
+                for (int family : {AF_INET, AF_INET6}) {
+                    hints.ai_family = family;
+                    ares_getaddrinfo(query->channel, host.c_str(), nullptr, &hints, Query::complete, query.get());
+                }
             }
             const auto id = ++next;
             queries.emplace(id, std::move(query));

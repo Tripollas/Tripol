@@ -90,7 +90,7 @@ jobs:
           "./native-dist/$bin" build compiler/web_driver.tri --target wasm --stdlib stdlib -o browser-compiler.wasm
       - name: Install Linux native transport build dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libssl-dev libpcre2-dev libargon2-dev libc-ares-dev libnghttp2-dev zlib1g-dev nlohmann-json3-dev
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev libpcre2-dev libargon2-dev libnghttp2-dev zlib1g-dev nlohmann-json3-dev
       - name: Prepare Windows native transport build dependencies
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
@@ -110,12 +110,13 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           bash native/transport/build_curl_linux.sh "$RUNNER_TEMP/tripol-curl"
+          bash native/transport/build_cares_linux.sh "$RUNNER_TEMP/tripol-cares"
           mkdir -p transport-dist
-          PKG_CONFIG_PATH="$RUNNER_TEMP/tripol-curl/lib/pkgconfig" TRIPOL_CURL_STATIC=1 \
+          PKG_CONFIG_PATH="$RUNNER_TEMP/tripol-curl/lib/pkgconfig:$RUNNER_TEMP/tripol-cares/lib/pkgconfig" TRIPOL_CURL_STATIC=1 \
             bash native/transport/build.sh transport-dist/tripol-net-run
           cp "$RUNNER_TEMP/tripol-curl/COPYING" transport-dist/curl-LICENSE.txt
           cp /usr/share/doc/libargon2-dev/copyright transport-dist/argon2-LICENSE.txt
-          cp /usr/share/doc/libc-ares-dev/copyright transport-dist/c-ares-LICENSE.txt
+          cp "$RUNNER_TEMP/tripol-cares/LICENSE.md" transport-dist/c-ares-LICENSE.txt
           ldd transport-dist/tripol-net-run > transport-dist/DEPENDENCIES.txt
       - name: Build and stage native transport on Windows
         if: runner.os == 'Windows'

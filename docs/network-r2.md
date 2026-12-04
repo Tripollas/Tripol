@@ -18,7 +18,7 @@ Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen d
 
 ## DNS asíncrono y opciones TCP / Asynchronous DNS and TCP options
 
-`resolve_async(host, timeout: 5000)` inicia una consulta IPv4/IPv6 de c-ares. `poll()` devuelve `pending` mientras la consulta progresa. `wait()` cede tiempo al planificador y `cancel()` libera la consulta. Se pueden mantener varias consultas activas en el mismo lanzador. Para la resolución completa del sistema, incluidas reglas adicionales de NSS cuando correspondan, usa `resolve`. / The asynchronous handle uses c-ares for IPv4/IPv6 queries and can be polled, waited on cooperatively, or cancelled. Use the synchronous resolver for the full system resolution policy.
+`resolve_async(host, timeout: 5000)` inicia una consulta IPv4/IPv6 de c-ares. `poll()` devuelve `pending` mientras la consulta progresa. `wait()` cede tiempo al planificador y `cancel()` libera la consulta. Admite varias consultas simultáneas y un servidor DNS numérico opcional, por ejemplo `nameserver: "127.0.0.1:5353"`. Al vencer el plazo, la respuesta conserva las direcciones que ya llegaron de cualquiera de las dos familias. Para la resolución completa del sistema, incluidas reglas adicionales de NSS cuando correspondan, usa `resolve`. / The asynchronous handle uses c-ares for IPv4/IPv6 queries and can be polled, waited on cooperatively, or cancelled. Pass an optional numeric nameserver and port to override the system servers for this query. The result retains answers from either address family that arrived before the deadline. Use the synchronous resolver for the full system resolution policy.
 
 `keep_alive()` activa las sondas TCP del sistema y `no_delay()` desactiva Nagle. `listen_tls(port, certificate, key)` acepta un certificado y clave privada PEM locales y negocia TLS 1.2 o posterior en la misma conexión. / Enable operating-system TCP probes or disable Nagle with typed connection methods. The TLS listener accepts a local PEM certificate chain and private key and negotiates TLS 1.2 or newer.
 
@@ -38,7 +38,7 @@ Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen d
 - `func SocketTask.cancel(self:SocketTask) ->bool`
 - `func SocketTask.close(self:SocketTask) ->bool`
 - `func resolve(host:string) ->ResolveResult`
-- `func resolve_async(host:string,timeout=5000) ->DnsTask`
+- `func resolve_async(host:string,timeout=5000,nameserver="") ->DnsTask`
 - `func DnsTask.poll(self:DnsTask) ->ResolveResult`
 - `func DnsTask.cancel(self:DnsTask) ->bool`
 - `func DnsTask.wait(self:DnsTask) ->ResolveResult`
