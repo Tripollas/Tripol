@@ -277,3 +277,75 @@ func Directory.file(self:Directory,name:string)->File {
     if platform_name()=="windows" {assert find_bytes(name,":")<0,"Expected a file name"}
     return File(__join(self.path,name))
 }
+
+
+// Convenience operations. These retain the bounded whole-file I/O contract.
+func create_text(path:string,content:string)->bool {
+    if len(content)>65535 {return false}
+    return create_binary(path,__text_bytes(content))
+}
+func read_or(path:string,fallback:string="")->string {
+    if not is_file(path) {return fallback}
+    return read(path)
+}
+func first_line(path:string)->string {
+    content=read(path)
+    n=len(content)
+    i=0
+    while i<n {
+        b=byte_at(content,i)
+        if b==10 or b==13 {return slice(content,0,i)}
+        i+=1
+    }
+    return content
+}
+func line_count(path:string)->int {return len(read_lines(path))}
+func contains_text(path:string,needle:string)->bool {
+    if not is_file(path) {return false}
+    return find_bytes(read(path),needle)>=0
+}
+func write_lines_atomic(path:string,lines:string_list,replace=true)->int {
+    return write_atomic(path,__lines_text(lines),replace)
+}
+func is_empty(path:string)->bool {return size(path)==0}
+
+// Nonrecursive directory queries.
+func entry_count(path:string)->int {
+    if not is_dir(path) {return -1}
+    return len(entries(path))
+}
+func is_empty_dir(path:string)->bool {return entry_count(path)==0}
+func find_prefix(path:string,prefix:string)->string_list {
+    result=string_list()
+    names=list_files(path)
+    for name in names {
+        if has_prefix(name,prefix) {result.add(name)}
+    }
+    return result
+}
+func find_suffix(path:string,suffix:string)->string_list {
+    result=string_list()
+    names=list_files(path)
+    for name in names {
+        if has_suffix(name,suffix) {result.add(name)}
+    }
+    return result
+}
+func list_info(path:string)->list[FileInfo] {
+    let result:list[FileInfo]=list()
+    names=entries(path)
+    for name in names {
+        result.add(info(__join(path,name)))
+    }
+    return result
+}
+
+func File.create_text(self:File,content:string)->bool {return create_text(self.path,content)}
+func File.read_or(self:File,fallback:string="")->string {return read_or(self.path,fallback)}
+func File.first_line(self:File)->string {return first_line(self.path)}
+func File.line_count(self:File)->int {return line_count(self.path)}
+func File.contains_text(self:File,needle:string)->bool {return contains_text(self.path,needle)}
+func File.is_empty(self:File)->bool {return is_empty(self.path)}
+func File.append_lines(self:File,lines:string_list)->int {return append_lines(self.path,lines)}
+func Directory.count(self:Directory)->int {return entry_count(self.path)}
+func Directory.info(self:Directory)->list[FileInfo] {return list_info(self.path)}

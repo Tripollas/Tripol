@@ -1,8 +1,8 @@
 # FILES R2 — Development preview / Vista previa de desarrollo
 
-**35 functions · 24 methods · 59 API entries.** The five original functions remain unchanged. This candidate is not part of the published 0.31.0 package.
+**47 functions · 33 methods · 80 API entries.** The five original functions remain unchanged. This candidate is not part of the published 0.31.0 package.
 
-**35 funciones · 24 métodos.** Las cinco funciones anteriores mantienen sus firmas. Esta biblioteca es candidata para la próxima versión.
+**47 funciones · 33 métodos.** Las cinco funciones anteriores mantienen sus firmas. Esta biblioteca es candidata para la próxima versión.
 
 ## Quick start / Inicio rápido
 
@@ -21,6 +21,11 @@ if dir.create() {
 
 ## Reading and writing / Lectura y escritura
 
+- `func create_text(path:string,content:string)->bool`
+- `func read_or(path:string,fallback:string="")->string`
+- `func first_line(path:string)->string`
+- `func line_count(path:string)->int`
+- `func contains_text(path:string,needle:string)->bool`
 - `func read(path:string) -> string`
 - `func write(path:string, content:string) -> int`
 - `func append(path:string, content:string) -> int`
@@ -54,6 +59,11 @@ if files.is_file("notes.txt") {
 
 ## Directories / Directorios
 
+- `func entry_count(path:string)->int`
+- `func is_empty_dir(path:string)->bool`
+- `func find_prefix(path:string,prefix:string)->string_list`
+- `func find_suffix(path:string,suffix:string)->string_list`
+- `func list_info(path:string)->list[FileInfo]`
 - `func mkdir(path:string)->bool`
 - `func ensure_dir(path:string)->bool`
 - `func rmdir(path:string)->bool`
@@ -67,6 +77,7 @@ Creation is single-level, removal requires an empty directory; entries are names
 
 ## Metadata / Metadatos
 
+- `func is_empty(path:string)->bool`
 - `func kind(path:string)->int`
 - `func exists(path:string)->bool`
 - `func is_file(path:string)->bool`
@@ -89,6 +100,7 @@ Byte arrays contain values 0–255, maximum 65,536 bytes; reading rejects oversi
 
 ## Atomic publication / Escritura atómica
 
+- `func write_lines_atomic(path:string,lines:string_list,replace=true)->int`
 - `func write_binary_atomic(path:string,data:ints,replace=true)->int`
 - `func write_atomic(path:string,content:string,replace=true)->int`
 
@@ -97,6 +109,13 @@ Exclusive sibling staging, flush and native rename. Status 0 = not published; 1 
 
 ## File objects / Objetos de archivo
 
+- `func File.create_text(self:File,content:string)->bool`
+- `func File.read_or(self:File,fallback:string="")->string`
+- `func File.first_line(self:File)->string`
+- `func File.line_count(self:File)->int`
+- `func File.contains_text(self:File,needle:string)->bool`
+- `func File.is_empty(self:File)->bool`
+- `func File.append_lines(self:File,lines:string_list)->int`
 - `func file(path:string)->File`
 - `func File.read(self:File)->string`
 - `func File.write(self:File,content:string)->int`
@@ -120,6 +139,8 @@ File is a path reference, not a persistent OS handle; no close required. move_to
 
 ## Directory objects / Objetos de directorio
 
+- `func Directory.count(self:Directory)->int`
+- `func Directory.info(self:Directory)->list[FileInfo]`
 - `func directory(path:string)->Directory`
 - `func Directory.exists(self:Directory)->bool`
 - `func Directory.create(self:Directory)->bool`
@@ -131,6 +152,25 @@ File is a path reference, not a persistent OS handle; no close required. move_to
 - `func Directory.file(self:Directory,name:string)->File`
 
 
+
+## Additional queries / Consultas adicionales
+
+```tripol
+import tripol.files
+
+folder=files.directory("Backups")
+if folder.exists() {
+    show folder.count()
+    rows=folder.info()
+    for row in rows {
+        show row.name, row.size
+    }
+}
+```
+
+`read_or` supplies a fallback only for nonregular/unavailable paths; it does not catch all I/O failures. `first_line` and `line_count` still use bounded whole-file reads. Directory queries are nonrecursive, return names in OS order, use case-sensitive filters, and `entry_count` returns -1 for non-directory paths. `list_info` returns typed metadata snapshots for direct entries, including special nodes, without reading contents.
+
+`read_or` ofrece un valor alternativo para rutas no regulares/no disponibles; no intercepta todos los errores de E/S. Las consultas de líneas conservan los límites de lectura. Las consultas de directorios no son recursivas; el recuento devuelve -1 si no es directorio y los filtros distinguen mayúsculas. `list_info` devuelve metadatos tipados.
 
 ## Limits and validation / Límites y validación
 

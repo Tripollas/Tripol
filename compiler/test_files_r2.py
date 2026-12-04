@@ -15,9 +15,27 @@ assert files.ensure_dir("sandbox")
 assert files.is_dir("sandbox") and not files.is_file("sandbox")
 assert files.size("sandbox")==-1 and files.size("missing")==-1
 assert not files.exists("missing")
+assert files.read_or("missing","fallback")=="fallback"
+assert files.entry_count("missing")==-1
+assert not files.is_empty_dir("missing")
+assert not files.is_empty("missing")
+assert files.is_empty_dir("sandbox")
+func local_shadow()->int {
+    files=list([1,2,3])
+    return files.size()
+}
+assert local_shadow()==3
 dir=files.directory("sandbox")
 file=dir.file("note.txt")
 assert not file.exists()
+assert file.read_or("absent")=="absent"
+assert files.create_text("sandbox/extra.txt","new")
+assert not files.create_text("sandbox/extra.txt","overwrite")
+assert files.read("sandbox/extra.txt")=="new"
+assert files.delete("sandbox/extra.txt")
+extra=dir.file("extra.txt")
+assert extra.create_text("test") and not extra.create_text("again")
+assert extra.delete()
 assert file.create() and not file.create()
 assert file.write("hello")==5
 assert file.append("!")==1
@@ -27,6 +45,14 @@ lines=file.read_lines()
 assert lines[0]=="alpha" and lines[1]=="beta"
 assert files.append_lines(file.path,list(["gamma"]))==6
 assert len(file.read_lines())==3
+assert file.first_line()=="alpha" and files.first_line(file.path)=="alpha"
+assert file.line_count()==3 and files.line_count(file.path)==3
+assert file.contains_text("beta") and files.contains_text(file.path,"gamma")
+assert not files.contains_text("missing","x")
+assert file.append_lines(list(["delta"]))==6
+assert file.line_count()==4
+assert files.write_lines_atomic(file.path,list(["alpha","beta","gamma"]))==1
+assert not file.is_empty()
 assert file.info().name=="note.txt" and file.info().extension==".txt"
 assert file.info().is_file and file.info().size==17
 assert files.write_binary("sandbox/raw.bin",[0,255,10])==3
@@ -52,7 +78,21 @@ assert files.move("sandbox/renamed.txt","elsewhere.txt")==0
 assert len(dir.find(".txt"))==2
 assert files.mkdir("sandbox/sub")
 assert len(dir.directories())==1 and len(dir.files())==5
-assert len(dir.entries())==6
+assert len(dir.entries())==6 and dir.count()==6
+assert files.entry_count("sandbox")==6
+assert len(files.find_prefix("sandbox","ren"))==1
+assert len(files.find_suffix("sandbox",".bin"))==3
+metadata=files.list_info("sandbox")
+assert len(metadata)==6
+records=dir.info()
+assert len(records)==6
+seen=false
+for record in records {
+    if record.name=="raw.bin" {assert record.size==3;seen=true}
+}
+assert seen
+assert not files.is_empty_dir("sandbox")
+assert files.is_empty_dir("sandbox/sub")
 assert not files.rmdir("sandbox")
 assert not files.delete("sandbox")
 assert files.size("large.bin")==5368709120
@@ -60,7 +100,9 @@ assert files.copy("large.bin","too-large.bin")==0
 assert not files.exists("too-large.bin")
 assert file.move_to("sandbox/new.txt")==1
 assert file.info().name=="new.txt" and file.read()=="changed"
-assert file.clear() and file.size()==0 and file.delete()
+assert file.clear() and file.size()==0
+assert file.is_empty() and files.is_empty(file.path)
+assert file.delete()
 assert files.rmdir("sandbox/sub")
 assert files.delete("sandbox/raw.bin") and files.delete("sandbox/empty.bin")
 assert files.delete("sandbox/atomic.bin") and files.delete("sandbox/renamed.txt")
