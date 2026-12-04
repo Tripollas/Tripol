@@ -28,8 +28,11 @@ def stage(destination, names=None):
     unknown = set(names) - modules.keys()
     if unknown:
         raise ValueError("Unknown development library: " + ", ".join(sorted(unknown)))
-    shutil.copytree(ROOT / "stdlib", destination)
+    selected = dict.fromkeys(names)
     for name in names:
+        selected.update(dict.fromkeys(modules[name].get("requires", ())))
+    shutil.copytree(ROOT / "stdlib", destination)
+    for name in selected:
         entry = modules[name]
         if entry.get("source"):
             (destination / (name + ".tri")).write_text(candidate_source(name, entry), encoding="utf-8")

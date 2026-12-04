@@ -88,15 +88,26 @@ async function main() {
       const publicAPI = signatures.publicSignatures(module.stdout, lib.name);
       if (candidate) {
         assert.equal(names.length,expectedCounts.get(lib.name),lib.name+' CLI function count');
+        const referenceSource = candidate.source ? fs.readFileSync(candidate.source, 'utf8') : module.stdout;
+        const developmentSource = candidate.extends_published ? module.stdout + '\n' + referenceSource : referenceSource;
+        const developmentAPI = signatures.publicSignatures(developmentSource, lib.name);
+        for (const [name, variants] of publicAPI) {
+          const available = developmentAPI.get(name);
+          assert.ok(available, 'Removed published signature ' + name);
+          const spellings = signatures.normalized(available.join('\n'));
+          for (const variant of signatures.normalized(variants.join('\n'))) {
+            assert.ok(spellings.includes(variant), 'Removed published overload ' + variant);
+          }
+        }
         const doc = fs.readFileSync(candidate.reference,'utf8');
         const declared = [...doc.matchAll(/^- `(func [^`]+)`$/gm)].map(m=>m[1]+' {}').join('\n');
         const candidateAPI=signatures.publicSignatures(declared,lib.name);
-        assert.deepEqual([...candidateAPI.keys()].sort(),[...publicAPI.keys()].sort(),lib.name+' development documentation inventory');
+        assert.deepEqual([...candidateAPI.keys()].sort(),[...developmentAPI.keys()].sort(),lib.name+' development documentation inventory');
         const decode=s=>s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&#x27;':"'"})[m]);
         const preview=siteRef ? readSite(candidate.preview) : null;
         const previewSigs=preview===null ? null : signatures.publicSignatures([...preview.matchAll(/data-copy="(func [^"]+)"/g)].map(m=>decode(m[1])+' {}').join('\n'),lib.name);
-        if(previewSigs!==null)assert.deepEqual([...previewSigs.keys()].sort(),[...publicAPI.keys()].sort(),lib.name+' development preview inventory');
-        for(const [name,expected] of publicAPI){
+        if(previewSigs!==null)assert.deepEqual([...previewSigs.keys()].sort(),[...developmentAPI.keys()].sort(),lib.name+' development preview inventory');
+        for(const [name,expected] of developmentAPI){
           signatures.verifySignature(expected,candidateAPI.get(name).join('\n'),name,'development reference');
           if(previewSigs!==null)signatures.verifySignature(expected,previewSigs.get(name).join('\n'),name,'development preview');
           developmentCount+=expected.length;

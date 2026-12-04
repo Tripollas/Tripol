@@ -15,3 +15,42 @@ Prepara la biblioteca con <code>python compiler/development_stdlib.py /ruta/stdl
 <code>send</code> y <code>send_hex</code> devuelven el número de bytes escritos. <code>send_all</code> gestiona escrituras parciales de texto. <code>read</code> extrae los bytes disponibles, <code>receive</code> espera con plazo, <code>shutdown_write</code> envía EOF sin cerrar la lectura y <code>close</code> libera el handle. <code>StreamRead</code> expone <code>hex</code>, <code>bytes()</code>, <code>length</code>, <code>error</code> y <code>eof</code>. Ensambla el texto fragmentado antes de llamar a <code>decode_text</code>. / Nonblocking send methods report the bytes written. <code>send_all</code> handles partial text writes. Read methods provide binary data, errors, and EOF, while <code>shutdown_write</code> keeps the read side open. Assemble fragmented UTF-8 before decoding.
 
 Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen disponibles. Quedan pendientes DNS asíncrono y servidores UDP persistentes. / The existing UDP and TCP exchange tasks remain available. Asynchronous DNS and persistent UDP servers remain pending.
+
+<!-- Generated development signatures -->
+
+## Firmas públicas / Public signatures
+
+- `func ipv4(a:int,b:int,c:int,d:int) ->int`
+- `func exchange(address:int,port:int,request:string) ->string`
+- `func loopback() ->int`
+- `func SocketResult.ok(self:SocketResult) ->bool`
+- `func datagram(address:string,port:int,data:string,timeout=1000) ->SocketTask`
+- `func datagram_hex(address:string,port:int,data:string,timeout=1000) ->SocketTask`
+- `func tcp(address:string,port:int,data:string,timeout=5000) ->SocketTask`
+- `func SocketTask.poll(self:SocketTask) ->SocketResult`
+- `func SocketTask.wait(self:SocketTask) ->SocketResult`
+- `func SocketTask.cancel(self:SocketTask) ->bool`
+- `func SocketTask.close(self:SocketTask) ->bool`
+- `func resolve(host:string) ->ResolveResult`
+- `func connect_start(host:string,port:int) ->Connection`
+- `func connect(host:string,port:int,timeout=5000) ->Connection`
+- `func Connection.open(self:Connection) ->bool`
+- `func Connection.status(self:Connection) ->string`
+- `func Connection.wait(self:Connection,timeout=5000) ->bool`
+- `func Connection.close(self:Connection) ->bool`
+- `func Connection.shutdown_write(self:Connection) ->bool`
+- `func Connection.send(self:Connection,data:string) ->WriteResult`
+- `func Connection.send_hex(self:Connection,data:string) ->WriteResult`
+- `func Connection.send_all(self:Connection,data:string,timeout=5000) ->WriteResult`
+- `func Connection.send_all_hex(self:Connection,encoded:string,timeout=5000) ->WriteResult`
+- `func Connection.read(self:Connection,maximum=8192) ->StreamRead`
+- `func Connection.receive(self:Connection,maximum=8192,timeout=5000) ->StreamRead`
+- `func StreamRead.ok(self:StreamRead) ->bool`
+- `func StreamRead.bytes(self:StreamRead) ->ints`
+- `func decode_text(hex:string) ->string`
+- `func StreamRead.text(self:StreamRead) ->string`
+- `func listen(port:int,host="127.0.0.1") ->Listener`
+- `func Listener.open(self:Listener) ->bool`
+- `func Listener.try_accept(self:Listener) ->Connection`
+- `func Listener.accept(self:Listener,timeout=5000) ->Connection`
+- `func Listener.close(self:Listener) ->bool`

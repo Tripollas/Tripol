@@ -27056,3 +27056,9 @@ show responses[0].status
 Release source: [v0.31.0](https://github.com/tripollang/Tripol/blob/v0.31.0/README.md) (commit `aaa5389291ed478aa721e2fc594481a90e8cdb8a`). API inventory: [v0.31 catalog](https://github.com/tripollang/Tripol/blob/200f9fcd912a43261a35da2c4c5326963ab90bc6/playground/library-catalog-v031.js). Release coverage: [Compiler CI](https://github.com/tripollang/Tripol/actions/runs/47355624422), [stability report](https://github.com/tripollang/Tripol/blob/v0.31.0/docs/phase6-stability.md). This document does not introduce new language features. It reorganizes the release's published examples and documented behavior; individual native integrations still require their stated environment.
 
 End of TRIPOL v0.31.0 AI reference.
+
+## API de desarrollo v0.32 / v0.32 development API
+
+Usa las referencias de v0.31 de este archivo para generar programas destinados a la versión publicada. Las APIs de desarrollo se habilitan preparando un árbol separado con <code>python compiler/development_stdlib.py DIR</code> y compilando con <code>--stdlib DIR</code>. / Use the v0.31 reference in this file for the published runtime. The v0.32 APIs require a staged development library tree and a matching native compiler.
+
+Las guías bilingües documentan las firmas, ejemplos y límites de cada módulo candidato. / The bilingual guides document signatures, examples, and limits for each development module. [Guía v0.32 / v0.32 guide](https://github.com/tripollang/Tripol/blob/main/docs/standard-library-v032.md)

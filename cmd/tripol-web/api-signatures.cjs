@@ -2,8 +2,8 @@
 
 const assert = require('node:assert/strict');
 
-function publicSignatures(source, module) {
-  const signatures = new Map();
+function declarations(source) {
+  const entries = [];
   for (const match of source.matchAll(/^func\s+(\w+(?:\.\w+)?)\s*\(/gm)) {
     const name = match[1];
     if (name.split('.').at(-1).startsWith('__')) continue;
@@ -20,8 +20,17 @@ function publicSignatures(source, module) {
       else if (source[cursor] === ')') depth--;
     }
     assert.equal(depth, 0, `unterminated signature ${module}.${name}`);
-    let parameters = source.slice(start, cursor - 1);
+    const parameters = source.slice(start, cursor - 1);
     const returns = source.slice(cursor, source.indexOf('{', cursor)).trim();
+    entries.push({ name, parameters, returns });
+  }
+  return entries;
+}
+
+function publicSignatures(source, module) {
+  const signatures = new Map();
+  for (const { name, parameters: raw, returns } of declarations(source)) {
+    let parameters = raw;
     if (name.includes('.')) parameters = parameters.replace(/^\s*[^,]+,?\s*/, '');
     const key = module + '.' + name;
     const signature = `func ${key}(${parameters}) ${returns}`.trimEnd();
@@ -65,4 +74,4 @@ function verifySignature(expected, documented, name, source) {
   assert.deepEqual(normalized(documented), normalized(expected.join('\n')), `${source} signature mismatch for ${name}`);
 }
 
-module.exports = { publicSignatures, referenceSignatures, htmlSignatures, verifySignature };
+module.exports = { declarations, publicSignatures, referenceSignatures, htmlSignatures, verifySignature, normalized };

@@ -48,6 +48,22 @@
       "imports": [
         "tripol.encoding"
       ]
+    },
+    "web": {
+      "reference": "docs/web-r3.md",
+      "preview": "preview/web-r3.html",
+      "source": "compiler/web-r3/extension.tri",
+      "extends_published": true,
+      "imports": [
+        "tripol.text",
+        "tripol.files",
+        "tripol.encoding",
+        "tripol.crypto"
+      ],
+      "requires": [
+        "network",
+        "crypto"
+      ]
     }
   }
 }

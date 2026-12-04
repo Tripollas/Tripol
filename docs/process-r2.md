@@ -47,3 +47,46 @@ python compiler/test_process_r2.py /path/to/tripc /path/to/tripol-net-run
 ```
 
 La prueba incluye simultaneidad, argumentos y rutas Unicode, overrides de entorno, PATH, ambos canales, timeout, terminación y captura saturada en los cuatro perfiles. / The test covers concurrent execution, Unicode arguments and paths, environment overrides, PATH resolution, both streams, timeouts, termination, and bounded capture in all four profiles.
+
+<!-- Generated development signatures -->
+
+## Firmas públicas / Public signatures
+
+- `func id() ->int`
+- `func platform() ->string`
+- `func exit(code=0) ->int`
+- `func supported() ->bool`
+- `func is_windows() ->bool`
+- `func is_linux() ->bool`
+- `func executable() ->string`
+- `func cwd() ->string`
+- `func argc() ->int`
+- `func arg(index:int,fallback="") ->string`
+- `func args() ->string_list`
+- `func env(name:string) ->string`
+- `func run_inherited(path:string) ->int`
+- `func ProcessResult.ok(self:ProcessResult) ->bool`
+- `func ProcessResult.failed(self:ProcessResult) ->bool`
+- `func ProcessResult.timed_out(self:ProcessResult) ->bool`
+- `func ChildProcess.read(self:ChildProcess) ->string`
+- `func ChildProcess.read_error(self:ChildProcess) ->string`
+- `func ChildProcess.running(self:ChildProcess) ->bool`
+- `func ChildProcess.elapsed(self:ChildProcess) ->int`
+- `func ChildProcess.exit_code(self:ChildProcess) ->int`
+- `func ChildProcess.terminate(self:ChildProcess) ->bool`
+- `func ChildProcess.close(self:ChildProcess) ->int`
+- `func ChildProcess.result(self:ChildProcess) ->ProcessResult`
+- `func ChildProcess.wait(self:ChildProcess) ->ProcessResult`
+- `func command(path:string) ->ProcessCommand`
+- `func ProcessCommand.directory(self:ProcessCommand,path:string) ->bool`
+- `func ProcessCommand.timeout(self:ProcessCommand,milliseconds:int) ->bool`
+- `func ProcessCommand.arguments(self:ProcessCommand,values:string_list) ->bool`
+- `func ProcessCommand.environment(self:ProcessCommand,name:string,value:string) ->bool`
+- `func ProcessCommand.inherit_environment(self:ProcessCommand,enabled=true) ->bool`
+- `func ProcessCommand.start(self:ProcessCommand) ->ChildProcess`
+- `func ProcessCommand.run(self:ProcessCommand) ->ProcessResult`
+- `func start(path:string,args:string_list,directory=".",timeout=10000) ->ChildProcess`
+- `func start(path:string,directory=".",timeout=10000) ->ChildProcess`
+- `func run(path:string,args:string_list,directory=".",timeout=10000) ->ProcessResult`
+- `func run(path:string,directory=".",timeout=10000) ->ProcessResult`
+- `func capture(path:string,directory=".",timeout=10000) ->ProcessResult`

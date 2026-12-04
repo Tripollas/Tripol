@@ -73,6 +73,11 @@
           "type": "boolean",
           "default": false,
           "description": "Check saved TRIPOL files in trusted workspaces."
+        },
+        "tripol.developmentStdlib": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the staged development standard library. Uses native compiler diagnostics and development completion when configured."
         }
       }
     }

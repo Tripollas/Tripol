@@ -1,5 +1,12 @@
 # TRIPOL v0.31.0 (public preview)
 
+## v0.32 development
+
+- Add native PROCESS R2, SYSTEM R2, CRYPTO R2, REGEX R2, JSON R2, NETWORK R2 and WEB R3 candidates with four-profile regression tests. FILES R2 remains covered on both native hosts.
+- Add a separate, opt-in development library tree and matching VS Code completions. Publish bilingual previews linked to the native development inventory.
+- Preserve published v0.31 references and the browser Playground while auditing all candidate signatures separately.
+
+
 - Published the self-hosted native toolchain and verified offline packages for Windows and Linux x86-64.
 - Fix Windows Setup worker exit-status handling and suppress progress-only PowerShell diagnostics. Verify real wizard install, genuine failure and uninstall in CI.
 - Production Ed25519 feed and Authenticode signing remain pending; use verified manual downloads.

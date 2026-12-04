@@ -56,6 +56,7 @@ jobs:
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
           python compiler/test_files_r2.py "native-dist/$bin"
           python compiler/test_json_r2.py "native-dist/$bin"
+          python compiler/test_development_catalog.py "native-dist/$bin"
       - name: Validate multi-megabyte projects
         shell: bash
         run: |
@@ -136,6 +137,7 @@ jobs:
           python compiler/test_crypto_r2.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix"
           python compiler/test_regex_r2.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix"
           python compiler/test_network_r2.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix"
+          python compiler/test_web_r3.py "native-dist/tripc$suffix" "transport-dist/tripol-net-run$suffix"
       - name: Verify C FFI and cross builds with an empty PATH
         shell: bash
         run: |

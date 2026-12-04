@@ -2,10 +2,11 @@
 
 const { spawn } = require("node:child_process");
 
-function startLanguageServer(executable, onNotification, onLog) {
+function startLanguageServer(executable, onNotification, onLog, env = process.env) {
   const child = spawn(executable, ["lsp"], {
     windowsHide: true,
     stdio: ["pipe", "pipe", "pipe"],
+    env,
   });
   const pending = new Map();
   let buffer = Buffer.alloc(0);

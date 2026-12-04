@@ -21,3 +21,20 @@ if hit.found {
 ## Reemplazos y límites / Replacements and limits
 
 `pattern.replace(value, replacement, all: true)` admite referencias como `$1` y devuelve texto, número de sustituciones y error. Los patrones compilados se reutilizan en una caché de 32 entradas. Se acotan tamaño de patrón (1.024 bytes), entrada y salida (8.192 bytes), profundidad, heap y pasos de retroceso. `find_all` devuelve hasta 256 rangos o `result_limit`. Los errores de sintaxis incluyen el desplazamiento cuando PCRE2 lo proporciona. / `pattern.replace(value, replacement, all: true)` supports references such as `$1` and returns text, replacement count, and an error. Compiled patterns are reused in a 32-entry cache. Pattern size, input and output size, depth, heap, and backtracking are bounded. `find_all` returns up to 256 ranges or `result_limit`. Syntax errors include the offset when provided by PCRE2.
+
+<!-- Generated development signatures -->
+
+## Firmas públicas / Public signatures
+
+- `func compile(pattern:string,ignore_case=false,multiline=false,dot_all=false) ->Pattern`
+- `func Pattern.valid(self:Pattern) ->bool`
+- `func valid(pattern:string) ->bool`
+- `func Pattern.find(self:Pattern,value:string,start=0) ->Match`
+- `func Pattern.matches(self:Pattern,value:string) ->bool`
+- `func matches(pattern:string,value:string) ->bool`
+- `func find(pattern:string,value:string,start=0) ->Match`
+- `func Match.span(self:Match,index=0) ->Span`
+- `func Match.participated(self:Match,index:int) ->bool`
+- `func Match.group(self:Match,index=0) ->string`
+- `func Pattern.find_all(self:Pattern,value:string,start=0) ->SearchResult`
+- `func Pattern.replace(self:Pattern,value:string,replacement:string,all=false) ->Replacement`

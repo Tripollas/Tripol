@@ -1,0 +1,432 @@
+// A bounded HTTP/1.x server over NETWORK R2. Clients send one request per
+// connection and receive an explicit Connection: close response.
+struct Incoming {
+    method:string
+    target:string
+    path:string
+    query:string
+    version:string
+    body_hex:string
+    error:string
+    __length:int
+    __names:string_list
+    __headers:string_list
+}
+struct ServerReply {
+    status:int
+    body:string
+    __binary:string
+    __streaming:bool
+    __next:func(int)->string
+    __names:string_list
+    __headers:string_list
+}
+struct Server {
+    port:int
+    error:string
+    __listener:network.Listener
+}
+struct ServeResult {
+    status:int
+    error:string
+}
+struct ServerRoute {
+    method:string
+    path:string
+    callback:func(Incoming)->ServerReply
+}
+struct Router {
+    __routes:list[ServerRoute]
+    __guards:list[func(Incoming)->bool]
+}
+
+func __header_name(name:string)->bool {
+    if name=="" or len(name)>128 {return false}
+    for i in range(len(name)) {
+        b=byte_at(name,i)
+        if (b>=48 and b<=57) or (b>=65 and b<=90) or (b>=97 and b<=122) {continue}
+        if find_bytes("!#$%&'*+-.^_|~",slice(name,i,i+1))<0 and b!=96 {return false}
+    }
+    return true
+}
+func __header_value(value:string)->bool {
+    for i in range(len(value)) {
+        b=byte_at(value,i)
+        if (b<32 and b!=9) or b==127 {return false}
+    }
+    return true
+}
+func __target(value:string)->bool {
+    if len(value)==0 or len(value)>4096 or byte_at(value,0)!=47 {return false}
+    for i in range(len(value)) {
+        b=byte_at(value,i)
+        if b<=32 or b>=127 or b==35 {return false}
+    }
+    return true
+}
+func __incoming(error:string)->Incoming {
+    return Incoming("","","","","","",error,0,string_list(),string_list())
+}
+func Incoming.header(self:Incoming,name:string)->string {
+    wanted=text.lower(name)
+    names=self.__names
+    values=self.__headers
+    for i in range(names.size()) {if names[i]==wanted {return values[i]}}
+    return ""
+}
+func Incoming.cookie(self:Incoming,name:string)->string {
+    entries=text.split(self.header("cookie"),";")
+    for item in entries {
+        i=find_bytes(item,"=")
+        if i>=0 and text.trim(slice(item,0,i))==name {return text.trim(slice(item,i+1,len(item)))}
+    }
+    return ""
+}
+func Incoming.body(self:Incoming)->string {return network.decode_text(self.body_hex)}
+func Incoming.content_length(self:Incoming)->int {return self.__length}
+
+func __parse_head(head:string)->Incoming {
+    lines=text.split(head,"\r\n")
+    if lines.size()==0 or lines.size()>65 {return __incoming("headers")}
+    parts=text.split(lines[0]," ")
+    if parts.size()!=3 or not __header_name(parts[0]) or not __target(parts[1]) {return __incoming("request_line")}
+    if parts[2]!="HTTP/1.1" and parts[2]!="HTTP/1.0" {return __incoming("version")}
+    request=__incoming("")
+    request.method=parts[0]
+    request.target=parts[1]
+    request.path=request.target
+    request.version=parts[2]
+    query=find_bytes(request.target,"?")
+    if query>=0 {
+        request.path=slice(request.target,0,query)
+        request.query=slice(request.target,query+1,len(request.target))
+    }
+    names=request.__names
+    headers=request.__headers
+    for i in range(1,lines.size()) {
+        line=lines[i]
+        sep=find_bytes(line,":")
+        if sep<1 {return __incoming("headers")}
+        name=text.lower(slice(line,0,sep))
+        encoded=slice(line,sep+1,len(line))
+        if not __header_name(name) or not __header_value(encoded) {return __incoming("headers")}
+        value=text.trim(encoded)
+        if name=="transfer-encoding" {return __incoming("transfer_encoding")}
+        if name=="expect" {return __incoming("expectation")}
+        if (name=="host" or name=="content-length") and names.contains(name) {return __incoming("duplicate_header")}
+        if name=="content-length" {
+            if value=="" {return __incoming("content_length")}
+            for j in range(len(value)) {if not json.digit(byte_at(value,j)) {return __incoming("content_length")}}
+            request.__length=errors.int_or(value,-1)
+            if request.__length<0 {return __incoming("content_length")}
+            if request.__length>8192 {return __incoming("body_limit")}
+        }
+        names.add(name)
+        headers.add(value)
+    }
+    if request.version=="HTTP/1.1" and request.header("host")=="" {return __incoming("host")}
+    return request
+}
+
+func __receive_request(client:network.Connection,timeout:int)->Incoming {
+    deadline=monotonic_ms()+timeout
+    buffer=""
+    body_start=-1
+    request=__incoming("")
+    while true {
+        remaining=deadline-monotonic_ms()
+        if remaining<0 {return __incoming("timeout")}
+        fragment=client.receive(4096,remaining)
+        if not fragment.ok() {return __incoming(fragment.error)}
+        if fragment.eof {return __incoming("incomplete")}
+        if len(buffer)+len(fragment.hex)>40960 {return __incoming("body_limit")}
+        buffer+=fragment.hex
+        if body_start<0 {
+            marker=find_bytes(buffer,"0d0a0d0a")
+            // Hex encodes bytes two characters at a time. Ignore nibble-aligned
+            // false matches while preserving fragmented header delimiters.
+            while marker>=0 and marker%2!=0 {
+                tail=marker+1
+                next=find_bytes(slice(buffer,tail,len(buffer)),"0d0a0d0a")
+                marker=-1
+                if next>=0 {marker=tail+next}
+            }
+            if marker>=0 {
+                if marker>16384 {return __incoming("header_limit")}
+                head=network.decode_text(slice(buffer,0,marker))
+                request=__parse_head(head)
+                if request.error!="" {return request}
+                body_start=marker+8
+            } else if len(buffer)>16384+6 {return __incoming("header_limit")}
+        }
+        if body_start>=0 and len(buffer)-body_start>=request.__length*2 {
+            request.body_hex=slice(buffer,body_start,body_start+request.__length*2)
+            return request
+        }
+    }
+    return __incoming("incomplete")
+}
+
+
+func __empty_chunk(index:int)->string {return ""}
+func response(status=200)->ServerReply {
+    return ServerReply(status,"","",false,&__empty_chunk,string_list(),string_list())
+}
+func stream_response(next:func(int)->string,status=200)->ServerReply {
+    return ServerReply(status,"","",true,next,string_list(),string_list())
+}
+func file_response(path:string,content_type="application/octet-stream")->ServerReply {
+    size=files.size(path)
+    if size<0 or not files.is_file(path) {return text_response("Not Found",404)}
+    if size>8192 {return text_response("Content Too Large",413)}
+    result=response()
+    if not result.header("Content-Type",content_type) {return text_response("Invalid media type",500)}
+    bytes=files.read_binary(path,8192)
+    if len(bytes)!=size {return text_response("File changed or could not be read",500)}
+    encoded=""
+    chunk=""
+    for byte in bytes {
+        chunk+=encoding.hex_byte(byte)
+        if len(chunk)==128 {encoded+=chunk;chunk=""}
+    }
+    result.__binary=encoded+chunk
+    return result
+}
+
+func ServerReply.header(self:ServerReply,name:string,value:string)->bool {
+    lowered=text.lower(name)
+    if not __header_name(name) or len(value)>2048 or not __header_value(value) {return false}
+    if lowered=="content-length" or lowered=="transfer-encoding" or lowered=="connection" {return false}
+    names=self.__names
+    values=self.__headers
+    if names.size()>=64 {return false}
+    names.add(name)
+    values.add(value)
+    return true
+}
+func text_response(value:string,status=200)->ServerReply {
+    result=response(status)
+    result.body=value
+    result.header("Content-Type","text/plain; charset=utf-8")
+    return result
+}
+func json_response(value:json.Object,status=200)->ServerReply {
+    result=response(status)
+    result.body=value.encode()
+    result.header("Content-Type","application/json")
+    return result
+}
+func __reason(status:int)->string {
+    if status==200 {return "OK"}
+    if status==201 {return "Created"}
+    if status==204 {return "No Content"}
+    if status==304 {return "Not Modified"}
+    if status==400 {return "Bad Request"}
+    if status==403 {return "Forbidden"}
+    if status==404 {return "Not Found"}
+    if status==408 {return "Request Timeout"}
+    if status==411 {return "Length Required"}
+    if status==413 {return "Content Too Large"}
+    if status==417 {return "Expectation Failed"}
+    if status==431 {return "Request Header Fields Too Large"}
+    if status==500 {return "Internal Server Error"}
+    return "Response"
+}
+func __send_stream(client:network.Connection,reply:ServerReply,chunked:bool,deadline:int)->string {
+    index=0
+    next=reply.__next
+    while true {
+        remaining=deadline-monotonic_ms()
+        if remaining<0 {return "timeout"}
+        chunk=next(index)
+        if chunk=="" {
+            if chunked {return client.send_all("0\r\n\r\n",remaining).error}
+            return ""
+        }
+        if len(chunk)>8192 {return "chunk_limit"}
+        if chunked {
+            metadata=client.send_all(encoding.hex_int(len(chunk))+"\r\n",remaining)
+            if metadata.error!="" {return metadata.error}
+        }
+        data=client.send_all(chunk,remaining)
+        if data.error!="" {return data.error}
+        if chunked {
+            end=client.send_all("\r\n",remaining)
+            if end.error!="" {return end.error}
+        }
+        index+=1
+    }
+    return "stream_closed"
+}
+func __send_response(client:network.Connection,reply:ServerReply,head_only:bool,timeout:int,chunked=true)->string {
+    status=reply.status
+    if status<200 or status>599 or len(reply.body)>8192 {return "invalid_response"}
+    no_body=status==204 or status==304
+    bytes=len(reply.body)
+    if reply.__binary!="" {bytes=len(reply.__binary)/2}
+    headers="HTTP/1.1 "+text(status)+" "+__reason(status)+"\r\nConnection: close\r\n"
+    if not no_body {
+        if not reply.__streaming {headers+="Content-Length: "+text(bytes)+"\r\n"}
+        else if chunked {headers+="Transfer-Encoding: chunked\r\n"}
+    }
+    names=reply.__names
+    values=reply.__headers
+    for i in range(names.size()) {
+        name=names[i]
+        value=values[i]
+        if len(headers)+len(name)+len(value)+6>8192 {return "header_limit"}
+        headers+=name+": "+value+"\r\n"
+    }
+    deadline=monotonic_ms()+timeout
+    result=client.send_all(headers+"\r\n",timeout)
+    if result.error!="" {return result.error}
+    if head_only or no_body {return ""}
+    if reply.__streaming {return __send_stream(client,reply,chunked,deadline)}
+    remaining=deadline-monotonic_ms()
+    if remaining<0 {return "timeout"}
+    if reply.__binary!="" {return client.send_all_hex(reply.__binary,remaining).error}
+    if reply.body!="" {return client.send_all(reply.body,remaining).error}
+    return ""
+}
+
+func router()->Router {
+    let routes:list[ServerRoute]=list()
+    let middleware:list[func(Incoming)->bool]=list()
+    return Router(routes,middleware)
+}
+func Router.route(self:Router,method:string,path:string,callback:func(Incoming)->ServerReply)->bool {
+    if not __header_name(method) or not __target(path) or find_bytes(path,"?")>=0 {return false}
+    routes=self.__routes
+    for route in routes {if route.method==method and route.path==path {return false}}
+    routes.add(ServerRoute(method,path,callback))
+    return true
+}
+func Router.use(self:Router,middleware:func(Incoming)->bool)->bool {
+    guards=self.__guards
+    guards.add(middleware)
+    return true
+}
+func Router.dispatch(self:Router,request:Incoming)->ServerReply {
+    guards=self.__guards
+    for guard in guards {
+        if not guard(request) {return text_response("Forbidden",403)}
+    }
+    routes=self.__routes
+    for route in routes {
+        if route.method==request.method and route.path==request.path {
+            handler=route.callback
+            return handler(request)
+        }
+    }
+    return text_response("Not Found",404)
+}
+
+func listen(port:int,host="127.0.0.1")->Server {
+    listener=network.listen(port,host)
+    return Server(listener.port,listener.error,listener)
+}
+func Server.close(self:Server)->bool {
+    listener=self.__listener
+    closed=listener.close()
+    self.__listener=listener
+    self.error="closed"
+    return closed
+}
+func __status(code:string)->int {
+    if code=="timeout" {return 408}
+    if code=="body_limit" {return 413}
+    if code=="header_limit" {return 431}
+    if code=="expectation" {return 417}
+    return 400
+}
+func Server.serve_once(self:Server,app:Router,timeout=5000)->ServeResult {
+    if timeout<1 or timeout>60000 {return ServeResult(0,"invalid_timeout")}
+    listener=self.__listener
+    client=listener.accept(timeout)
+    if not client.open() {return ServeResult(0,client.error)}
+    request=__receive_request(client,timeout)
+    if request.error!="" {
+        status=__status(request.error)
+        __send_response(client,text_response(__reason(status),status),false,timeout)
+        client.close()
+        return ServeResult(status,request.error)
+    }
+    reply=response(500)
+    try {reply=app.dispatch(request)} catch code {reply=text_response("Internal Server Error",500)}
+    error=__send_response(client,reply,request.method=="HEAD",timeout,request.version=="HTTP/1.1")
+    client.close()
+    return ServeResult(reply.status,error)
+}
+
+func __cookie_value(value:string)->bool {
+    if len(value)>1024 {return false}
+    for i in range(len(value)) {
+        b=byte_at(value,i)
+        if b<=32 or b>=127 or b==34 or b==44 or b==59 or b==92 {return false}
+    }
+    return true
+}
+func ServerReply.cookie(self:ServerReply,name:string,value:string,max_age=3600,secure=true)->bool {
+    if not __header_name(name) or not __cookie_value(value) or max_age<0 or max_age>86400 {return false}
+    header=name+"="+value+"; Path=/; Max-Age="+text(max_age)+"; HttpOnly; SameSite=Lax"
+    if secure {header+="; Secure"}
+    return self.header("Set-Cookie",header)
+}
+
+struct SessionValue {
+    found:bool
+    value:string
+}
+struct Sessions {
+    __ids:string_list
+    __values:string_list
+    __until:list
+}
+func sessions()->Sessions {return Sessions(string_list(),string_list(),list())}
+func Sessions.__remove(self:Sessions,at:int)->bool {
+    ids=self.__ids
+    values=self.__values
+    expire=self.__until
+    ids.remove_at(at)
+    values.remove_at(at)
+    expire.remove_at(at)
+    return true
+}
+func Sessions.prune(self:Sessions)->int {
+    expire=self.__until
+    now=monotonic_ms()
+    removed=0
+    i=expire.size()-1
+    while i>=0 {
+        if expire[i]<=now {self.__remove(i);removed+=1}
+        i-=1
+    }
+    return removed
+}
+func Sessions.issue(self:Sessions,value:string,seconds=3600)->string {
+    if seconds<1 or seconds>86400 or len(value)>4096 {return ""}
+    self.prune()
+    ids=self.__ids
+    if ids.size()>=512 {return ""}
+    opaque=crypto.random_bytes(32)
+    if not opaque.ok() or ids.contains(opaque.hex) {return ""}
+    ids.add(opaque.hex)
+    values=self.__values
+    expiry=self.__until
+    values.add(value)
+    expiry.add(monotonic_ms()+seconds*1000)
+    return opaque.hex
+}
+func Sessions.get(self:Sessions,id:string)->SessionValue {
+    if len(id)!=64 {return SessionValue(false,"")}
+    self.prune()
+    ids=self.__ids
+    values=self.__values
+    for i in range(ids.size()) {if ids[i]==id {return SessionValue(true,values[i])}}
+    return SessionValue(false,"")
+}
+func Sessions.revoke(self:Sessions,id:string)->bool {
+    ids=self.__ids
+    for i in range(ids.size()) {if ids[i]==id {return self.__remove(i)}}
+    return false
+}

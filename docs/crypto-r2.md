@@ -30,3 +30,30 @@ show plain.hex
 Usa `random_bytes(32)` para una semilla Ed25519 y `ed25519_public_key` para derivar la clave pública. `ed25519_sign` firma bytes y `ed25519_verify` devuelve un booleano. `random_bytes` admite 1 a 4.096 bytes. El transporte candidato admite 8.192 bytes por entrada. La API usa memoria ordinaria del proceso para los valores TRIPOL. / Use `random_bytes(32)` for an Ed25519 seed and `ed25519_public_key` to derive the public key. `ed25519_sign` signs bytes and `ed25519_verify` returns a Boolean. Random requests accept 1 to 4,096 bytes. The candidate transport accepts 8,192 bytes per input. TRIPOL values use ordinary process memory.
 
 `compiler/test_crypto_r2.py` comprueba SHA-2, los vectores RFC 4231 y RFC 8032, AES-GCM de NIST y el rechazo de etiquetas, AAD y firmas alteradas. / The test covers SHA-2, RFC 4231 and RFC 8032 vectors, NIST AES-GCM, and rejection of altered tags, associated data, and signatures.
+
+<!-- Generated development signatures -->
+
+## Firmas públicas / Public signatures
+
+- `func sha256_bytes(data:ints) ->ints`
+- `func sha256(data:ints) ->string`
+- `func sha256_text(value:string) ->string`
+- `func CryptoResult.ok(self:CryptoResult) ->bool`
+- `func CryptoResult.bytes(self:CryptoResult) ->ints`
+- `func Ciphertext.ok(self:Ciphertext) ->bool`
+- `func Ciphertext.bytes(self:Ciphertext) ->ints`
+- `func sha512(data:ints) ->CryptoResult`
+- `func sha512_text(value:string) ->CryptoResult`
+- `func hmac_sha256(key:ints,data:ints) ->CryptoResult`
+- `func hmac_sha512(key:ints,data:ints) ->CryptoResult`
+- `func random_bytes(count:int) ->CryptoResult`
+- `func seal(key:ints,data:ints,aad:ints) ->Ciphertext`
+- `func seal(key:ints,data:ints) ->Ciphertext`
+- `func aes_gcm_encrypt(key:ints,nonce:ints,data:ints,aad:ints) ->Ciphertext`
+- `func aes_gcm_encrypt(key:ints,nonce:ints,data:ints) ->Ciphertext`
+- `func open(key:ints,message:Ciphertext,aad:ints) ->CryptoResult`
+- `func open(key:ints,message:Ciphertext) ->CryptoResult`
+- `func aes_gcm_decrypt(key:ints,nonce:ints,cipher:ints,tag:ints,aad:ints) ->CryptoResult`
+- `func ed25519_public_key(seed:ints) ->CryptoResult`
+- `func ed25519_sign(seed:ints,data:ints) ->CryptoResult`
+- `func ed25519_verify(public_key:ints,data:ints,signature:ints) ->bool`

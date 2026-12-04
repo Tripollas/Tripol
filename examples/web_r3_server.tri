@@ -1,0 +1,23 @@
+import tripol.web
+import tripol.json
+
+func health(request:web.Incoming)->web.ServerReply {
+    body=json.object()
+    body.set("status","ok")
+    return web.json_response(body)
+}
+
+func local_only(request:web.Incoming)->bool {
+    return request.path!="/private"
+}
+
+app=web.router()
+app.use(local_only)
+app.route("GET","/health",health)
+
+server=web.listen(3000)
+assert server.error=="","Could not open the local server"
+show "http://127.0.0.1:3000/health"
+while true {
+    server.serve_once(app)
+}

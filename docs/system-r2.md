@@ -37,3 +37,32 @@ for disk in volumes {
 ```
 
 `disks()` devuelve una lista de `Disk` con sistema de archivos, capacidad, espacio libre y espacio disponible para el usuario. En Windows consulta volúmenes fijos locales. En Linux incluye el montaje raíz y los montajes bajo `/dev/`. Los valores faltantes se representan con texto vacío, lista vacía o `-1`. Los registros de CPU y RAM proporcionan `valid()`. / `disks()` returns a list of `Disk` records with filesystem, capacity, free, and user-available space. Windows queries local fixed volumes. Linux includes the root mount and mounts backed by `/dev/`. Missing values use empty text, an empty list, or `-1`. CPU and RAM records expose `valid()`.
+
+<!-- Generated development signatures -->
+
+## Firmas públicas / Public signatures
+
+- `func platform() -> string`
+- `func architecture() -> string`
+- `func compiler() -> string`
+- `func is_windows() -> bool`
+- `func is_linux() -> bool`
+- `func os() ->string`
+- `func env(name:string) ->string`
+- `func cwd() ->string`
+- `func executable() ->string`
+- `func identity() ->Identity`
+- `func hostname() ->string`
+- `func username() ->string`
+- `func os_version() ->string`
+- `func temp_dir() ->string`
+- `func home_dir() ->string`
+- `func uptime() ->int`
+- `func CpuInfo.valid(self:CpuInfo) ->bool`
+- `func cpu(sample_ms=100) ->CpuInfo`
+- `func RamInfo.valid(self:RamInfo) ->bool`
+- `func RamInfo.used(self:RamInfo) ->int`
+- `func RamInfo.usage(self:RamInfo) ->float`
+- `func ram() ->RamInfo`
+- `func Disk.used(self:Disk) ->int`
+- `func disks() ->list[Disk]`

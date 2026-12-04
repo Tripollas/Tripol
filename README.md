@@ -14,6 +14,10 @@ A programming language for building native applications, automation tools and mo
 
 </div>
 
+## v0.32 development
+
+The native standard-library candidates have a separate catalog, VS Code configuration, and test suite. [Development guide](docs/standard-library-v032.md) · [Published v0.31 API](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
+
 ## What is TRIPOL?
 
 TRIPOL is a free and open-source, general-purpose programming language designed for professional software development. It combines expressive syntax, static type checking and native compilation, with an emphasis on readable, maintainable code and efficient use of system resources.

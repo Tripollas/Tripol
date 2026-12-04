@@ -108,12 +108,18 @@ func __hex_text(value:string)->string {
     return result+chunk
 }
 func Connection.send_all(self:Connection,data:string,timeout=5000)->WriteResult {
-    if timeout<0 or timeout>60000 {return WriteResult(0,"invalid_timeout")}
     if len(data)>8192 {return WriteResult(0,"data_limit")}
+    return self.send_all_hex(__hex_text(data),timeout)
+}
+func Connection.send_all_hex(self:Connection,encoded:string,timeout=5000)->WriteResult {
+    if not self.open() {return WriteResult(0,self.error)}
+    if timeout<0 or timeout>60000 {return WriteResult(0,"invalid_timeout")}
+    if len(encoded)>16384 {return WriteResult(0,"data_limit")}
+    if len(encoded)%2!=0 {return WriteResult(0,"invalid_data")}
     deadline=monotonic_ms()+timeout
     position=0
-    encoded=__hex_text(data)
-    while position<len(data) {
+    length=len(encoded)/2
+    while position<length {
         result=self.send_hex(slice(encoded,position*2,len(encoded)))
         if result.error!="" and result.error!="pending" {return WriteResult(position,result.error)}
         if result.sent>0 {position+=result.sent}
