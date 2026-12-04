@@ -297,10 +297,16 @@ func __send_response(client:network.Connection,reply:ServerReply,head_only:bool,
         if len(headers)+len(name)+len(value)+6>8192 {return "header_limit"}
         headers+=name+": "+value+"\r\n"
     }
+    headers+="\r\n"
+    if head_only or no_body {return client.send_all(headers,timeout).error}
+    // Coalesce short replies to avoid an extra bridge exchange and TCP delays.
+    if not reply.__streaming and len(headers)+bytes<=8192 {
+        if reply.__binary!="" {return client.send_all_hex(network.__hex_text(headers)+reply.__binary,timeout).error}
+        return client.send_all(headers+reply.body,timeout).error
+    }
     deadline=monotonic_ms()+timeout
-    result=client.send_all(headers+"\r\n",timeout)
+    result=client.send_all(headers,timeout)
     if result.error!="" {return result.error}
-    if head_only or no_body {return ""}
     if reply.__streaming {return __send_stream(client,reply,chunked,deadline)}
     remaining=deadline-monotonic_ms()
     if remaining<0 {return "timeout"}
@@ -450,6 +456,7 @@ func Server.serve(self:Server,app:Router,max_requests=32,timeout=5000)->ServeRes
     listener=self.__listener
     client=listener.accept(timeout)
     if not client.open() {return ServeResult(0,client.error)}
+    if max_requests>1 {client.no_delay()}
     return __serve_connection(client,app,timeout,max_requests)
 }
 func Server.serve_once(self:Server,app:Router,timeout=5000)->ServeResult {

@@ -39,6 +39,11 @@ func chunks(index:int)->string {
 }
 func stream(request:web.Incoming)->web.ServerReply {return web.stream_response(chunks)}
 func file(request:web.Incoming)->web.ServerReply {return web.file_response("bytes.bin")}
+func large(request:web.Incoming)->web.ServerReply {
+    block="0123456789ABCDEF"
+    repeat 9 {block+=block}
+    return web.text_response(block)
+}
 func member(request:web.Incoming)->web.ServerReply {
     return web.text_response("member:"+request.param("id"))
 }
@@ -68,6 +73,7 @@ assert app.route("GET","/asset",file)
 assert app.route_template("GET","/members/:id",member)
 assert not app.route_template("GET","/members/:id/:id",member)
 assert app.route("GET","/members/static",home)
+assert app.route("GET","/large",large)
 assert not app.route("GET","/health",home)
 server=web.listen(0)
 assert server.error=="" and server.port>0
@@ -76,7 +82,7 @@ repeat 12 {
     served=server.serve_once(app,5000)
     assert served.status>0
 }
-kept=server.serve(app,2)
+kept=server.serve(app,3)
 assert kept.status==200 and kept.error==""
 assert server.close()
 invalid_tls=web.listen_tls(0,"missing.pem","localhost.key")
@@ -139,13 +145,17 @@ def serve(launcher, binary, cwd):
             with socket.create_connection(("127.0.0.1", port), 8) as stream:
                 # Pipeline two requests to exercise the buffer across HTTP messages.
                 stream.sendall(b"GET /members/abc%20def HTTP/1.1\r\nHost: test\r\n\r\n"
-                               b"GET /members/static HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n")
+                               b"GET /members/static HTTP/1.1\r\nHost: test\r\n\r\n"
+                               b"GET /large HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n")
                 chunks = []
                 while payload := stream.recv(4096):
                     chunks.append(payload)
-                first, second = b"".join(chunks).split(b"HTTP/1.1 ")[1:]
+                first, second, third = b"".join(chunks).split(b"HTTP/1.1 ")[1:]
                 assert b"Connection: keep-alive" in first and first.endswith(b"member:abc%20def"), first
-                assert b"Connection: close" in second and second.endswith(b"health:"), second
+                assert b"Connection: keep-alive" in second and second.endswith(b"health:"), second
+                headers, body = third.split(b"\r\n\r\n", 1)
+                assert b"Connection: close" in headers and b"Content-Length: 8192" in headers
+                assert body == b"0123456789ABCDEF" * 512
             ssl_ready = Queue()
             Thread(target=lambda: ssl_ready.put(process.stdout.readline()), daemon=True).start()
             tls_port = int(ssl_ready.get(timeout=10))
