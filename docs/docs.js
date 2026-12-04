@@ -19,59 +19,32 @@ if(sidebarVersion.includes('0.30.0')){
  const link=document.createElement('a');link.href=root+'libraries-v031.html';link.textContent='Open v0.31 catalog';link.dataset.es='Abrir catálogo v0.31';
  note.append(label,link);document.querySelector('#article')?.prepend(note);
 }
-const currentCatalogLink=document.createElement('a');currentCatalogLink.href=root+'libraries-v031.html';
-const currentCatalogLabel=document.createElement('span');currentCatalogLabel.textContent='v0.31 standard library';currentCatalogLabel.dataset.es='Biblioteca estándar v0.31';currentCatalogLink.append(currentCatalogLabel);
-if(!guide.querySelector('a[href$="libraries-v031.html"]'))guide.prepend(currentCatalogLink);
-
-for(const [file,label] of [['genesis','self'],['update','update']]){let a=guide.querySelector('a[href$="'+file+'.html"]');if(!a){a=document.createElement('a');a.href=root+file+'.html';guide.append(a);}a.textContent=label;}
+// One guide manifest for every documentation page. Historical content remains linked from its catalog, not duplicated in the sidebar.
+const GUIDE_NAV=[["index.html","Overview","Introducción"],["https://github.com/tripollang/Tripol/blob/v0.31.0/docs/native-distribution.md","Quick start","Inicio rápido"],["language.html","Language","Lenguaje"],["libraries-v031.html","Standard library","Biblioteca estándar"],["build.html","Build & architecture","Compilación y arquitectura"],["discord.html","Discord guide","Guía de Discord"],["graphics.html","Graphics","Gráficos"],["errors.html","Errors","Errores"],["website.html","Web publishing","Publicación web"],["open-core.html","Open Core","Núcleo abierto"],["public-release.html","Public launch","Lanzamiento público"],["genesis.html","self","self"],["update.html","update","update"]];
+function installGuideNavigation(){
+ const fragment=document.createDocumentFragment();
+ for(const [file,en,es] of GUIDE_NAV){const a=document.createElement('a'),label=document.createElement('span');a.href=/^https?:/.test(file)?file:root+file;label.textContent=en;label.dataset.es=es;a.append(label);fragment.append(a)}
+ guide.replaceChildren(fragment);
+}
+installGuideNavigation();
 const libs=side.querySelector('.side-libs');
 const candidateLibraries=globalThis.TripolCandidateLibraries;
 const candidateModules=candidateLibraries && new Map(candidateLibraries.map(module=>[module.name,module]));
-if(!candidateLibraries)for(const [name,before,count] of [['queue','random',7],['stack','stats',7],['bitset','buffer',6],['profiler','queue',2]]){if(!libs.querySelector('a[href$="/'+name+'.html"]')){const a=document.createElement('a');a.href=root+'libraries/'+name+'.html';const label=document.createElement('span');label.textContent=name;const n=document.createElement('small');n.textContent=String(count);a.append(label,n);libs.insertBefore(a,libs.querySelector('a[href$="/'+before+'.html"]'));}}
-const LIBRARY_LEVELS=[{"en":"Beginner","es":"Principiante","names":["console","math","text","convert","random","datetime","arrays","collections","search","sort","validate","errors","files","path","cli","csv"]},{"en":"Intermediate","es":"Intermedio","names":["dictionary","buffer","stack","queue","sequences","stats","testing","time","json","colors","geometry","animation","vector","matrix","physics","canvas","sprite","camera","particles","image","heap","io","regex","stream","utf8"]},{"en":"Advanced","es":"Avanzado","names":["binary","bits","bitset","encoding","checksum","compression","simd","memory","system","profiler","env","ui","game","events","network","http","https","web","discord","atomic","audio","crypto","process","thread"]}];
-const LIBRARY_COUNTS={"arrays":50,"cli":5,"collections":6,"console":3,"convert":60,"csv":3,"datetime":18,"errors":7,"files":5,"math":70,"path":6,"random":41,"search":4,"sort":4,"text":50,"validate":6,"animation":6,"buffer":8,"camera":4,"canvas":10,"colors":8,"dictionary":8,"geometry":6,"heap":6,"image":6,"io":2,"json":18,"matrix":6,"particles":6,"physics":5,"queue":7,"regex":2,"sequences":4,"sprite":6,"stack":7,"stats":61,"stream":6,"testing":4,"time":17,"utf8":5,"vector":7,"atomic":4,"audio":6,"binary":8,"bits":6,"bitset":6,"checksum":3,"compression":3,"crypto":3,"discord":305,"web":63,"encoding":4,"env":1,"events":14,"game":7,"http":17,"https":3,"memory":4,"network":3,"process":3,"profiler":2,"simd":1,"system":5,"thread":3,"ui":7};
-
-// Current API references must agree on every page, including historical pages.
+// Snapshot of the published v0.31 catalog. Navigation must not depend on which page-local example catalog is loaded.
+const LIBRARY_LEVELS=[{"en":"Beginner","es":"Principiante","names":["arrays","cli","collections","console","convert","csv","datetime","errors","files","math","path","random","search","sort","text","validate"]},{"en":"Intermediate","es":"Intermedio","names":["buffer","colors","dictionary","geometry","heap","image","io","json","matrix","queue","regex","sequences","stack","stats","stream","testing","time","utf8","vector"]},{"en":"Advanced","es":"Avanzado","names":["atomic","audio","binary","bits","bitset","checksum","compression","crypto","discord","encoding","env","events","memory","network","process","profiler","simd","system","thread","ui","web"]}];
+const LIBRARY_COUNTS={"arrays":50,"atomic":4,"audio":6,"binary":8,"bits":6,"bitset":6,"buffer":8,"checksum":3,"cli":5,"collections":6,"colors":8,"compression":3,"console":3,"convert":60,"crypto":3,"csv":3,"datetime":38,"dictionary":8,"discord":305,"encoding":4,"env":1,"errors":7,"events":14,"files":5,"geometry":6,"heap":6,"image":6,"io":2,"json":23,"math":70,"matrix":6,"memory":4,"network":11,"path":6,"process":3,"profiler":2,"queue":7,"random":47,"regex":2,"search":4,"sequences":4,"simd":1,"sort":4,"stack":7,"stats":72,"stream":6,"system":5,"testing":4,"text":50,"thread":3,"time":27,"ui":7,"utf8":5,"validate":6,"vector":7,"web":63};
 const CURRENT_API_REFERENCES={discord:'discord-v031',web:'web'};
-function libraryCount(name){
- const sections=Object.hasOwn(CURRENT_API_REFERENCES,name)?LIBRARY_CATEGORY_NAV[name]:null;
- if(sections)return sections.reduce((total,section)=>total+section.count,0);
- const module=candidateModules?.get(name);
- return module ? module.functions.length + module.methods.length : LIBRARY_COUNTS[name];
-}
-function libraryReference(name,kind){
- return (kind==='side'||candidateLibraries)&&Object.hasOwn(CURRENT_API_REFERENCES,name)?CURRENT_API_REFERENCES[name]:name;
-}
-
+function libraryCount(name){return LIBRARY_COUNTS[name]}
+function libraryReference(name){return CURRENT_API_REFERENCES[name]||name}
 function libraryLearningOrder(){
- const groups=candidateLibraries ? LIBRARY_LEVELS.map((group,level)=>({
-  ...group,names:candidateLibraries.filter(module=>module.level===level).map(module=>module.name)
- })) : LIBRARY_LEVELS;
- const nameOf=a=>{const name=a.getAttribute('href')?.match(/\/?([^/]+)\.html(?:[?#].*)?$/)?.[1];return name==='discord-v031'?'discord':name};
- function reorder(container,selector,kind){
-  if(!container)return;
-  const links=new Map([...container.querySelectorAll(selector)].map(a=>[nameOf(a),a]));
-  const fragment=document.createDocumentFragment();
-  groups.forEach((g,i)=>{
-   const header=document.createElement(kind==='side'?'div':'h3');
-   header.className=kind==='side'?'side-lib-level':'catalog-lib-level';
-   header.dataset.es=g.es;header.textContent=g.en;header.dataset.level=String(i);fragment.append(header);
-   for(const name of g.names){
-    let a=links.get(name);
-    if(!a&&kind==='side'){a=document.createElement('a');a.href=root+'libraries/'+libraryReference(name,kind)+'.html';const label=document.createElement('span'),n=document.createElement('small');label.textContent=name;a.append(label,n)}
-    if(!a)continue;
-    links.delete(name);if(Object.hasOwn(CURRENT_API_REFERENCES,name)&&(kind==='side'||candidateLibraries))a.href=root+'libraries/'+libraryReference(name,kind)+'.html';a.dataset.level=String(i);
-    const n=a.querySelector('small');if(n){if(kind==='side')n.textContent=String(libraryCount(name));else if(n.firstChild?.nodeType===3&&(candidateLibraries||!Object.hasOwn(CURRENT_API_REFERENCES,name)))n.firstChild.nodeValue=String(libraryCount(name))+' '}
-    if(kind==='catalog'&&typeof a.dataset.filter==='string'){a.dataset.filter+=' '+g.en+' '+g.es+' '+(typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH).filter(x=>x.url.startsWith('libraries/'+name+'.html#')).map(x=>x.title).join(' ')}
-    fragment.append(a)
-   }
-  });
-  // Preserve future modules even before they receive a difficulty classification.
-  if(!candidateLibraries)for(const a of links.values())fragment.append(a);
-  container.replaceChildren(fragment)
+ const fragment=document.createDocumentFragment();
+ for(const [level,group] of LIBRARY_LEVELS.entries()){
+  const header=document.createElement('div');header.className='side-lib-level';header.dataset.es=group.es;header.textContent=group.en;header.dataset.level=String(level);fragment.append(header);
+  for(const name of group.names){const a=document.createElement('a'),label=document.createElement('span'),count=document.createElement('small');a.href=root+'libraries/'+libraryReference(name)+'.html';a.dataset.level=String(level);label.textContent=name;count.textContent=String(libraryCount(name));a.append(label,count);fragment.append(a)}
  }
- reorder(document.querySelector('.side-libs'),'a','side');
- reorder(document.querySelector('#library-grid'),'.library-card','catalog');
+ libs.replaceChildren(fragment);
+ // The archived catalog retains its own cards, labels and counts. Keep filtering its existing groups functional.
+ const grid=document.querySelector('#library-grid');if(grid){let level='';for(const el of grid.children){if(el.classList.contains('catalog-lib-level'))level=el.dataset.level||'';else if(el.classList.contains('library-card'))el.dataset.level=level}}
 }
 function refreshLevelHeadings(container){
  if(!container)return;
@@ -192,7 +165,7 @@ function filterLibraryNavigation(q){
 
 const LEARN_LESSONS=[{"file":"learn-hello.html","en":"Hello world","es":"Hola mundo","num":1},{"file":"learn-variables.html","en":"Variables","es":"Variables","num":2},{"file":"learn-types.html","en":"Data types","es":"Tipos de datos","num":3},{"file":"learn-operators.html","en":"Operators","es":"Operadores","num":4},{"file":"learn-conditions.html","en":"Conditionals","es":"Condicionales","num":5},{"file":"learn-loops.html","en":"Loops","es":"Bucles","num":6},{"file":"learn-functions.html","en":"Functions","es":"Funciones","num":7},{"file":"learn-arrays.html","en":"Arrays","es":"Arreglos","num":8},{"file":"learn-lists.html","en":"Lists","es":"Listas","num":9},{"file":"learn-strings.html","en":"Strings","es":"Strings","num":10},{"file":"learn-structs.html","en":"Structures","es":"Estructuras","num":11},{"file":"learn-exceptions.html","en":"Error handling","es":"Manejo de errores","num":12},{"file":"learn-memory.html","en":"Memory","es":"Memoria","num":13},{"file":"learn-modules.html","en":"Modules","es":"Módulos","num":14}];
 function installLearningNavigation(){
- if(side.querySelector('.learn-nav'))return;
+ for(const el of side.querySelectorAll('.learn-nav-title,.learn-nav'))el.remove();
  const heading=document.createElement('h2');heading.className='learn-nav-title';const label=document.createElement('span');label.dataset.es='Aprende TRIPOL';label.textContent='Learn TRIPOL';heading.append(label);
  const nav=document.createElement('nav');nav.className='learn-nav';nav.setAttribute('aria-label','Learning guide');
  const add=(file,en,es,num)=>{const a=document.createElement('a');a.href=root+file;const label=document.createElement('span');label.textContent=en;label.dataset.es=es;a.append(label);if(num){const small=document.createElement('small');small.textContent=String(num).padStart(2,'0');a.append(small)}nav.append(a)};
@@ -201,7 +174,8 @@ function installLearningNavigation(){
 }
 installLearningNavigation();
 
-for(const a of side.querySelectorAll('nav a')){a.removeAttribute('aria-current');if(new URL(a.href,location.href).pathname===location.pathname&&!new URL(a.href,location.href).hash)a.setAttribute('aria-current','page');}
+const pagePath=path=>path.replace(/\/index\.html$/,'/');
+for(const a of side.querySelectorAll('nav a')){a.removeAttribute('aria-current');const url=new URL(a.href,location.href);if(url.origin===location.origin&&pagePath(url.pathname)===pagePath(location.pathname)&&!url.hash)a.setAttribute('aria-current','page');}
 const translate=(en,es)=>lang==='es'?es:en;
 let labels=[], placeholders=[];
 function registerLabels(){labels=$$('[data-es]').map(el=>({el,en:el.textContent,es:el.dataset.es}));placeholders=$$('[data-placeholder-es]').map(el=>({el,en:el.placeholder,es:el.dataset.placeholderEs}));}
@@ -389,10 +363,10 @@ $$('.docs-article pre').forEach(pre=>{if(pre.classList.contains('signature'))ret
 function buildToc(){const target=$('#toc-links');target.replaceChildren();$$('.docs-article h2,.docs-article h3[id],.docs-article .function-card h3').filter(h=>!h.closest('.library-api-category .function-card')).forEach((h,i)=>{const id=h.id||h.closest('.function-card')?.id||('section-'+i);if(!h.id&&!h.closest('.function-card'))h.id=id;const a=document.createElement('a');a.href='#'+id;a.textContent=h.textContent.replace(/\s*#\s*$/,'');if(h.tagName==='H3')a.className='sub';target.append(a)});}
 const dialog=$('#doc-search'),input=$('#global-search');
 const searchIndex=typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH;
-const candidateSearch=candidateModules && searchIndex.filter(item=>{
+const candidateSearch=searchIndex.filter(item=>{
  const module=item.url.match(/^libraries\/([^/.]+)\.html/)?.[1];
- return !module||candidateModules.has(module==='discord-v031'?'discord':module);
-}).map(item=>({...item,url:item.url.replace(/^libraries\/discord\.html(?=#|$)/,'libraries/discord-v031.html')}));
+ return !module||Object.hasOwn(LIBRARY_COUNTS,module==='discord-v031'?'discord':module);
+}).map(item=>({...item,url:item.url.replace(/^libraries\/discord\.html(?=#|$)/,'libraries/discord-v031.html').replace(/^libraries\.html$/,'libraries-v031.html')}));
 const webModule=candidateModules?.get('web');
 if(webModule){
  for(const entry of [...webModule.functions,...webModule.methods]){
