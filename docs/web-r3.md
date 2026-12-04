@@ -18,7 +18,7 @@ app.route("GET", "/health", health)
 server = web.listen(3000)
 assert server.error == "", "Unable to start the server"
 while true {
-    server.serve_once(app)
+    scratch {server.serve_once(app)}
 }
 \`\`\`
 
@@ -130,3 +130,10 @@ WebSocket, TLS de servidor directo, persistencia de sesiones y reutilización HT
 - `func Sessions.issue(self:Sessions,value:string,seconds=3600) ->string`
 - `func Sessions.get(self:Sessions,id:string) ->SessionValue`
 - `func Sessions.revoke(self:Sessions,id:string) ->bool`
+- `func WebSocketMessage.text(self:WebSocketMessage) ->string`
+- `func WebSocket.open(self:WebSocket) ->bool`
+- `func Server.websocket(self:Server,path:string,timeout=5000,origin="") ->WebSocket`
+- `func WebSocket.send_text(self:WebSocket,value:string,timeout=5000) ->bool`
+- `func WebSocket.send_binary(self:WebSocket,hex:string,timeout=5000) ->bool`
+- `func WebSocket.close(self:WebSocket,code=1000) ->bool`
+- `func WebSocket.receive(self:WebSocket,timeout=5000) ->WebSocketMessage`

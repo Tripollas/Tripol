@@ -12,6 +12,7 @@ from development_stdlib import stage
 PROFILES = ("compact", "balanced", "fast", "debug")
 PROGRAM = r'''
 import tripol.process
+import tripol.files
 assert process.supported()
 assert process.id()>0 and process.executable()!="" and process.cwd()!=""
 assert process.argc()==3 and process.arg(0)=="hello world" and process.arg(1)=="" and process.arg(2)=="--flag"
@@ -43,9 +44,26 @@ assert cfg.inherit_environment(false)
 assert cfg.arguments(list(["-c","import os;assert 'TRIPOL_PROCESS_R2_TEST' not in os.environ"]))
 assert cfg.run().ok()
 
+stdin_child=process.start(PYTHON,args:list(["-c","import sys;print(sys.stdin.buffer.read().hex())"]))
+text_write=stdin_child.write("東京")
+assert text_write.sent==6 and text_write.error==""
+binary_write=stdin_child.write_hex("00ff")
+assert binary_write.sent==2 and binary_write.error==""
+assert stdin_child.close_stdin()
+assert stdin_child.write("closed").error=="stdin_closed"
+assert stdin_child.wait().output=="e69db1e4baac00ff\n" or stdin_child.result().output=="e69db1e4baac00ff\r\n"
+
+deadline=process.start(PYTHON,args:list(["-c","import pathlib,time;time.sleep(.4);pathlib.Path('deadline-marker').touch()"]),timeout:80)
+sleep_ms(650)
+assert deadline.wait().timed_out()
+assert not files.is_file("deadline-marker")
+
 slow=process.start(PYTHON,args:list(["-c","import time;time.sleep(4)"]),timeout:100)
 assert slow.wait().timed_out()
 abort=process.start(PYTHON,args:list(["-c","import time;time.sleep(4)"]))
+sleep_ms(150)
+info=abort.sample()
+assert info.error=="" and info.cpu_ms>=0 and info.rss>0
 assert abort.terminate()
 assert not abort.terminate() and abort.wait().code==-4
 big=process.run(PYTHON,args:list(["-c","import sys;sys.stdout.write('x'*80000);sys.stderr.write('y'*80000)"]))

@@ -68,9 +68,13 @@ La prueba incluye simultaneidad, argumentos y rutas Unicode, overrides de entorn
 - `func ProcessResult.ok(self:ProcessResult) ->bool`
 - `func ProcessResult.failed(self:ProcessResult) ->bool`
 - `func ProcessResult.timed_out(self:ProcessResult) ->bool`
+- `func ChildProcess.write_hex(self:ChildProcess,hex:string) ->ProcessWrite`
+- `func ChildProcess.write(self:ChildProcess,value:string) ->ProcessWrite`
+- `func ChildProcess.close_stdin(self:ChildProcess) ->bool`
 - `func ChildProcess.read(self:ChildProcess) ->string`
 - `func ChildProcess.read_error(self:ChildProcess) ->string`
 - `func ChildProcess.running(self:ChildProcess) ->bool`
+- `func ChildProcess.sample(self:ChildProcess) ->ProcessSample`
 - `func ChildProcess.elapsed(self:ChildProcess) ->int`
 - `func ChildProcess.exit_code(self:ChildProcess) ->int`
 - `func ChildProcess.terminate(self:ChildProcess) ->bool`

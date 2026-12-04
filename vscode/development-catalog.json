@@ -110,9 +110,13 @@
     "timed_out": "ProcessResult.timed_out() ->bool"
   },
   "process.ChildProcess": {
+    "write_hex": "ChildProcess.write_hex(hex:string) ->ProcessWrite",
+    "write": "ChildProcess.write(value:string) ->ProcessWrite",
+    "close_stdin": "ChildProcess.close_stdin() ->bool",
     "read": "ChildProcess.read() ->string",
     "read_error": "ChildProcess.read_error() ->string",
     "running": "ChildProcess.running() ->bool",
+    "sample": "ChildProcess.sample() ->ProcessSample",
     "elapsed": "ChildProcess.elapsed() ->int",
     "exit_code": "ChildProcess.exit_code() ->int",
     "terminate": "ChildProcess.terminate() ->bool",
@@ -278,7 +282,8 @@
     "connect_start": "func network.connect_start(host:string,port:int) ->Connection",
     "connect": "func network.connect(host:string,port:int,timeout=5000) ->Connection",
     "decode_text": "func network.decode_text(hex:string) ->string",
-    "listen": "func network.listen(port:int,host=\"127.0.0.1\") ->Listener"
+    "listen": "func network.listen(port:int,host=\"127.0.0.1\") ->Listener",
+    "bind_datagram": "func network.bind_datagram(port:int,host=\"127.0.0.1\") ->DatagramSocket"
   },
   "network.SocketResult": {
     "ok": "SocketResult.ok() ->bool"
@@ -312,6 +317,18 @@
     "try_accept": "Listener.try_accept() ->Connection",
     "accept": "Listener.accept(timeout=5000) ->Connection",
     "close": "Listener.close() ->bool"
+  },
+  "network.DatagramSocket": {
+    "open": "DatagramSocket.open() ->bool",
+    "send_hex": "DatagramSocket.send_hex(host:string,port:int,hex:string) ->WriteResult",
+    "send": "DatagramSocket.send(host:string,port:int,value:string) ->WriteResult",
+    "read": "DatagramSocket.read() ->Datagram",
+    "receive": "DatagramSocket.receive(timeout=5000) ->Datagram",
+    "close": "DatagramSocket.close() ->bool"
+  },
+  "network.Datagram": {
+    "bytes": "Datagram.bytes() ->ints",
+    "text": "Datagram.text() ->string"
   },
   "web": {
     "get_raw": "func web.get_raw(address:int,port:int,host:string,path:string) ->string",
@@ -413,12 +430,23 @@
   },
   "web.Server": {
     "close": "Server.close() ->bool",
-    "serve_once": "Server.serve_once(app:Router,timeout=5000) ->ServeResult"
+    "serve_once": "Server.serve_once(app:Router,timeout=5000) ->ServeResult",
+    "websocket": "Server.websocket(path:string,timeout=5000,origin=\"\") ->WebSocket"
   },
   "web.Sessions": {
     "prune": "Sessions.prune() ->int",
     "issue": "Sessions.issue(value:string,seconds=3600) ->string",
     "get": "Sessions.get(id:string) ->SessionValue",
     "revoke": "Sessions.revoke(id:string) ->bool"
+  },
+  "web.WebSocketMessage": {
+    "text": "WebSocketMessage.text() ->string"
+  },
+  "web.WebSocket": {
+    "open": "WebSocket.open() ->bool",
+    "send_text": "WebSocket.send_text(value:string,timeout=5000) ->bool",
+    "send_binary": "WebSocket.send_binary(hex:string,timeout=5000) ->bool",
+    "close": "WebSocket.close(code=1000) ->bool",
+    "receive": "WebSocket.receive(timeout=5000) ->WebSocketMessage"
   }
 }

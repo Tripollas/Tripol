@@ -46,7 +46,8 @@
       "source": "compiler/network-r2/extension.tri",
       "extends_published": true,
       "imports": [
-        "tripol.encoding"
+        "tripol.encoding",
+        "tripol.text"
       ]
     },
     "web": {

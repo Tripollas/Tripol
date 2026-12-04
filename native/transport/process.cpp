@@ -1,12 +1,17 @@
 #include "process.hpp"
 
 #include <nlohmann/json.hpp>
+#include <openssl/rand.h>
 
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <condition_variable>
 #include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <map>
+#include <mutex>
 #include <stdexcept>
 #include <system_error>
 #include <thread>
@@ -16,6 +21,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <psapi.h>
 #include <cwchar>
 #else
 #include <cerrno>
@@ -116,6 +122,71 @@ struct Pipe {
     }
 };
 
+struct Input {
+    File reader, writer;
+
+    void open() {
+#ifdef _WIN32
+        // A local, byte-mode nonblocking pipe allows bounded writes to a
+        // child without dedicating a thread to each inherited stdin.
+        std::array<unsigned char, 16> salt{};
+        if (RAND_bytes(salt.data(), salt.size()) != 1) throw std::runtime_error("stdin");
+        std::wstring name = L"\\\\.\\pipe\\TRIPOL.Child.";
+        for (auto value : salt) {
+            name += L"0123456789abcdef"[value >> 4];
+            name += L"0123456789abcdef"[value & 15];
+        }
+        writer.handle = CreateNamedPipeW(name.c_str(), PIPE_ACCESS_OUTBOUND | FILE_FLAG_FIRST_PIPE_INSTANCE,
+                                         PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_NOWAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                                         1, 8192, 0, 0, nullptr);
+        if (writer.handle == invalid) throw std::runtime_error("stdin");
+        SECURITY_ATTRIBUTES attributes{sizeof attributes, nullptr, TRUE};
+        reader.handle = CreateFileW(name.c_str(), GENERIC_READ, 0, &attributes,
+                                    OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (reader.handle == invalid ||
+            (!ConnectNamedPipe(writer.handle, nullptr) && GetLastError() != ERROR_PIPE_CONNECTED))
+            throw std::runtime_error("stdin");
+#else
+        int descriptors[2];
+        if (pipe2(descriptors, O_CLOEXEC) != 0) throw std::runtime_error("stdin");
+        reader.handle = descriptors[0];
+        writer.handle = descriptors[1];
+        if (fcntl(writer.handle, F_SETFL, O_NONBLOCK) < 0) throw std::runtime_error("stdin");
+#endif
+    }
+
+    Json write(std::string const& data) {
+        if (writer.handle == invalid) return {{"error","stdin_closed"}};
+#ifdef _WIN32
+        DWORD size = 0;
+        if (WriteFile(writer.handle, data.data(), static_cast<DWORD>(data.size()), &size, nullptr))
+            return {{"sent", size}};
+        const auto code = GetLastError();
+        if (code == ERROR_NO_DATA || code == ERROR_PIPE_BUSY) return {{"sent", 0}};
+#else
+        ssize_t size;
+        do { size = ::write(writer.handle, data.data(), data.size()); } while (size < 0 && errno == EINTR);
+        if (size >= 0) return {{"sent", size}};
+        if (errno == EAGAIN || errno == EWOULDBLOCK) return {{"sent", 0}};
+#endif
+        writer.close();
+        return {{"error","stdin_closed"}};
+    }
+};
+
+std::string decode_input(std::string_view hexadecimal) {
+    if (hexadecimal.size() > 16384 || hexadecimal.size() % 2) throw std::runtime_error("invalid_data");
+    const auto digit = [](unsigned char c) {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        throw std::runtime_error("invalid_data");
+    };
+    std::string decoded(hexadecimal.size() / 2, '\0');
+    for (size_t i = 0; i < decoded.size(); ++i) decoded[i] = char(16 * digit(hexadecimal[2*i]) + digit(hexadecimal[2*i+1]));
+    return decoded;
+}
+
 struct Spawn {
     std::string executable, directory;
     std::vector<std::string> arguments;
@@ -184,6 +255,7 @@ struct Child {
     File process;
     unsigned long pid = 0;
     Pipe output, errors;
+    Input input;
     Clock::time_point started = Clock::now();
     Clock::time_point finished = started;
     int64_t status = -2;
@@ -232,12 +304,8 @@ struct Child {
         block.push_back(L'\0');
         output.open();
         errors.open();
-        SECURITY_ATTRIBUTES attributes{sizeof attributes, nullptr, TRUE};
-        File input;
-        input.handle = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &attributes,
-                                   OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (input.handle == invalid) throw std::runtime_error("stdin");
-        std::array<HANDLE, 3> handles{input.handle, output.writer.handle, errors.writer.handle};
+        input.open();
+        std::array<HANDLE, 3> handles{input.reader.handle, output.writer.handle, errors.writer.handle};
         Attributes allow;
         if (!UpdateProcThreadAttribute(allow.ptr, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
                                        handles.data(), sizeof handles, nullptr, nullptr)) throw std::runtime_error("streams");
@@ -258,6 +326,7 @@ struct Child {
         CloseHandle(info.hThread);
         output.writer.close();
         errors.writer.close();
+        input.reader.close();
         timeout = spec.timeout;
     }
 
@@ -296,6 +365,7 @@ struct Actions {
 struct Child {
     pid_t pid = 0;
     Pipe output, errors;
+    Input input;
     Clock::time_point started = Clock::now();
     Clock::time_point finished = started;
     int64_t status = -2;
@@ -338,9 +408,10 @@ struct Child {
         envp.push_back(nullptr);
         output.open();
         errors.open();
+        input.open();
         Actions io;
         if (posix_spawn_file_actions_addchdir_np(&io.value, work.c_str()) ||
-            posix_spawn_file_actions_addopen(&io.value, STDIN_FILENO, "/dev/null", O_RDONLY, 0) ||
+            posix_spawn_file_actions_adddup2(&io.value, input.reader.handle, STDIN_FILENO) ||
             posix_spawn_file_actions_adddup2(&io.value, output.writer.handle, STDOUT_FILENO) ||
             posix_spawn_file_actions_adddup2(&io.value, errors.writer.handle, STDERR_FILENO)) throw std::runtime_error("streams");
         posix_spawnattr_t attributes;
@@ -356,6 +427,7 @@ struct Child {
         if (result) { pid = 0; throw std::runtime_error("spawn"); }
         output.writer.close();
         errors.writer.close();
+        input.reader.close();
         timeout = spec.timeout;
     }
 
@@ -376,6 +448,7 @@ struct Child {
         if (reaped) return;
         reaped = collect();
         if (reaped) {
+            input.writer.close();
             finished = Clock::now();
         } else if (status == -2 && Clock::now() - started >= std::chrono::milliseconds(timeout)) {
             status = -1;
@@ -394,6 +467,35 @@ struct Child {
         }
     }
 };
+
+Json process_sample(Child const& child) {
+    if (child.reaped) return {{"error", "process_exited"}};
+#ifdef _WIN32
+    FILETIME created, exited, kernel, user;
+    PROCESS_MEMORY_COUNTERS usage{};
+    if (!GetProcessTimes(child.process.handle, &created, &exited, &kernel, &user) ||
+        !GetProcessMemoryInfo(child.process.handle, &usage, sizeof usage)) return {{"error", "process_sample"}};
+    auto ticks = [](FILETIME time) { return (uint64_t(time.dwHighDateTime) << 32) | time.dwLowDateTime; };
+    return {{"cpu_ms", (ticks(kernel) + ticks(user)) / 10000}, {"rss", usage.WorkingSetSize}};
+#else
+    std::ifstream stat("/proc/" + std::to_string(child.pid) + "/stat");
+    std::string line;
+    if (!std::getline(stat, line) || line.rfind(')') == line.npos) return {{"error", "process_sample"}};
+    std::istringstream fields(line.substr(line.rfind(')') + 1));
+    uint64_t ticks = 0, rss = 0;
+    for (int field = 3; field <= 24; ++field) {
+        std::string value;
+        if (!(fields >> value)) return {{"error", "process_sample"}};
+        if (field == 14 || field == 15) ticks += std::stoull(value);
+        if (field == 24) rss = std::stoull(value);
+    }
+    const auto hz = sysconf(_SC_CLK_TCK);
+    const auto page = sysconf(_SC_PAGESIZE);
+    if (hz <= 0 || page <= 0) return {{"error", "process_sample"}};
+    return {{"cpu_ms", ticks / uint64_t(hz) * 1000 + (ticks % uint64_t(hz)) * 1000 / uint64_t(hz)},
+            {"rss", rss * uint64_t(page)}};
+#endif
+}
 
 std::string serialize(Json const& value) {
     return value.dump(-1, ' ', false, Json::error_handler_t::replace);
@@ -421,6 +523,37 @@ Spawn parse_spawn(Json const& request) {
 struct ProcessService::State {
     std::map<int64_t, std::unique_ptr<Child>> children;
     int64_t next_id = 1;
+    std::mutex mutex;
+    std::condition_variable changed;
+    bool stopping = false;
+    std::thread worker{[this] { monitor(); }};
+
+    ~State() {
+        {
+            std::lock_guard lock(mutex);
+            stopping = true;
+            changed.notify_one();
+        }
+        worker.join();
+    }
+
+    void monitor() {
+        std::unique_lock lock(mutex);
+        while (!stopping) {
+            const auto now = Clock::now();
+            auto next = now + std::chrono::milliseconds(100);
+            bool running = false;
+            for (auto& entry : children) {
+                auto& child = *entry.second;
+                child.refresh();
+                if (child.reaped) continue;
+                running = true;
+                if (child.status == -2) next = std::min(next, child.started + std::chrono::milliseconds(child.timeout));
+            }
+            if (running) changed.wait_until(lock, next);
+            else changed.wait(lock);
+        }
+    }
 };
 
 ProcessService::ProcessService() : state(std::make_unique<State>()) {}
@@ -429,6 +562,7 @@ ProcessService::~ProcessService() = default;
 std::string ProcessService::handle(std::string_view payload) {
     try {
         auto request = Json::parse(payload);
+        std::lock_guard lock(state->mutex);
         const auto op = request.at("op").get<std::string>();
         if (op == "start") {
             if (state->children.size() >= 64) return serialize({{"error", "process_capacity"}});
@@ -438,6 +572,7 @@ std::string ProcessService::handle(std::string_view payload) {
             const auto id = state->next_id++;
             const auto pid = child->pid;
             state->children.emplace(id, std::move(child));
+            state->changed.notify_one();
             return serialize({{"id", id}, {"pid", pid}});
         }
         auto it = state->children.find(request.at("id").get<int64_t>());
@@ -446,6 +581,16 @@ std::string ProcessService::handle(std::string_view payload) {
         child.refresh();
         if (op == "status")
             return serialize({{"running", !child.reaped}, {"code", child.status}, {"duration", child.duration()}});
+        if (op == "sample") return serialize(process_sample(child));
+        if (op == "write") {
+            const auto data = decode_input(request.at("hex").get_ref<std::string const&>());
+            return serialize(child.input.write(data));
+        }
+        if (op == "close_in") {
+            if (child.input.writer.handle == invalid) return "0";
+            child.input.writer.close();
+            return "1";
+        }
         if (op == "read" || op == "stderr") {
             auto& pipe = op == "read" ? child.output : child.errors;
             return serialize({{"data", pipe.read(child.reaped)}});

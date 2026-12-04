@@ -50,6 +50,20 @@ while len(raw)<16 {
 assert network.decode_text(raw)=="response"
 assert peer.close() and client.close() and server.close()
 assert client.read().error=="closed"
+udp=network.bind_datagram(0)
+origin=network.bind_datagram(0)
+assert udp.open() and origin.open()
+assert udp.read().error=="pending"
+assert udp.receive(2).error=="timeout"
+assert origin.send_hex("127.0.0.1",udp.port,"00FF01").sent==3
+packet=udp.receive(2000)
+assert packet.error=="" and packet.hex=="00ff01" and packet.address=="127.0.0.1" and packet.port==origin.port
+assert udp.send(packet.address,packet.port,"東京").sent==6
+assert origin.receive(2000).text()=="東京"
+assert origin.send("127.0.0.1",udp.port,"").error==""
+empty=udp.receive(2000)
+assert empty.error=="" and empty.length==0 and empty.port==origin.port
+assert origin.close() and udp.close()
 show "NETWORK R2 verified"
 '''
 

@@ -1,5 +1,6 @@
 // PROCESS R2 — current process and managed native child execution.
 import tripol.errors
+import tripol.encoding
 import tripol.json
 func id()->int {return process_id()}
 func platform()->string {return platform_name()}
@@ -62,6 +63,31 @@ struct ChildProcess {
     __id:int
 }
 
+struct ProcessWrite {
+    sent:int
+    error:string
+}
+func ChildProcess.write_hex(self:ChildProcess,hex:string)->ProcessWrite {
+    if not self.active {return ProcessWrite(0,"closed")}
+    if len(hex)>16384 or len(hex)%2!=0 {return ProcessWrite(0,"invalid_data")}
+    raw=http_exchange("proc","{\"op\":\"write\",\"id\":"+text(self.__id)+",\"hex\":"+json.quote(hex)+"}")
+    fields=json.fields(raw,list(["sent","error"]))
+    return ProcessWrite(errors.int_or(fields.raw(0),0),json.unquote(fields.raw(1)))
+}
+func ChildProcess.write(self:ChildProcess,value:string)->ProcessWrite {
+    if len(value)>8192 {return ProcessWrite(0,"input_limit")}
+    hex=""
+    chunk=""
+    for i in range(len(value)) {
+        chunk+=encoding.hex_byte(byte_at(value,i))
+        if len(chunk)==128 {hex+=chunk;chunk=""}
+    }
+    return self.write_hex(hex+chunk)
+}
+func ChildProcess.close_stdin(self:ChildProcess)->bool {
+    return self.active and self.__request("close_in")=="1"
+}
+
 func ChildProcess.__request(self:ChildProcess,op:string)->string {
     return http_exchange("proc","{\"op\":"+json.quote(op)+",\"id\":"+text(self.__id)+"}")
 }
@@ -98,6 +124,16 @@ func ChildProcess.running(self:ChildProcess)->bool {
     }
     return running
 }
+struct ProcessSample {
+    cpu_ms:int
+    rss:int
+    error:string
+}
+func ChildProcess.sample(self:ChildProcess)->ProcessSample {
+    if not self.active {return ProcessSample(-1,-1,"closed")}
+    fields=json.fields(self.__request("sample"),list(["cpu_ms","rss","error"]))
+    return ProcessSample(errors.int_or(fields.raw(0),-1),errors.int_or(fields.raw(1),-1),json.unquote(fields.raw(2)))
+}
 func ChildProcess.elapsed(self:ChildProcess)->int {
     self.running()
     return self.duration_ms
@@ -126,6 +162,7 @@ func ChildProcess.result(self:ChildProcess)->ProcessResult {
 }
 func ChildProcess.wait(self:ChildProcess)->ProcessResult {
     if not self.active {return self.result()}
+    self.close_stdin()
     while self.running() {
         out=self.read()
         err=self.read_error()

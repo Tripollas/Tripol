@@ -234,3 +234,62 @@ func Listener.close(self:Listener)->bool {
     self.error="closed"
     return json.get_raw_large(response,"closed")=="true"
 }
+
+struct DatagramSocket {
+    __id:int
+    port:int
+    error:string
+}
+struct Datagram {
+    hex:string
+    length:int
+    address:string
+    port:int
+    error:string
+}
+func bind_datagram(port:int,host="127.0.0.1")->DatagramSocket {
+    if len(host)>253 {return DatagramSocket(0,0,"invalid_address")}
+    fields=json.fields(__stream("udp_bind",0,__address(host,port)),list(["id","port","error"]))
+    return DatagramSocket(errors.int_or(fields.raw(0),0),errors.int_or(fields.raw(1),0),json.unquote(fields.raw(2)))
+}
+func DatagramSocket.open(self:DatagramSocket)->bool {return self.__id>0}
+func DatagramSocket.send_hex(self:DatagramSocket,host:string,port:int,hex:string)->WriteResult {
+    if not self.open() {return WriteResult(0,self.error)}
+    if len(host)>253 or len(hex)>16384 {return WriteResult(0,"data_limit")}
+    fields=json.fields(__stream("udp_send",self.__id,__address(host,port)+",\"data\":"+json.quote(text.lower(hex))),list(["count","error"]))
+    return WriteResult(errors.int_or(fields.raw(0),0),json.unquote(fields.raw(1)))
+}
+func DatagramSocket.send(self:DatagramSocket,host:string,port:int,value:string)->WriteResult {
+    if len(value)>8192 {return WriteResult(0,"data_limit")}
+    return self.send_hex(host,port,__hex_text(value))
+}
+func DatagramSocket.read(self:DatagramSocket)->Datagram {
+    if not self.open() {return Datagram("",0,"",0,self.error)}
+    fields=json.fields(__stream("udp_receive",self.__id,""),list(["data","bytes","host","port","error"]))
+    return Datagram(json.unquote(fields.raw(0)),errors.int_or(fields.raw(1),0),json.unquote(fields.raw(2)),errors.int_or(fields.raw(3),0),json.unquote(fields.raw(4)))
+}
+func DatagramSocket.receive(self:DatagramSocket,timeout=5000)->Datagram {
+    if timeout<0 or timeout>60000 {return Datagram("",0,"",0,"invalid_timeout")}
+    deadline=monotonic_ms()+timeout
+    while true {
+        result=self.read()
+        if result.error!="pending" {return result}
+        if monotonic_ms()>=deadline {return Datagram("",0,"",0,"timeout")}
+        __wait_turn()
+    }
+    return Datagram("",0,"",0,"timeout")
+}
+func DatagramSocket.close(self:DatagramSocket)->bool {
+    if not self.open() {return false}
+    response=__stream("close",self.__id,"")
+    self.__id=0
+    self.error="closed"
+    return json.get_raw_large(response,"closed")=="true"
+}
+func Datagram.bytes(self:Datagram)->ints {
+    return StreamRead(self.hex,self.length,false,self.error).bytes()
+}
+func Datagram.text(self:Datagram)->string {
+    if self.error!="" {return ""}
+    return decode_text(self.hex)
+}

@@ -19,5 +19,5 @@ server=web.listen(3000)
 assert server.error=="","Could not open the local server"
 show "http://127.0.0.1:3000/health"
 while true {
-    server.serve_once(app)
+    scratch {server.serve_once(app)}
 }

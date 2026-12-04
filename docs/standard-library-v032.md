@@ -15,12 +15,12 @@ El script genera un directorio nuevo. Usa <code>--modules</code> si solo necesit
 | Módulo / Module | Entradas únicas / Unique entries | Variantes / Variants | Referencia / Reference |
 | --- | ---: | ---: | --- |
 | FILES R2 | 80 | 80 | [FILES](files-r2.md) |
-| PROCESS R2 | 36 | 38 | [PROCESS](process-r2.md) |
+| PROCESS R2 | 40 | 42 | [PROCESS](process-r2.md) |
 | SYSTEM R2 | 24 | 24 | [SYSTEM](system-r2.md) |
 | CRYPTO R2 | 19 | 22 | [CRYPTO](crypto-r2.md) |
 | REGEX R2 | 12 | 12 | [REGEX](regex-r2.md) |
 | JSON R2 | 53 | 68 | [JSON](json-r2.md) |
-| NETWORK R2 | 34 | 34 | [NETWORK](network-r2.md) |
-| WEB R3 | 86 | 92 | [WEB](web-r3.md) |
+| NETWORK R2 | 43 | 43 | [NETWORK](network-r2.md) |
+| WEB R3 | 93 | 99 | [WEB](web-r3.md) |
 
 El inventario cuenta funciones y métodos públicos presentes, incluidas las operaciones publicadas que cada revisión conserva. Los límites y pendientes de cada candidata aparecen en sus guías. Se comprueban los cuatro perfiles nativos. / The inventory counts public functions and methods, including the existing APIs preserved by each revision. Each reference records its current limits and outstanding work. All four native profiles are exercised.

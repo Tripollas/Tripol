@@ -113,7 +113,8 @@ func __parse_head(head:string)->Incoming {
         value=text.trim(encoded)
         if name=="transfer-encoding" {return __incoming("transfer_encoding")}
         if name=="expect" {return __incoming("expectation")}
-        if (name=="host" or name=="content-length") and names.contains(name) {return __incoming("duplicate_header")}
+        unique=name=="host" or name=="content-length" or name=="sec-websocket-key" or name=="sec-websocket-version" or name=="origin"
+        if unique and names.contains(name) {return __incoming("duplicate_header")}
         if name=="content-length" {
             if value=="" {return __incoming("content_length")}
             for j in range(len(value)) {if not json.digit(byte_at(value,j)) {return __incoming("content_length")}}
@@ -429,4 +430,200 @@ func Sessions.revoke(self:Sessions,id:string)->bool {
     ids=self.__ids
     for i in range(ids.size()) {if ids[i]==id {return self.__remove(i)}}
     return false
+}
+
+// RFC 6455 WebSocket sessions over a dedicated server listener.
+struct WebSocket {
+    __connection:network.Connection
+    error:string
+}
+struct WebSocketMessage {
+    kind:string
+    hex:string
+    error:string
+}
+func WebSocketMessage.text(self:WebSocketMessage)->string {
+    if self.kind!="text" or self.error!="" {return ""}
+    return network.decode_text(self.hex)
+}
+func WebSocket.open(self:WebSocket)->bool {
+    return self.error=="" and self.__connection.open()
+}
+func Server.websocket(self:Server,path:string,timeout=5000,origin="")->WebSocket {
+    if timeout<1 or timeout>60000 {return WebSocket(network.Connection(0,"closed"),"invalid_timeout")}
+    listener=self.__listener
+    client=listener.accept(timeout)
+    if not client.open() {return WebSocket(client,client.error)}
+    request=__receive_request(client,timeout)
+    key=request.header("sec-websocket-key")
+    accepted=""
+    upgrades=text.split(request.header("connection"),",")
+    upgrade=false
+    for token in upgrades {if text.lower(text.trim(token))=="upgrade" {upgrade=true}}
+    http_ok=request.error=="" and request.method=="GET" and request.version=="HTTP/1.1" and request.path==path
+    handshake_ok=upgrade and text.lower(request.header("upgrade"))=="websocket" and request.header("sec-websocket-version")=="13"
+    origin_ok=origin=="" or request.header("origin")==origin
+    if http_ok and handshake_ok and origin_ok and request.content_length()==0 and len(key)==24 {
+        signature=http_exchange("crypto","{\"op\":\"websocket\",\"key\":"+json.quote(key)+"}")
+        accepted=json.unquote(json.get_raw_large(signature,"data"))
+    }
+    if accepted=="" {
+        __send_response(client,text_response("Bad WebSocket handshake",400),false,timeout)
+        client.close()
+        return WebSocket(client,"handshake")
+    }
+    response="HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "+accepted+"\r\n\r\n"
+    sent=client.send_all(response,timeout)
+    if sent.error!="" {client.close()}
+    return WebSocket(client,sent.error)
+}
+func __ws_octet(hex:string,index:int)->int {return network.__decode_octet(hex,index*2)}
+func __ws_send(client:network.Connection,opcode:int,payload:string,timeout:int)->bool {
+    bytes=len(payload)/2
+    if len(payload)%2!=0 or bytes>8192 or (opcode>=8 and bytes>125) or timeout<0 {return false}
+    first=encoding.hex_byte(128+opcode)
+    if bytes<126 {first+=encoding.hex_byte(bytes)}
+    else {first+="7e"+encoding.hex_byte(bytes/256)+encoding.hex_byte(bytes%256)}
+    if len(first)+len(payload)<=16384 {return client.send_all_hex(first+payload,timeout).error==""}
+    head=client.send_all_hex(first,timeout)
+    if head.error!="" {return false}
+    return client.send_all_hex(payload,timeout).error==""
+}
+func WebSocket.__send_message(self:WebSocket,opcode:int,hex:string,timeout:int)->bool {
+    if timeout<0 or timeout>60000 {return false}
+    client=self.__connection
+    if __ws_send(client,opcode,hex,timeout) {return true}
+    client.close()
+    self.__connection=client
+    self.error="send"
+    return false
+}
+func __ws_text_valid(hex:string)->bool {
+    if hex=="" or network.decode_text(hex)!="" {return true}
+    raw=http_exchange("crypto","{\"op\":\"utf8\",\"data\":"+json.quote(hex)+"}")
+    return json.get_raw_large(raw,"ok")=="true"
+}
+func WebSocket.send_text(self:WebSocket,value:string,timeout=5000)->bool {
+    if not self.open() or len(value)>8192 {return false}
+    return self.__send_message(1,network.__hex_text(value),timeout)
+}
+func WebSocket.send_binary(self:WebSocket,hex:string,timeout=5000)->bool {
+    if not self.open() or len(hex)>16384 or len(hex)%2!=0 {return false}
+    for i in range(len(hex)) {if network.__digit(byte_at(hex,i))<0 {return false}}
+    return self.__send_message(2,text.lower(hex),timeout)
+}
+func __ws_read(client:network.Connection,count:int,deadline:int)->network.StreamRead {
+    hex=""
+    while len(hex)<count*2 {
+        remaining=deadline-monotonic_ms()
+        if remaining<0 {return network.StreamRead("",0,false,"timeout")}
+        read=client.receive(count-len(hex)/2,remaining)
+        if not read.ok() {return read}
+        if read.eof {return network.StreamRead("",0,true,"closed")}
+        hex+=read.hex
+    }
+    return network.StreamRead(hex,count,false,"")
+}
+func __ws_code(code:int)->bool {
+    private_code=code>=3000 and code<=4999
+    return private_code or (code>=1000 and code<=1014 and code!=1004 and code!=1005 and code!=1006)
+}
+func WebSocket.__finish(self:WebSocket,code:int)->bool {
+    client=self.__connection
+    sent=__ws_send(client,8,encoding.hex_byte(code/256)+encoding.hex_byte(code%256),1000)
+    client.shutdown_write()
+    client.read()
+    client.close()
+    self.__connection=client
+    return sent
+}
+func WebSocket.close(self:WebSocket,code=1000)->bool {
+    if not self.open() or not __ws_code(code) {return false}
+    sent=self.__finish(code)
+    self.error="closed"
+    return sent
+}
+func WebSocket.__fail(self:WebSocket,code:int,error:string)->WebSocketMessage {
+    self.__finish(code)
+    self.error=error
+    return WebSocketMessage("","",error)
+}
+func WebSocket.receive(self:WebSocket,timeout=5000)->WebSocketMessage {
+    if not self.open() {return WebSocketMessage("","",self.error)}
+    if timeout<1 or timeout>60000 {return WebSocketMessage("","","invalid_timeout")}
+    client=self.__connection
+    deadline=monotonic_ms()+timeout
+    message=""
+    kind=0
+    while true {
+        head=__ws_read(client,2,deadline)
+        if not head.ok() {return self.__fail(1002,head.error)}
+        flags=__ws_octet(head.hex,0)
+        flag_length=__ws_octet(head.hex,1)
+        final=flags>=128
+        opcode=flags%16
+        if flags%128>=16 or flag_length<128 or (opcode>=3 and opcode<=7) or opcode>=11 {
+            return self.__fail(1002,"protocol")
+        }
+        length=flag_length%128
+        if opcode>=8 and (not final or length>125) {return self.__fail(1002,"protocol")}
+        if length==127 {return self.__fail(1009,"message_limit")}
+        if length==126 {
+            extension=__ws_read(client,2,deadline)
+            if not extension.ok() {return self.__fail(1002,extension.error)}
+            length=__ws_octet(extension.hex,0)*256+__ws_octet(extension.hex,1)
+            if length<126 {return self.__fail(1002,"protocol")}
+        }
+        if length>8192 or (opcode<8 and len(message)/2+length>8192) {
+            return self.__fail(1009,"message_limit")
+        }
+        mask=__ws_read(client,4,deadline)
+        if not mask.ok() {return self.__fail(1002,mask.error)}
+        payload=__ws_read(client,length,deadline)
+        if not payload.ok() {return self.__fail(1002,payload.error)}
+        raw=""
+        chunk=""
+        mask_bytes=mask.bytes()
+        bytes=payload.bytes()
+        for i in range(length) {
+            chunk+=encoding.hex_byte(u32_xor(bytes[i],mask_bytes[i%4]))
+            if len(chunk)==128 {raw+=chunk;chunk=""}
+        }
+        raw+=chunk
+        if opcode==8 {
+            if length==1 {return self.__fail(1002,"protocol")}
+            if length>=2 {
+                status=__ws_octet(raw,0)*256+__ws_octet(raw,1)
+                if not __ws_code(status) {return self.__fail(1002,"protocol")}
+                if length>2 and not __ws_text_valid(slice(raw,4,len(raw))) {
+                    return self.__fail(1007,"invalid_text")
+                }
+            }
+            __ws_send(client,8,raw,1000)
+            client.close()
+            self.__connection=client
+            self.error="closed"
+            return WebSocketMessage("close",raw,"")
+        }
+        if opcode==9 {
+            if not __ws_send(client,10,raw,1000) {return self.__fail(1002,"send")}
+            continue
+        }
+        if opcode==10 {continue}
+        if opcode==0 {
+            if kind==0 {return self.__fail(1002,"protocol")}
+        } else {
+            if kind!=0 {return self.__fail(1002,"protocol")}
+            kind=opcode
+        }
+        message+=raw
+        if final {
+            if kind==1 {
+                if not __ws_text_valid(message) {return self.__fail(1007,"invalid_text")}
+                return WebSocketMessage("text",message,"")
+            }
+            return WebSocketMessage("binary",message,"")
+        }
+    }
+    return WebSocketMessage("","","closed")
 }

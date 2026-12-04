@@ -54,3 +54,12 @@ Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen d
 - `func Listener.try_accept(self:Listener) ->Connection`
 - `func Listener.accept(self:Listener,timeout=5000) ->Connection`
 - `func Listener.close(self:Listener) ->bool`
+- `func bind_datagram(port:int,host="127.0.0.1") ->DatagramSocket`
+- `func DatagramSocket.open(self:DatagramSocket) ->bool`
+- `func DatagramSocket.send_hex(self:DatagramSocket,host:string,port:int,hex:string) ->WriteResult`
+- `func DatagramSocket.send(self:DatagramSocket,host:string,port:int,value:string) ->WriteResult`
+- `func DatagramSocket.read(self:DatagramSocket) ->Datagram`
+- `func DatagramSocket.receive(self:DatagramSocket,timeout=5000) ->Datagram`
+- `func DatagramSocket.close(self:DatagramSocket) ->bool`
+- `func Datagram.bytes(self:Datagram) ->ints`
+- `func Datagram.text(self:Datagram) ->string`

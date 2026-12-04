@@ -108,6 +108,23 @@ Json gcm(Json const& request, std::string_view operation) {
     return {{"ok", true}, {"data", hex(output, size)}, {"nonce", hex(nonce, nonce.size())}, {"tag", hex(tag, tag.size())}};
 }
 
+Json websocket_accept(Json const& request) {
+    auto const& key = request.at("key").get_ref<std::string const&>();
+    if (key.size() != 24 || key.substr(22) != "==") return error("invalid_key");
+    std::array<unsigned char, 25> decoded{}, canonical{};
+    if (EVP_DecodeBlock(decoded.data(), reinterpret_cast<const unsigned char*>(key.data()), key.size()) != 18 ||
+        EVP_EncodeBlock(canonical.data(), decoded.data(), 16) != 24 ||
+        key != std::string(reinterpret_cast<const char*>(canonical.data()), 24)) return error("invalid_key");
+    const auto material = key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+    std::array<unsigned char, EVP_MAX_MD_SIZE> hash{};
+    unsigned int size = 0;
+    if (EVP_Digest(material.data(), material.size(), hash.data(), &size, EVP_sha1(), nullptr) != 1 || size != 20)
+        return error("crypto_provider");
+    std::array<unsigned char, 29> response{};
+    EVP_EncodeBlock(response.data(), hash.data(), size);
+    return ok(std::string(reinterpret_cast<const char*>(response.data()), 28));
+}
+
 Json ed25519(Json const& request, std::string_view operation) {
     auto material = bytes(request, "key", 32);
     if (material.size() != 32) return error("invalid_key");
@@ -149,6 +166,14 @@ std::string crypto_request(std::string_view request) {
         }
         if (op == "sha512" || op == "hmac256" || op == "hmac512") return digest(fields, op).dump();
         if (op == "seal" || op == "encrypt" || op == "open") return gcm(fields, op).dump();
+        if (op == "websocket") return websocket_accept(fields).dump();
+        if (op == "utf8") {
+            const auto text = bytes(fields, "data");
+            // Strict JSON encoding validates the UTF-8 byte sequence, including
+            // valid ASCII NULs that the TRIPOL text type cannot represent.
+            Json(std::string(text.begin(), text.end())).dump();
+            return ok("").dump();
+        }
         if (op == "public" || op == "sign" || op == "verify") return ed25519(fields, op).dump();
         return error("unknown_operation").dump();
     } catch (std::invalid_argument const& failure) {

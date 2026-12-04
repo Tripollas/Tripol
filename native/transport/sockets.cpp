@@ -271,12 +271,12 @@ bool nonblocking(curl_socket_t descriptor) {
 }
 
 using Addresses = std::unique_ptr<addrinfo, decltype(&freeaddrinfo)>;
-Addresses addresses(std::string const& host, std::string const& port, int flags) {
+Addresses addresses(std::string const& host, std::string const& port, int flags, int type = SOCK_STREAM) {
     if (host.empty() || host.size() > 253 || host.find('\0') != host.npos) return {nullptr, freeaddrinfo};
     addrinfo hints{};
     hints.ai_family = AF_UNSPEC;
     hints.ai_flags = flags;
-    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_socktype = type;
     addrinfo* result = nullptr;
     if (getaddrinfo(host.c_str(), port.empty() ? nullptr : port.c_str(), &hints, &result) != 0)
         return {nullptr, freeaddrinfo};
@@ -288,6 +288,7 @@ Json stream_error(std::string_view error) { return {{"error", error}}; }
 struct Stream {
     Socket socket;
     bool listener = false;
+    bool udp = false;
     bool connecting = false;
 
     std::string status() {
@@ -345,19 +346,21 @@ struct Streams {
         return {{"addresses", result}};
     }
 
-    Json open(Json const& request, bool listener) {
+    Json open(Json const& request, bool listener, bool udp) {
         auto port = request.at("port").get<int64_t>();
         if (port < (listener ? 0 : 1) || port > 65535) return stream_error("invalid_port");
-        auto target = addresses(request.at("host").get<std::string>(), std::to_string(port), AI_NUMERICHOST);
+        const int type = udp ? SOCK_DGRAM : SOCK_STREAM;
+        auto target = addresses(request.at("host").get<std::string>(), std::to_string(port), AI_NUMERICHOST, type);
         if (!target) return stream_error("invalid_address");
         if (streams.size() >= 64) return stream_error("connection_capacity");
         auto stream = std::make_unique<Stream>();
-        stream->socket.value = socket(target->ai_family, SOCK_STREAM, 0);
+        stream->socket.value = socket(target->ai_family, type, 0);
         if (stream->socket.value == CURL_SOCKET_BAD || !nonblocking(stream->socket.value)) return stream_error("socket_open");
         auto descriptor = stream->socket.value;
-        stream->listener = listener;
+        stream->listener = listener && !udp;
+        stream->udp = udp;
         if (listener) {
-            if (bind(descriptor, target->ai_addr, target->ai_addrlen) != 0 || listen(descriptor, SOMAXCONN) != 0)
+            if (bind(descriptor, target->ai_addr, target->ai_addrlen) != 0 || (!udp && listen(descriptor, SOMAXCONN) != 0))
                 return stream_error("listen");
             sockaddr_storage local{};
             AddressSize length = sizeof local;
@@ -376,7 +379,8 @@ struct Streams {
         const auto request = Json::parse(payload);
         const auto op = request.at("op").get<std::string>();
         if (op == "resolve") return resolve(request);
-        if (op == "connect" || op == "listen") return open(request, op == "listen");
+        if (op == "connect" || op == "listen" || op == "udp_bind")
+            return open(request, op != "connect", op == "udp_bind");
         const auto found = streams.find(request.at("id").get<uint64_t>());
         if (found == streams.end()) return stream_error("closed");
         if (op == "close") { streams.erase(found); return {{"closed", true}}; }
@@ -384,6 +388,43 @@ struct Streams {
         const auto ready = stream.status();
         if (!ready.empty()) return stream_error(ready);
         auto fd = stream.socket.value;
+        if (stream.udp) {
+            if (op == "udp_send") {
+                const auto port = request.at("port").get<int64_t>();
+                if (port < 1 || port > 65535) return stream_error("invalid_port");
+                auto peer = addresses(request.at("host").get<std::string>(), std::to_string(port), AI_NUMERICHOST, SOCK_DGRAM);
+                if (!peer) return stream_error("invalid_address");
+                const auto data = decode_hex(request.at("data").get<std::string>());
+                const auto count = sendto(fd, data.data(), static_cast<int>(data.size()), send_flags,
+                                          peer->ai_addr, peer->ai_addrlen);
+                if (count >= 0) return {{"count", count}};
+                const auto code = last_socket_error();
+                return stream_error(pending(code) || interrupted(code) ? "pending" : "send");
+            }
+            if (op == "udp_receive") {
+                sockaddr_storage peer{};
+                AddressSize length = sizeof peer;
+                std::array<char, limit + 1> data{};
+                auto count = recvfrom(fd, data.data(), static_cast<int>(data.size()), 0,
+                                      reinterpret_cast<sockaddr*>(&peer), &length);
+                if (count < 0) {
+                    const auto code = last_socket_error();
+#ifdef _WIN32
+                    if (code == WSAEMSGSIZE) return stream_error("data_limit");
+#endif
+                    return stream_error(pending(code) || interrupted(code) ? "pending" : "receive");
+                }
+                if (static_cast<size_t>(count) > limit) return stream_error("data_limit");
+                std::array<char, NI_MAXHOST> host{};
+                std::array<char, NI_MAXSERV> port{};
+                if (getnameinfo(reinterpret_cast<sockaddr*>(&peer), length, host.data(), host.size(),
+                                port.data(), port.size(), NI_NUMERICHOST | NI_NUMERICSERV) != 0)
+                    return stream_error("peer_address");
+                return {{"host", host.data()}, {"port", std::stoi(port.data())}, {"bytes", count},
+                        {"data", encode_hex({data.data(), static_cast<size_t>(count)})}};
+            }
+            return stream_error("invalid_operation");
+        }
         if (stream.listener) {
             if (op != "accept") return stream_error("invalid_operation");
             if (streams.size() >= 64) return stream_error("connection_capacity");
