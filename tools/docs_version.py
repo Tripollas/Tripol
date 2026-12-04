@@ -98,7 +98,7 @@ def main():
         raise SystemExit("No documentation pages found")
     catalog_text = (ROOT / "playground/library-catalog-v031.js").read_text(encoding="utf-8")
     catalog = json.loads(re.search(r"root\.TripolCandidateLibraries=(\[.*\]);\}\)", catalog_text, re.S)[1])
-    current_pages = {"docs/index.html", "docs/inicio.html", "docs/language.html", "docs/build.html", "docs/discord.html", "docs/errors.html", "docs/website.html", "docs/open-core.html", "docs/public-release.html", "docs/genesis.html", "docs/update.html", "docs/learn.html"}
+    current_pages = {"docs/index.html", "docs/inicio.html", "docs/language.html", "docs/build.html", "docs/discord.html", "docs/errors.html", "docs/website.html", "docs/open-core.html", "docs/public-release.html", "docs/genesis.html", "docs/update.html", "docs/learn.html", "docs/learn-hello.html", "docs/learn-variables.html", "docs/learn-types.html", "docs/learn-operators.html", "docs/learn-conditions.html", "docs/learn-loops.html", "docs/learn-functions.html"}
     current_api_pages = {"docs/libraries-v031.html"}
     for module in catalog:
         name = module["name"]
