@@ -218,21 +218,24 @@ func entries(path:string)->string_list {
 }
 func list_files(path:string)->string_list {
     result=string_list()
-    for name in entries(path) {
+    names=entries(path)
+    for name in names {
         if is_file(__join(path,name)) {result.add(name)}
     }
     return result
 }
 func list_dirs(path:string)->string_list {
     result=string_list()
-    for name in entries(path) {
+    names=entries(path)
+    for name in names {
         if is_dir(__join(path,name)) {result.add(name)}
     }
     return result
 }
 func find_extension(path:string,extension:string)->string_list {
     result=string_list()
-    for name in list_files(path) {
+    names=list_files(path)
+    for name in names {
         if __extension(name)==extension {result.add(name)}
     }
     return result
