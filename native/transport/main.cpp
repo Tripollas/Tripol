@@ -2,6 +2,7 @@
 #include "discord.hpp"
 #include "sockets.hpp"
 #include "process.hpp"
+#include "system.hpp"
 
 #include <curl/curl.h>
 
@@ -394,6 +395,8 @@ void bridge(Handle input, Handle output) {
             }
             if (args[0] == "route" || args[0] == "next" || args[0] == "complete" || args[0] == "queue" || args[0] == "cancelcb") {
                 reply(output, discord ? discord->continuation(args[0], args[2]) : "0");
+            } else if (args[0] == "sys") {
+                reply(output, tripol::system_info(args[2]));
             } else if (args[0] == "proc") {
                 if (!processes) processes = std::make_unique<tripol::ProcessService>();
                 reply(output, processes->handle(args[2]));

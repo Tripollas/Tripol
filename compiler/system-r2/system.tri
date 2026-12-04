@@ -1,0 +1,98 @@
+import tripol.errors
+import tripol.json
+
+func platform() -> string {return platform_name()}
+func architecture() -> string {return "x86_64"}
+func compiler() -> string {return compiler_version()}
+func is_windows() -> bool {return platform()=="windows"}
+func is_linux() -> bool {return platform()=="linux"}
+
+
+func __query(name:string)->string {
+    if not gw_host_available() {return ""}
+    return http_exchange("sys",name)
+}
+func __int(value:string)->int {return errors.int_or(value,-1)}
+
+func os()->string {return platform()}
+func env(name:string)->string {return env_get(name)}
+func cwd()->string {return native_source_path(".")}
+func executable()->string {return native_executable_path()}
+
+struct Identity {
+    hostname:string
+    username:string
+    release:string
+    home:string
+    temp:string
+}
+
+func identity()->Identity {
+    values=json.fields(__query("identity"),list(["hostname","username","release","home","temp"]))
+    home=json.unquote(values.raw(3))
+    if is_windows() {home=env("USERPROFILE")}
+    return Identity(json.unquote(values.raw(0)),json.unquote(values.raw(1)),json.unquote(values.raw(2)),home,json.unquote(values.raw(4)))
+}
+func hostname()->string {return identity().hostname}
+func username()->string {return identity().username}
+func os_version()->string {return identity().release}
+func temp_dir()->string {return identity().temp}
+func home_dir()->string {
+    if is_windows() {return env("USERPROFILE")}
+    home=env("HOME")
+    if home=="" {return identity().home}
+    return home
+}
+func uptime()->int {return __int(json.get_raw_large(__query("uptime"),"seconds"))}
+
+struct CpuInfo {
+    cores:int
+    usage:float
+    sample_ms:int
+}
+func CpuInfo.valid(self:CpuInfo)->bool {return self.cores>0 and self.usage>=0.0}
+func cpu(sample_ms=100)->CpuInfo {
+    values=json.fields(__query("cpu:"+text(sample_ms)),list(["cores","usage","sample_ms"]))
+    usage=__int(values.raw(1))
+    if usage<0 {return CpuInfo(__int(values.raw(0)),-1.0,__int(values.raw(2)))}
+    return CpuInfo(__int(values.raw(0)),float(usage)/100.0,__int(values.raw(2)))
+}
+
+struct RamInfo {
+    total:int
+    available:int
+}
+func RamInfo.valid(self:RamInfo)->bool {return self.total>0 and self.available>=0 and self.available<=self.total}
+func RamInfo.used(self:RamInfo)->int {
+    if not self.valid() {return -1}
+    return self.total-self.available
+}
+func RamInfo.usage(self:RamInfo)->float {
+    if not self.valid() {return -1.0}
+    return float(self.used())/float(self.total)*100.0
+}
+func ram()->RamInfo {
+    values=json.fields(__query("memory"),list(["total","available"]))
+    return RamInfo(__int(values.raw(0)),__int(values.raw(1)))
+}
+
+struct Disk {
+    name:string
+    mount:string
+    filesystem:string
+    total:int
+    free:int
+    available:int
+}
+func Disk.used(self:Disk)->int {return self.total-self.free}
+func disks()->list[Disk] {
+    let result:list[Disk]=list()
+    raw=__query("disks")
+    if len(raw)==0 or byte_at(raw,0)!=91 {return result}
+    rows=json.__decode_array(raw)
+    for row in rows {
+        values=json.fields(row,list(["name","mount","type","total","free","available"]))
+        result.add(Disk(json.unquote(values.raw(0)),json.unquote(values.raw(1)),json.unquote(values.raw(2)),__int(values.raw(3)),__int(values.raw(4)),__int(values.raw(5))))
+    }
+    return result
+}

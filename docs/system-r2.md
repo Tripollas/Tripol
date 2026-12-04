@@ -1,0 +1,37 @@
+# SYSTEM R2 · Candidata nativa / Native candidate
+
+Compila con la candidata `compiler/system-r2/system.tri` como reemplazo en un árbol temporal de bibliotecas. Ejecuta con `tripol-net-run` de la misma revisión. La referencia pública v0.31 conserva su API. / Build with the candidate `compiler/system-r2/system.tri` overlaid onto a temporary library tree. Run with the matching `tripol-net-run`. The public v0.31 reference retains its API.
+
+## Identidad y directorios / Identity and directories
+
+`os()` identifica la plataforma de ejecución. `identity()` devuelve el nombre del equipo, usuario, versión del sistema, directorio personal y temporal. Las funciones `hostname()`, `username()`, `os_version()`, `home_dir()` y `temp_dir()` exponen cada dato. `cwd()`, `executable()` y `env(name)` consultan el proceso actual. / `os()` identifies the runtime platform. `identity()` returns the hostname, user, OS version, home, and temporary directory. The corresponding functions expose each value. `cwd()`, `executable()`, and `env(name)` query the current process.
+
+## Procesador y memoria / CPU and memory
+
+```tripol
+import tripol.system
+
+show system.os(), system.hostname(), system.username()
+cpu = system.cpu()
+if cpu.valid() {
+    show cpu.cores, cpu.usage
+}
+ram = system.ram()
+if ram.valid() {
+    show ram.total, ram.available
+}
+show system.uptime()
+```
+
+`cpu(sample_ms: 100)` calcula el porcentaje ocupado a partir de dos lecturas de los contadores del sistema. El intervalo admite 10–1.000 ms y la consulta espera esa duración. Windows usa el grupo de procesadores disponible en GetSystemTimes para medir la ocupación y cuenta todos los grupos para los procesadores lógicos. `ram()` devuelve bytes de memoria física del sistema, `used()` deriva los bytes ocupados y `usage()` devuelve el porcentaje. `uptime()` devuelve segundos desde el arranque. / `cpu(sample_ms: 100)` measures busy percentage across two OS counter reads. Sampling accepts 10–1,000 ms and blocks for that interval. Windows samples the processor group reported by GetSystemTimes and counts logical processors across all groups. `ram()` reports physical memory in bytes, `used()` derives busy bytes, and `usage()` reports percent. `uptime()` returns seconds since boot.
+
+## Discos / Disks
+
+```tripol
+volumes = system.disks()
+for disk in volumes {
+    show disk.name, disk.mount, disk.total, disk.free
+}
+```
+
+`disks()` devuelve una lista de `Disk` con sistema de archivos, capacidad, espacio libre y espacio disponible para el usuario. En Windows consulta volúmenes fijos locales. En Linux incluye el montaje raíz y los montajes bajo `/dev/`. Los valores faltantes se representan con texto vacío, lista vacía o `-1`. Los registros de CPU y RAM proporcionan `valid()`. / `disks()` returns a list of `Disk` records with filesystem, capacity, free, and user-available space. Windows queries local fixed volumes. Linux includes the root mount and mounts backed by `/dev/`. Missing values use empty text, an empty list, or `-1`. CPU and RAM records expose `valid()`.
