@@ -257,7 +257,10 @@ html.categorized-doc{scroll-behavior:auto!important;scroll-padding-top:0!importa
 html.categorized-doc .docs-article [id]{scroll-margin-top:calc(var(--docs-header-height,76px) + 24px)}
 html.categorized-doc .side-library-categories a{transition:none}
 
-/* Clear section boundaries for the two large API references. */
-.docs-page .docs-sidebar .side-library-group:is([data-library="discord"],[data-library="web"]) .side-library-categories a + a{border-top:1px solid #303030;border-radius:0;margin-top:3px;padding-top:8px;padding-bottom:8px}
-.docs-page .docs-sidebar .side-library-group:is([data-library="discord"],[data-library="web"]) .side-library-categories a:is(:hover,.category-active,[aria-current="location"]){border-radius:5px}
-.docs-page .docs-article .library-category-index + .library-api-category,.docs-page .docs-article .library-api-category + .library-api-category{border-top:1px solid #484848;margin-top:48px;padding-top:28px}
+/* API section introductions: only the central reference article. */
+.docs-page .docs-article.api-reference .library-api-category{margin-top:60px;padding-top:32px;border-top:1px solid #3a3a3a}
+.docs-page .docs-article.api-reference .library-api-category>h2{font-size:clamp(28px,2.6vw,38px);font-weight:650;letter-spacing:-.035em;line-height:1.2;margin:0 0 12px;color:var(--doc-white)}
+.docs-page .docs-article.api-reference .library-api-category>.category-description{font-size:15px;line-height:1.7;color:#bcbcbc;max-width:72ch;margin:0 0 14px}
+.docs-page .docs-article.api-reference .library-api-category>.category-meta{margin:0 0 20px;font-size:12px;color:var(--doc-muted)}
+.docs-page .docs-article.api-reference .library-api-category>.function-index{margin:0 0 24px}
+@media(max-width:700px){.docs-page .docs-article.api-reference .library-api-category{margin-top:44px;padding-top:24px}}
