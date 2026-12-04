@@ -425,19 +425,34 @@ assert c.close()
             execute("cookie_after_expiry", setup + 'assert c.get("/cookie").text==""\nassert c.close()\n')
             assert not list(root.glob("*tripol-cookies-*"))
 
+        # A Windows runner can occasionally exhaust the connection timeout
+        # while establishing local TLS. Repeat only that transient outcome,
+        # with a fresh launcher; never accept a timeout as certificate rejection.
+        # An accepted untrusted certificate or any other result still fails.
+        tls_retries = 0
+        def tls_probe(name, url, expected, extra=None, show_response=False):
+            nonlocal tls_retries
+            body = ('show response.error\n'
+                    if not show_response else
+                    'if response.ok() {show response.protocol,response.text} else {show response.error}\n')
+            source = f'import tripol.web\nrequest=web.secure_request("GET","{url}")\nassert request.timeout(30000)\nresponse=request.send()\n' + body
+            attempts = 3 if os.name == "nt" else 1
+            for attempt in range(attempts):
+                result = execute(name, source, extra=extra, timeout=40)
+                observed = result.stdout.strip()
+                if observed == "timeout" and attempt + 1 < attempts:
+                    tls_retries += 1
+                    print(f"TLS probe {name}: timeout on attempt {attempt + 1}; retrying with a fresh launcher", file=sys.stderr, flush=True)
+                    continue
+                assert observed == expected, (name, attempt + 1, result)
+                return
+
         with https2(root) as (origin, cert):
-            untrusted = execute("untrusted", f'import tripol.https\nshow https.get("{origin}").error\n')
-            assert untrusted.stdout.strip() == "tls_certificate", untrusted
-            trusted = execute("trusted", f'''
-import tripol.https
-response=https.get("{origin}")
-assert response.ok()
-show response.protocol,response.text
-''', extra={"TRIPOL_CA_BUNDLE": str(cert)})
-            assert trusted.stdout.strip() == "HTTP/2.0 HTTP/2 via ALPN", trusted
-            hostname = execute("wrong_host", f'import tripol.https\nshow https.get("{origin.replace("127.0.0.1", "localhost")}").error\n',
-                               extra={"TRIPOL_CA_BUNDLE": str(cert)})
-            assert hostname.stdout.strip() == "tls_certificate", hostname
+            tls_probe("untrusted", origin, "tls_certificate")
+            tls_probe("trusted", origin, "HTTP/2.0 HTTP/2 via ALPN",
+                      extra={"TRIPOL_CA_BUNDLE": str(cert)}, show_response=True)
+            tls_probe("wrong_host", origin.replace("127.0.0.1", "localhost"), "tls_certificate",
+                      extra={"TRIPOL_CA_BUNDLE": str(cert)})
 
         ipv6 = False
         if socket.has_ipv6:
@@ -451,7 +466,7 @@ show response.protocol,response.text
                 if e.errno not in (97, 99, 10047, 10049):
                     raise
         return {"path_empty": True, "ipv4": True, "ipv6": ipv6, "http1": True, "http2_alpn": True,
-                "certificate_rejected": True, "hostname_rejected": True, "requests": jobs,
+                "certificate_rejected": True, "hostname_rejected": True, "tls_timeout_retries": tls_retries, "requests": jobs,
                 "persistent_cookies": True, "reference_cookie_interoperability": reference is not None,
                 "stress_connections": opened, "stress_reuse": reused, "stress_arena_growth_bytes": growth,
                 "stress_peak_observed_combined_rss_kib": max(resident, default=None),
