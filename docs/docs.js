@@ -359,7 +359,24 @@ function learningReference(){
 }
 
 learningReference();
-$$('.docs-article pre').forEach(pre=>{if(pre.classList.contains('signature'))return;const shell=document.createElement('div');shell.className='code-shell';const head=document.createElement('div');head.className='code-head';const title=document.createElement('span');const mode=codeMode(pre.querySelector('code')||pre);title.textContent=mode==='tripol'?'TRIPOL':['cmd','sh','bash','shell','powershell','ps1'].includes(mode)?(mode==='powershell'?'POWERSHELL':'TERMINAL'):mode==='text'?'CODE':mode.toUpperCase();const copy=document.createElement('button');copy.className='doc-copy';copy.dataset.es='Copiar';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.textContent);toast(translate('Copied to clipboard','Copiado al portapapeles'))}catch{const range=document.createRange();range.selectNodeContents(pre);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);toast(translate('Selected — copy manually','Seleccionado — copia manualmente'))}});head.append(title,copy);pre.before(shell);shell.append(head,pre)});
+// Normalize CLI inspection snippets from the archived reference markup before rendering or copying code.
+// The language namespace (tripol.*) and the native transport launcher are deliberately unchanged.
+function currentLibraryCLI(module){
+ if(Object.hasOwn(LIBRARY_COUNTS,module))return 'tripc docs '+module;
+ if(module==='http'||module==='https')return 'tripc docs web';
+ return null;
+}
+function normalizeLibraryCLI(){
+ for(const code of $('.docs-article pre code')){
+  const match=code.textContent.trim().match(/^tripol(?:\.exe)?\s+docs\s+([a-z][a-z0-9_]*)$/);
+  if(!match)continue;
+  const command=currentLibraryCLI(match[1]);
+  if(command){code.textContent=command;code.className='language-sh';continue;}
+  const note=document.createElement('p');note.className='doc-note';const label=document.createElement('span');label.textContent='This module belongs to the historical catalog and is not part of the current v0.31 distribution.';label.dataset.es='Este módulo pertenece al catálogo histórico y no forma parte de la distribución actual v0.31.';note.append(label);code.closest('pre').replaceWith(note);
+ }
+}
+normalizeLibraryCLI();
+$('.docs-article pre').forEach(pre=>{if(pre.classList.contains('signature'))return;const shell=document.createElement('div');shell.className='code-shell';const head=document.createElement('div');head.className='code-head';const title=document.createElement('span');const mode=codeMode(pre.querySelector('code')||pre);title.textContent=mode==='tripol'?'TRIPOL':['cmd','sh','bash','shell','powershell','ps1'].includes(mode)?(mode==='powershell'?'POWERSHELL':'TERMINAL'):mode==='text'?'CODE':mode.toUpperCase();const copy=document.createElement('button');copy.className='doc-copy';copy.dataset.es='Copiar';copy.textContent='Copy';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.textContent);toast(translate('Copied to clipboard','Copiado al portapapeles'))}catch{const range=document.createRange();range.selectNodeContents(pre);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);toast(translate('Selected — copy manually','Seleccionado — copia manualmente'))}});head.append(title,copy);pre.before(shell);shell.append(head,pre)});
 function buildToc(){const target=$('#toc-links');target.replaceChildren();$$('.docs-article h2,.docs-article h3[id],.docs-article .function-card h3').filter(h=>!h.closest('.library-api-category .function-card')).forEach((h,i)=>{const id=h.id||h.closest('.function-card')?.id||('section-'+i);if(!h.id&&!h.closest('.function-card'))h.id=id;const a=document.createElement('a');a.href='#'+id;a.textContent=h.textContent.replace(/\s*#\s*$/,'');if(h.tagName==='H3')a.className='sub';target.append(a)});}
 const dialog=$('#doc-search'),input=$('#global-search');
 const searchIndex=typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH;
