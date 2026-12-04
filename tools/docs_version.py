@@ -119,7 +119,7 @@ def main():
     for path in paths:
         text = path.read_bytes().decode("utf-8")
         rel = path.relative_to(ROOT).as_posix()
-        is_current = rel in current_pages
+        is_current = rel in current_pages or rel.startswith('docs/learn-')
         page_versions = dict(versions)
         if "historical" in versions and not is_current:
             page_versions["published"] = versions["historical"]
