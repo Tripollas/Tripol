@@ -1,5 +1,6 @@
-// PROCESS R2 — current process, arguments and explicit native child execution.
-// No shell, PATH lookup or child arguments. Only trusted executable paths.
+// PROCESS R2 — current process and managed native child execution.
+import tripol.errors
+import tripol.json
 func id()->int {return process_id()}
 func platform()->string {return platform_name()}
 func exit(code=0)->int {return process_exit(code)}
@@ -42,24 +43,34 @@ struct ProcessResult {
     output:string
     truncated:bool
     duration_ms:int
+    stderr:string
+    error:string
 }
 func ProcessResult.ok(self:ProcessResult)->bool {return self.success}
 func ProcessResult.failed(self:ProcessResult)->bool {return not self.success}
 func ProcessResult.timed_out(self:ProcessResult)->bool {return self.code==-1}
 
 struct ChildProcess {
+    pid:int
     active:bool
     code:int
     output:string
+    stderr:string
     truncated:bool
-    started:int
-    timeout_ms:int
     duration_ms:int
+    error:string
+    __id:int
 }
 
-func ChildProcess.read(self:ChildProcess)->string {
+func ChildProcess.__request(self:ChildProcess,op:string)->string {
+    return http_exchange("proc","{\"op\":"+json.quote(op)+",\"id\":"+text(self.__id)+"}")
+}
+func ChildProcess.__receive(self:ChildProcess,stream:string)->string {
     if not self.active {return ""}
-    chunk=native_test_read()
+    return json.unquote(json.get_raw_large(self.__request(stream),"data"))
+}
+func ChildProcess.read(self:ChildProcess)->string {
+    chunk=self.__receive("read")
     remaining=65535-len(self.output)
     if len(chunk)>remaining {
         if remaining>0 {self.output+=slice(chunk,0,remaining)}
@@ -67,73 +78,84 @@ func ChildProcess.read(self:ChildProcess)->string {
     } else if chunk!="" {self.output+=chunk}
     return chunk
 }
+func ChildProcess.read_error(self:ChildProcess)->string {
+    chunk=self.__receive("stderr")
+    remaining=65535-len(self.stderr)
+    if len(chunk)>remaining {
+        if remaining>0 {self.stderr+=slice(chunk,0,remaining)}
+        self.truncated=true
+    } else if chunk!="" {self.stderr+=chunk}
+    return chunk
+}
 func ChildProcess.running(self:ChildProcess)->bool {
-    if not self.active or self.code!=-2 {return false}
-    self.code=native_test_poll()
-    return self.code==-2
+    if not self.active {return false}
+    running=false
+    scratch {
+        fields=json.fields(self.__request("status"),list(["code","duration","running"]))
+        self.code=errors.int_or(fields.raw(0),-3)
+        self.duration_ms=errors.int_or(fields.raw(1),self.duration_ms)
+        running=fields.raw(2)=="true"
+    }
+    return running
 }
 func ChildProcess.elapsed(self:ChildProcess)->int {
-    if self.active {return monotonic_ms()-self.started}
+    self.running()
     return self.duration_ms
 }
 func ChildProcess.exit_code(self:ChildProcess)->int {
     self.running()
     return self.code
 }
+func ChildProcess.terminate(self:ChildProcess)->bool {
+    return self.active and self.__request("stop")=="1"
+}
 func ChildProcess.close(self:ChildProcess)->int {
     if self.active {
-        if self.running() {self.code=-4}
-        native_test_close()
-        self.duration_ms=monotonic_ms()-self.started
+        if self.running() and self.code==-2 {self.code=-4}
+        self.__request("close")
         self.active=false
     }
     return self.code
 }
 func ChildProcess.result(self:ChildProcess)->ProcessResult {
-    return ProcessResult(self.code,self.code,self.code==0,self.output,self.truncated,self.elapsed())
+    why=self.error
+    if self.code==-1 {why="timeout"}
+    if self.code==-4 {why="terminated"}
+    if self.code==-3 and why=="" {why="transport"}
+    return ProcessResult(self.code,self.code,self.code==0,self.output,self.truncated,self.duration_ms,self.stderr,why)
 }
 func ChildProcess.wait(self:ChildProcess)->ProcessResult {
     if not self.active {return self.result()}
-    deadline=self.started+self.timeout_ms
     while self.running() {
-        if monotonic_ms()>=deadline {self.code=-1;break}
-        if self.read()=="" {sleep_ms(1)}
+        out=self.read()
+        err=self.read_error()
+        if out=="" and err=="" {
+            stepped=false
+            try {stepped=task_step()} catch code {if code!=123 {throw code}}
+            if not stepped {sleep_ms(2)}
+        }
     }
-    while monotonic_ms()<deadline {
-        if self.read()=="" {break}
+    while true {
+        out=self.read()
+        err=self.read_error()
+        if out=="" and err=="" {break}
     }
     self.close()
     return self.result()
-}
-
-func start(path:string,directory=".",timeout=10000)->ChildProcess {
-    child=ChildProcess(false,-3,"",false,0,timeout,0)
-    if not supported() or timeout<1 or timeout>3600000 {return child}
-    if not native_process_slot_free() {return child}
-    resolved=__executable(path)
-    if resolved=="" or directory=="" or native_file_kind(directory)!=1 {return child}
-    work=native_source_path(directory)
-    if work=="" {return child}
-    child.started=monotonic_ms()
-    if not native_test_start(resolved,work) {return child}
-    child.active=true
-    child.code=-2
-    return child
-}
-func run(path:string,directory=".",timeout=10000)->ProcessResult {
-    child=start(path,directory,timeout)
-    return child.wait()
-}
-func capture(path:string,directory=".",timeout=10000)->ProcessResult {
-    return run(path,directory,timeout)
 }
 
 struct ProcessCommand {
     path:string
     workdir:string
     timeout_ms:int
+    __args:string_list
+    __env:json.Object
+    __inherit:bool
 }
-func command(path:string)->ProcessCommand {return ProcessCommand(path,".",10000)}
+
+func command(path:string)->ProcessCommand {
+    return ProcessCommand(path,".",10000,string_list(),json.object(),true)
+}
 func ProcessCommand.directory(self:ProcessCommand,path:string)->bool {
     if path=="" {return false}
     self.workdir=path
@@ -144,9 +166,67 @@ func ProcessCommand.timeout(self:ProcessCommand,milliseconds:int)->bool {
     self.timeout_ms=milliseconds
     return true
 }
+func ProcessCommand.arguments(self:ProcessCommand,values:string_list)->bool {
+    if values.size()>256 {return false}
+    self.__args=values
+    return true
+}
+func ProcessCommand.environment(self:ProcessCommand,name:string,value:string)->bool {
+    if name=="" or len(name)>128 or len(value)>4096 or find_bytes(name,"=")>=0 {return false}
+    return self.__env.set(name,value)
+}
+func ProcessCommand.inherit_environment(self:ProcessCommand,enabled=true)->bool {
+    self.__inherit=enabled
+    return true
+}
 func ProcessCommand.start(self:ProcessCommand)->ChildProcess {
-    return start(self.path,self.workdir,self.timeout_ms)
+    child=ChildProcess(0,false,-3,"","",false,0,"invalid_options",0)
+    if not gw_host_available() {child.error="native_launcher_required";return child}
+    if self.path=="" or len(self.path)>4096 or self.workdir=="" or len(self.workdir)>4096 or self.timeout_ms<1 or self.timeout_ms>3600000 {return child}
+    values="["
+    arguments=self.__args
+    for value in arguments {
+        if len(value)>8192 {child.error="argument_limit";return child}
+        encoded=json.quote(value)
+        if len(values)+len(encoded)>32766 {child.error="argument_limit";return child}
+        if values!="[" {values+=","}
+        values+=encoded
+    }
+    environment=self.__env.encode()
+    path=json.quote(self.path)
+    directory=json.quote(self.workdir)
+    if len(environment)+len(path)+len(directory)+len(values)>65000 {child.error="argument_limit";return child}
+    payload="{\"op\":\"start\",\"args\":"+values+"],\"path\":"+path+",\"directory\":"+directory+",\"env\":"+environment+",\"inherit\":"+json.boolean(self.__inherit)+",\"timeout\":"+text(self.timeout_ms)+"}"
+    reply=http_exchange("proc",payload)
+    fields=json.fields(reply,list(["id","pid","error"]))
+    child.__id=errors.int_or(fields.raw(0),0)
+    child.pid=errors.int_or(fields.raw(1),0)
+    child.error=json.unquote(fields.raw(2))
+    if child.__id>0 and child.pid>0 {
+        child.active=true
+        child.code=-2
+    }
+    return child
 }
 func ProcessCommand.run(self:ProcessCommand)->ProcessResult {
-    return run(self.path,self.workdir,self.timeout_ms)
+    child=self.start()
+    return child.wait()
+}
+
+func start(path:string,args:string_list,directory=".",timeout=10000)->ChildProcess {
+    cmd=ProcessCommand(path,directory,timeout,args,json.object(),true)
+    return cmd.start()
+}
+func start(path:string,directory=".",timeout=10000)->ChildProcess {
+    return start(path,string_list(),directory,timeout)
+}
+func run(path:string,args:string_list,directory=".",timeout=10000)->ProcessResult {
+    child=start(path,args,directory,timeout)
+    return child.wait()
+}
+func run(path:string,directory=".",timeout=10000)->ProcessResult {
+    return run(path,string_list(),directory,timeout)
+}
+func capture(path:string,directory=".",timeout=10000)->ProcessResult {
+    return run(path,directory,timeout)
 }

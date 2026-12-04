@@ -1,6 +1,7 @@
 #include "http.hpp"
 #include "discord.hpp"
 #include "sockets.hpp"
+#include "process.hpp"
 
 #include <curl/curl.h>
 
@@ -373,6 +374,7 @@ void bridge(Handle input, Handle output) {
     std::unique_ptr<tripol::HttpService> service;
     std::unique_ptr<tripol::DiscordService> discord;
     std::unique_ptr<tripol::SocketService> sockets;
+    std::unique_ptr<tripol::ProcessService> processes;
     std::array<uint8_t, 16> header{};
     std::array<std::string, 3> args;
     while (read_full(input, header.data(), header.size(), true)) {
@@ -392,6 +394,9 @@ void bridge(Handle input, Handle output) {
             }
             if (args[0] == "route" || args[0] == "next" || args[0] == "complete" || args[0] == "queue" || args[0] == "cancelcb") {
                 reply(output, discord ? discord->continuation(args[0], args[2]) : "0");
+            } else if (args[0] == "proc") {
+                if (!processes) processes = std::make_unique<tripol::ProcessService>();
+                reply(output, processes->handle(args[2]));
             } else if (args[0] == "netstart" || args[0] == "netready" || args[0] == "netpoll" ||
                        args[0] == "netstop" || args[0] == "netdrop") {
                 if (!sockets) sockets = std::make_unique<tripol::SocketService>();

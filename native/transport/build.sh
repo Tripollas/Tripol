@@ -18,4 +18,4 @@ if [[ $(uname -s) == MINGW* || $(uname -s) == MSYS* || $(uname -s) == UCRT* ]]; 
 fi
 "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -pthread "${system_flags[@]}" \
     "$directory/main.cpp" "$directory/http.cpp" "$directory/cookies.cpp" "$directory/discord.cpp" \
-    "$directory/sockets.cpp" "${dependency_flags[@]}" -o "$1"
+    "$directory/sockets.cpp" "$directory/process.cpp" "${dependency_flags[@]}" -o "$1"

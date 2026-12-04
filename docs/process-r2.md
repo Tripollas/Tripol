@@ -1,52 +1,47 @@
-# PROCESS R2 — native development candidate / Candidata nativa
+# PROCESS R2 · Candidata nativa / Native candidate
 
-The published `stdlib/process.tri` keeps the original three signatures. The extended candidate lives at `compiler/process-r2/process.tri`, to avoid exposing compiler-only intrinsics to the Go bootstrap or the released WebAssembly reference. It is not installed as part of the public standard library. / La API publicada mantiene las tres firmas originales; la candidata no forma parte todavía de la biblioteca instalada.
+La API publicada de v0.31 conserva `id`, `platform` y `exit`. La candidata se compila con el compilador y el lanzador nativos de la misma revisión usando el módulo de `compiler/process-r2` como reemplazo temporal en un árbol de bibliotecas. / The published v0.31 API retains `id`, `platform`, and `exit`. The candidate uses the matching native compiler and launcher and the module in `compiler/process-r2` as an overlay in a temporary library tree.
 
-## Execution / Ejecución
+## Ejecución / Execution
+
 ```tripol
 import tripol.process
-result=process.run("./worker",timeout=5000)
-show result.output,result.exit_code,result.success
-```
-Candidate functions: `run`, `capture`, `run_inherited`, `start`, `command`. Explicit trusted executable paths only. No shell, no PATH search, no child argv yet.
 
-## Process management and output / Gestión y salida
-```tripol
-app=process.start("./worker")
-while app.running() {
-    show app.read()
-    sleep_ms(10)
-}
-result=app.wait()
-show result.exit_code
-```
-`ChildProcess.running()`, `read()`, `elapsed()`, `exit_code()`, `close()`, `result()`, `wait()`. Only one live child slot per parent; starting a second returns code -3. Read is nonblocking and consumes combined stdout/stderr; accumulated text is bounded to 65535 bytes. Close releases the slot and requests termination of the direct child if still running; it is not a process-tree kill or a confirmed graceful shutdown. Always call wait or close. Timeout is enforced by wait, not by a background timer. Result codes: -1 timeout, -2 still pending, -3 invalid/start/wait failure, -4 closed before completion. No binary capture (NUL bytes are replaced by the native reader).
-
-## Current process / Proceso actual
-`id`, `platform`, `exit`, `supported`, `is_windows`, `is_linux`, `executable`, `cwd`, `argc`, `arg`, `args`, `env`. Arguments exclude argv[0], use zero-based indices and existing native Windows encoding. Missing environment values return empty text.
-
-## Configuration / Configuración
-```tripol
-cmd=process.command("./worker")
-cmd.directory(".")
-cmd.timeout(5000)
-result=cmd.run()
+result = process.run("git", args: list(["--version"]), timeout: 5000)
 show result.output
+show result.exit_code
+show result.success
 ```
-Methods: `directory`, `timeout`, `start`, `run`. No custom environment or child argument configuration yet.
 
-## Validation / Validación
-Compile a new native tripc from the same revision, then run `python compiler/test_process_r2.py PATH_TO_TRIPC` on Windows and Linux. The test overlays a temporary standard library and covers four native profiles. The released API and its documentation remain unchanged; this candidate must pass native and reference/bootstrapping integration before promotion.
+`run` espera el resultado. `start` inicia un proceso en segundo plano y devuelve su PID y un identificador administrado. `command` prepara argumentos, directorio, timeout y variables de entorno. Los nombres simples se buscan en entradas absolutas de PATH. Las rutas explícitas se resuelven desde el directorio del llamador. Los argumentos se pasan directamente, con el escapado de Windows cuando corresponde. / `run` waits for the result. `start` starts a background process and returns its PID and a managed handle. `command` configures arguments, working directory, timeout, and environment variables. Bare executable names use absolute PATH entries. Explicit paths resolve from the caller's directory. Arguments are passed directly, with Windows command-line quoting when applicable.
 
-## Target 60-entry inventory (proposal, not implemented API)
-| Section | Proposed API |
-|---|---|
-| Process execution (8) | run, start, command, capture, run_inherited, find_executable, exists_executable, shell (explicit opt-in only) |
-| Process management (10) | running, wait, terminate, kill, exit_code, children, close, result, wait_for, detach |
-| Input & output (8) | read, read_line, read_error, write, close_stdin, on_output, on_error, redirect |
-| Process information (10) | id, platform, executable, cwd, argc, arg, args, list, find, info |
-| Environment & configuration (8) | env, set_env, unset_env, directory, timeout, command args, command env, inherit_env |
-| Asynchronous execution (8) | run_async, start_async, wait_async, cancel, join, join_all, race, done |
-| Process monitoring (8) | cpu, memory, children_count, elapsed, started_at, sample, watch, snapshot |
+```tripol
+cmd = process.command("git")
+cmd.arguments(list(["status", "--short"]))
+cmd.environment("GIT_OPTIONAL_LOCKS", "0")
+cmd.directory(".")
+cmd.timeout(3000)
+app = cmd.start()
+show app.pid
+result = app.wait()
+show result.stderr
+```
 
-Remaining work requires a real multi-handle native backend, safe argv construction on both platforms, independent pipes, environment blocks, OS enumeration and monitoring, cancellation and scheduler integration. The proposed APIs are not claimed to exist. Keep native-only examples out of the browser runtime.
+## Salida y ciclo de vida / Streams and lifecycle
+
+- `running`, `elapsed` y `exit_code` consultan el hijo directo. `read` y `read_error` extraen texto disponible de stdout y stderr. `wait` drena ambos canales y permite avanzar al planificador cooperativo de TRIPOL. / `running`, `elapsed`, and `exit_code` query the direct child. `read` and `read_error` consume available text from stdout and stderr. `wait` drains both streams and advances the cooperative TRIPOL scheduler.
+- `terminate` solicita terminar al hijo directo. `close` libera el identificador y termina un hijo activo. Tanto `wait` como `close` permiten reutilizar la capacidad de 64 identificadores por lanzador. / `terminate` requests termination of the direct child. `close` releases the handle and terminates a live child. Either `wait` or `close` reclaims one of the launcher's 64 handle slots.
+- El resultado conserva hasta 65.535 bytes por canal, con `truncated` cuando se excede. El estado usa `-1` para timeout, `-2` durante ejecución, `-3` para errores de preparación o transporte y `-4` para terminación solicitada. / The result stores up to 65,535 bytes per stream and sets `truncated` when exceeded. Status is `-1` for timeouts, `-2` while running, `-3` for setup or transport errors, and `-4` for requested termination.
+- Los plazos se aplican al consultar o esperar el proceso. La entrada estándar está cerrada y la captura devuelve texto UTF-8. Quedan pendientes la escritura a stdin, la monitorización de CPU y memoria por PID y el control de árboles de procesos. / Deadlines are enforced when polling or waiting. Stdin is closed and capture is UTF-8 text. Writable stdin, per-PID CPU and memory monitoring, and process-tree control remain pending.
+
+## Proceso actual / Current process
+
+`id`, `platform`, `exit`, `supported`, `is_windows`, `is_linux`, `executable`, `cwd`, `argc`, `arg`, `args` y `env`. Los argumentos excluyen argv[0]. / Arguments exclude argv[0]. `run_inherited` conserva la ejecución directa con los streams heredados y una ruta explícita. / `run_inherited` retains direct execution with inherited streams and an explicit executable path.
+
+## Pruebas / Tests
+
+```sh
+python compiler/test_process_r2.py /path/to/tripc /path/to/tripol-net-run
+```
+
+La prueba incluye simultaneidad, argumentos y rutas Unicode, overrides de entorno, PATH, ambos canales, timeout, terminación y captura saturada en los cuatro perfiles. / The test covers concurrent execution, Unicode arguments and paths, environment overrides, PATH resolution, both streams, timeouts, termination, and bounded capture in all four profiles.

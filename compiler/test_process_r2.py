@@ -1,77 +1,97 @@
-"""Isolated native-only PROCESS R2 candidate. Does not replace published stdlib."""
+"""Verify the native PROCESS R2 library on the isolated development catalog."""
+import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
 from bootstrap import run
 
-compiler = Path(sys.argv[1]).resolve()
-root = Path(__file__).resolve().parents[1]
-extension = ".exe" if os.name == "nt" else ""
-program = r'''
+PROFILES = ("compact", "balanced", "fast", "debug")
+PROGRAM = r'''
 import tripol.process
 assert process.supported()
-assert process.id()>0
-assert process.executable()!="" and process.cwd()!=""
-assert process.argc()==3
-assert process.arg(0)=="hello world"
-assert process.arg(1)==""
-assert process.arg(2)=="--flag"
+assert process.id()>0 and process.executable()!="" and process.cwd()!=""
+assert process.argc()==3 and process.arg(0)=="hello world" and process.arg(1)=="" and process.arg(2)=="--flag"
 assert process.arg(-1,"fallback")=="fallback"
-assert process.arg(3,"fallback")=="fallback"
-values=process.args()
-assert len(values)==3 and values[0]=="hello world" and values[1]=="" and values[2]=="--flag"
+assert process.args().size()==3
 assert process.env("TRIPOL_PROCESS_R2_TEST")=="available"
-assert process.run_inherited("missing-executable")==126
-assert process.run_inherited(CHILD)==7
-first=process.run(CHILD,"work",5000)
-assert first.exit_code==7 and first.failed() and not first.success and not first.timed_out()
-assert first.output=="child output\n" or first.output=="child output\r\n"
-assert not first.truncated and first.duration_ms>=0
-cmd=process.command(GOOD)
-assert cmd.directory("work") and cmd.timeout(5000)
-second=cmd.run()
-assert second.success and second.code==0
-large=process.capture(FLOOD,"work",10000)
-assert large.ok() and large.truncated and len(large.output)==65535
-child=process.start(SLOW,"work",50)
-assert child.active
-assert process.start(GOOD).code==-3
-slow=child.wait()
-assert slow.timed_out() and slow.failed()
-assert process.capture("missing-executable").code==-3
-assert process.capture(GOOD,"missing-directory").code==-3
-assert process.capture(GOOD,"work",0).code==-3
-again=cmd.start()
-assert again.wait().ok()
-assert not again.running()
-assert again.exit_code()==0
+
+args=list([SCRIPT,"hello world","","quote\"and\\","東京"])
+cmd=process.command(PYTHON)
+assert cmd.directory("espacio ñ") and cmd.timeout(8000)
+assert cmd.arguments(args) and cmd.environment("TRIPOL_CHILD_OVERRIDE","changed")
+first=cmd.start()
+second=cmd.start()
+assert first.pid>0 and second.pid>0 and first.pid!=second.pid
+assert first.active and second.active
+a=first.wait()
+b=second.wait()
+assert a.success and b.success and a.exit_code==0
+assert a.output=="hello world||quote\"and\\|東京|changed|available|espacio ñ"
+assert b.output==a.output and a.stderr=="stderr ✓"
+assert not first.running() and first.elapsed()>=0
+
+run=process.run(PYTHON,args:list(["-c","print(18)"]))
+assert run.success and (run.output=="18\n" or run.output=="18\r\n")
+absolute=process.run(BASENAME,args:list(["-c","print(28)"]))
+assert absolute.success
+cfg=process.command(PYTHON)
+assert cfg.inherit_environment(false)
+assert cfg.arguments(list(["-c","import os;assert 'TRIPOL_PROCESS_R2_TEST' not in os.environ"]))
+assert cfg.run().ok()
+
+slow=process.start(PYTHON,args:list(["-c","import time;time.sleep(4)"]),timeout:100)
+assert slow.wait().timed_out()
+abort=process.start(PYTHON,args:list(["-c","import time;time.sleep(4)"]))
+assert abort.terminate()
+assert not abort.terminate() and abort.wait().code==-4
+big=process.run(PYTHON,args:list(["-c","import sys;sys.stdout.write('x'*80000);sys.stderr.write('y'*80000)"]))
+assert big.ok() and big.truncated and len(big.output)==65535 and len(big.stderr)==65535
+assert process.run("./missing-executable").code==-3
+assert process.run(PYTHON,directory:"missing-directory").code==-3
+assert process.run(PYTHON,timeout:0).code==-3
 show "PROCESS R2 verified"
 '''
-with tempfile.TemporaryDirectory(prefix="tripol-process-") as tmp:
-    work = Path(tmp)
-    (work / "work").mkdir()
-    library = work / "stdlib"
-    shutil.copytree(root / "stdlib", library)
-    shutil.copy2(root / "compiler" / "process-r2" / "process.tri", library / "process.tri")
-    def build(name, source, profile="balanced"):
-        src = work / (name + ".tri")
-        dst = work / (name + extension)
-        src.write_text(source, encoding="utf-8")
-        run([compiler, "build", src, "--stdlib", library,
-             "--profile", profile, "-o", dst], cwd=work, isolated=True)
-        return dst
-    child = build("child", 'import tripol.process\nshow "child output"\nprocess.exit(7)\n')
-    good = build("good", 'show "ok"\n')
-    flood = build("flood", 'repeat 4000 {show "0123456789abcdefghijklmnopqrstuvwxyz"}\n')
-    slow = build("slow", 'sleep_ms(3000)\n')
-    body = program
-    for token, path in (("CHILD", child), ("GOOD", good), ("FLOOD", flood), ("SLOW", slow)):
-        body = body.replace(token, '"' + path.name + '"')
-    os.environ["TRIPOL_PROCESS_R2_TEST"] = "available"
-    for profile in ("compact", "balanced", "fast", "debug"):
-        binary = build("process-" + profile, body, profile)
-        output = run([binary, "hello world", "", "--flag"], cwd=work, isolated=True)
-        assert output.splitlines() == ["child output", "PROCESS R2 verified"], output
-        print(profile + ": PROCESS R2 verified")
+
+
+def main():
+    compiler, launcher = (Path(value).resolve() for value in sys.argv[1:])
+    root = Path(__file__).resolve().parents[1]
+    python = Path(sys.executable).resolve()
+    suffix = ".exe" if os.name == "nt" else ""
+    with tempfile.TemporaryDirectory(prefix="tripol-process-") as tmp:
+        work = Path(tmp)
+        (work / "espacio ñ").mkdir()
+        library = work / "stdlib"
+        shutil.copytree(root / "stdlib", library)
+        shutil.copy2(root / "compiler/process-r2/process.tri", library / "process.tri")
+        script = work / "fixture.py"
+        script.write_text(
+            "import os,sys,time\n"
+            "time.sleep(.05)\n"
+            "parts=sys.argv[1:]+[os.environ['TRIPOL_CHILD_OVERRIDE'],"
+            "os.environ['TRIPOL_PROCESS_R2_TEST'],os.path.basename(os.getcwd())]\n"
+            "sys.stdout.buffer.write('|'.join(parts).encode('utf-8'))\n"
+            "sys.stderr.buffer.write('stderr ✓'.encode('utf-8'))\n", encoding="utf-8"
+        )
+        body = PROGRAM
+        for token, value in (("PYTHON", str(python)), ("BASENAME", python.name), ("SCRIPT", str(script))):
+            body = body.replace(token, json.dumps(value, ensure_ascii=False))
+        source = work / "process.tri"
+        source.write_text(body, encoding="utf-8")
+        env = dict(os.environ, PATH=str(python.parent), TRIPOL_NO_UPDATE="1", TRIPOL_PROCESS_R2_TEST="available")
+        for profile in PROFILES:
+            binary = work / (profile + suffix)
+            run([compiler, "build", source, "--stdlib", library, "--profile", profile, "-o", binary], cwd=work)
+            result = subprocess.run([launcher, binary, "hello world", "", "--flag"], cwd=work, env=env,
+                                    capture_output=True, timeout=40, encoding="utf-8")
+            assert result.returncode == 0 and result.stdout.splitlines() == ["PROCESS R2 verified"], (
+                profile, result.returncode, result.stdout, result.stderr)
+            print(profile + ": PROCESS R2 verified")
+
+
+if __name__ == "__main__":
+    main()
