@@ -3,6 +3,7 @@
 #include "sockets.hpp"
 #include "process.hpp"
 #include "system.hpp"
+#include "crypto.hpp"
 
 #include <curl/curl.h>
 
@@ -395,6 +396,8 @@ void bridge(Handle input, Handle output) {
             }
             if (args[0] == "route" || args[0] == "next" || args[0] == "complete" || args[0] == "queue" || args[0] == "cancelcb") {
                 reply(output, discord ? discord->continuation(args[0], args[2]) : "0");
+            } else if (args[0] == "crypto") {
+                reply(output, tripol::crypto_request(args[2]));
             } else if (args[0] == "sys") {
                 reply(output, tripol::system_info(args[2]));
             } else if (args[0] == "proc") {
