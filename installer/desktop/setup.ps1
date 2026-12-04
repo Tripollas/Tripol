@@ -5,6 +5,8 @@ param(
  [switch]$ValidateUI,[string]$ProgressFile,[string]$CancelFile,[string]$PreviewDir
 )
 $ErrorActionPreference='Stop'
+# Windows PowerShell may serialize first-use progress to stderr (CLIXML).
+$ProgressPreference='SilentlyContinue'
 $root=$PSScriptRoot
 $stateName='.tripol-setup.json'
 function Progress([int]$n,[string]$message) {
@@ -516,37 +518,86 @@ function DisplayStep {
 }
 function ShowError([string]$s){$ui.Error.Text=$s;$ui.Error.Visibility='Visible'}
 function Literal([string]$s){return "'"+$s.Replace("'","''")+"'"}
+# Ignore only an entire, well-formed PowerShell progress-only stream.
+# Never discard mixed CLIXML, warnings, actual errors or unparseable output.
+function WorkerErrors([string]$raw) {
+ if($raw -notmatch '^\s*#< CLIXML\s*'){return $raw}
+ try{
+  $doc=New-Object System.Xml.XmlDocument
+  $doc.XmlResolver=$null
+  $doc.LoadXml(($raw -replace '^\s*#< CLIXML\s*',''))
+  if($doc.DocumentElement.LocalName -ne 'Objs'){return $raw}
+  $elements=@($doc.DocumentElement.ChildNodes | Where-Object {$_.NodeType -eq [System.Xml.XmlNodeType]::Element})
+  if($elements.Count -gt 0 -and !(@($elements | Where-Object {$_.GetAttribute('S') -ne 'progress'}).Count)){return ''}
+ }catch{}
+ return $raw
+}
 $timer=New-Object Windows.Threading.DispatcherTimer
 $timer.Interval=[TimeSpan]::FromMilliseconds(250)
+function CompleteSetup {
+ $timer.Stop()
+ # Use the Process instance that actually started the worker, retaining its
+ # handle until exit. Do not infer success from progress or stderr.
+ $script:proc.WaitForExit()
+ $script:workerExitCode=$script:proc.ExitCode
+ $script:success=($null -ne $script:workerExitCode -and $script:workerExitCode -eq 0)
+ try{
+  $output=$script:workerOutput.GetAwaiter().GetResult()
+  $errors=WorkerErrors ($script:workerError.GetAwaiter().GetResult())
+  $log=@($output.TrimEnd(),$errors.TrimEnd()) | Where-Object {$_}
+  $ui.Log.Text=(@($log)+@("Setup exit code: $($script:workerExitCode)")) -join [Environment]::NewLine
+ }catch{
+  $ui.Log.Text="Setup exit code: $($script:workerExitCode)"+[Environment]::NewLine+"Could not read diagnostic output: $($_.Exception.Message)"
+ }finally{
+  $script:proc.Dispose();$script:proc=$null
+  $script:busy=$false;$script:done=$true
+ }
+ if(!$script:success){
+  $ui.Status.Text=(Words).fail
+  $detail=if($ui.Language.SelectedIndex -eq 1){"Setup exit code: $($script:workerExitCode). See the installation log."}else{"Código de salida: $($script:workerExitCode). Consulta el registro de instalación."}
+  ShowError $detail
+ }else{SetProgress 100;$ui.Status.Text=(Words).ok}
+ DisplayStep
+}
 $timer.Add_Tick({
  try{
   if(Test-Path -LiteralPath $script:progressFile){
    $line=[IO.File]::ReadAllText($script:progressFile)
    if($line -match '^(\d+)\|(.*)$'){SetProgress ([int]$Matches[1]);$ui.Status.Text=$Matches[2]}
   }
-  if($script:proc.HasExited){
-   $timer.Stop();$script:busy=$false;$script:done=$true;$script:success=($script:proc.ExitCode -eq 0)
-   $log=@(Get-Content -LiteralPath $script:outFile -ErrorAction SilentlyContinue)+@(Get-Content -LiteralPath $script:errFile -ErrorAction SilentlyContinue)
-   $ui.Log.Text=$log -join [Environment]::NewLine
-   if(!$script:success){$ui.Status.Text=(Words).fail;ShowError 'See the installation log for details. You can go back and retry.'}
-   else{SetProgress 100;$ui.Status.Text=(Words).ok}
-   DisplayStep
-  }
+  if($script:proc -and $script:proc.HasExited){CompleteSetup}
  }catch{ShowError $_.Exception.Message}
 })
 function BeginSetup {
- $script:step=3;$script:busy=$true;$script:done=$false;$ui.Progress.Value=0;$ui.Status.Text=(Words).busy;$ui.Log.Text=''
+ $script:step=3;$script:busy=$true;$script:done=$false;$script:success=$false;$script:workerExitCode=$null
+ $ui.Progress.Value=0;$ui.Status.Text=(Words).busy;$ui.Log.Text='';$ui.Error.Visibility='Collapsed'
  $script:cancelRequested=$false;$script:cancelFile=Join-Path $root 'cancel.txt';Remove-Item -LiteralPath $script:cancelFile -ErrorAction SilentlyContinue
- $script:progressFile=Join-Path $root 'progress.txt';$script:outFile=Join-Path $root 'output.txt';$script:errFile=Join-Path $root 'error.txt'
+ $script:progressFile=Join-Path $root 'progress.txt'
  Remove-Item -LiteralPath $script:progressFile -ErrorAction SilentlyContinue
- $command='& '+(Literal (Join-Path $root 'setup.ps1'))+' -Quiet -Destination '+(Literal $ui.Destination.Text)+' -Action '+(ChosenAction)+' -ProgressFile '+(Literal $script:progressFile)+' -CancelFile '+(Literal $script:cancelFile)
+ $command='$ProgressPreference=''SilentlyContinue''; [Console]::OutputEncoding=[Text.Encoding]::UTF8; $global:LASTEXITCODE=1; & '+(Literal (Join-Path $root 'setup.ps1'))+' -Quiet -Destination '+(Literal $ui.Destination.Text)+' -Action '+(ChosenAction)+' -ProgressFile '+(Literal $script:progressFile)+' -CancelFile '+(Literal $script:cancelFile)
  if(!$ui.PathOption.IsChecked){$command+=' -NoPath'};if(!$ui.Examples.IsChecked){$command+=' -NoExamples'};if($ui.Editor.IsChecked){$command+=' -Editor'}
+ # -EncodedCommand otherwise maps the last command's success to 0/1.
+ $command+='; exit $LASTEXITCODE'
  $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
  DisplayStep
  try{
-  $script:proc=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand',$encoded) -WindowStyle Hidden -RedirectStandardOutput $script:outFile -RedirectStandardError $script:errFile -PassThru
+  $info=New-Object System.Diagnostics.ProcessStartInfo
+  $info.FileName=Join-Path $PSHOME 'powershell.exe'
+  $info.Arguments='-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand '+$encoded
+  $info.UseShellExecute=$false;$info.CreateNoWindow=$true
+  $info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true;$info.RedirectStandardInput=$true
+  $info.StandardOutputEncoding=[Text.Encoding]::UTF8;$info.StandardErrorEncoding=[Text.Encoding]::UTF8
+  $script:proc=New-Object System.Diagnostics.Process
+  $script:proc.StartInfo=$info
+  if(!$script:proc.Start()){throw 'Could not start setup worker.'}
+  $script:workerOutput=$script:proc.StandardOutput.ReadToEndAsync()
+  $script:workerError=$script:proc.StandardError.ReadToEndAsync()
+  $script:proc.StandardInput.Close()
   $timer.Start()
- }catch{$script:busy=$false;$script:done=$true;$script:success=$false;ShowError $_.Exception.Message;DisplayStep}
+ }catch{
+  if($script:proc){$script:proc.Dispose();$script:proc=$null}
+  $script:busy=$false;$script:done=$true;$script:success=$false;ShowError $_.Exception.Message;DisplayStep
+ }
 }
 $ui.Language.Add_SelectionChanged({DisplayStep})
 foreach($radio in 'Install','Repair','Uninstall'){$ui[$radio].Add_Checked({DisplayStep})}
@@ -716,6 +767,44 @@ if($ValidateUI){
  if(!$env:TRIPOL_SETUP_EXE -or !(Test-Path -LiteralPath $env:TRIPOL_SETUP_EXE -PathType Leaf)){throw 'Launcher shell icon source missing'}
  $runs=@($ui.WelcomeCode.Inlines)
  if($runs.Count -ne 3 -or (($runs | ForEach-Object {$_.Text}) -join '') -ne 'show "Hello, TRIPOL!"'){throw 'Welcome syntax sample mismatch'}
+ # Exercise the real wizard worker and completion path, not just quiet setup.
+ $fixture=Join-Path ([IO.Path]::GetTempPath()) ('tripol-wizard-'+[Guid]::NewGuid().ToString('N'))
+ $ui.Destination.Text=$fixture;$ui.PathOption.IsChecked=$false;$ui.Examples.IsChecked=$false;$ui.Editor.IsChecked=$false
+ function CheckWizardWorker([string]$action,[bool]$expected){
+  $ui[$action].IsChecked=$true
+  BeginSetup
+  if(!$script:proc){throw "Wizard worker failed to start: $action"}
+  # CI can run without a visible desktop. Use the same completion handler
+  # as the dispatcher timer after the real child process exits.
+  if(!$script:proc.WaitForExit(120000)){
+   try{$script:proc.Kill();$script:proc.WaitForExit()}catch{}
+   throw "Wizard worker timed out: $action"
+  }
+  CompleteSetup
+  if(!$script:done -or $script:busy -or $script:success -ne $expected){throw "Wizard completion mismatch: $action | $($ui.Log.Text)"}
+  if($null -eq $script:workerExitCode -or (($script:workerExitCode -eq 0) -ne $expected)){throw "Wizard exit code mismatch: $action"}
+  $words=Words
+  $heading=if($expected){$words.ok}else{$words.fail}
+  if($ui.Heading.Text -ne $heading){throw "Wizard heading mismatch: $action"}
+  if($expected -and $ui.Error.Visibility -ne 'Collapsed'){throw "Wizard showed an error after success: $action"}
+  if(!$expected -and $ui.Error.Visibility -ne 'Visible'){throw "Wizard hid a genuine failure: $action"}
+  if($ui.Log.Text -notmatch 'Setup exit code: \d+'){throw 'Wizard exit code missing from diagnostics'}
+ }
+ try{
+  $progressOnly="#< CLIXML"+[Environment]::NewLine+'<Objs xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress"/></Objs>'
+  $mixed=$progressOnly.Replace('</Objs>','<S S="Error">real failure</S></Objs>')
+  if((WorkerErrors $progressOnly) -ne '' -or (WorkerErrors $mixed) -cne $mixed -or (WorkerErrors 'real failure') -ne 'real failure'){throw 'Worker diagnostic filtering failed'}
+  CheckWizardWorker 'Repair' $false
+  if($ui.Log.Text -notmatch 'No managed installation'){throw 'Wizard lost the genuine repair error'}
+  CheckWizardWorker 'Install' $true
+  if(!(Test-Path -LiteralPath (Join-Path $fixture '.tripol-setup.json') -PathType Leaf) -or $ui.Log.Text -notmatch '100% Installation verified'){throw 'Wizard install verification missing'}
+  CheckWizardWorker 'Uninstall' $true
+  if(Test-Path -LiteralPath (Join-Path $fixture 'tripc.exe')){throw 'Wizard uninstall left compiler installed'}
+ }finally{
+  if($script:proc){$timer.Stop();$script:proc.Dispose();$script:proc=$null}
+  Remove-Item -LiteralPath $fixture -Recurse -Force -ErrorAction SilentlyContinue
+ }
+ Write-Output 'WPF worker success, genuine failure, uninstall and CLIXML filtering checked'
  Write-Output 'WPF custom controls, branding, both languages, wizard states, work-area insets and footer bounds checked';exit 0
 }
 [void]$window.ShowDialog()

@@ -41,3 +41,7 @@ Decorative artwork is placed on a non-measuring Canvas. The sidebar can scroll i
 ## Adaptive welcome and Windows identity
 
 The main panel no longer uses a fixed 760-DIP content cap. Its margins, typography and code sample respond to viewport width without scaling hit targets. The original 320-DIP watermark remains fixed at the bottom-right, with 3.5% opacity. Syntax colors match the official documentation and Playground (`#D3B4F0` keyword, `#B9D99E` string), reverting to system colors in high contrast. The redundant welcome paragraph was removed. The WPF host declares a dedicated AppUserModelID and window shell relaunch metadata pointing to the branded launcher executable; this targets taskbar grouping and icons, not renaming the underlying PowerShell process in Task Manager. Windows may retain previously pinned icons until they are unpinned.
+
+## Wizard completion diagnostics
+
+The interactive wizard starts and retains its own .NET worker process, drains both output streams asynchronously, waits for its real exit code and reports that code in the result log. The encoded PowerShell command explicitly propagates the quiet setup exit code. First-use PowerShell progress is suppressed; a well-formed progress-only CLIXML stream is omitted from the displayed log, while genuine errors and mixed streams are preserved. CI's `--validate-ui` now exercises the same worker and completion handler for a real install, an expected repair failure and uninstall in an isolated directory without changing user PATH. Interactive desktop testing remains necessary.

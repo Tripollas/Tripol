@@ -13,6 +13,7 @@ function InvokeSetup([string]$name,[string]$arguments,[bool]$success=$true) {
     if (($process.ExitCode -eq 0) -ne $success) { throw "$name failed ($($process.ExitCode))" }
 }
 InvokeSetup 'visual' ('--validate-ui --preview-dir "'+(Join-Path $Reports 'preview')+'"')
+if ((Get-Content -LiteralPath (Join-Path $logs 'visual.log') -Raw) -notmatch 'WPF worker success, genuine failure, uninstall and CLIXML filtering checked') { throw 'Wizard worker regression checks missing' }
 if (@(Get-ChildItem (Join-Path $Reports 'preview') -Filter '*.png').Count -ne 3) { throw 'WPF captures missing' }
 New-Item -ItemType Directory -Path $destination | Out-Null
 # Existing v0.30 command and user files must survive migration and uninstall.
@@ -59,5 +60,5 @@ try {
     [Environment]::SetEnvironmentVariable('Path',$pathBefore,'User')
 }
 @{installed=$true;reinstalled=$true;modified_rejected=$true;repair=$true;uninstall=$true;
-  cancelled=$true;path=$true;user_files_preserved=$true;library_count=56;wpf_captures=3} |
+  cancelled=$true;path=$true;user_files_preserved=$true;library_count=56;wpf_captures=3;wpf_worker_results=$true} |
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Reports 'setup-results.json')
