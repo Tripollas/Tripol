@@ -77,8 +77,8 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="native_write_image" {operation=145;first=3;second=7}
     else if name=="native_create_dir" {operation=146;first=3;result=2}
     else if name=="native_remove_dir" {operation=147;first=3;result=2}
-    else if name=="gw_host_available" and (p.namespace=="web" or p.namespace=="discord" or p.namespace=="network" or p.namespace=="process" or p.namespace=="system" or p.namespace=="crypto") {operation=148;result=2}
-    else if name=="http_exchange" and (p.namespace=="web" or p.namespace=="discord" or p.namespace=="network" or p.namespace=="process" or p.namespace=="system" or p.namespace=="crypto") {operation=149;first=3;second=3;result=3}
+    else if name=="gw_host_available" and (p.namespace=="web" or p.namespace=="discord" or p.namespace=="network" or p.namespace=="process" or p.namespace=="system" or p.namespace=="crypto" or p.namespace=="regex") {operation=148;result=2}
+    else if name=="http_exchange" and (p.namespace=="web" or p.namespace=="discord" or p.namespace=="network" or p.namespace=="process" or p.namespace=="system" or p.namespace=="crypto" or p.namespace=="regex") {operation=149;first=3;second=3;result=3}
     else if name=="https_get" {operation=150;first=3;second=3;result=3}
     else if name=="audio_play_file" {operation=151;first=3;result=2}
     else if name=="native_beep" {operation=152;first=1;second=1;result=2}

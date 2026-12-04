@@ -10,7 +10,7 @@ pkg_flags=()
 if [[ ${TRIPOL_CURL_STATIC:-0} == 1 ]]; then
     pkg_flags+=(--static)
 fi
-read -r -a dependency_flags <<<"$(pkg-config "${pkg_flags[@]}" --cflags --libs libcurl zlib openssl)"
+read -r -a dependency_flags <<<"$(pkg-config "${pkg_flags[@]}" --cflags --libs libcurl zlib openssl libpcre2-8)"
 system_flags=()
 if [[ $(uname -s) == MINGW* || $(uname -s) == MSYS* || $(uname -s) == UCRT* ]]; then
     system_flags+=(-municode)
@@ -18,4 +18,4 @@ if [[ $(uname -s) == MINGW* || $(uname -s) == MSYS* || $(uname -s) == UCRT* ]]; 
 fi
 "${CXX:-c++}" -std=c++17 -O2 -Wall -Wextra -Wpedantic -pthread "${system_flags[@]}" \
     "$directory/main.cpp" "$directory/http.cpp" "$directory/cookies.cpp" "$directory/discord.cpp" \
-    "$directory/sockets.cpp" "$directory/process.cpp" "$directory/system.cpp" "$directory/crypto.cpp" "${dependency_flags[@]}" -o "$1"
+    "$directory/sockets.cpp" "$directory/process.cpp" "$directory/system.cpp" "$directory/crypto.cpp" "$directory/regex.cpp" "${dependency_flags[@]}" -o "$1"

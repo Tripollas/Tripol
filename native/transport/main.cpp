@@ -4,6 +4,7 @@
 #include "process.hpp"
 #include "system.hpp"
 #include "crypto.hpp"
+#include "regex.hpp"
 
 #include <curl/curl.h>
 
@@ -377,6 +378,7 @@ void bridge(Handle input, Handle output) {
     std::unique_ptr<tripol::DiscordService> discord;
     std::unique_ptr<tripol::SocketService> sockets;
     std::unique_ptr<tripol::ProcessService> processes;
+    std::unique_ptr<tripol::RegexService> patterns;
     std::array<uint8_t, 16> header{};
     std::array<std::string, 3> args;
     while (read_full(input, header.data(), header.size(), true)) {
@@ -396,6 +398,9 @@ void bridge(Handle input, Handle output) {
             }
             if (args[0] == "route" || args[0] == "next" || args[0] == "complete" || args[0] == "queue" || args[0] == "cancelcb") {
                 reply(output, discord ? discord->continuation(args[0], args[2]) : "0");
+            } else if (args[0] == "regex") {
+                if (!patterns) patterns = std::make_unique<tripol::RegexService>();
+                reply(output, patterns->handle(args[2]));
             } else if (args[0] == "crypto") {
                 reply(output, tripol::crypto_request(args[2]));
             } else if (args[0] == "sys") {

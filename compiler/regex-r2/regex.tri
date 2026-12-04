@@ -1,0 +1,105 @@
+import tripol.errors
+import tripol.json
+
+struct Pattern {
+    source:string
+    flags:int
+    captures:int
+    error:string
+    error_offset:int
+}
+
+struct Match {
+    found:bool
+    error:string
+    captures:int
+    subject:string
+    __spans:ints
+}
+
+struct Span {
+    start:int
+    end:int
+}
+struct SearchResult {
+    matches:list[Span]
+    error:string
+}
+struct Replacement {
+    text:string
+    count:int
+    error:string
+}
+
+func __invoke(op:string,pattern:string,flags:int,fields:string)->string {
+    if not gw_host_available() {return "{\"error\":\"native_launcher_required\"}"}
+    return http_exchange("regex","{\"op\":"+json.quote(op)+",\"pattern\":"+json.quote(pattern)+",\"flags\":"+text(flags)+fields+"}")
+}
+func __array(raw:string)->ints {
+    if raw=="" {return ints(0)}
+    values=json.__decode_array(raw)
+    result=ints(values.size())
+    for i in range(values.size()) {result[i]=errors.int_or(values[i],-1)}
+    return result
+}
+
+func compile(pattern:string,ignore_case=false,multiline=false,dot_all=false)->Pattern {
+    flags=0
+    if ignore_case {flags+=1}
+    if multiline {flags+=2}
+    if dot_all {flags+=4}
+    if len(pattern)>1024 {return Pattern(pattern,flags,0,"pattern_limit",-1)}
+    fields=json.fields(__invoke("compile",pattern,flags,""),list(["ok","captures","error","offset"]))
+    if fields.raw(0)=="true" {return Pattern(pattern,flags,errors.int_or(fields.raw(1),0),"",-1)}
+    problem=json.unquote(fields.raw(2))
+    if problem=="" {problem="transport"}
+    return Pattern(pattern,flags,0,problem,errors.int_or(fields.raw(3),-1))
+}
+
+func Pattern.valid(self:Pattern)->bool {return self.error==""}
+func valid(pattern:string)->bool {return compile(pattern).valid()}
+
+func Pattern.__match(self:Pattern,op:string,value:string,start:int)->Match {
+    if not self.valid() {return Match(false,self.error,self.captures,value,ints(0))}
+    if len(value)>8192 {return Match(false,"input_limit",self.captures,value,ints(0))}
+    fields=json.fields(__invoke(op,self.source,self.flags,",\"text\":"+json.quote(value)+",\"from\":"+text(start)),list(["ok","found","error","spans"]))
+    if fields.raw(0)!="true" {return Match(false,json.unquote(fields.raw(2)),self.captures,value,ints(0))}
+    return Match(fields.raw(1)=="true","",self.captures,value,__array(fields.raw(3)))
+}
+func Pattern.find(self:Pattern,value:string,start=0)->Match {return self.__match("find",value,start)}
+func Pattern.matches(self:Pattern,value:string)->bool {return self.__match("matches",value,0).found}
+func matches(pattern:string,value:string)->bool {return compile(pattern).matches(value)}
+func find(pattern:string,value:string,start=0)->Match {return compile(pattern).find(value,start)}
+func Match.span(self:Match,index=0)->Span {
+    offsets=self.__spans
+    if index<0 or index>=len(offsets)/2 {return Span(-1,-1)}
+    return Span(offsets[index*2],offsets[index*2+1])
+}
+func Match.participated(self:Match,index:int)->bool {return self.span(index).start>=0}
+func Match.group(self:Match,index=0)->string {
+    position=self.span(index)
+    if position.start<0 or position.end<position.start {return ""}
+    return slice(self.subject,position.start,position.end)
+}
+func Pattern.find_all(self:Pattern,value:string,start=0)->SearchResult {
+    let matches:list[Span]=list()
+    if not self.valid() {return SearchResult(matches,self.error)}
+    if len(value)>8192 {return SearchResult(matches,"input_limit")}
+    fields=json.fields(__invoke("all",self.source,self.flags,",\"text\":"+json.quote(value)+",\"from\":"+text(start)),list(["ok","matches","error"]))
+    if fields.raw(0)!="true" {return SearchResult(matches,json.unquote(fields.raw(2)))}
+    rows=json.__decode_array(fields.raw(1))
+    for row in rows {
+        offsets=__array(row)
+        matches.add(Span(offsets[0],offsets[1]))
+    }
+    return SearchResult(matches,"")
+}
+func Pattern.replace(self:Pattern,value:string,replacement:string,all=false)->Replacement {
+    if not self.valid() {return Replacement("",0,self.error)}
+    if len(value)>8192 {return Replacement("",0,"input_limit")}
+    if len(replacement)>2048 {return Replacement("",0,"replacement_limit")}
+    params=",\"text\":"+json.quote(value)+",\"replacement\":"+json.quote(replacement)+",\"all\":"+json.boolean(all)
+    fields=json.fields(__invoke("replace",self.source,self.flags,params),list(["ok","text","count","error"]))
+    if fields.raw(0)!="true" {return Replacement("",0,json.unquote(fields.raw(3)))}
+    return Replacement(json.unquote(fields.raw(1)),errors.int_or(fields.raw(2),0),"")
+}

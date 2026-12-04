@@ -26,6 +26,8 @@ The optional `tripol-net-run` binary uses [libcurl](https://curl.se/libcurl/) an
 
 [nlohmann JSON](https://github.com/nlohmann/json) is an MIT-licensed header-only build dependency for the transport. [License](native/transport/nlohmann-json-LICENSE.txt) · [curl license](https://curl.se/docs/copyright.html)
 
+The development launcher links [OpenSSL](https://www.openssl.org/) for CRYPTO R2 and [PCRE2](https://www.pcre.org/) for REGEX R2. On Linux both are provided by system packages. The Windows staging script includes the required DLLs and the applicable MSYS2 package notices.
+
 ## Development and benchmark dependencies
 
 The repository also contains comparative benchmarks that use external ecosystems. Their dependencies are separate from the TRIPOL standard library and are not required for ordinary TRIPOL programs.

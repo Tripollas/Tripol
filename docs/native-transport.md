@@ -9,9 +9,9 @@ TRIPOL v0.31.0 development includes `tripol-net-run` for programs that use `trip
 ./tripol-net-run ./client
 ```
 
-En Windows, usa `tripc.exe build client.tri -o client.exe` y ejecuta `tripol-net-run.exe client.exe`. Conserva las DLL junto al lanzador. El artefacto de Linux de CI integra libcurl 8.23.0 e identifica las dependencias dinámicas en `DEPENDENCIES.txt`. Una compilación local requiere C++17, pkg-config, libcurl 7.87 o posterior, zlib y las cabeceras de nlohmann JSON. Compila libcurl con HTTP/2 y WSS para usar ambas capacidades.
+En Windows, usa `tripc.exe build client.tri -o client.exe` y ejecuta `tripol-net-run.exe client.exe`. Conserva las DLL junto al lanzador. El artefacto de Linux de CI integra libcurl 8.23.0 e identifica las dependencias dinámicas en `DEPENDENCIES.txt`. Una compilación local requiere C++17, pkg-config, libcurl 7.87 o posterior, zlib, OpenSSL, PCRE2 y las cabeceras de nlohmann JSON. Compila libcurl con HTTP/2 y WSS para usar ambas capacidades.
 
-On Windows, run `tripc.exe build client.tri -o client.exe` and then `tripol-net-run.exe client.exe`. Keep the staged DLLs next to the launcher. The CI Linux artifact embeds libcurl 8.23.0 and lists dynamic dependencies in `DEPENDENCIES.txt`. A local source build requires C++17, pkg-config, libcurl 7.87 or later, zlib and nlohmann JSON headers. Enable HTTP/2 and WSS in libcurl to use both features.
+On Windows, run `tripc.exe build client.tri -o client.exe` and then `tripol-net-run.exe client.exe`. Keep the staged DLLs next to the launcher. The CI Linux artifact embeds libcurl 8.23.0 and lists dynamic dependencies in `DEPENDENCIES.txt`. A local source build requires C++17, pkg-config, libcurl 7.87 or later, zlib, OpenSSL, PCRE2, and nlohmann JSON headers. Enable HTTP/2 and WSS in libcurl to use both features.
 
 ```sh
 bash native/transport/build.sh ./tripol-net-run
