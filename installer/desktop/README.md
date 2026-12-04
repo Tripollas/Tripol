@@ -28,6 +28,8 @@ Known limits: no Windows Apps & Features registration, no automatic network upda
 
 The window uses custom Windows chrome, official TRIPOL logo and embedded executable icon. Language selector, radio buttons, checkboxes, text fields, scrollbars and progress bar use monochrome WPF templates. Step navigation scrolls to the top on actual step changes. Short entry, hover and measured progress transitions respect Windows reduced-motion and high-contrast settings. The build uses a pinned rsrc tool to embed the icon; it is not needed on the installed machine. Native WPF rendering is required for visual review.
 
+The Setup artifact and its offline bundle include the Go license from the exact toolchain that built the launcher. The native TRIPOL compiler and standard library are covered by the included Apache 2.0 license.
+
 ## Layout refinements
 
 Hover feedback animates opacity without enlarging control bounds. Focus keeps the border thickness stable. The maximized window accounts for native monitor work-area overlap in device-independent pixels, retaining its bottom navigation above the taskbar. The content uses a bounded reading column and a subtle monochrome logo watermark, hidden in high contrast. The welcome screen previews a simple source file and explains the bundled native compiler and offline library. Layout checks cover three window sizes and simulated DPI-scaled insets; real multi-monitor and taskbar placement still require interactive testing.

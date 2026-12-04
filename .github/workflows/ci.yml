@@ -196,7 +196,8 @@ jobs:
           } finally { Pop-Location }
           python -m pip install Pillow==11.3.0
           if ($LASTEXITCODE -ne 0) { throw 'Pillow build dependency failed' }
-          python installer/desktop/package.py dev-package --vsix tripol-v0.31.vsix
+          Copy-Item -LiteralPath (Join-Path (go env GOROOT) LICENSE) -Destination GO-LICENSE.txt
+          python installer/desktop/package.py dev-package --go-license GO-LICENSE.txt --vsix tripol-v0.31.vsix
           if ($LASTEXITCODE -ne 0) { throw 'Setup payload packaging failed' }
           $env:CGO_ENABLED='0'
           go run github.com/akavel/rsrc@v0.10.2 -ico installer/desktop/tripol.ico -o installer/desktop/rsrc_windows_amd64.syso
@@ -216,6 +217,7 @@ jobs:
           path: |
             TRIPOL-v0.31-Setup-x64.exe
             tripol-v0.31.vsix
+            GO-LICENSE.txt
             setup-reports/
       - uses: actions/upload-artifact@v4
         if: failure() && runner.os == 'Windows'

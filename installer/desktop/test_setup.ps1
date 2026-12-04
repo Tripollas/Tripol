@@ -36,6 +36,9 @@ try {
     if (!(Test-Path -LiteralPath (Join-Path $destination 'libstdc++-6.dll') -PathType Leaf)) {
         throw 'Setup omitted the native C++ runtime'
     }
+    if (!(Test-Path -LiteralPath (Join-Path $destination 'GO-LICENSE.txt') -PathType Leaf)) {
+        throw 'Setup omitted the Go runtime license'
+    }
     if ((& $launcher --tripc --version) -ne 'TRIPOL 0.31.0' -or $LASTEXITCODE -ne 0) { throw 'Native launcher failed' }
     InvokeSetup 'reinstall' ('--quiet'+$common)
     if ([Environment]::GetEnvironmentVariable('Path','User') -cne $installedPath) { throw 'Reinstall changed PATH' }

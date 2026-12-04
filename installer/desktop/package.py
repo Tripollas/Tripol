@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-def package(native, out, root, vsix=None):
+def package(native, out, root, go_license, vsix=None):
     distribution = json.loads((native / "manifest.json").read_bytes())
     if (distribution.get("format"), distribution.get("platform"), distribution.get("arch")) != (1, "windows", "x86_64"):
         raise ValueError("Expected a Windows x86-64 native package")
@@ -27,7 +27,8 @@ def package(native, out, root, vsix=None):
         if len(data) != proof["size"] or hashlib.sha256(data).hexdigest() != proof["sha256"]:
             raise ValueError(f"Native manifest mismatch for {name}")
         files.append((source, name, "compiler"))
-    files += [(root / "examples/hello.tri", "examples/hello.tri", "examples"),
+    files += [(go_license, "GO-LICENSE.txt", "compiler"),
+              (root / "examples/hello.tri", "examples/hello.tri", "examples"),
               (root / "docs/genesis.md", "docs/compiler.md", "examples")]
     if vsix:
         files.append((vsix, "editor/tripol.vsix", "editor"))
@@ -58,7 +59,8 @@ def package(native, out, root, vsix=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("native", type=Path)
+    parser.add_argument("--go-license", type=Path, required=True, help="LICENSE from the Setup build toolchain")
     parser.add_argument("--vsix", type=Path)
     args = parser.parse_args()
     base = Path(__file__).resolve().parent
-    package(args.native.resolve(), base, base.parents[1], args.vsix)
+    package(args.native.resolve(), base, base.parents[1], args.go_license, args.vsix)
