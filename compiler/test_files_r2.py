@@ -55,14 +55,25 @@ assert files.write_lines_atomic(file.path,list(["alpha","beta","gamma"]))==1
 assert not file.is_empty()
 assert file.info().name=="note.txt" and file.info().extension==".txt"
 assert file.info().is_file and file.info().size==17
-assert files.write_binary("sandbox/raw.bin",[0,255,10])==3
+payload=ints(3)
+payload[0]=0
+payload[1]=255
+payload[2]=10
+assert files.write_binary("sandbox/raw.bin",payload)==3
 data=files.read_binary("sandbox/raw.bin",3)
 assert len(data)==3 and data[0]==0 and data[1]==255 and data[2]==10
 assert files.create_binary("sandbox/empty.bin",ints(0))
 assert files.size("sandbox/empty.bin")==0
-assert not files.create_binary("sandbox/raw.bin",[1])
-assert files.write_binary_atomic("sandbox/atomic.bin",[4,5])==1
-assert files.write_binary_atomic("sandbox/atomic.bin",[300])==0
+one_byte=ints(1)
+one_byte[0]=1
+assert not files.create_binary("sandbox/raw.bin",one_byte)
+payload2=ints(2)
+payload2[0]=4
+payload2[1]=5
+assert files.write_binary_atomic("sandbox/atomic.bin",payload2)==1
+invalid=ints(1)
+invalid[0]=300
+assert files.write_binary_atomic("sandbox/atomic.bin",invalid)==0
 raw=files.read_binary("sandbox/atomic.bin",2)
 assert raw[0]==4
 assert files.write_atomic(file.path,"changed",false)==0

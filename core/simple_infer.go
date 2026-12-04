@@ -161,7 +161,7 @@ func resolveSimpleProgram(fs []fn, main []stmt) []fn {
 
 func (r *simpleResolver) needsResolution(body []stmt) bool {
 	for _, s := range body {
-		if r.contextualExpression(s.e) || r.contextualExpression(s.bound) ||
+		if typedListElement(s.typ) != "" || r.contextualExpression(s.e) || r.contextualExpression(s.bound) ||
 			r.needsResolution(s.yes) || r.needsResolution(s.no) || r.needsResolution(s.final) {
 			return true
 		}

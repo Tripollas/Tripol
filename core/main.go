@@ -917,14 +917,13 @@ func (c *compiler) expression(e *expr) string {
 			}
 			c.err("unknown standard intrinsic " + b.s)
 		}
-		// Keep the existing list lowering (mutability and scratch checks)
-		// ahead of imported module functions with the same qualified name.
-		if name, _, qualified := strings.Cut(e.s, "."); qualified {
-			if v, exists := c.lookup(name); exists && isList(v.typ) {
-				if t, handled := c.listMethod(e); handled {return t}
-			}
-		}
 		f, ok := c.fs[e.s]
+		// Only resolve a collision when a module function actually exists.
+		// listMethod uses lookupBinding with the same scratch exceptions as
+		// ordinary list operations and preserves mutability.
+		if ok {
+			if t, handled := c.listMethod(e); handled {return t}
+		}
 		if !ok {
 			if t, handled := c.listMethod(e); handled {return t}
 			if name, method, qualified := strings.Cut(e.s, "."); qualified {

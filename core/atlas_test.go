@@ -142,3 +142,8 @@ func TestAtlasMixedModules(t *testing.T) {
 func TestFilesModuleLocalReceiver(t *testing.T) {
     runCase(t, "import tripol.files\nfunc count()->int {files=list([1,2,3]);return files.size()}\nshow count()", "3\n", false)
 }
+
+// Typed empty lists in a standard-library body need contextual resolution.
+func TestFilesTypedMetadataList(t *testing.T) {
+    runCase(t, "import tripol.files\nrows=files.list_info(\"missing-files-r2-directory\")\nshow len(rows)", "0\n", false)
+}
