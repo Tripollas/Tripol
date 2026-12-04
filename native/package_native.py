@@ -44,7 +44,7 @@ def assemble(compiler, launcher, target, version, destination, public_key=None):
         raise ValueError("The distribution is missing " + ", ".join(missing))
     if target == "windows" and not any((destination / f"libcrypto-{abi}-x64.dll").is_file() for abi in (3, 4)):
         raise ValueError("The distribution is missing the OpenSSL libcrypto DLL for the updater")
-    if len(list(library.glob("*.tri"))) != 64:
+    if len(list(library.glob("*.tri"))) != 56:
         raise ValueError("The distribution must contain all standard libraries")
     if public_key is not None:
         pem = public_key.read_bytes()

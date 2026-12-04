@@ -30,7 +30,7 @@ def test_distribution(tree, sandbox):
         return result.stdout.decode().replace("\r\n", "\n")
 
     assert run(compiler, "--version").strip() == "TRIPOL " + manifest["version"]
-    assert run(compiler, "libs").count("\ntripol.") == 64
+    assert run(compiler, "libs").count("\ntripol.") == 56
     source = sandbox / "package demo Ω 🚀.tri"
     source.write_text("import tripol.math\nshow math.square(9)\n", encoding="utf-8")
     image = sandbox / ("compiled output Ω 🚀" + extension)

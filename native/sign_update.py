@@ -14,7 +14,16 @@ import tempfile
 REPO = Path(__file__).resolve().parents[1]
 
 
-def sign_bundle(bundle, key, openssl):
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate manifest member {key}")
+        result[key] = value
+    return result
+
+
+def sign_bundle(bundle, key, openssl, require_trust_anchor=False):
     bundle = bundle.resolve(strict=True)
     key = key.resolve(strict=True)
     if key.is_relative_to(REPO):
@@ -23,7 +32,7 @@ def sign_bundle(bundle, key, openssl):
     if manifest.is_symlink() or not manifest.is_file():
         raise ValueError("Expected a regular manifest.json")
     raw = manifest.read_bytes()
-    data = json.loads(raw)
+    data = json.loads(raw, object_pairs_hook=unique_object)
     files = data.get("files", {})
     if (len(raw) > 65535 or data.get("format") != 1 or data.get("arch") != "x86_64" or
             data.get("platform") not in ("linux", "windows") or not
@@ -63,6 +72,14 @@ def sign_bundle(bundle, key, openssl):
         command("pkey", "-in", key, "-pubout", "-out", public)
         if b"ED25519" not in command("pkey", "-pubin", "-in", public, "-text_pub", "-noout"):
             raise ValueError("The signing key must be Ed25519")
+        if require_trust_anchor:
+            trust = bundle / "tripol-update.pub"
+            if "tripol-update.pub" not in files:
+                raise ValueError("The production manifest must include tripol-update.pub")
+            expected = command("pkey", "-pubin", "-in", trust, "-outform", "DER")
+            actual = command("pkey", "-pubin", "-in", public, "-outform", "DER")
+            if expected != actual:
+                raise ValueError("The signing key does not match the packaged trust anchor")
         command("pkeyutl", "-sign", "-rawin", "-inkey", key, "-in", signing_input, "-out", signature)
         command("pkeyutl", "-verify", "-rawin", "-pubin", "-inkey", public,
                 "-in", signing_input, "-sigfile", signature)
@@ -83,9 +100,11 @@ def main():
     parser.add_argument("bundle", type=Path)
     parser.add_argument("key", type=Path)
     parser.add_argument("--openssl", default="openssl")
+    parser.add_argument("--require-trust-anchor", action="store_true",
+                        help="require the packaged Ed25519 trust anchor to match the signing key")
     args = parser.parse_args()
     try:
-        sign_bundle(args.bundle, args.key, args.openssl)
+        sign_bundle(args.bundle, args.key, args.openssl, args.require_trust_anchor)
     except (ValueError, OSError, subprocess.SubprocessError) as problem:
         parser.exit(1, f"Unable to sign update: {problem}\n")
     print("Signed manifest.json with Ed25519")

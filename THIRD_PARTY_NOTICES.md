@@ -64,3 +64,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 - Update this inventory when dependencies or distributed components change.
 
 This document is an initial source-level inventory, not a complete software bill of materials (SBOM), artifact-level license audit or certification of legal compliance.
+
+## Windows candidate installer build tools
+
+The optional offline Windows Setup builds its icon resource with `github.com/akavel/rsrc` v0.10.2 (MIT) and prepares the official PNG/ICO artwork with Pillow 11.3.0 (HPND). These are build tools. The Setup uses Windows PowerShell 5.1 and WPF supplied by Windows.

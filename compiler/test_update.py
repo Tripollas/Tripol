@@ -57,6 +57,7 @@ def verify_updates(compiler, launcher, workspace):
     library_source = b"func triple(n:int)->int {return n*3}\n"
     (stdlib / "math.tri").write_bytes(library_source)
     manifest = bundle / "manifest.json"
+    shutil.copy2(public, bundle / "tripol-update.pub")
     signature = bundle / "manifest.sig"
     signed = workspace / "signature.bin"
     entries = {}
@@ -73,8 +74,14 @@ def verify_updates(compiler, launcher, workspace):
 
     manifest.write_text(json.dumps(payload) + "\n", encoding="utf-8")
     signer = Path(__file__).resolve().parents[1] / "native" / "sign_update.py"
-    subprocess.run([sys.executable, signer, bundle, key, "--openssl", openssl], check=True,
-                   capture_output=True, timeout=45)
+    sign = [sys.executable, signer, bundle, key, "--openssl", openssl, "--require-trust-anchor"]
+    other_key = workspace / "fixture-other.pem"
+    sign_command("genpkey", "-algorithm", "ED25519", "-out", other_key)
+    wrong = subprocess.run([sys.executable, signer, bundle, other_key, "--openssl", openssl,
+                            "--require-trust-anchor"], capture_output=True, timeout=45)
+    assert wrong.returncode != 0 and b"does not match" in wrong.stderr
+    assert not signature.exists()
+    subprocess.run(sign, check=True, capture_output=True, timeout=45)
     clean = dict(os.environ, PATH="", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1",
                  TEMP=str(workspace), TMPDIR=str(workspace))
     clean.pop("TRIPOL_CA_BUNDLE", None)
