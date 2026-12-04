@@ -153,7 +153,7 @@ func (p *parser) typeName() string {
 	if p.t().k == "id" {
 		name := p.name()
 		if p.eat(".") {
-			name += "." + p.name()
+			name = webQualified(name + "." + p.name())
 		}
 		return name
 	}

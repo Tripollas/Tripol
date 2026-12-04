@@ -67,16 +67,16 @@ func self_discord_request(context:SelfAnalysis,job:int,token:int)->int {
     if member=="send" and ast_field(tree,job,2)==0 {
         if self_value(unit.project.standard,module)!=0 and self_binding(context,module,token)==0 {return 0}
         kind=self_check_expr(context,receiver,1)
-        if self_type_label(p.types,kind)=="http.Request" {return receiver}
+        if self_type_label(p.types,kind)=="web.Request" {return receiver}
         return 0
     }
-    if member!="get" or (module!="http" and module!="https") or self_value(unit.project.names,module+".request")==0 {return 0}
+    if member!="get" or self_standard_module(module)!="web" or self_value(unit.project.names,self_standard_member(module,"request"))==0 {return 0}
     if self_binding(context,module,token)!=0 {return 0}
     url=self_discord_argument(unit,job,"url")
     if url==0 {return 0}
     self_require_vault_import(unit,token,module)
     args=self_discord_arguments(tree,token,list([self_discord_string(unit,"GET"),url]))
-    return ast_node(tree,9,self_synthetic(p,module+".request"),args,token)
+    return ast_node(tree,9,self_synthetic(p,self_standard_member(module,"request")),args,token)
 }
 
 // Only the transport-owned receipt and response cross the Gateway turns.

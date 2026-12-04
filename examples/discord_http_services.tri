@@ -1,5 +1,5 @@
 import tripol.discord
-import tripol.https
+import tripol.web
 import tripol.json
 import tripol.env
 
@@ -22,7 +22,7 @@ func ai(ctx) {
     key=env.get("TRIPOL_OPENAI_API_KEY")
     model=env.get("TRIPOL_AI_MODEL")
     if key=="" or model=="" {return ctx.reply("Configura las credenciales y el modelo de IA del bot.",true)}
-    request=https.request("POST","https://api.openai.com/v1/responses")
+    request=web.secure_request("POST","https://api.openai.com/v1/responses")
     request.bearer(key)
     request.json({"model":model,"input":ctx.option_text("valor"),"max_output_tokens":200})
     ctx.defer_http(request,"ai")
@@ -41,7 +41,7 @@ func ai_result(event) {
 func translate(ctx) {
     url=env.get("TRIPOL_TRANSLATION_URL")
     if url=="" {return ctx.reply("Configura la URL de LibreTranslate.",true)}
-    request=https.request("POST",url)
+    request=web.secure_request("POST",url)
     request.json({"q":ctx.option_text("valor"),"source":"auto","target":"en","format":"text","api_key":env.get("TRIPOL_TRANSLATION_KEY")})
     ctx.defer_http(request,"translation")
     ""
@@ -57,7 +57,7 @@ func translation_result(event) {
 func news(ctx) {
     key=env.get("TRIPOL_GNEWS_KEY")
     if key=="" {return ctx.reply("Configura la clave de GNews.",true)}
-    request=https.request("GET","https://gnews.io/api/v4/top-headlines")
+    request=web.secure_request("GET","https://gnews.io/api/v4/top-headlines")
     request.query("apikey",key)
     request.query("lang","es")
     request.query("max","1")
@@ -81,7 +81,7 @@ func game(ctx) {
     for i in range(len(id)) {
         if not json.digit(byte_at(id,i)) {return ctx.reply("El SteamID64 debe ser numérico.",true)}
     }
-    request=https.request("GET","https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/")
+    request=web.secure_request("GET","https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/")
     request.query("key",key)
     request.query("steamids",id)
     ctx.defer_http(request,"game")

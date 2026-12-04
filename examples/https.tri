@@ -1,2 +1,2 @@
-import tripol.https
-show https.get("example.com","/")
+import tripol.web
+show web.secure_get("example.com","/")

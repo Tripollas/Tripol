@@ -122,7 +122,7 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
         prefix=self_word_at(p,ast_field(tree,receiver,1))
         if self_value(unit.project.standard,prefix)!=0 and self_binding(context,prefix,token)==0 {
             self_require_vault_import(unit,token,prefix)
-            name=prefix+"."+self_word_at(p,token)
+            name=self_standard_member(prefix,self_word_at(p,token))
             if name=="json.decode" or name=="json.encode" {
                 return self_bind_typed_json(context,id,name=="json.encode",token,depth)
             }

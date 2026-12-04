@@ -1,6 +1,5 @@
 import tripol.discord
-import tripol.https
-import tripol.http
+import tripol.web
 import tripol.json
 import tripol.env
 import tripol.path
@@ -14,7 +13,7 @@ func profile(ctx) {
             return ctx.reply("Usa letras, números o guiones.",true)
         }
     }
-    request=https.request("GET","https://api.github.com/users/"+name)
+    request=web.secure_request("GET","https://api.github.com/users/"+name)
     request.header("User-Agent","TRIPOL DIPO HTTP 2")
     request.timeout(7000)
     ctx.defer_http(request,"profile")
@@ -33,7 +32,7 @@ func profile_result(event) {
 }
 
 func weather(ctx) {
-    request=https.request("GET","https://api.open-meteo.com/v1/forecast")
+    request=web.secure_request("GET","https://api.open-meteo.com/v1/forecast")
     request.query("latitude","4.711")
     request.query("longitude","-74.072")
     request.query("current","temperature_2m")
@@ -52,7 +51,7 @@ func weather_result(event) {
 func monitor(ctx) {
     url=env.get("TRIPOL_MONITOR_URL")
     if url=="" {return ctx.reply("Configura TRIPOL_MONITOR_URL.",true)}
-    request=https.request("HEAD",url)
+    request=web.secure_request("HEAD",url)
     request.timeout(5000)
     ctx.defer_http(request,"monitor")
     ""
@@ -68,7 +67,7 @@ func report(ctx) {
     url=env.get("TRIPOL_REPORT_URL")
     channel=env.get("DISCORD_REPORT_CHANNEL_ID")
     if url=="" or channel=="" or ctx.channel_id!=channel {return ctx.reply("Configura un origen y canal privado para los informes.",true)}
-    request=https.request("GET",url)
+    request=web.secure_request("GET",url)
     request.download_to("tripol-http-"+ctx.id+".dat")
     request.timeout(10000)
     ctx.defer_http(request,"report")
@@ -86,8 +85,8 @@ func report_result(event) {
     event.complete_http("Informe enviado al canal privado configurado.")
 }
 
-func pokemon_request(name:string)->http.Request {
-    return https.request("GET","https://pokeapi.co/api/v2/pokemon/"+name)
+func pokemon_request(name:string)->web.Request {
+    return web.secure_request("GET","https://pokeapi.co/api/v2/pokemon/"+name)
 }
 
 func pokemon(ctx) {

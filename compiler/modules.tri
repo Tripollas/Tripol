@@ -68,12 +68,12 @@ func self_visit(unit:SelfProgram,depth:int)->int {
             self_set(project.standard,namespace,1)
         } else if item.standard {
             if project.library=="" {self_error(unit.parser,item.token,"Set the standard library directory for self")}
-            namespace=item.relative
+            namespace=self_standard_module(item.relative)
             path=native_source_path(self_join_import(project.library,namespace+".tri"))
             if path=="" {self_error(unit.parser,item.token,"Unknown standard library "+namespace)}
             if not has_prefix(path,project.library) {self_error(unit.parser,item.token,"Standard library resolves outside its directory")}
             tag="standard:"+path
-            self_set(project.standard,namespace,1)
+            self_set(project.standard,item.relative,1)
         } else {
             if unit.locked {self_error(unit.parser,item.token,"Vault packages require named imports")}
             path=self_import_path(unit.parser,item,project)

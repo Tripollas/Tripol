@@ -1,0 +1,6 @@
+import tripol.web
+
+func get(host:string,path:string)->string {return web.secure_get(host,path)}
+func request(method:string,url:string)->web.Request {return web.secure_request(method,url)}
+func client()->web.Client {return web.secure_client()}
+func get(url:string)->web.Response {return web.secure_get(url)}

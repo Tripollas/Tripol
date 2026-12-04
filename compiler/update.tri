@@ -1,4 +1,4 @@
-import tripol.https
+import tripol.web
 
 struct UpdateOptions {
     check:bool=false
@@ -197,7 +197,7 @@ func update_local_file(path:string,limit:int)->string {
 }
 
 func update_https(url:string)->string {
-    request=https.request("GET",url)
+    request=web.secure_request("GET",url)
     request.timeout(15000)
     response=request.send()
     if not response.ok() {cli_error("Update metadata request failed: "+response.error+" ("+text(response.status)+")")}
@@ -253,7 +253,7 @@ func update_stage(options:UpdateOptions,payload:UpdatePayload,stage:string,manif
         download=cli_subpath(stage,".download")
         scratch {
             if options.feed!="" {
-                request=https.request("GET",options.feed+name)
+                request=web.secure_request("GET",options.feed+name)
                 request.timeout(60000)
                 request.download_to(download)
                 response=request.send()

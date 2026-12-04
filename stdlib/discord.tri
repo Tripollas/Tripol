@@ -1,6 +1,5 @@
-import tripol.http
+import tripol.web
 import tripol.datetime
-import tripol.https
 import tripol.env
 import tripol.json
 import tripol.time
@@ -8,7 +7,7 @@ import tripol.errors
 import tripol.utf8
 import tripol.bits
 // Public Discord API discovery, no bot token or authentication required.
-func gateway()->string {return https.get("discord.com","/api/v10/gateway")}
+func gateway()->string {return web.secure_get("discord.com","/api/v10/gateway")}
 func api_host()->string {return "discord.com"}
 // Native Windows REST helpers; Gateway R4 below.
 func token()->string {
@@ -1206,20 +1205,20 @@ func Interaction.__respond_files(self:Interaction,body:string,paths:string_list)
  return ok
 }
 
-func Interaction.defer_http(self:Interaction,request:http.Request,event:string,ephemeral=true)->bool {
+func Interaction.defer_http(self:Interaction,request:web.Request,event:string,ephemeral=true)->bool {
  return self.defer_http_task(request,event,ephemeral)>0
 }
 
-func Interaction.defer_http_task(self:Interaction,request:http.Request,event:string,ephemeral=true)->int {
+func Interaction.defer_http_task(self:Interaction,request:web.Request,event:string,ephemeral=true)->int {
  return self.__defer_http(request,event,ephemeral,false)
 }
 
-func Interaction.defer_http_update(self:Interaction,request:http.Request,event:string)->int {
+func Interaction.defer_http_update(self:Interaction,request:web.Request,event:string)->int {
  if not self.has_message or (self.kind!=3 and self.kind!=5) {return 0}
  return self.__defer_http(request,event,false,true)
 }
 
-func Interaction.__defer_http(self:Interaction,request:http.Request,event:string,ephemeral:bool,update:bool)->int {
+func Interaction.__defer_http(self:Interaction,request:web.Request,event:string,ephemeral:bool,update:bool)->int {
  assert slash_name(event),"Use a registered lowercase HTTP event name"
  if not gw_host_available() or self.application_id=="" or self.kind!=2 and self.kind!=3 and self.kind!=5 {return 0}
  acknowledgement=self.defer(ephemeral)
@@ -1239,9 +1238,9 @@ func cancel_http(receipt:int)->bool {
  return receipt>0 and gw_host_available() and http_exchange("cancelcb",text(receipt))=="1"
 }
 
-func GatewayEvent.http_response(self:GatewayEvent)->http.Response {
- if not has_prefix(self.name,"TRIPOL_HTTP:") {return http.parse_response("{\"status\":0,\"error\":\"not_http_event\"}")}
- return http.parse_response(json.get_raw_large(self.data_json,"result"))
+func GatewayEvent.http_response(self:GatewayEvent)->web.Response {
+ if not has_prefix(self.name,"TRIPOL_HTTP:") {return web.parse_response("{\"status\":0,\"error\":\"not_http_event\"}")}
+ return web.parse_response(json.get_raw_large(self.data_json,"result"))
 }
 
 func GatewayEvent.http_receipt(self:GatewayEvent)->int {
@@ -1291,7 +1290,7 @@ func GatewayEvent.__http_state_text(self:GatewayEvent,name:string)->string {
  return json.unquote(self.__http_state_value(name))
 }
 
-func GatewayEvent.__continue_http(self:GatewayEvent,request:http.Request,event:string,state:string)->bool {
+func GatewayEvent.__continue_http(self:GatewayEvent,request:web.Request,event:string,state:string)->bool {
  if not gw_host_available() or not has_prefix(self.name,"TRIPOL_HTTP:") or not slash_name(event) {return false}
  receipt=self.http_receipt()
  if receipt<=0 {return false}

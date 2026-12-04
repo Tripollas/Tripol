@@ -72,35 +72,35 @@ func self_http_task(context:SelfAnalysis,value:int,depth:int,token:int,start_req
         if ast_field(tree,receiver,0)==2 {
             name=self_word_at(p,ast_field(tree,receiver,1))
             kind=self_slot_type(self_binding(context,name,token))
-            if self_type_label(p.types,kind)=="http.Request" {return self_task_method_call(context,receiver,"http.Request.start",depth,token)}
+            if self_type_label(p.types,kind)=="web.Request" {return self_task_method_call(context,receiver,"web.Request.start",depth,token)}
         }
         return 0
     }
     if ast_field(tree,receiver,0)!=2 or ast_field(tree,receiver,4)!=0 {return 0}
     prefix=self_word_at(p,ast_field(tree,receiver,1))
-    if (prefix!="http" and prefix!="https") or self_value(unit.project.standard,prefix)==0 {return 0}
+    if (self_standard_module(prefix)!="web") or self_value(unit.project.standard,prefix)==0 {return 0}
     if self_binding(context,prefix,token)!=0 {return 0}
     self_require_vault_import(unit,token,prefix)
     if member=="request" and start_request {
         self_check_expr(context,value,depth+1)
-        return self_task_method_call(context,value,"http.Request.start",depth,token)
+        return self_task_method_call(context,value,"web.Request.start",depth,token)
     }
     if first==0 or ast_field(tree,first,2)!=0 {return 0}
     label=ast_field(tree,first,4)
     if label!=0 and self_word_at(p,label-1)!="url" {return 0}
     method=""
     if member=="get" {method="GET"}
-    else if member=="head" and prefix=="http" {method="HEAD"}
-    else if member=="delete" and prefix=="http" {method="DELETE"}
-    else if member=="options" and prefix=="http" {method="OPTIONS"}
+    else if member=="head" and prefix!="https" {method="HEAD"}
+    else if member=="delete" and prefix!="https" {method="DELETE"}
+    else if member=="options" and prefix!="https" {method="OPTIONS"}
     else {return 0}
     keyword=ast_node(tree,21,0,0,self_synthetic(p,"\""+method+"\""))
     ast_set(tree,keyword,4,3)
     url=ast_node(tree,10,ast_field(tree,first,1),0,token)
     args=ast_node(tree,10,keyword,url,token)
     request=ast_node(tree,9,0,args,token)
-    ast_set(tree,request,4,self_bind_call(context,tree,request,prefix+".request",token,depth))
-    return self_task_method_call(context,request,"http.Request.start",depth,token)
+    ast_set(tree,request,4,self_bind_call(context,tree,request,self_standard_member(prefix,"request"),token,depth))
+    return self_task_method_call(context,request,"web.Request.start",depth,token)
 }
 
 func self_task_method_call(context:SelfAnalysis,receiver:int,name:string,depth:int,token:int)->int {

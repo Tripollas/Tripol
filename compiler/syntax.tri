@@ -241,9 +241,23 @@ func self_type_atom(p:SelfParser,depth:int)->int {
     if word=="bool_list" {return 9}
     if word=="string_list" {return 10}
     if word=="float_list" {return 11}
-    if self_take(p,".") {word+="."+self_word_at(p,self_identifier(p))}
+    if self_take(p,".") {
+        if word=="http" {word="web"}
+        word+="."+self_word_at(p,self_identifier(p))
+    }
     else if p.namespace!="" {word=p.namespace+"."+word}
     return self_intern(types,word)
+}
+
+func self_standard_module(name:string)->string {
+    if name=="http" or name=="https" {return "web"}
+    return name
+}
+
+func self_standard_member(module:string,name:string)->string {
+    if module=="http" {return "web."+name}
+    if module=="https" and (name=="get" or name=="request" or name=="client") {return "web.secure_"+name}
+    return module+"."+name
 }
 
 func self_unsigned(p:SelfParser,token:int,raw:string)->int {

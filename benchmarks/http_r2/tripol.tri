@@ -1,7 +1,7 @@
-import tripol.http
+import tripol.web
 import tripol.time
 
-func received(reply:http.Response, size:int)->int {
+func received(reply:web.Response, size:int)->int {
     assert reply.status==200 and reply.error=="" and len(reply.text)==size,"Unexpected HTTP benchmark response"
     return len(reply.text)
 }
@@ -21,7 +21,7 @@ if width==4 {
     for batch in range(n/4) {
         began=time.now_ns()
         scratch {
-            request=http.request("GET",url)
+            request=web.request("GET",url)
             first=request.start()
             second=request.start()
             third=request.start()
@@ -38,11 +38,11 @@ if width==4 {
         began=time.now_ns()
         scratch {
             if mode=="stream" {
-                reply=http.download(url,f"{directory}/{index}.bin")
+                reply=web.download(url,f"{directory}/{index}.bin")
                 assert reply.status==200 and reply.error=="" and reply.bytes==size,"Unexpected HTTP download"
                 count+=reply.bytes
             } else {
-                count+=received(http.get(url),size)
+                count+=received(web.get(url),size)
             }
         }
         samples[index]=time.elapsed_ns(began)

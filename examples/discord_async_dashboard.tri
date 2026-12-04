@@ -1,5 +1,5 @@
 import tripol.discord
-import tripol.http
+import tripol.web
 
 func dashboard(status:int)->discord.Components {
     panel=discord.components()
@@ -23,13 +23,13 @@ bot.slash("panel","Abre el panel interactivo",func(ctx) {
 
 bot.slash("estado","Comprueba una página",func(ctx) {
     ctx.respond(ctx.defer(true))
-    response=await http.get("https://example.com")
+    response=await web.get("https://example.com")
     ctx.edit_reply("Estado: "+text(response.status))
 })
 
 bot.on_button("dash-refresh",func(ctx) {
     ctx.respond(ctx.ack())
-    response=await http.get("https://example.com")
+    response=await web.get("https://example.com")
     ctx.edit_reply(dashboard(response.status))
 })
 
@@ -37,7 +37,7 @@ bot.on_select("dash-provider",func(ctx) {
     choices=ctx.values()
     url="https://example.com"
     if choices.size()>0 and choices[0]=="httpbin" {url="https://httpbin.org/status/200"}
-    request=http.request("GET",url)
+    request=web.request("GET",url)
     request.timeout(5000)
     ctx.respond(ctx.defer(true))
     response=await request.send()
@@ -52,7 +52,7 @@ bot.on_button("dash-form",func(ctx) {
 
 bot.on_modal("dash-notes",func(ctx) {
     ctx.respond(ctx.defer(true))
-    response=await http.get("https://example.com")
+    response=await web.get("https://example.com")
     ctx.edit_reply("Formulario recibido. Estado del servicio: "+text(response.status))
 })
 

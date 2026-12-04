@@ -87,7 +87,11 @@ func self_bind_function_reference(context:SelfAnalysis,id:int,name:string,token:
     unit=context.unit
     p=unit.parser
     dot=find_bytes(name,".")
-    if unit.locked and dot>=0 {self_require_vault_import(unit,token,slice(name,0,dot))}
+    if dot>=0 {
+        module=slice(name,0,dot)
+        if unit.locked {self_require_vault_import(unit,token,module)}
+        if self_value(unit.project.standard,module)!=0 {name=self_standard_member(module,slice(name,dot+1,len(name)))}
+    }
     first=self_value(unit.project.names,name)
     if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {
         first=self_value(unit.project.names,p.namespace+"."+name)

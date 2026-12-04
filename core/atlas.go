@@ -18,7 +18,7 @@ type stdLoader struct {
 
 func standardLoader() *stdLoader { return &stdLoader{state: map[string]int{}} }
 func standardSource(name string) string {
-	found := false
+	found := name == "web"
 	for _, n := range standardNames {
 		if name == n {
 			found = true
@@ -28,13 +28,25 @@ func standardSource(name string) string {
 	if !found {
 		die("unknown standard library %s; try tripol libs", name)
 	}
-	b, err := standardSources.ReadFile(name + ".tri")
+	path := name + ".tri"
+	switch name {
+	case "animation", "camera", "canvas", "game", "particles", "physics", "sprite":
+		path = "legacy/" + path
+	case "http":
+		path = "web.tri"
+	case "https":
+		path = "compat/" + path
+	}
+	b, err := standardSources.ReadFile(path)
 	if err != nil {
 		die("standard library %s: %v", name, err)
 	}
 	return string(b)
 }
 func (l *stdLoader) add(name string) {
+	if name == "http" {
+		name = "web"
+	}
 	if l.state[name] == 1 {
 		die("cyclic standard import %s", name)
 	}
@@ -152,6 +164,9 @@ func isStandardFunction(name string) bool {
 	if !ok {
 		return false
 	}
+	if prefix == "web" {
+		return true
+	}
 	for _, n := range standardNames {
 		if prefix == n {
 			return true
@@ -161,7 +176,15 @@ func isStandardFunction(name string) bool {
 }
 func listLibraries() {
 	fmt.Println("TRIPOL Core — built-in standard libraries")
-	for _, name := range standardNames {
+	entries, err := standardSources.ReadDir(".")
+	if err != nil {
+		die("read standard library: %v", err)
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".tri") {
+			continue
+		}
+		name := strings.TrimSuffix(entry.Name(), ".tri")
 		_, fs, _ := parseUnit(standardSource(name))
 		functions := make(map[string]struct{})
 		for _, f := range fs {
@@ -197,4 +220,12 @@ func (c *compiler) promoteFixed(e *expr) bool {
 	a.emit(0x48, 0x8d, 0x85)
 	a.u32(v.off - 8)
 	return true
+}
+
+// The old HTTP qualifier resolves to the same records and functions as web.
+func webQualified(name string) string {
+	if strings.HasPrefix(name, "http.") {
+		return "web." + strings.TrimPrefix(name, "http.")
+	}
+	return name
 }

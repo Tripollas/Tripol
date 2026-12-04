@@ -106,7 +106,7 @@ func discordAwaitStage(handler *fn) (fn, bool) {
 		var request *expr
 		if job.op == "call" {
 			module, member, key := strings.Cut(job.s, ".")
-			if key && (module == "http" || module == "https") && member == "get" && len(job.args) == 1 && (job.args[0].op != "named" || job.args[0].s == "url") {
+			if key && (module == "http" || module == "https" || module == "web") && member == "get" && len(job.args) == 1 && (job.args[0].op != "named" || job.args[0].s == "url") {
 				request = &expr{op: "call", s: module + ".request", args: []*expr{{op: "string", s: "GET"}, job.args[0]}, line: job.line, col: job.col}
 			} else if key && member == "send" && len(job.args) == 0 {
 				request = &expr{op: "var", s: module, line: job.line, col: job.col}

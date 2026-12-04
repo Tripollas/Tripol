@@ -140,21 +140,23 @@ func (r *simpleResolver) asyncOperation(value *expr, scope simpleScope) *expr {
 		if !qualified {
 			return nil
 		}
-		if root == "http" || root == "https" {
+		if _, local := scope.locals[root]; !local && (root == "http" || root == "https" || root == "web") {
+			receiverName := webQualified(root + ".request")
+			functionName := webQualified(value.s)
 			method := map[string]string{"get": "GET", "head": "HEAD", "delete": "DELETE", "options": "OPTIONS"}[member]
-			declared := r.functions[value.s] != nil || len(r.overloads[value.s]) != 0
-			if declared && method != "" && len(value.args) == 1 && (value.args[0].op != "named" || value.args[0].s == "url") && r.functions[root+".request"] != nil {
-				receiver = &expr{op: "call", s: root + ".request", args: []*expr{
+			declared := r.functions[functionName] != nil || len(r.overloads[functionName]) != 0
+			if declared && method != "" && len(value.args) == 1 && (value.args[0].op != "named" || value.args[0].s == "url") && r.functions[receiverName] != nil {
+				receiver = &expr{op: "call", s: receiverName, args: []*expr{
 					{op: "string", s: method}, argumentValue(value.args[0]),
 				}, line: value.line, col: value.col}
 			}
 		} else if member == "send" && len(value.args) == 0 {
-			if binding, found := scope.locals[root]; found && binding.typ == "http.Request" {
+			if binding, found := scope.locals[root]; found && binding.typ == "web.Request" {
 				receiver = &expr{op: "var", s: root, line: value.line, col: value.col}
 			}
 		}
 	case "method":
-		if value.s == "send" && len(value.args) == 1 && r.expression(value.args[0], "", scope) == "http.Request" {
+		if value.s == "send" && len(value.args) == 1 && r.expression(value.args[0], "", scope) == "web.Request" {
 			receiver = value.args[0]
 		}
 	}

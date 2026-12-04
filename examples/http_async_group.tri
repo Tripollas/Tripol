@@ -1,10 +1,10 @@
-import tripol.http
+import tripol.web
 
 url = "http://127.0.0.1:8765/health"
-group = http.group()
+group = web.group()
 
-first = async { http.get(url) }
-second = async { http.request("GET", url) }
+first = async { web.get(url) }
+second = async { web.request("GET", url) }
 group.add(first)
 group.add(second)
 

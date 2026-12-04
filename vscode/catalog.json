@@ -1,12 +1,4 @@
 {
-  "animation": {
-    "clamp01": "func animation.clamp01(t:float)->float",
-    "linear": "func animation.linear(a:float,b:float,t:float)->float",
-    "ease_in": "func animation.ease_in(t:float)->float",
-    "ease_out": "func animation.ease_out(t:float)->float",
-    "smoothstep": "func animation.smoothstep(t:float)->float",
-    "frame": "func animation.frame(elapsed:int,frame_ms:int,count:int)->int"
-  },
   "arrays": {
     "make": "func arrays.make(n:int, value:int) -> ints",
     "total": "func arrays.total(a:ints) -> int",
@@ -109,24 +101,6 @@
     "pop": "func buffer.pop(b:ints)->int",
     "values": "func buffer.values(b:ints)->ints"
   },
-  "camera": {
-    "screen": "func camera.screen(world:int,origin:int,zoom=1)->int",
-    "world": "func camera.world(screen_pos:int,origin:int,zoom=1)->int",
-    "follow": "func camera.follow(pos:int,view:int,limit:int)->int",
-    "visible": "func camera.visible(x:int,y:int,w:int,h:int,vw:int,vh:int)->bool"
-  },
-  "canvas": {
-    "size": "func canvas.size(w:int,h:int)->int",
-    "create": "func canvas.create(w:int,h:int)->ints",
-    "clear": "func canvas.clear(pixels:ints,color:int)->int",
-    "pixel": "func canvas.pixel(pixels:ints,w:int,h:int,x:int,y:int,color:int)->bool",
-    "get": "func canvas.get(pixels:ints,w:int,h:int,x:int,y:int)->int",
-    "rectangle": "func canvas.rectangle(pixels:ints,w:int,h:int,x:int,y:int,rw:int,rh:int,color:int)->int",
-    "line": "func canvas.line(p:ints,w:int,h:int,x:int,y:int,ex:int,ey:int,color:int)->int",
-    "circle": "func canvas.circle(p:ints,w:int,h:int,x:int,y:int,r:int,color:int)->int",
-    "blend": "func canvas.blend(p:ints,w:int,h:int,x:int,y:int,color:int,opacity:int)->bool",
-    "tile_map": "func canvas.tile_map(dst:ints,w:int,h:int,tiles:ints,cols:int,rows:int,palette:ints,side:int,ox:int,oy:int)->int"
-  },
   "checksum": {
     "adler32": "func checksum.adler32(s:string)->int",
     "sum8": "func checksum.sum8(s:string)->int",
@@ -176,12 +150,11 @@
     "lb_to_kg": "func convert.lb_to_kg(l:float) -> float",
     "celsius_to_kelvin": "func convert.celsius_to_kelvin(c:float) -> float",
     "kelvin_to_celsius": "func convert.kelvin_to_celsius(k:float) -> float",
-    "try_int": "func convert.try_int(value:string)->int?\nfunc convert.try_int(value:int)->int?\nfunc convert.try_int(value:bool)->int?\nfunc convert.try_int(value:float)->int?",
     "to_int": "func convert.to_int(value:string)->int\nfunc convert.to_int(value:float)->int\nfunc convert.to_int(value:int)->int\nfunc convert.to_int(value:bool)->int",
-    "try_float": "func convert.try_float(value:string)->float?\nfunc convert.try_float(value:float)->float?\nfunc convert.try_float(value:int)->float?\nfunc convert.try_float(value:bool)->float?",
+    "try_float": "func convert.try_float(value:float)->float? {if not math.is_finite(value) ",
     "to_float": "func convert.to_float(value:string)->float\nfunc convert.to_float(value:int)->float\nfunc convert.to_float(value:float)->float\nfunc convert.to_float(value:bool)->float",
     "to_string": "func convert.to_string(value:string)->string\nfunc convert.to_string(value:int)->string\nfunc convert.to_string(value:bool)->string\nfunc convert.to_string(value:float)->string",
-    "try_bool": "func convert.try_bool(value:string)->bool?\nfunc convert.try_bool(value:bool)->bool?\nfunc convert.try_bool(value:int)->bool?\nfunc convert.try_bool(value:float)->bool?",
+    "try_bool": "func convert.try_bool(value:float)->bool? {if not math.is_finite(value) ",
     "to_bool": "func convert.to_bool(value:string)->bool\nfunc convert.to_bool(value:bool)->bool\nfunc convert.to_bool(value:int)->bool\nfunc convert.to_bool(value:float)->bool",
     "type_of": "func convert.type_of(value:int)->string\nfunc convert.type_of(value:float)->string\nfunc convert.type_of(value:bool)->string\nfunc convert.type_of(value:string)->string\nfunc convert.type_of(value:ints)->string\nfunc convert.type_of(value:list)->string\nfunc convert.type_of(value:string_list)->string\nfunc convert.type_of(value:float_list)->string\nfunc convert.type_of(value:bool_list)->string",
     "to_base": "func convert.to_base(value:int,base:int)->string",
@@ -423,7 +396,7 @@
   },
   "discord.GatewayEvent": {
     "field": "GatewayEvent.field(name:string)->string",
-    "http_response": "GatewayEvent.http_response()->http.Response",
+    "http_response": "GatewayEvent.http_response()->web.Response",
     "http_receipt": "GatewayEvent.http_receipt()->int",
     "complete_http": "GatewayEvent.complete_http(message:string)->bool\nGatewayEvent.complete_http(embed:Embed)->bool\nGatewayEvent.complete_http(batch:Embeds)->bool\nGatewayEvent.complete_http(layout:Components)->bool",
     "queue_http": "GatewayEvent.queue_http(message:string)->bool\nGatewayEvent.queue_http(embed:Embed)->bool\nGatewayEvent.queue_http(layout:Components)->bool",
@@ -476,9 +449,9 @@
   "discord.Interaction": {
     "reply": "Interaction.reply(content:string,ephemeral=false)->string\nInteraction.reply(embed:Embed,ephemeral=false)->string\nInteraction.reply(batch:Embeds,ephemeral=false)->string\nInteraction.reply(layout:Components,ephemeral=false)->string",
     "reply_files": "Interaction.reply_files(content:string,paths:string_list,ephemeral=false)->bool\nInteraction.reply_files(embed:Embed,paths:string_list,ephemeral=false)->bool\nInteraction.reply_files(batch:Embeds,paths:string_list,ephemeral=false)->bool\nInteraction.reply_files(layout:Components,paths:string_list,ephemeral=false)->bool",
-    "defer_http": "Interaction.defer_http(request:http.Request,event:string,ephemeral=true)->bool",
-    "defer_http_task": "Interaction.defer_http_task(request:http.Request,event:string,ephemeral=true)->int",
-    "defer_http_update": "Interaction.defer_http_update(request:http.Request,event:string)->int",
+    "defer_http": "Interaction.defer_http(request:web.Request,event:string,ephemeral=true)->bool",
+    "defer_http_task": "Interaction.defer_http_task(request:web.Request,event:string,ephemeral=true)->int",
+    "defer_http_update": "Interaction.defer_http_update(request:web.Request,event:string)->int",
     "defer": "Interaction.defer(ephemeral=false)->string",
     "ack": "Interaction.ack()->string",
     "reply_components": "Interaction.reply_components(layout:Components,ephemeral=false)->string",
@@ -679,15 +652,6 @@
     "write_line": "func files.write_line(path:string, content:string) -> int",
     "append_line": "func files.append_line(path:string, content:string) -> int"
   },
-  "game": {
-    "window": "func game.window(title:string,w:int,h:int)->bool",
-    "running": "func game.running()->bool",
-    "present": "func game.present(pixels:ints,w:int,h:int)->bool",
-    "key": "func game.key(code:int)->bool",
-    "close": "func game.close()->bool",
-    "wait": "func game.wait(ms:int)->int",
-    "gl_frame": "func game.gl_frame(vertices:ints,background=0)->bool"
-  },
   "geometry": {
     "rectangle": "func geometry.rectangle(w:float,h:float)->float",
     "circle": "func geometry.circle(r:float)->float",
@@ -703,85 +667,6 @@
     "push": "func heap.push(h:ints,value:int)->bool",
     "peek": "func heap.peek(h:ints)->int",
     "pop": "func heap.pop(h:ints)->int"
-  },
-  "http": {
-    "get_raw": "func http.get_raw(address:int,port:int,host:string,path:string)->string",
-    "status": "func http.status(response:string)->int",
-    "body": "func http.body(response:string)->string",
-    "request": "func http.request(method:string,url:string)->Request",
-    "secure_request": "func http.secure_request(method:string,url:string)->Request",
-    "parse_response": "func http.parse_response(raw:string)->Response",
-    "client": "func http.client()->Client",
-    "secure_client": "func http.secure_client()->Client",
-    "get": "func http.get(url:string)->Response",
-    "delete": "func http.delete(url:string)->Response",
-    "head": "func http.head(url:string)->Response",
-    "options": "func http.options(url:string)->Response",
-    "post": "func http.post(url:string,body:string)->Response\nfunc http.post(url:string,body:json.Object)->Response",
-    "put": "func http.put(url:string,body:string)->Response",
-    "patch": "func http.patch(url:string,body:string)->Response",
-    "download": "func http.download(url:string,path:string)->Response\nfunc http.download(url:string,path:string,callback:func(Progress)->void)->Response",
-    "group": "func http.group()->TaskGroup"
-  },
-  "http.Response": {
-    "ok": "Response.ok()->bool",
-    "json": "Response.json()->string",
-    "header": "Response.header(name:string)->string"
-  },
-  "http.Request": {
-    "header": "Request.header(name:string,value:string)->bool",
-    "query": "Request.query(name:string,value:string)->bool",
-    "form": "Request.form(name:string,value:string)->bool",
-    "file": "Request.file(name:string,path:string)->bool",
-    "bearer": "Request.bearer(token:string)->bool",
-    "basic": "Request.basic(user:string,password:string)->bool",
-    "api_key": "Request.api_key(name:string,value:string)->bool",
-    "timeout": "Request.timeout(milliseconds:int)->bool",
-    "redirects": "Request.redirects(policy=\"same-origin\")->bool",
-    "retries": "Request.retries(count=1)->bool",
-    "text": "Request.text(value:string)->bool",
-    "json": "Request.json(value:string)->bool\nRequest.json(value:json.Object)->bool",
-    "download_to": "Request.download_to(path:string)->bool",
-    "send": "Request.send()->Response\nRequest.send(callback:func(Progress)->void)->Response",
-    "start": "Request.start()->Task"
-  },
-  "http.Task": {
-    "poll": "Task.poll()->Response",
-    "await": "Task.await()->Response",
-    "cancel": "Task.cancel()->bool",
-    "progress": "Task.progress()->Progress",
-    "id": "Task.id()->int"
-  },
-  "http.Client": {
-    "base_url": "Client.base_url(url:string)->bool",
-    "cookies": "Client.cookies(enabled=true)->bool",
-    "cookie_file": "Client.cookie_file(path:string)->bool",
-    "timeout": "Client.timeout(milliseconds:int)->bool",
-    "bearer": "Client.bearer(token:string)->bool",
-    "basic": "Client.basic(user:string,password:string)->bool",
-    "api_key": "Client.api_key(name:string,value:string)->bool",
-    "redirects": "Client.redirects(policy=\"same-origin\")->bool",
-    "retries": "Client.retries(count=1)->bool",
-    "metrics": "Client.metrics()->ClientMetrics",
-    "request": "Client.request(method:string,url:string)->Request",
-    "close": "Client.close()->bool",
-    "get": "Client.get(url:string)->Response",
-    "delete": "Client.delete(url:string)->Response",
-    "head": "Client.head(url:string)->Response",
-    "options": "Client.options(url:string)->Response",
-    "post": "Client.post(url:string,body:string)->Response\nClient.post(url:string,body:json.Object)->Response",
-    "put": "Client.put(url:string,body:string)->Response",
-    "patch": "Client.patch(url:string,body:string)->Response"
-  },
-  "http.TaskGroup": {
-    "add": "TaskGroup.add(job:Task)->bool",
-    "cancel": "TaskGroup.cancel()->int",
-    "await": "TaskGroup.await()->list[Response]"
-  },
-  "https": {
-    "get": "func https.get(host:string,path:string)->string\nfunc https.get(url:string)->http.Response",
-    "request": "func https.request(method:string,url:string)->http.Request",
-    "client": "func https.client()->http.Client"
   },
   "image": {
     "flip_x": "func image.flip_x(pixels:ints,w:int,h:int)->ints",
@@ -813,8 +698,8 @@
     "valid": "func json.valid(s:string)->bool",
     "get_raw": "func json.get_raw(s:string,key:string)->string",
     "get_raw_large": "func json.get_raw_large(s:string,key:string)->string",
-    "object": "func json.object()->Object",
-    "fields": "func json.fields(s:string,keys:string_list)->Fields"
+    "fields": "func json.fields(s:string,keys:string_list)->Fields",
+    "object": "func json.object()->Object"
   },
   "json.Fields": {
     "raw": "Fields.raw(index:int)->string"
@@ -927,14 +812,6 @@
     "cancel": "SocketTask.cancel()->bool",
     "close": "SocketTask.close()->bool"
   },
-  "particles": {
-    "create": "func particles.create(n:int)->ints",
-    "count": "func particles.count(p:ints)->int",
-    "step": "func particles.step(p:ints)->int",
-    "alive": "func particles.alive(p:ints)->int",
-    "burst": "func particles.burst(p:ints,x:int,y:int,life=16)->int",
-    "draw": "func particles.draw(p:ints,dst:ints,w:int,h:int,ox:int,oy:int,color:int)->int"
-  },
   "path": {
     "separator": "func path.separator(b:int)->bool",
     "last_separator": "func path.last_separator(s:string)->int",
@@ -942,13 +819,6 @@
     "dirname": "func path.dirname(s:string)->string",
     "extension": "func path.extension(s:string)->string",
     "join": "func path.join(a:string,b:string)->string"
-  },
-  "physics": {
-    "overlap": "func physics.overlap(x:int,y:int,w:int,h:int,u:int,v:int,a:int,b:int)->bool",
-    "contains": "func physics.contains(x:int,y:int,w:int,h:int,px:int,py:int)->bool",
-    "clamp_position": "func physics.clamp_position(pos:int,extent:int,limit:int)->int",
-    "integrate": "func physics.integrate(pos:float,velocity:float,dt:float)->float",
-    "gravity": "func physics.gravity(velocity:float,acceleration:float,dt:float)->float"
   },
   "process": {
     "id": "func process.id()->int",
@@ -1011,6 +881,14 @@
     "direction3d": "func random.direction3d()->float_list",
     "generator": "func random.generator(value:int)->Generator"
   },
+  "random.Generator": {
+    "seed": "Generator.seed(value:int)->int",
+    "reset": "Generator.reset()->int",
+    "int": "Generator.int(low:int,high:int)->int",
+    "unit": "Generator.unit()->float",
+    "float": "Generator.float(low:float,high:float)->float",
+    "bool": "Generator.bool()->bool"
+  },
   "regex": {
     "valid": "func regex.valid(pattern:string)->bool",
     "matches": "func regex.matches(pattern:string,value:string)->bool"
@@ -1036,14 +914,6 @@
     "descending": "func sort.descending(a:ints) -> ints",
     "sorted": "func sort.sorted(a:ints) -> bool"
   },
-  "sprite": {
-    "draw_key": "func sprite.draw_key(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int,key:int)->int",
-    "draw": "func sprite.draw(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int)->int",
-    "solid": "func sprite.solid(w:int,h:int,color:int)->ints",
-    "rotate90": "func sprite.rotate90(src:ints,w:int,h:int)->ints",
-    "scale_nearest": "func sprite.scale_nearest(src:ints,w:int,h:int,nw:int,nh:int)->ints",
-    "draw_scaled": "func sprite.draw_scaled(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int,dw:int,dh:int,key=-1,opacity=100)->int"
-  },
   "stack": {
     "create": "func stack.create(limit=32)->ints",
     "capacity": "func stack.capacity(s:ints)->int",
@@ -1054,12 +924,12 @@
     "clear": "func stack.clear(s:ints)->int"
   },
   "stats": {
+    "mean": "func stats.mean(a:ints)->float\nfunc stats.mean(a:float_list)->float",
     "accumulator": "func stats.accumulator()->StatsAccumulator",
     "total": "func stats.total(a:ints) -> int\nfunc stats.total(a:float_list)->float",
     "minimum": "func stats.minimum(a:ints) -> int\nfunc stats.minimum(a:float_list)->float",
     "maximum": "func stats.maximum(a:ints) -> int\nfunc stats.maximum(a:float_list)->float",
     "predict": "func stats.predict(model:LinearModel,x:float)->float\nfunc stats.predict(model:LinearModel,x:int)->float",
-    "mean": "func stats.mean(a:ints)->float\nfunc stats.mean(a:float_list)->float",
     "variance": "func stats.variance(a:ints)->float\nfunc stats.variance(a:float_list)->float",
     "deviation": "func stats.deviation(a:ints)->float\nfunc stats.deviation(a:float_list)->float",
     "sample_variance": "func stats.sample_variance(a:ints)->float\nfunc stats.sample_variance(a:float_list)->float",
@@ -1115,6 +985,21 @@
     "precision": "func stats.precision(a:ints,b:ints)->float\nfunc stats.precision(a:bool_list,b:bool_list)->float",
     "recall": "func stats.recall(a:ints,b:ints)->float\nfunc stats.recall(a:bool_list,b:bool_list)->float",
     "f1_score": "func stats.f1_score(a:ints,b:ints)->float\nfunc stats.f1_score(a:bool_list,b:bool_list)->float"
+  },
+  "stats.LinearModel": {
+    "predict": "LinearModel.predict(x:float)->float\nLinearModel.predict(x:int)->float"
+  },
+  "stats.StatsAccumulator": {
+    "add": "StatsAccumulator.add(value:float)->int\nStatsAccumulator.add(value:int)->int",
+    "count": "StatsAccumulator.count()->int",
+    "mean": "StatsAccumulator.mean()->float",
+    "total": "StatsAccumulator.total()->float",
+    "variance": "StatsAccumulator.variance()->float",
+    "sample_variance": "StatsAccumulator.sample_variance()->float",
+    "deviation": "StatsAccumulator.deviation()->float",
+    "minimum": "StatsAccumulator.minimum()->float",
+    "maximum": "StatsAccumulator.maximum()->float",
+    "reset": "StatsAccumulator.reset()->bool"
   },
   "stream": {
     "create": "func stream.create()->ints",
@@ -1197,21 +1082,35 @@
   "time": {
     "now_ms": "func time.now_ms() -> int",
     "elapsed": "func time.elapsed(start:int) -> int",
-    "sleep": "func time.sleep(ms:int) -> int\nfunc time.sleep(value:int,unit:string) -> int",
+    "sleep": "func time.sleep(ms:int) -> int\nfunc time.sleep(value:int,unit:string)->int",
     "seconds": "func time.seconds(ms:int) -> float",
     "now_ns": "func time.now_ns() -> int",
     "elapsed_ns": "func time.elapsed_ns(start:int) -> int",
-    "to_ms": "func time.to_ms(value:int,unit=\"s\") -> int",
-    "minutes": "func time.minutes(ms:int) -> float",
-    "hours": "func time.hours(ms:int) -> float",
-    "days": "func time.days(ms:int) -> float",
-    "convert": "func time.convert(ms:int,unit:string) -> float",
-    "format": "func time.format(ms:int,style=\"clock\") -> string",
-    "deadline": "func time.deadline(value:int,unit=\"ms\") -> int",
-    "remaining": "func time.remaining(until:int) -> int",
-    "expired": "func time.expired(until:int) -> bool",
-    "timer": "func time.timer() -> Timer",
-    "countdown": "func time.countdown(value:int,unit=\"ms\") -> Countdown"
+    "to_ms": "func time.to_ms(value:int,unit=\"s\")->int",
+    "minutes": "func time.minutes(ms:int)->float",
+    "hours": "func time.hours(ms:int)->float",
+    "days": "func time.days(ms:int)->float",
+    "convert": "func time.convert(ms:int,unit:string)->float",
+    "format": "func time.format(ms:int,style=\"clock\")->string",
+    "deadline": "func time.deadline(value:int,unit=\"ms\")->int",
+    "remaining": "func time.remaining(until:int)->int",
+    "expired": "func time.expired(until:int)->bool",
+    "timer": "func time.timer()->Timer",
+    "countdown": "func time.countdown(value:int,unit=\"ms\")->Countdown"
+  },
+  "time.Timer": {
+    "elapsed": "Timer.elapsed()->int",
+    "seconds": "Timer.seconds()->float",
+    "running": "Timer.running()->bool",
+    "pause": "Timer.pause()->bool",
+    "resume": "Timer.resume()->bool",
+    "reset": "Timer.reset()->bool"
+  },
+  "time.Countdown": {
+    "remaining": "Countdown.remaining()->int",
+    "finished": "Countdown.finished()->bool",
+    "elapsed": "Countdown.elapsed()->int",
+    "reset": "Countdown.reset()->bool"
   },
   "ui": {
     "message": "func ui.message(title:string, message:string)->bool",
@@ -1246,18 +1145,79 @@
     "normalized_y": "func vector.normalized_y(x:float,y:float)->float",
     "scale": "func vector.scale(a:ints,k:int)->ints"
   },
-  "time.Timer": {
-    "elapsed": "Timer.elapsed() -> int",
-    "seconds": "Timer.seconds() -> float",
-    "running": "Timer.running() -> bool",
-    "pause": "Timer.pause() -> bool",
-    "resume": "Timer.resume() -> bool",
-    "reset": "Timer.reset() -> bool"
+  "web": {
+    "get_raw": "func web.get_raw(address:int,port:int,host:string,path:string)->string",
+    "status": "func web.status(response:string)->int",
+    "body": "func web.body(response:string)->string",
+    "request": "func web.request(method:string,url:string)->Request",
+    "secure_request": "func web.secure_request(method:string,url:string)->Request",
+    "parse_response": "func web.parse_response(raw:string)->Response",
+    "client": "func web.client()->Client",
+    "secure_client": "func web.secure_client()->Client",
+    "secure_get": "func web.secure_get(url:string)->Response\nfunc web.secure_get(host:string,path:string)->string",
+    "get": "func web.get(url:string)->Response",
+    "delete": "func web.delete(url:string)->Response",
+    "head": "func web.head(url:string)->Response",
+    "options": "func web.options(url:string)->Response",
+    "post": "func web.post(url:string,body:string)->Response\nfunc web.post(url:string,body:json.Object)->Response",
+    "put": "func web.put(url:string,body:string)->Response",
+    "patch": "func web.patch(url:string,body:string)->Response",
+    "download": "func web.download(url:string,path:string)->Response\nfunc web.download(url:string,path:string,callback:func(Progress)->void)->Response",
+    "group": "func web.group()->TaskGroup"
   },
-  "time.Countdown": {
-    "remaining": "Countdown.remaining() -> int",
-    "finished": "Countdown.finished() -> bool",
-    "elapsed": "Countdown.elapsed() -> int",
-    "reset": "Countdown.reset() -> bool"
+  "web.Response": {
+    "ok": "Response.ok()->bool",
+    "json": "Response.json()->string",
+    "header": "Response.header(name:string)->string"
+  },
+  "web.Request": {
+    "header": "Request.header(name:string,value:string)->bool",
+    "query": "Request.query(name:string,value:string)->bool",
+    "form": "Request.form(name:string,value:string)->bool",
+    "file": "Request.file(name:string,path:string)->bool",
+    "bearer": "Request.bearer(token:string)->bool",
+    "basic": "Request.basic(user:string,password:string)->bool",
+    "api_key": "Request.api_key(name:string,value:string)->bool",
+    "timeout": "Request.timeout(milliseconds:int)->bool",
+    "redirects": "Request.redirects(policy=\"same-origin\")->bool",
+    "retries": "Request.retries(count=1)->bool",
+    "text": "Request.text(value:string)->bool",
+    "json": "Request.json(value:string)->bool\nRequest.json(value:json.Object)->bool",
+    "download_to": "Request.download_to(path:string)->bool",
+    "send": "Request.send()->Response\nRequest.send(callback:func(Progress)->void)->Response",
+    "start": "Request.start()->Task"
+  },
+  "web.Task": {
+    "poll": "Task.poll()->Response",
+    "await": "Task.await()->Response",
+    "cancel": "Task.cancel()->bool",
+    "progress": "Task.progress()->Progress",
+    "id": "Task.id()->int"
+  },
+  "web.Client": {
+    "base_url": "Client.base_url(url:string)->bool",
+    "cookies": "Client.cookies(enabled=true)->bool",
+    "cookie_file": "Client.cookie_file(path:string)->bool",
+    "timeout": "Client.timeout(milliseconds:int)->bool",
+    "bearer": "Client.bearer(token:string)->bool",
+    "basic": "Client.basic(user:string,password:string)->bool",
+    "api_key": "Client.api_key(name:string,value:string)->bool",
+    "redirects": "Client.redirects(policy=\"same-origin\")->bool",
+    "retries": "Client.retries(count=1)->bool",
+    "metrics": "Client.metrics()->ClientMetrics",
+    "request": "Client.request(method:string,url:string)->Request",
+    "close": "Client.close()->bool",
+    "get": "Client.get(url:string)->Response",
+    "delete": "Client.delete(url:string)->Response",
+    "head": "Client.head(url:string)->Response",
+    "options": "Client.options(url:string)->Response",
+    "post": "Client.post(url:string,body:string)->Response\nClient.post(url:string,body:json.Object)->Response",
+    "put": "Client.put(url:string,body:string)->Response",
+    "patch": "Client.patch(url:string,body:string)->Response"
+  },
+  "web.TaskGroup": {
+    "add": "TaskGroup.add(job:Task)->bool",
+    "cancel": "TaskGroup.cancel()->int",
+    "await": "TaskGroup.await()->list[Response]"
   }
 }

@@ -504,14 +504,14 @@ func (r *simpleResolver) expression(e *expr, want string, scope simpleScope) str
 			return r.reference(e, f, want, scope)
 		}
 	case "function-ref":
-		if f := r.functions[e.s]; f != nil && !f.record {
+		if f := r.functions[webQualified(e.s)]; f != nil && !f.record {
 			return r.reference(e, f, want, scope)
 		}
 	case "field":
 		root := e.args[0]
 		if root.op == "var" {
 			if _, local := r.binding(root, root.s, "", scope); !local {
-				if f := r.functions[root.s+"."+e.s]; f != nil && !f.record {
+				if f := r.functions[webQualified(root.s+"."+e.s)]; f != nil && !f.record {
 					return r.reference(e, f, want, scope)
 				}
 			}
@@ -616,6 +616,9 @@ func (r *simpleResolver) expression(e *expr, want string, scope simpleScope) str
 }
 
 func (r *simpleResolver) call(e *expr, want string, scope simpleScope) string {
+	if _, local := scope.locals["http"]; !local {
+		e.s = webQualified(e.s)
+	}
 	if f := r.functions[e.s]; f != nil {
 		return r.arguments(e, f, 0, 0, scope)
 	}
