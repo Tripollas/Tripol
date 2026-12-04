@@ -683,10 +683,18 @@ if($ValidateUI){
    }
    if($PreviewDir -and $i -eq 0){
     New-Item -ItemType Directory -Path $PreviewDir -Force | Out-Null
-    $width=[int][Math]::Ceiling($ui.RootLayout.ActualWidth)
-    $height=[int][Math]::Ceiling($ui.RootLayout.ActualHeight)
-    $bitmap=[Windows.Media.Imaging.RenderTargetBitmap]::new($width,$height,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+    # Include the window background and the root's outer margins. Rendering
+    # only ActualWidth/ActualHeight cuts off the positioned visual at the edges.
+    $client=[Windows.Rect]::new(0,0,$size.W,$size.H)
+    $background=[Windows.Media.DrawingVisual]::new()
+    $drawing=$background.RenderOpen()
+    try{$drawing.DrawRectangle($window.Background,$null,$client)}finally{$drawing.Close()}
+    $bitmap=[Windows.Media.Imaging.RenderTargetBitmap]::new($size.W,$size.H,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+    $bitmap.Render($background)
     $bitmap.Render($ui.RootLayout)
+    $pixel=[byte[]]::new(4)
+    $bitmap.CopyPixels([Windows.Int32Rect]::new($size.W-1,$size.H-1,1,1),$pixel,4,0)
+    if($pixel[3] -ne 255){throw 'Preview is missing the window background'}
     $encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
     $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
     $stream=[IO.File]::Create((Join-Path $PreviewDir "setup-$($size.W)x$($size.H).png"))
