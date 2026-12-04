@@ -619,6 +619,20 @@ func (r *simpleResolver) call(e *expr, want string, scope simpleScope) string {
 	if _, local := scope.locals["http"]; !local {
 		e.s = webQualified(e.s)
 	}
+	// A lexical receiver shadows an imported module, including new library
+	// members introduced after an existing program was written.
+	if receiver, member, qualified := strings.Cut(e.s, "."); qualified {
+		_, local := scope.locals[receiver]
+		_, captured := scope.captures[receiver]
+		if (local || captured) && (r.functions[e.s] != nil || len(r.overloads[e.s]) != 0) {
+			call := *e
+			call.op, call.s = "method", member
+			call.args = append([]*expr{{op:"var",s:receiver,line:e.line,col:e.col}}, e.args...)
+			result := r.expression(&call, want, scope)
+			if r.final { *e = call }
+			return result
+		}
+	}
 	if f := r.functions[e.s]; f != nil {
 		return r.arguments(e, f, 0, 0, scope)
 	}
