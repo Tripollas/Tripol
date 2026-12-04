@@ -8,6 +8,9 @@
 #else
 #include <arpa/inet.h>
 #include <cerrno>
+#include <netdb.h>
+#include <fcntl.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
@@ -21,6 +24,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
+#include <set>
 #include <stdexcept>
 #include <thread>
 #include <unordered_map>
@@ -254,10 +258,174 @@ uint64_t task_id(std::string_view payload) {
     const auto parsed = std::from_chars(payload.data(), payload.data() + payload.size(), id);
     return parsed.ec == std::errc() && parsed.ptr == payload.data() + payload.size() ? id : 0;
 }
+
+bool nonblocking(curl_socket_t descriptor) {
+#ifdef _WIN32
+    u_long enabled = 1;
+    return ioctlsocket(descriptor, FIONBIO, &enabled) == 0;
+#else
+    const auto flags = fcntl(descriptor, F_GETFL);
+    return flags >= 0 && fcntl(descriptor, F_SETFL, flags | O_NONBLOCK) == 0 &&
+           fcntl(descriptor, F_SETFD, FD_CLOEXEC) == 0;
+#endif
+}
+
+using Addresses = std::unique_ptr<addrinfo, decltype(&freeaddrinfo)>;
+Addresses addresses(std::string const& host, std::string const& port, int flags) {
+    if (host.empty() || host.size() > 253 || host.find('\0') != host.npos) return {nullptr, freeaddrinfo};
+    addrinfo hints{};
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_flags = flags;
+    hints.ai_socktype = SOCK_STREAM;
+    addrinfo* result = nullptr;
+    if (getaddrinfo(host.c_str(), port.empty() ? nullptr : port.c_str(), &hints, &result) != 0)
+        return {nullptr, freeaddrinfo};
+    return {result, freeaddrinfo};
+}
+
+Json stream_error(std::string_view error) { return {{"error", error}}; }
+
+struct Stream {
+    Socket socket;
+    bool listener = false;
+    bool connecting = false;
+
+    std::string status() {
+        if (socket.value == CURL_SOCKET_BAD) return "closed";
+        if (!connecting) return {};
+#ifdef _WIN32
+        fd_set writes, errors;
+        FD_ZERO(&writes);
+        FD_ZERO(&errors);
+        FD_SET(socket.value, &writes);
+        FD_SET(socket.value, &errors);
+        timeval timeout{};
+        const int ready = select(0, nullptr, &writes, &errors, &timeout);
+#else
+        pollfd fd{socket.value, POLLOUT, 0};
+        const int ready = poll(&fd, 1, 0);
+#endif
+        if (ready == 0 || (ready < 0 && interrupted(last_socket_error()))) return "pending";
+        int code = 0;
+        AddressSize length = sizeof(code);
+#ifdef _WIN32
+        auto* value = reinterpret_cast<char*>(&code);
+#else
+        auto* value = &code;
+#endif
+        if (ready < 0 || getsockopt(socket.value, SOL_SOCKET, SO_ERROR, value, &length) != 0 || code) {
+            socket.reset();
+            return "connect";
+        }
+        connecting = false;
+        return {};
+    }
+};
+
+struct Streams {
+    std::unordered_map<uint64_t, std::unique_ptr<Stream>> streams;
+    uint64_t next = 0;
+
+    uint64_t keep(std::unique_ptr<Stream> stream) {
+        auto id = ++next;
+        streams.emplace(id, std::move(stream));
+        return id;
+    }
+
+    Json resolve(Json const& request) {
+        auto entries = addresses(request.at("host").get<std::string>(), "", 0);
+        if (!entries) return stream_error("dns");
+        std::set<std::string> seen;
+        auto result = Json::array();
+        for (auto p = entries.get(); p && result.size() < 32; p = p->ai_next) {
+            std::array<char, NI_MAXHOST> host{};
+            if (getnameinfo(p->ai_addr, p->ai_addrlen, host.data(), host.size(), nullptr, 0, NI_NUMERICHOST) == 0 &&
+                seen.insert(host.data()).second) result.push_back(host.data());
+        }
+        return {{"addresses", result}};
+    }
+
+    Json open(Json const& request, bool listener) {
+        auto port = request.at("port").get<int64_t>();
+        if (port < (listener ? 0 : 1) || port > 65535) return stream_error("invalid_port");
+        auto target = addresses(request.at("host").get<std::string>(), std::to_string(port), AI_NUMERICHOST);
+        if (!target) return stream_error("invalid_address");
+        if (streams.size() >= 64) return stream_error("connection_capacity");
+        auto stream = std::make_unique<Stream>();
+        stream->socket.value = socket(target->ai_family, SOCK_STREAM, 0);
+        if (stream->socket.value == CURL_SOCKET_BAD || !nonblocking(stream->socket.value)) return stream_error("socket_open");
+        auto descriptor = stream->socket.value;
+        stream->listener = listener;
+        if (listener) {
+            if (bind(descriptor, target->ai_addr, target->ai_addrlen) != 0 || listen(descriptor, SOMAXCONN) != 0)
+                return stream_error("listen");
+            sockaddr_storage local{};
+            AddressSize length = sizeof local;
+            if (getsockname(descriptor, reinterpret_cast<sockaddr*>(&local), &length) != 0) return stream_error("listen");
+            port = local.ss_family == AF_INET ? ntohs(reinterpret_cast<sockaddr_in*>(&local)->sin_port)
+                                             : ntohs(reinterpret_cast<sockaddr_in6*>(&local)->sin6_port);
+        } else if (connect(descriptor, target->ai_addr, target->ai_addrlen) != 0) {
+            auto code = last_socket_error();
+            if (!pending(code) && !interrupted(code)) return stream_error("connect");
+            stream->connecting = true;
+        }
+        return {{"id", keep(std::move(stream))}, {"port", port}};
+    }
+
+    Json handle(std::string_view payload) {
+        const auto request = Json::parse(payload);
+        const auto op = request.at("op").get<std::string>();
+        if (op == "resolve") return resolve(request);
+        if (op == "connect" || op == "listen") return open(request, op == "listen");
+        const auto found = streams.find(request.at("id").get<uint64_t>());
+        if (found == streams.end()) return stream_error("closed");
+        if (op == "close") { streams.erase(found); return {{"closed", true}}; }
+        auto& stream = *found->second;
+        const auto ready = stream.status();
+        if (!ready.empty()) return stream_error(ready);
+        auto fd = stream.socket.value;
+        if (stream.listener) {
+            if (op != "accept") return stream_error("invalid_operation");
+            if (streams.size() >= 64) return stream_error("connection_capacity");
+            auto child = std::make_unique<Stream>();
+            child->socket.value = accept(fd, nullptr, nullptr);
+            if (child->socket.value == CURL_SOCKET_BAD) {
+                const auto code = last_socket_error();
+                return stream_error(pending(code) || interrupted(code) ? "pending" : "accept");
+            }
+            if (!nonblocking(child->socket.value)) return stream_error("socket_open");
+            return {{"id", keep(std::move(child))}};
+        }
+        if (op == "ready") return {{"ready", true}};
+        if (op == "shutdown") {
+            return shutdown(fd, half_close) == 0 ? Json{{"closed", true}} : stream_error("shutdown");
+        }
+        if (op == "send") {
+            auto data = request.at("data").get<std::string>();
+            if (request.value("hex", false)) data = decode_hex(data);
+            if (data.size() > limit) return stream_error("data_limit");
+            const auto count = send(fd, data.data(), int(data.size()), send_flags);
+            if (count >= 0) return {{"count", count}};
+            const auto code = last_socket_error();
+            return stream_error(pending(code) || interrupted(code) ? "pending" : "send");
+        }
+        if (op == "read") {
+            const auto maximum = request.at("max").get<int64_t>();
+            if (maximum <= 0 || maximum > int64_t(limit)) return stream_error("data_limit");
+            std::array<char, limit> buffer{};
+            const auto count = recv(fd, buffer.data(), int(maximum), 0);
+            if (count >= 0) return {{"data", encode_hex({buffer.data(), size_t(count)})}, {"bytes", count}, {"eof", count == 0}};
+            const auto code = last_socket_error();
+            return stream_error(pending(code) || interrupted(code) ? "pending" : "receive");
+        }
+        return stream_error("invalid_operation");
+    }
+};
 } // namespace
 
 struct SocketService::State {
     SocketSystem platform;
+    Streams streams;
 #ifndef _WIN32
     std::unique_ptr<CURLM, decltype(&curl_multi_cleanup)> poller{curl_multi_init(), curl_multi_cleanup};
 #endif
@@ -403,6 +571,7 @@ SocketService::~SocketService() = default;
 
 std::string SocketService::handle(std::string_view action, std::string_view payload) {
     try {
+        if (action == "stream") return state->streams.handle(payload).dump();
         return state->handle(action, payload);
     } catch (const Json::exception&) {
         return result("invalid_request");

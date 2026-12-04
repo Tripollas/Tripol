@@ -39,6 +39,15 @@
       "preview": "preview/json-r2.html",
       "source": "compiler/json-r2/extension.tri",
       "extends_published": true
+    },
+    "network": {
+      "reference": "docs/network-r2.md",
+      "preview": "preview/network-r2.html",
+      "source": "compiler/network-r2/extension.tri",
+      "extends_published": true,
+      "imports": [
+        "tripol.encoding"
+      ]
     }
   }
 }

@@ -409,7 +409,7 @@ void bridge(Handle input, Handle output) {
                 if (!processes) processes = std::make_unique<tripol::ProcessService>();
                 reply(output, processes->handle(args[2]));
             } else if (args[0] == "netstart" || args[0] == "netready" || args[0] == "netpoll" ||
-                       args[0] == "netstop" || args[0] == "netdrop") {
+                       args[0] == "netstop" || args[0] == "netdrop" || args[0] == "stream") {
                 if (!sockets) sockets = std::make_unique<tripol::SocketService>();
                 reply(output, sockets->handle(args[0], args[2]));
             } else {
