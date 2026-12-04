@@ -61,7 +61,7 @@ function libraryLearningOrder(){
     if(!a&&kind==='side'){a=document.createElement('a');a.href=root+'libraries/'+libraryReference(name,kind)+'.html';const label=document.createElement('span'),n=document.createElement('small');label.textContent=name;a.append(label,n)}
     if(!a)continue;
     links.delete(name);if(Object.hasOwn(CURRENT_API_REFERENCES,name)&&(kind==='side'||candidateLibraries))a.href=root+'libraries/'+libraryReference(name,kind)+'.html';a.dataset.level=String(i);
-    const n=a.querySelector('small');if(n){if(kind==='side')n.textContent=String(libraryCount(name));else if(n.firstChild?.nodeType===3)n.firstChild.nodeValue=String(libraryCount(name))+' '}
+    const n=a.querySelector('small');if(n){if(kind==='side')n.textContent=String(libraryCount(name));else if(n.firstChild?.nodeType===3&&(candidateLibraries||!Object.hasOwn(CURRENT_API_REFERENCES,name)))n.firstChild.nodeValue=String(libraryCount(name))+' '}
     if(kind==='catalog'&&typeof a.dataset.filter==='string'){a.dataset.filter+=' '+g.en+' '+g.es+' '+(typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH).filter(x=>x.url.startsWith('libraries/'+name+'.html#')).map(x=>x.title).join(' ')}
     fragment.append(a)
    }
