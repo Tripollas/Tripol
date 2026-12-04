@@ -1,11 +1,11 @@
 {
-  "commit": "0bfcca1093bf9c5156739cddbe87ac0e00ec485f",
+  "commit": "1f1c9f33eda01b4e626e6e918b2db346d7de4b36",
   "pagesRef": "origin/gh-pages",
-  "pages": 92,
-  "total": 148,
+  "pages": 95,
+  "total": 149,
   "counts": {
     "executed": 127,
-    "native-only": 21
+    "native-only": 22
   },
   "rows": [
     {
@@ -668,7 +668,7 @@
       "index": 1,
       "source": "import tripol.datetime\n\nfecha = datetime.create(2024, 1, 31, hour:18)\nshow fecha.add_months(1).format(\"DD/MM/YYYY\")\nshow datetime.now(\"America/Bogota\").iso()",
       "status": "executed",
-      "output": "29/02/2024\n2026-12-03T20:25:20-05:00\n"
+      "output": "29/02/2024\n2026-12-04T08:53:20-05:00\n"
     },
     {
       "file": "docs/libraries/dictionary.html",
@@ -994,7 +994,7 @@
       "index": 1,
       "source": "import tripol.time\n\nstart = time.now_ns()\nshow time.elapsed_ns(start)",
       "status": "executed",
-      "output": "8556\n"
+      "output": "9006\n"
     },
     {
       "file": "docs/libraries/ui.html",
@@ -1022,6 +1022,12 @@
       "source": "import tripol.vector\n\nshow vector.length2(3.0, 4.0)",
       "status": "executed",
       "output": "5.000000\n"
+    },
+    {
+      "file": "docs/libraries/web.html",
+      "index": 1,
+      "source": "import tripol.web\n\nresponse = web.get(\"https://example.com\")\nshow response.status\nshow response.text",
+      "status": "native-only"
     }
   ]
 }

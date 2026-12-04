@@ -1,11 +1,11 @@
 {
-  "modules": 64,
-  "functions": 779,
+  "modules": 56,
+  "functions": 733,
   "methods": 307,
   "summary": {
-    "native compiled": 1086,
-    "web executed": 896,
-    "web native-only": 190
+    "native compiled": 1040,
+    "web executed": 853,
+    "web native-only": 187
   },
   "rows": [
     {
@@ -195,12 +195,6 @@
       "output": "[3, 1, 2]\n"
     },
     {
-      "name": "arrays.unique",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[3, 1, 2]\n"
-    },
-    {
       "name": "arrays.sort",
       "native": "compiled",
       "web": "executed",
@@ -217,6 +211,12 @@
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
+    },
+    {
+      "name": "arrays.unique",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[3, 1, 2]\n"
     },
     {
       "name": "arrays.equal",
@@ -309,6 +309,250 @@
       "output": "true\n"
     },
     {
+      "name": "atomic.load",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7\n"
+    },
+    {
+      "name": "atomic.exchange",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7 9\n"
+    },
+    {
+      "name": "atomic.compare_exchange",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true 9\n"
+    },
+    {
+      "name": "atomic.add",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4\n"
+    },
+    {
+      "name": "audio.wav_mono",
+      "native": "compiled",
+      "web": "executed",
+      "output": "46\n"
+    },
+    {
+      "name": "audio.square_wave",
+      "native": "compiled",
+      "web": "executed",
+      "output": "80\n"
+    },
+    {
+      "name": "audio.save_wav",
+      "native": "compiled",
+      "web": "executed",
+      "output": "46\n"
+    },
+    {
+      "name": "audio.playback_supported",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false\n"
+    },
+    {
+      "name": "audio.play_file",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "audio.beep",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "binary.is_byte",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "binary.valid",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "binary.read_u16_le",
+      "native": "compiled",
+      "web": "executed",
+      "output": "513\n"
+    },
+    {
+      "name": "binary.read_u32_le",
+      "native": "compiled",
+      "web": "executed",
+      "output": "513\n"
+    },
+    {
+      "name": "binary.u16_le",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 2]\n"
+    },
+    {
+      "name": "binary.u32_le",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0, 0, 1, 0]\n"
+    },
+    {
+      "name": "binary.read_u16_be",
+      "native": "compiled",
+      "web": "executed",
+      "output": "513\n"
+    },
+    {
+      "name": "binary.u16_be",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 1]\n"
+    },
+    {
+      "name": "bits.mask",
+      "native": "compiled",
+      "web": "executed",
+      "output": "8\n"
+    },
+    {
+      "name": "bits.test",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "bits.set",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5\n"
+    },
+    {
+      "name": "bits.clear",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5\n"
+    },
+    {
+      "name": "bits.toggle",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "bits.count",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "bitset.create",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "bitset.capacity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "100\n"
+    },
+    {
+      "name": "bitset.contains",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "bitset.add",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "bitset.remove",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "bitset.count",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "buffer.create",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "buffer.capacity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4\n"
+    },
+    {
+      "name": "buffer.size",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "buffer.push",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[10, 20]\n"
+    },
+    {
+      "name": "buffer.get",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
+    },
+    {
+      "name": "buffer.set",
+      "native": "compiled",
+      "web": "executed",
+      "output": "9\n"
+    },
+    {
+      "name": "buffer.pop",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7\n"
+    },
+    {
+      "name": "buffer.values",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[5]\n"
+    },
+    {
+      "name": "checksum.adler32",
+      "native": "compiled",
+      "web": "executed",
+      "output": "38600999\n"
+    },
+    {
+      "name": "checksum.sum8",
+      "native": "compiled",
+      "web": "executed",
+      "output": "38\n"
+    },
+    {
+      "name": "checksum.sum16",
+      "native": "compiled",
+      "web": "executed",
+      "output": "294\n"
+    },
+    {
       "name": "cli.option_name",
       "native": "compiled",
       "web": "executed",
@@ -373,6 +617,72 @@
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
+    },
+    {
+      "name": "colors.rgb",
+      "native": "compiled",
+      "web": "executed",
+      "output": "16711680\n"
+    },
+    {
+      "name": "colors.valid",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "colors.red",
+      "native": "compiled",
+      "web": "executed",
+      "output": "10\n"
+    },
+    {
+      "name": "colors.green",
+      "native": "compiled",
+      "web": "executed",
+      "output": "20\n"
+    },
+    {
+      "name": "colors.blue",
+      "native": "compiled",
+      "web": "executed",
+      "output": "30\n"
+    },
+    {
+      "name": "colors.invert",
+      "native": "compiled",
+      "web": "executed",
+      "output": "16777215\n"
+    },
+    {
+      "name": "colors.gray",
+      "native": "compiled",
+      "web": "executed",
+      "output": "65793\n"
+    },
+    {
+      "name": "colors.mix",
+      "native": "compiled",
+      "web": "executed",
+      "output": "127\n"
+    },
+    {
+      "name": "compression.rle_encode",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[7, 3, 2, 1]\n"
+    },
+    {
+      "name": "compression.rle_valid",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "compression.rle_decode",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[7, 7, 7, 2]\n"
     },
     {
       "name": "console.ask",
@@ -441,10 +751,22 @@
       "output": "0.000000\n"
     },
     {
+      "name": "convert.try_int",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7 42\n"
+    },
+    {
       "name": "convert.to_int",
       "native": "compiled",
       "web": "executed",
       "output": "150 -3 1\n"
+    },
+    {
+      "name": "convert.try_float",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false 0.500000\n"
     },
     {
       "name": "convert.to_float",
@@ -459,34 +781,34 @@
       "output": "2026 0.5 true\n"
     },
     {
-      "name": "convert.to_bool",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true false\n"
-    },
-    {
-      "name": "convert.try_int",
-      "native": "compiled",
-      "web": "executed",
-      "output": "7 42\n"
-    },
-    {
-      "name": "convert.try_float",
-      "native": "compiled",
-      "web": "executed",
-      "output": "false 0.500000\n"
-    },
-    {
       "name": "convert.try_bool",
       "native": "compiled",
       "web": "executed",
       "output": "false true\n"
     },
     {
+      "name": "convert.to_bool",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true false\n"
+    },
+    {
       "name": "convert.type_of",
       "native": "compiled",
       "web": "executed",
       "output": "int float bool\n"
+    },
+    {
+      "name": "convert.to_base",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Z\n"
+    },
+    {
+      "name": "convert.from_base",
+      "native": "compiled",
+      "web": "executed",
+      "output": "35\n"
     },
     {
       "name": "convert.to_binary",
@@ -523,66 +845,6 @@
       "native": "compiled",
       "web": "executed",
       "output": "255\n"
-    },
-    {
-      "name": "convert.to_base",
-      "native": "compiled",
-      "web": "executed",
-      "output": "Z\n"
-    },
-    {
-      "name": "convert.from_base",
-      "native": "compiled",
-      "web": "executed",
-      "output": "35\n"
-    },
-    {
-      "name": "convert.length",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5000.000000\n"
-    },
-    {
-      "name": "convert.mass",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2000.000000\n"
-    },
-    {
-      "name": "convert.temperature",
-      "native": "compiled",
-      "web": "executed",
-      "output": "86.000000\n"
-    },
-    {
-      "name": "convert.volume",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2000.000000\n"
-    },
-    {
-      "name": "convert.speed",
-      "native": "compiled",
-      "web": "executed",
-      "output": "10.000000\n"
-    },
-    {
-      "name": "convert.storage",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5000.000000 5120.000000\n"
-    },
-    {
-      "name": "convert.duration",
-      "native": "compiled",
-      "web": "executed",
-      "output": "7200.000000\n"
-    },
-    {
-      "name": "convert.angle",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.141593\n"
     },
     {
       "name": "convert.meters_to_feet",
@@ -753,6 +1015,72 @@
       "output": "32.000000\n"
     },
     {
+      "name": "convert.length",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5000.000000\n"
+    },
+    {
+      "name": "convert.mass",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2000.000000\n"
+    },
+    {
+      "name": "convert.volume",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2000.000000\n"
+    },
+    {
+      "name": "convert.speed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "10.000000\n"
+    },
+    {
+      "name": "convert.storage",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5000.000000 5120.000000\n"
+    },
+    {
+      "name": "convert.duration",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7200.000000\n"
+    },
+    {
+      "name": "convert.angle",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.141593\n"
+    },
+    {
+      "name": "convert.temperature",
+      "native": "compiled",
+      "web": "executed",
+      "output": "86.000000\n"
+    },
+    {
+      "name": "crypto.sha256_bytes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "32\n"
+    },
+    {
+      "name": "crypto.sha256",
+      "native": "compiled",
+      "web": "executed",
+      "output": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\n"
+    },
+    {
+      "name": "crypto.sha256_text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
+    },
+    {
       "name": "csv.escape",
       "native": "compiled",
       "web": "executed",
@@ -879,6 +1207,634 @@
       "output": "true\n"
     },
     {
+      "name": "dictionary.create",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "dictionary.capacity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4\n"
+    },
+    {
+      "name": "dictionary.locate",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-1\n"
+    },
+    {
+      "name": "dictionary.contains",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "dictionary.get",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-1\n"
+    },
+    {
+      "name": "dictionary.size",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "dictionary.set",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n42\n"
+    },
+    {
+      "name": "dictionary.remove",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n0\n"
+    },
+    {
+      "name": "discord.gateway",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.api_host",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.token",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.channel_path",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.send",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.latest",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.message_id",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.matches",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "discord.listen",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.login",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.login_env",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.channel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.reply",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.reset",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.configured",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.preview",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.dispatch",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.send_to",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.has_channel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.all_channels",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.say",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.parse_latest",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.run_rest",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.setup",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.status",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.activity",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.welcome",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.connected",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.ping",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.identify_payload",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.heartbeat_payload",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.event_channel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.gateway_reply",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.ignore_message",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.event_id",
+      "native": "compiled",
+      "web": "executed",
+      "output": "123\n"
+    },
+    {
+      "name": "discord.dispatch_message",
+      "native": "compiled",
+      "web": "executed",
+      "output": "¡Hola, 456!\n"
+    },
+    {
+      "name": "discord.run",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.run_handler",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.run_session",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.bot",
+      "native": "compiled",
+      "web": "executed",
+      "output": "¡Hola!\n"
+    },
+    {
+      "name": "discord.ignore_gateway_event",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false\n"
+    },
+    {
+      "name": "discord.events",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "discord.gateway_intent",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "discord.gateway_event_name",
+      "native": "compiled",
+      "web": "executed",
+      "output": "GUILD_MEMBER_ADD\n"
+    },
+    {
+      "name": "discord.deliver_gateway_event",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.embed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"embeds\":[{\"title\":\"Bienvenido\"}],\"allowed_mentions\":{\"parse\":[]}}\n"
+    },
+    {
+      "name": "discord.rgb_color",
+      "native": "compiled",
+      "web": "executed",
+      "output": "16777215\n"
+    },
+    {
+      "name": "discord.attachment_name_valid",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.attachment_url",
+      "native": "compiled",
+      "web": "executed",
+      "output": "attachment://report.txt\n"
+    },
+    {
+      "name": "discord.attachment_media_url",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.upload_envelope",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"payload\":{},\"files\":[\"report.txt\"]}\n"
+    },
+    {
+      "name": "discord.send_attachments",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.media_url",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.components",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"flags\":32768,\"components\":[{\"type\":10,\"content\":\"Hola\"}],\"allowed_mentions\":{\"parse\":[]}}\n"
+    },
+    {
+      "name": "discord.container",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.interaction_message",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"content\":\"Hola\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}\n"
+    },
+    {
+      "name": "discord.cancel_http",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.interaction_option",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}\n"
+    },
+    {
+      "name": "discord.first_command_option",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}\n"
+    },
+    {
+      "name": "discord.ignore_interaction",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.empty_interactions",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "discord.interaction_selector",
+      "native": "compiled",
+      "web": "executed",
+      "output": "s\"hola\"/\n"
+    },
+    {
+      "name": "discord.interaction_key_end",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5\n"
+    },
+    {
+      "name": "discord.interaction_matches",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.interaction_context",
+      "native": "compiled",
+      "web": "executed",
+      "output": "123 hola\n"
+    },
+    {
+      "name": "discord.dispatch_interaction",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
+    },
+    {
+      "name": "discord.deliver_interaction",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.slash_name",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.permissions_bitset_valid",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.permission_index",
+      "native": "compiled",
+      "web": "executed",
+      "output": "13\n"
+    },
+    {
+      "name": "discord.command_permission_payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": ",\"default_member_permissions\":\"8192\"\n"
+    },
+    {
+      "name": "discord.cooldown_bucket",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.slash_is_current",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.sync_slash_commands",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.interaction_values",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Ada\n"
+    },
+    {
+      "name": "discord.modal_field_value",
+      "native": "compiled",
+      "web": "executed",
+      "output": "\"Hola\"\n"
+    },
+    {
+      "name": "discord.modal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.select",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.timestamp_valid",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.embeds",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.slash_options",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[]\n"
+    },
+    {
+      "name": "discord.command_choices",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[]\n"
+    },
+    {
+      "name": "discord.slash_number_signature",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.slash_choice_signature",
+      "native": "compiled",
+      "web": "executed",
+      "output": "\"Díez\":1e1;\n"
+    },
+    {
+      "name": "discord.slash_option_signature",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.file_types_payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[\"image\",\".pdf\"]\n"
+    },
+    {
+      "name": "discord.emoji_payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"name\":\"✅\"}\n"
+    },
+    {
+      "name": "discord.button_row",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.button_style",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "discord.guild",
+      "native": "compiled",
+      "web": "executed",
+      "output": "123\n"
+    },
+    {
+      "name": "discord.role_payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"name\":\"Reviewer\",\"permissions\":\"0\",\"colors\":{\"primary_color\":16777215}}\n"
+    },
+    {
+      "name": "discord.post_message",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.channel_ref",
+      "native": "compiled",
+      "web": "executed",
+      "output": "123\n"
+    },
+    {
+      "name": "discord.webhook_ref",
+      "native": "compiled",
+      "web": "executed",
+      "output": "901\n"
+    },
+    {
+      "name": "discord.invite_path",
+      "native": "compiled",
+      "web": "executed",
+      "output": "/api/v10/invites/sample\n"
+    },
+    {
+      "name": "discord.invite_info",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.revoke_invite",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.archive_minutes",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1440\n"
+    },
+    {
+      "name": "discord.forum_tags",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[{\"name\":\"Ideas\",\"moderated\":false,\"emoji_name\":\"✅\"}]\n"
+    },
+    {
+      "name": "encoding.hex_digit",
+      "native": "compiled",
+      "web": "executed",
+      "output": "f\n"
+    },
+    {
+      "name": "encoding.hex_byte",
+      "native": "compiled",
+      "web": "executed",
+      "output": "ff\n"
+    },
+    {
+      "name": "encoding.hex_int",
+      "native": "compiled",
+      "web": "executed",
+      "output": "100\n"
+    },
+    {
+      "name": "encoding.hex_text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4869\n"
+    },
+    {
+      "name": "env.get",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
       "name": "errors.is_int",
       "native": "compiled",
       "web": "executed",
@@ -921,6 +1877,82 @@
       "output": "Indice fuera de rango\n"
     },
     {
+      "name": "events.pressed",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "events.left",
+      "native": "compiled",
+      "web": "executed",
+      "output": "37\n"
+    },
+    {
+      "name": "events.right",
+      "native": "compiled",
+      "web": "executed",
+      "output": "39\n"
+    },
+    {
+      "name": "events.up",
+      "native": "compiled",
+      "web": "executed",
+      "output": "38\n"
+    },
+    {
+      "name": "events.down",
+      "native": "compiled",
+      "web": "executed",
+      "output": "40\n"
+    },
+    {
+      "name": "events.escape",
+      "native": "compiled",
+      "web": "executed",
+      "output": "27\n"
+    },
+    {
+      "name": "events.space",
+      "native": "compiled",
+      "web": "executed",
+      "output": "32\n"
+    },
+    {
+      "name": "events.pad_connected",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "events.pad_buttons",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "events.pad_axis",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "events.pad_trigger",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "events.mouse_x",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "events.mouse_y",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "events.mouse_left",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
       "name": "files.read",
       "native": "compiled",
       "web": "executed",
@@ -949,6 +1981,239 @@
       "native": "compiled",
       "web": "executed",
       "output": "8\n"
+    },
+    {
+      "name": "geometry.rectangle",
+      "native": "compiled",
+      "web": "executed",
+      "output": "12.000000\n"
+    },
+    {
+      "name": "geometry.circle",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.141593\n"
+    },
+    {
+      "name": "geometry.circumference",
+      "native": "compiled",
+      "web": "executed",
+      "output": "6.283185\n"
+    },
+    {
+      "name": "geometry.triangle",
+      "native": "compiled",
+      "web": "executed",
+      "output": "12.000000\n"
+    },
+    {
+      "name": "geometry.distance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5.000000\n"
+    },
+    {
+      "name": "geometry.lerp",
+      "native": "compiled",
+      "web": "executed",
+      "output": "15.000000\n"
+    },
+    {
+      "name": "heap.create",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "heap.capacity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "heap.size",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "heap.push",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true false\n"
+    },
+    {
+      "name": "heap.peek",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4\n"
+    },
+    {
+      "name": "heap.pop",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4 7\n"
+    },
+    {
+      "name": "image.flip_x",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 1, 4, 3]\n"
+    },
+    {
+      "name": "image.flip_y",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[3, 4, 1, 2]\n"
+    },
+    {
+      "name": "image.crop",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 4]\n"
+    },
+    {
+      "name": "image.grayscale",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0, 16777215]\n"
+    },
+    {
+      "name": "image.ppm",
+      "native": "compiled",
+      "web": "executed",
+      "output": "P3\n1 1\n255\n255 0 0\n\n"
+    },
+    {
+      "name": "image.save_ppm",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "io.read",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[255, 0]\n"
+    },
+    {
+      "name": "io.write",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "json.quote",
+      "native": "compiled",
+      "web": "executed",
+      "output": "\"Hola \\\"TRIPOL\\\"\"\n"
+    },
+    {
+      "name": "json.integer",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-42\n"
+    },
+    {
+      "name": "json.boolean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "json.pair",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"name\":\"TRIPOL\"}\n"
+    },
+    {
+      "name": "json.integers",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1,2,3]\n"
+    },
+    {
+      "name": "json.ws",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "json.hex",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "json.digit",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "json.quoted",
+      "native": "compiled",
+      "web": "executed",
+      "output": "6\n"
+    },
+    {
+      "name": "json.string_equals",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "json.unquote",
+      "native": "compiled",
+      "web": "executed",
+      "output": "café 😀\n"
+    },
+    {
+      "name": "json.literal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4\n-1\n"
+    },
+    {
+      "name": "json.number",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5\n"
+    },
+    {
+      "name": "json.value",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5\n"
+    },
+    {
+      "name": "json.valid",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "json.get_raw",
+      "native": "compiled",
+      "web": "executed",
+      "output": "\"TRIPOL\"\n100\n"
+    },
+    {
+      "name": "json.get_raw_large",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"score\":100}\n"
+    },
+    {
+      "name": "json.fields",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
+    },
+    {
+      "name": "json.object",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{}\n"
     },
     {
       "name": "math.square",
@@ -1371,6 +2636,98 @@
       "output": "true\n"
     },
     {
+      "name": "matrix.size",
+      "native": "compiled",
+      "web": "executed",
+      "output": "6\n"
+    },
+    {
+      "name": "matrix.zeros",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0, 0, 0, 0]\n"
+    },
+    {
+      "name": "matrix.identity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 0, 0, 1]\n"
+    },
+    {
+      "name": "matrix.transpose",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1, 4, 2, 5, 3, 6]\n"
+    },
+    {
+      "name": "matrix.add",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[4, 6]\n"
+    },
+    {
+      "name": "matrix.dot",
+      "native": "compiled",
+      "web": "executed",
+      "output": "11\n"
+    },
+    {
+      "name": "memory.capacity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "6291456\n"
+    },
+    {
+      "name": "memory.used",
+      "native": "compiled",
+      "web": "executed",
+      "output": "80\n"
+    },
+    {
+      "name": "memory.committed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "memory.available",
+      "native": "compiled",
+      "web": "executed",
+      "output": "6291456\n"
+    },
+    {
+      "name": "network.ipv4",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2130706433\n"
+    },
+    {
+      "name": "network.exchange",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.loopback",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2130706433\n"
+    },
+    {
+      "name": "network.datagram",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.datagram_hex",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.tcp",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
       "name": "path.separator",
       "native": "compiled",
       "web": "executed",
@@ -1405,6 +2762,76 @@
       "native": "compiled",
       "web": "executed",
       "output": "docs/main.tri\n"
+    },
+    {
+      "name": "process.id",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "process.platform",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "process.exit",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "profiler.start",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "profiler.elapsed",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4950\n40716\n"
+    },
+    {
+      "name": "queue.create",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "queue.capacity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "queue.size",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "queue.push",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "queue.peek",
+      "native": "compiled",
+      "web": "executed",
+      "output": "10\n"
+    },
+    {
+      "name": "queue.pop",
+      "native": "compiled",
+      "web": "executed",
+      "output": "10\n"
+    },
+    {
+      "name": "queue.clear",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n0\n"
     },
     {
       "name": "random.next",
@@ -1653,6 +3080,18 @@
       "output": "true\n"
     },
     {
+      "name": "regex.valid",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "regex.matches",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
       "name": "search.linear",
       "native": "compiled",
       "web": "executed",
@@ -1677,6 +3116,36 @@
       "output": "2\n"
     },
     {
+      "name": "sequences.arithmetic",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 5, 8, 11]\n"
+    },
+    {
+      "name": "sequences.fibonacci",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0, 1, 1, 2, 3, 5, 8]\n"
+    },
+    {
+      "name": "sequences.factorial",
+      "native": "compiled",
+      "web": "executed",
+      "output": "120\n"
+    },
+    {
+      "name": "sequences.triangular",
+      "native": "compiled",
+      "web": "executed",
+      "output": "15\n"
+    },
+    {
+      "name": "simd.equal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
       "name": "sort.sift",
       "native": "compiled",
       "web": "executed",
@@ -1696,6 +3165,504 @@
     },
     {
       "name": "sort.sorted",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "stack.create",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "stack.capacity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "stack.size",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "stack.push",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "stack.peek",
+      "native": "compiled",
+      "web": "executed",
+      "output": "20\n"
+    },
+    {
+      "name": "stack.pop",
+      "native": "compiled",
+      "web": "executed",
+      "output": "20\n"
+    },
+    {
+      "name": "stack.clear",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n0\n"
+    },
+    {
+      "name": "stats.mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.accumulator",
+      "native": "compiled",
+      "web": "executed",
+      "output": "15.000000\n"
+    },
+    {
+      "name": "stats.total",
+      "native": "compiled",
+      "web": "executed",
+      "output": "12\n"
+    },
+    {
+      "name": "stats.minimum",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "stats.maximum",
+      "native": "compiled",
+      "web": "executed",
+      "output": "6\n"
+    },
+    {
+      "name": "stats.predict",
+      "native": "compiled",
+      "web": "executed",
+      "output": "12.000000\n"
+    },
+    {
+      "name": "stats.variance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.deviation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.sample_variance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.500000\n"
+    },
+    {
+      "name": "stats.sample_deviation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.414214\n"
+    },
+    {
+      "name": "stats.quantile",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "stats.percentile",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.median",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.mode",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "stats.range",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.midrange",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.geometric_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.harmonic_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.weighted_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.trimmed_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.rms",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.summary",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5 3.000000 2.000000\n"
+    },
+    {
+      "name": "stats.mean_absolute_deviation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.200000\n"
+    },
+    {
+      "name": "stats.median_absolute_deviation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.standard_error",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.707107\n"
+    },
+    {
+      "name": "stats.coefficient_variation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.471405\n"
+    },
+    {
+      "name": "stats.skewness",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.kurtosis",
+      "native": "compiled",
+      "web": "executed",
+      "output": "-1.300000\n"
+    },
+    {
+      "name": "stats.z_score",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.z_scores",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.standardize",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.quartiles",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2.000000, 3.000000, 4.000000]\n"
+    },
+    {
+      "name": "stats.iqr",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "stats.frequency",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1\n"
+    },
+    {
+      "name": "stats.relative_frequency",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.200000\n"
+    },
+    {
+      "name": "stats.histogram",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2, 3]\n"
+    },
+    {
+      "name": "stats.outliers",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[100]\n"
+    },
+    {
+      "name": "stats.covariance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4.000000\n"
+    },
+    {
+      "name": "stats.sample_covariance",
+      "native": "compiled",
+      "web": "executed",
+      "output": "5.000000\n"
+    },
+    {
+      "name": "stats.correlation",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.spearman",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.linear_regression",
+      "native": "compiled",
+      "web": "executed",
+      "output": "12.000000\n"
+    },
+    {
+      "name": "stats.slope",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2.000000\n"
+    },
+    {
+      "name": "stats.intercept",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.000000\n"
+    },
+    {
+      "name": "stats.r_squared",
+      "native": "compiled",
+      "web": "executed",
+      "output": "1.000000\n"
+    },
+    {
+      "name": "stats.residuals",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]\n"
+    },
+    {
+      "name": "stats.moving_average",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[2.000000, 3.000000, 4.000000]\n"
+    },
+    {
+      "name": "stats.weighted_moving_average",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1.666667, 2.666667, 3.666667, 4.666667]\n"
+    },
+    {
+      "name": "stats.exponential_average",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1.000000, 1.500000, 2.250000, 3.125000, 4.062500]\n"
+    },
+    {
+      "name": "stats.growth_rate",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[100.000000, 50.000000, 33.333333, 25.000000]\n"
+    },
+    {
+      "name": "stats.difference",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1.000000, 1.000000, 1.000000, 1.000000]\n"
+    },
+    {
+      "name": "stats.cumulative_mean",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[1.000000, 1.500000, 2.000000, 2.500000, 3.000000]\n"
+    },
+    {
+      "name": "stats.normalize",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[0.000000, 0.250000, 0.500000, 0.750000, 1.000000]\n"
+    },
+    {
+      "name": "stats.mae",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.000000\n"
+    },
+    {
+      "name": "stats.mse",
+      "native": "compiled",
+      "web": "executed",
+      "output": "11.000000\n"
+    },
+    {
+      "name": "stats.rmse",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3.316625\n"
+    },
+    {
+      "name": "stats.mape",
+      "native": "compiled",
+      "web": "executed",
+      "output": "100.000000\n"
+    },
+    {
+      "name": "stats.accuracy",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.500000\n"
+    },
+    {
+      "name": "stats.precision",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.500000\n"
+    },
+    {
+      "name": "stats.recall",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.500000\n"
+    },
+    {
+      "name": "stats.f1_score",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.500000\n"
+    },
+    {
+      "name": "stream.create",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "stream.position",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0\n"
+    },
+    {
+      "name": "stream.remaining",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "stream.seek",
+      "native": "compiled",
+      "web": "executed",
+      "output": "2\n"
+    },
+    {
+      "name": "stream.read_byte",
+      "native": "compiled",
+      "web": "executed",
+      "output": "255\n"
+    },
+    {
+      "name": "stream.read_u16",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4660\n"
+    },
+    {
+      "name": "system.platform",
+      "native": "compiled",
+      "web": "executed",
+      "output": "web\n"
+    },
+    {
+      "name": "system.architecture",
+      "native": "compiled",
+      "web": "executed",
+      "output": "wasm32\n"
+    },
+    {
+      "name": "system.compiler",
+      "native": "compiled",
+      "web": "executed",
+      "output": "0.31.0\n"
+    },
+    {
+      "name": "system.is_windows",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false\n"
+    },
+    {
+      "name": "system.is_linux",
+      "native": "compiled",
+      "web": "executed",
+      "output": "false\n"
+    },
+    {
+      "name": "testing.equal_int",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "testing.equal_text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "testing.equal_bool",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "testing.near",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
@@ -2001,1227 +3968,27 @@
       "output": "mi-cancion\n"
     },
     {
-      "name": "validate.digit",
+      "name": "thread.supported",
       "native": "compiled",
       "web": "executed",
-      "output": "true\n"
+      "output": "false\n"
     },
     {
-      "name": "validate.letter",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "validate.whitespace",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "validate.integer",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "validate.ascii",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "validate.identifier",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "animation.clamp01",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.000000\n"
-    },
-    {
-      "name": "animation.linear",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5.000000\n"
-    },
-    {
-      "name": "animation.ease_in",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.250000\n"
-    },
-    {
-      "name": "animation.ease_out",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.750000\n"
-    },
-    {
-      "name": "animation.smoothstep",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.500000\n"
-    },
-    {
-      "name": "animation.frame",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n"
-    },
-    {
-      "name": "buffer.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "buffer.capacity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4\n"
-    },
-    {
-      "name": "buffer.size",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "buffer.push",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[10, 20]\n"
-    },
-    {
-      "name": "buffer.get",
-      "native": "compiled",
-      "web": "executed",
-      "output": "42\n"
-    },
-    {
-      "name": "buffer.set",
-      "native": "compiled",
-      "web": "executed",
-      "output": "9\n"
-    },
-    {
-      "name": "buffer.pop",
-      "native": "compiled",
-      "web": "executed",
-      "output": "7\n"
-    },
-    {
-      "name": "buffer.values",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[5]\n"
-    },
-    {
-      "name": "camera.screen",
-      "native": "compiled",
-      "web": "executed",
-      "output": "30\n"
-    },
-    {
-      "name": "camera.world",
-      "native": "compiled",
-      "web": "executed",
-      "output": "12\n"
-    },
-    {
-      "name": "camera.follow",
-      "native": "compiled",
-      "web": "executed",
-      "output": "40\n"
-    },
-    {
-      "name": "camera.visible",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "canvas.size",
-      "native": "compiled",
-      "web": "executed",
-      "output": "12\n"
-    },
-    {
-      "name": "canvas.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[0, 0, 0, 0]\n"
-    },
-    {
-      "name": "canvas.clear",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[255, 255, 255, 255]\n"
-    },
-    {
-      "name": "canvas.pixel",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n[0, 255, 0, 0]\n"
-    },
-    {
-      "name": "canvas.get",
-      "native": "compiled",
-      "web": "executed",
-      "output": "255\n"
-    },
-    {
-      "name": "canvas.rectangle",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n[0, 255, 255, 0, 0, 0]\n"
-    },
-    {
-      "name": "canvas.line",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "canvas.circle",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5\n"
-    },
-    {
-      "name": "canvas.blend",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n[127]\n"
-    },
-    {
-      "name": "canvas.tile_map",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n[0, 255]\n"
-    },
-    {
-      "name": "colors.rgb",
-      "native": "compiled",
-      "web": "executed",
-      "output": "16711680\n"
-    },
-    {
-      "name": "colors.valid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "colors.red",
-      "native": "compiled",
-      "web": "executed",
-      "output": "10\n"
-    },
-    {
-      "name": "colors.green",
-      "native": "compiled",
-      "web": "executed",
-      "output": "20\n"
-    },
-    {
-      "name": "colors.blue",
-      "native": "compiled",
-      "web": "executed",
-      "output": "30\n"
-    },
-    {
-      "name": "colors.invert",
-      "native": "compiled",
-      "web": "executed",
-      "output": "16777215\n"
-    },
-    {
-      "name": "colors.gray",
-      "native": "compiled",
-      "web": "executed",
-      "output": "65793\n"
-    },
-    {
-      "name": "colors.mix",
-      "native": "compiled",
-      "web": "executed",
-      "output": "127\n"
-    },
-    {
-      "name": "dictionary.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "dictionary.capacity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4\n"
-    },
-    {
-      "name": "dictionary.locate",
-      "native": "compiled",
-      "web": "executed",
-      "output": "-1\n"
-    },
-    {
-      "name": "dictionary.contains",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "dictionary.get",
-      "native": "compiled",
-      "web": "executed",
-      "output": "-1\n"
-    },
-    {
-      "name": "dictionary.size",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "dictionary.set",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n42\n"
-    },
-    {
-      "name": "dictionary.remove",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n0\n"
-    },
-    {
-      "name": "geometry.rectangle",
-      "native": "compiled",
-      "web": "executed",
-      "output": "12.000000\n"
-    },
-    {
-      "name": "geometry.circle",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.141593\n"
-    },
-    {
-      "name": "geometry.circumference",
-      "native": "compiled",
-      "web": "executed",
-      "output": "6.283185\n"
-    },
-    {
-      "name": "geometry.triangle",
-      "native": "compiled",
-      "web": "executed",
-      "output": "12.000000\n"
-    },
-    {
-      "name": "geometry.distance",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5.000000\n"
-    },
-    {
-      "name": "geometry.lerp",
-      "native": "compiled",
-      "web": "executed",
-      "output": "15.000000\n"
-    },
-    {
-      "name": "heap.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "heap.capacity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "heap.size",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "heap.push",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true false\n"
-    },
-    {
-      "name": "heap.peek",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4\n"
-    },
-    {
-      "name": "heap.pop",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4 7\n"
-    },
-    {
-      "name": "image.flip_x",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[2, 1, 4, 3]\n"
-    },
-    {
-      "name": "image.flip_y",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[3, 4, 1, 2]\n"
-    },
-    {
-      "name": "image.crop",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[2, 4]\n"
-    },
-    {
-      "name": "image.grayscale",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[0, 16777215]\n"
-    },
-    {
-      "name": "image.ppm",
-      "native": "compiled",
-      "web": "executed",
-      "output": "P3\n1 1\n255\n255 0 0\n\n"
-    },
-    {
-      "name": "image.save_ppm",
+      "name": "thread.sum",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "io.read",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[255, 0]\n"
-    },
-    {
-      "name": "io.write",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n"
-    },
-    {
-      "name": "json.quote",
-      "native": "compiled",
-      "web": "executed",
-      "output": "\"Hola \\\"TRIPOL\\\"\"\n"
-    },
-    {
-      "name": "json.integer",
-      "native": "compiled",
-      "web": "executed",
-      "output": "-42\n"
-    },
-    {
-      "name": "json.boolean",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "json.pair",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"name\":\"TRIPOL\"}\n"
-    },
-    {
-      "name": "json.integers",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1,2,3]\n"
-    },
-    {
-      "name": "json.ws",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n"
-    },
-    {
-      "name": "json.hex",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "json.digit",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "json.quoted",
-      "native": "compiled",
-      "web": "executed",
-      "output": "6\n"
-    },
-    {
-      "name": "json.literal",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4\n-1\n"
-    },
-    {
-      "name": "json.number",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5\n"
-    },
-    {
-      "name": "json.value",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5\n"
-    },
-    {
-      "name": "json.valid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "json.get_raw",
-      "native": "compiled",
-      "web": "executed",
-      "output": "\"TRIPOL\"\n100\n"
-    },
-    {
-      "name": "json.get_raw_large",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"score\":100}\n"
-    },
-    {
-      "name": "json.string_equals",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "json.unquote",
-      "native": "compiled",
-      "web": "executed",
-      "output": "café 😀\n"
-    },
-    {
-      "name": "json.object",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{}\n"
-    },
-    {
-      "name": "json.fields",
-      "native": "compiled",
-      "web": "executed",
-      "output": "42\n"
-    },
-    {
-      "name": "matrix.size",
-      "native": "compiled",
-      "web": "executed",
-      "output": "6\n"
-    },
-    {
-      "name": "matrix.zeros",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[0, 0, 0, 0]\n"
-    },
-    {
-      "name": "matrix.identity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1, 0, 0, 1]\n"
-    },
-    {
-      "name": "matrix.transpose",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1, 4, 2, 5, 3, 6]\n"
-    },
-    {
-      "name": "matrix.add",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[4, 6]\n"
-    },
-    {
-      "name": "matrix.dot",
-      "native": "compiled",
-      "web": "executed",
-      "output": "11\n"
-    },
-    {
-      "name": "particles.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "particles.count",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "particles.step",
+      "name": "thread.sleep",
       "native": "compiled",
       "web": "executed",
       "output": "0\n"
-    },
-    {
-      "name": "particles.alive",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "particles.burst",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "particles.draw",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "physics.overlap",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "physics.contains",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "physics.clamp_position",
-      "native": "compiled",
-      "web": "executed",
-      "output": "90\n"
-    },
-    {
-      "name": "physics.integrate",
-      "native": "compiled",
-      "web": "executed",
-      "output": "20.000000\n"
-    },
-    {
-      "name": "physics.gravity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "9.800000\n"
-    },
-    {
-      "name": "queue.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "queue.capacity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "queue.size",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "queue.push",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "queue.peek",
-      "native": "compiled",
-      "web": "executed",
-      "output": "10\n"
-    },
-    {
-      "name": "queue.pop",
-      "native": "compiled",
-      "web": "executed",
-      "output": "10\n"
-    },
-    {
-      "name": "queue.clear",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n0\n"
-    },
-    {
-      "name": "regex.valid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "regex.matches",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "sequences.arithmetic",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[2, 5, 8, 11]\n"
-    },
-    {
-      "name": "sequences.fibonacci",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[0, 1, 1, 2, 3, 5, 8]\n"
-    },
-    {
-      "name": "sequences.factorial",
-      "native": "compiled",
-      "web": "executed",
-      "output": "120\n"
-    },
-    {
-      "name": "sequences.triangular",
-      "native": "compiled",
-      "web": "executed",
-      "output": "15\n"
-    },
-    {
-      "name": "sprite.draw_key",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n[0, 255]\n"
-    },
-    {
-      "name": "sprite.draw",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n[0, 255]\n"
-    },
-    {
-      "name": "sprite.solid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[255, 255]\n"
-    },
-    {
-      "name": "sprite.rotate90",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[3, 1, 4, 2]\n"
-    },
-    {
-      "name": "sprite.scale_nearest",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1, 1, 2, 2]\n"
-    },
-    {
-      "name": "sprite.draw_scaled",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n[255, 255]\n"
-    },
-    {
-      "name": "stack.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "stack.capacity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "stack.size",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "stack.push",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "stack.peek",
-      "native": "compiled",
-      "web": "executed",
-      "output": "20\n"
-    },
-    {
-      "name": "stack.pop",
-      "native": "compiled",
-      "web": "executed",
-      "output": "20\n"
-    },
-    {
-      "name": "stack.clear",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n0\n"
-    },
-    {
-      "name": "stats.mean",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4.000000\n"
-    },
-    {
-      "name": "stats.minimum",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n"
-    },
-    {
-      "name": "stats.maximum",
-      "native": "compiled",
-      "web": "executed",
-      "output": "6\n"
-    },
-    {
-      "name": "stats.variance",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.000000\n"
-    },
-    {
-      "name": "stats.deviation",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.000000\n"
-    },
-    {
-      "name": "stats.total",
-      "native": "compiled",
-      "web": "executed",
-      "output": "12\n"
-    },
-    {
-      "name": "stats.accumulator",
-      "native": "compiled",
-      "web": "executed",
-      "output": "15.000000\n"
-    },
-    {
-      "name": "stats.median",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.000000\n"
-    },
-    {
-      "name": "stats.mode",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "stats.range",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4.000000\n"
-    },
-    {
-      "name": "stats.midrange",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.000000\n"
-    },
-    {
-      "name": "stats.geometric_mean",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4.000000\n"
-    },
-    {
-      "name": "stats.harmonic_mean",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4.000000\n"
-    },
-    {
-      "name": "stats.weighted_mean",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.000000\n"
-    },
-    {
-      "name": "stats.trimmed_mean",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.000000\n"
-    },
-    {
-      "name": "stats.rms",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.000000\n"
-    },
-    {
-      "name": "stats.summary",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5 3.000000 2.000000\n"
-    },
-    {
-      "name": "stats.sample_variance",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2.500000\n"
-    },
-    {
-      "name": "stats.sample_deviation",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.414214\n"
-    },
-    {
-      "name": "stats.mean_absolute_deviation",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.200000\n"
-    },
-    {
-      "name": "stats.median_absolute_deviation",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.000000\n"
-    },
-    {
-      "name": "stats.standard_error",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.707107\n"
-    },
-    {
-      "name": "stats.coefficient_variation",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.471405\n"
-    },
-    {
-      "name": "stats.skewness",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.000000\n"
-    },
-    {
-      "name": "stats.kurtosis",
-      "native": "compiled",
-      "web": "executed",
-      "output": "-1.300000\n"
-    },
-    {
-      "name": "stats.z_score",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.000000\n"
-    },
-    {
-      "name": "stats.z_scores",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.000000\n"
-    },
-    {
-      "name": "stats.percentile",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4.000000\n"
-    },
-    {
-      "name": "stats.quantile",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2.000000\n"
-    },
-    {
-      "name": "stats.quartiles",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[2.000000, 3.000000, 4.000000]\n"
-    },
-    {
-      "name": "stats.iqr",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2.000000\n"
-    },
-    {
-      "name": "stats.frequency",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "stats.relative_frequency",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.200000\n"
-    },
-    {
-      "name": "stats.histogram",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[2, 3]\n"
-    },
-    {
-      "name": "stats.outliers",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[100]\n"
-    },
-    {
-      "name": "stats.covariance",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4.000000\n"
-    },
-    {
-      "name": "stats.sample_covariance",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5.000000\n"
-    },
-    {
-      "name": "stats.correlation",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.000000\n"
-    },
-    {
-      "name": "stats.spearman",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.000000\n"
-    },
-    {
-      "name": "stats.linear_regression",
-      "native": "compiled",
-      "web": "executed",
-      "output": "12.000000\n"
-    },
-    {
-      "name": "stats.predict",
-      "native": "compiled",
-      "web": "executed",
-      "output": "12.000000\n"
-    },
-    {
-      "name": "stats.r_squared",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1.000000\n"
-    },
-    {
-      "name": "stats.slope",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2.000000\n"
-    },
-    {
-      "name": "stats.intercept",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.000000\n"
-    },
-    {
-      "name": "stats.residuals",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]\n"
-    },
-    {
-      "name": "stats.moving_average",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[2.000000, 3.000000, 4.000000]\n"
-    },
-    {
-      "name": "stats.weighted_moving_average",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1.666667, 2.666667, 3.666667, 4.666667]\n"
-    },
-    {
-      "name": "stats.exponential_average",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1.000000, 1.500000, 2.250000, 3.125000, 4.062500]\n"
-    },
-    {
-      "name": "stats.growth_rate",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[100.000000, 50.000000, 33.333333, 25.000000]\n"
-    },
-    {
-      "name": "stats.difference",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1.000000, 1.000000, 1.000000, 1.000000]\n"
-    },
-    {
-      "name": "stats.cumulative_mean",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1.000000, 1.500000, 2.000000, 2.500000, 3.000000]\n"
-    },
-    {
-      "name": "stats.normalize",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[0.000000, 0.250000, 0.500000, 0.750000, 1.000000]\n"
-    },
-    {
-      "name": "stats.standardize",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.000000\n"
-    },
-    {
-      "name": "stats.mae",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.000000\n"
-    },
-    {
-      "name": "stats.mse",
-      "native": "compiled",
-      "web": "executed",
-      "output": "11.000000\n"
-    },
-    {
-      "name": "stats.rmse",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3.316625\n"
-    },
-    {
-      "name": "stats.mape",
-      "native": "compiled",
-      "web": "executed",
-      "output": "100.000000\n"
-    },
-    {
-      "name": "stats.accuracy",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.500000\n"
-    },
-    {
-      "name": "stats.precision",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.500000\n"
-    },
-    {
-      "name": "stats.recall",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.500000\n"
-    },
-    {
-      "name": "stats.f1_score",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.500000\n"
-    },
-    {
-      "name": "stream.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "stream.position",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "stream.remaining",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "stream.seek",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n"
-    },
-    {
-      "name": "stream.read_byte",
-      "native": "compiled",
-      "web": "executed",
-      "output": "255\n"
-    },
-    {
-      "name": "stream.read_u16",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4660\n"
-    },
-    {
-      "name": "testing.equal_int",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "testing.equal_text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "testing.equal_bool",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "testing.near",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
     },
     {
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "33511\n"
+      "output": "75667\n"
     },
     {
       "name": "time.elapsed",
@@ -3244,7 +4011,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "33565675593\n"
+      "output": "75893949922\n"
     },
     {
       "name": "time.elapsed_ns",
@@ -3319,6 +4086,41 @@
       "output": "true\n"
     },
     {
+      "name": "ui.message",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "ui.confirm",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "ui.form",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "ui.warning",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "ui.error",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "ui.retry",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "ui.choose",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
       "name": "utf8.continuation",
       "native": "compiled",
       "web": "executed",
@@ -3347,6 +4149,42 @@
       "native": "compiled",
       "web": "executed",
       "output": "233\n"
+    },
+    {
+      "name": "validate.digit",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "validate.letter",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "validate.whitespace",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "validate.integer",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "validate.ascii",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
+    },
+    {
+      "name": "validate.identifier",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\nfalse\n"
     },
     {
       "name": "vector.dot2",
@@ -3391,1210 +4229,99 @@
       "output": "[2, 4, 6]\n"
     },
     {
-      "name": "atomic.load",
-      "native": "compiled",
-      "web": "executed",
-      "output": "7\n"
-    },
-    {
-      "name": "atomic.exchange",
-      "native": "compiled",
-      "web": "executed",
-      "output": "7 9\n"
-    },
-    {
-      "name": "atomic.compare_exchange",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true 9\n"
-    },
-    {
-      "name": "atomic.add",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4\n"
-    },
-    {
-      "name": "audio.wav_mono",
-      "native": "compiled",
-      "web": "executed",
-      "output": "46\n"
-    },
-    {
-      "name": "audio.square_wave",
-      "native": "compiled",
-      "web": "executed",
-      "output": "80\n"
-    },
-    {
-      "name": "audio.save_wav",
-      "native": "compiled",
-      "web": "executed",
-      "output": "46\n"
-    },
-    {
-      "name": "audio.playback_supported",
-      "native": "compiled",
-      "web": "executed",
-      "output": "false\n"
-    },
-    {
-      "name": "audio.play_file",
+      "name": "web.get_raw",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "audio.beep",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "binary.is_byte",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "binary.valid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "binary.read_u16_le",
-      "native": "compiled",
-      "web": "executed",
-      "output": "513\n"
-    },
-    {
-      "name": "binary.read_u32_le",
-      "native": "compiled",
-      "web": "executed",
-      "output": "513\n"
-    },
-    {
-      "name": "binary.u16_le",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[1, 2]\n"
-    },
-    {
-      "name": "binary.u32_le",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[0, 0, 1, 0]\n"
-    },
-    {
-      "name": "binary.read_u16_be",
-      "native": "compiled",
-      "web": "executed",
-      "output": "513\n"
-    },
-    {
-      "name": "binary.u16_be",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[2, 1]\n"
-    },
-    {
-      "name": "bits.mask",
-      "native": "compiled",
-      "web": "executed",
-      "output": "8\n"
-    },
-    {
-      "name": "bits.test",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "bits.set",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5\n"
-    },
-    {
-      "name": "bits.clear",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5\n"
-    },
-    {
-      "name": "bits.toggle",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "bits.count",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "bitset.create",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "bitset.capacity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "100\n"
-    },
-    {
-      "name": "bitset.contains",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "bitset.add",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "bitset.remove",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "bitset.count",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2\n"
-    },
-    {
-      "name": "checksum.adler32",
-      "native": "compiled",
-      "web": "executed",
-      "output": "38600999\n"
-    },
-    {
-      "name": "checksum.sum8",
-      "native": "compiled",
-      "web": "executed",
-      "output": "38\n"
-    },
-    {
-      "name": "checksum.sum16",
-      "native": "compiled",
-      "web": "executed",
-      "output": "294\n"
-    },
-    {
-      "name": "compression.rle_encode",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[7, 3, 2, 1]\n"
-    },
-    {
-      "name": "compression.rle_valid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "compression.rle_decode",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[7, 7, 7, 2]\n"
-    },
-    {
-      "name": "crypto.sha256_bytes",
-      "native": "compiled",
-      "web": "executed",
-      "output": "32\n"
-    },
-    {
-      "name": "crypto.sha256",
-      "native": "compiled",
-      "web": "executed",
-      "output": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\n"
-    },
-    {
-      "name": "crypto.sha256_text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
-    },
-    {
-      "name": "discord.gateway",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.api_host",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.token",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.channel_path",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.send",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.latest",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.message_id",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.matches",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\nfalse\n"
-    },
-    {
-      "name": "discord.listen",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.login",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.login_env",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.channel",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.reply",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.reset",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.configured",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.preview",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.dispatch",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.send_to",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.has_channel",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.all_channels",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.say",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.parse_latest",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.run_rest",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.setup",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.status",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.activity",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.welcome",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.connected",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.ping",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.identify_payload",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.heartbeat_payload",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.event_channel",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.gateway_reply",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.run",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.bot",
-      "native": "compiled",
-      "web": "executed",
-      "output": "¡Hola!\n"
-    },
-    {
-      "name": "discord.embed",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"embeds\":[{\"title\":\"Bienvenido\"}],\"allowed_mentions\":{\"parse\":[]}}\n"
-    },
-    {
-      "name": "discord.ignore_message",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.event_id",
-      "native": "compiled",
-      "web": "executed",
-      "output": "123\n"
-    },
-    {
-      "name": "discord.dispatch_message",
-      "native": "compiled",
-      "web": "executed",
-      "output": "¡Hola, 456!\n"
-    },
-    {
-      "name": "discord.run_handler",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.media_url",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.components",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"flags\":32768,\"components\":[{\"type\":10,\"content\":\"Hola\"}],\"allowed_mentions\":{\"parse\":[]}}\n"
-    },
-    {
-      "name": "discord.run_session",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.ignore_interaction",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.empty_interactions",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "discord.interaction_selector",
-      "native": "compiled",
-      "web": "executed",
-      "output": "s\"hola\"/\n"
-    },
-    {
-      "name": "discord.interaction_matches",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.dispatch_interaction",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
-    },
-    {
-      "name": "discord.deliver_interaction",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.slash_name",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.slash_is_current",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.sync_slash_commands",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.modal_field_value",
-      "native": "compiled",
-      "web": "executed",
-      "output": "\"Hola\"\n"
-    },
-    {
-      "name": "discord.modal",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.select",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.timestamp_valid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.embeds",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.slash_options",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[]\n"
-    },
-    {
-      "name": "discord.slash_option_signature",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.button_row",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.interaction_message",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"content\":\"Hola\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}\n"
-    },
-    {
-      "name": "discord.interaction_context",
-      "native": "compiled",
-      "web": "executed",
-      "output": "123 hola\n"
-    },
-    {
-      "name": "discord.interaction_option",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}\n"
-    },
-    {
-      "name": "discord.first_command_option",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}\n"
-    },
-    {
-      "name": "discord.command_choices",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[]\n"
-    },
-    {
-      "name": "discord.slash_choice_signature",
-      "native": "compiled",
-      "web": "executed",
-      "output": "\"Díez\":1e1;\n"
-    },
-    {
-      "name": "discord.ignore_gateway_event",
-      "native": "compiled",
-      "web": "executed",
-      "output": "false\n"
-    },
-    {
-      "name": "discord.events",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "discord.gateway_intent",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "discord.gateway_event_name",
-      "native": "compiled",
-      "web": "executed",
-      "output": "GUILD_MEMBER_ADD\n"
-    },
-    {
-      "name": "discord.deliver_gateway_event",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.guild",
-      "native": "compiled",
-      "web": "executed",
-      "output": "123\n"
-    },
-    {
-      "name": "discord.post_message",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.rgb_color",
-      "native": "compiled",
-      "web": "executed",
-      "output": "16777215\n"
-    },
-    {
-      "name": "discord.button_style",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1\n"
-    },
-    {
-      "name": "discord.container",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.channel_ref",
-      "native": "compiled",
-      "web": "executed",
-      "output": "123\n"
-    },
-    {
-      "name": "discord.attachment_name_valid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.attachment_url",
-      "native": "compiled",
-      "web": "executed",
-      "output": "attachment://report.txt\n"
-    },
-    {
-      "name": "discord.attachment_media_url",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.send_attachments",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.interaction_key_end",
-      "native": "compiled",
-      "web": "executed",
-      "output": "5\n"
-    },
-    {
-      "name": "discord.permissions_bitset_valid",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.command_permission_payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": ",\"default_member_permissions\":\"8192\"\n"
-    },
-    {
-      "name": "discord.file_types_payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[\"image\",\".pdf\"]\n"
-    },
-    {
-      "name": "discord.emoji_payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"name\":\"✅\"}\n"
-    },
-    {
-      "name": "discord.role_payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"name\":\"Reviewer\",\"permissions\":\"0\",\"colors\":{\"primary_color\":16777215}}\n"
-    },
-    {
-      "name": "discord.upload_envelope",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"payload\":{},\"files\":[\"report.txt\"]}\n"
-    },
-    {
-      "name": "discord.permission_index",
-      "native": "compiled",
-      "web": "executed",
-      "output": "13\n"
-    },
-    {
-      "name": "discord.interaction_values",
-      "native": "compiled",
-      "web": "executed",
-      "output": "Ada\n"
-    },
-    {
-      "name": "discord.slash_number_signature",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.cooldown_bucket",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.invite_path",
-      "native": "compiled",
-      "web": "executed",
-      "output": "/api/v10/invites/sample\n"
-    },
-    {
-      "name": "discord.invite_info",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.revoke_invite",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.archive_minutes",
-      "native": "compiled",
-      "web": "executed",
-      "output": "1440\n"
-    },
-    {
-      "name": "discord.forum_tags",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[{\"name\":\"Ideas\",\"moderated\":false,\"emoji_name\":\"✅\"}]\n"
-    },
-    {
-      "name": "discord.webhook_ref",
-      "native": "compiled",
-      "web": "executed",
-      "output": "901\n"
-    },
-    {
-      "name": "discord.cancel_http",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "encoding.hex_digit",
-      "native": "compiled",
-      "web": "executed",
-      "output": "f\n"
-    },
-    {
-      "name": "encoding.hex_byte",
-      "native": "compiled",
-      "web": "executed",
-      "output": "ff\n"
-    },
-    {
-      "name": "encoding.hex_int",
-      "native": "compiled",
-      "web": "executed",
-      "output": "100\n"
-    },
-    {
-      "name": "encoding.hex_text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4869\n"
-    },
-    {
-      "name": "env.get",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "events.pressed",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "events.left",
-      "native": "compiled",
-      "web": "executed",
-      "output": "37\n"
-    },
-    {
-      "name": "events.right",
-      "native": "compiled",
-      "web": "executed",
-      "output": "39\n"
-    },
-    {
-      "name": "events.up",
-      "native": "compiled",
-      "web": "executed",
-      "output": "38\n"
-    },
-    {
-      "name": "events.down",
-      "native": "compiled",
-      "web": "executed",
-      "output": "40\n"
-    },
-    {
-      "name": "events.escape",
-      "native": "compiled",
-      "web": "executed",
-      "output": "27\n"
-    },
-    {
-      "name": "events.space",
-      "native": "compiled",
-      "web": "executed",
-      "output": "32\n"
-    },
-    {
-      "name": "events.pad_connected",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "events.pad_buttons",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "events.pad_axis",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "events.pad_trigger",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "events.mouse_x",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "events.mouse_y",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "events.mouse_left",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "game.window",
-      "native": "compiled",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "name": "game.running",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "game.present",
-      "native": "compiled",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "name": "game.key",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "game.close",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "game.wait",
-      "native": "compiled",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "name": "game.gl_frame",
-      "native": "compiled",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "name": "http.get_raw",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.status",
+      "name": "web.status",
       "native": "compiled",
       "web": "executed",
       "output": "200\n"
     },
     {
-      "name": "http.body",
+      "name": "web.body",
       "native": "compiled",
       "web": "executed",
       "output": "Hello\n"
     },
     {
-      "name": "http.request",
+      "name": "web.request",
       "native": "compiled",
       "web": "executed",
       "output": "GET\n"
     },
     {
-      "name": "http.secure_request",
+      "name": "web.secure_request",
       "native": "compiled",
       "web": "executed",
       "output": "https://example.com/\n"
     },
     {
-      "name": "http.parse_response",
+      "name": "web.parse_response",
       "native": "compiled",
       "web": "executed",
       "output": "200\n"
     },
     {
-      "name": "http.secure_client",
+      "name": "web.client",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.client",
+      "name": "web.secure_client",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.get",
+      "name": "web.secure_get",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.head",
+      "name": "web.get",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.options",
+      "name": "web.delete",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.delete",
+      "name": "web.head",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.post",
+      "name": "web.options",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.put",
+      "name": "web.post",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.patch",
+      "name": "web.put",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.download",
+      "name": "web.patch",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.group",
+      "name": "web.download",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "https.get",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "https.request",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "https.client",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "memory.capacity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "6291456\n"
-    },
-    {
-      "name": "memory.used",
-      "native": "compiled",
-      "web": "executed",
-      "output": "80\n"
-    },
-    {
-      "name": "memory.committed",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "memory.available",
-      "native": "compiled",
-      "web": "executed",
-      "output": "6291456\n"
-    },
-    {
-      "name": "network.ipv4",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2130706433\n"
-    },
-    {
-      "name": "network.exchange",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "network.loopback",
-      "native": "compiled",
-      "web": "executed",
-      "output": "2130706433\n"
-    },
-    {
-      "name": "network.datagram",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "network.datagram_hex",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "network.tcp",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "process.id",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "process.platform",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "process.exit",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "profiler.start",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "profiler.elapsed",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4950\n40997\n"
-    },
-    {
-      "name": "simd.equal",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "system.platform",
-      "native": "compiled",
-      "web": "executed",
-      "output": "web\n"
-    },
-    {
-      "name": "system.architecture",
-      "native": "compiled",
-      "web": "executed",
-      "output": "wasm32\n"
-    },
-    {
-      "name": "system.compiler",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0.31.0\n"
-    },
-    {
-      "name": "system.is_windows",
-      "native": "compiled",
-      "web": "executed",
-      "output": "false\n"
-    },
-    {
-      "name": "system.is_linux",
-      "native": "compiled",
-      "web": "executed",
-      "output": "false\n"
-    },
-    {
-      "name": "thread.supported",
-      "native": "compiled",
-      "web": "executed",
-      "output": "false\n"
-    },
-    {
-      "name": "thread.sum",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "thread.sleep",
-      "native": "compiled",
-      "web": "executed",
-      "output": "0\n"
-    },
-    {
-      "name": "ui.message",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "ui.confirm",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "ui.form",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "ui.warning",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "ui.error",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "ui.retry",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "ui.choose",
+      "name": "web.group",
       "native": "compiled",
       "web": "native-only"
     }
@@ -4721,6 +4448,1210 @@
       "output": "2024-02-29T07:00:00-05:00\n"
     },
     {
+      "name": "discord.Message.matches",
+      "native": "compiled",
+      "web": "executed",
+      "output": "¡Hola, 456!\n"
+    },
+    {
+      "name": "discord.Message.reply",
+      "native": "compiled",
+      "web": "executed",
+      "output": "¡Hola, 456!\n"
+    },
+    {
+      "name": "discord.Bot.prefix",
+      "native": "compiled",
+      "web": "executed",
+      "output": "¡Hola!\n"
+    },
+    {
+      "name": "discord.Bot.status",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.activity",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.command",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Pong!\n"
+    },
+    {
+      "name": "discord.Bot.preview",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Pong! true\n"
+    },
+    {
+      "name": "discord.Bot.on_message",
+      "native": "compiled",
+      "web": "executed",
+      "output": "¡Hola, 456!\n"
+    },
+    {
+      "name": "discord.Bot.preview_event",
+      "native": "compiled",
+      "web": "executed",
+      "output": "¡Hola, 456!\n"
+    },
+    {
+      "name": "discord.Bot.start",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Bot.start_with_events",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.GatewayEvent.field",
+      "native": "compiled",
+      "web": "executed",
+      "output": "\"999\"\n"
+    },
+    {
+      "name": "discord.GatewayEvents.intent",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.GatewayEvents.intent_mask",
+      "native": "compiled",
+      "web": "executed",
+      "output": "3\n"
+    },
+    {
+      "name": "discord.GatewayEvents.on",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.GatewayEvents.on_http",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.GatewayEvents.on_http_delivery",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.GatewayEvents.preview",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.title",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.description",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.footer",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.color",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.url",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.image",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.thumbnail",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.field",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.text_size",
+      "native": "compiled",
+      "web": "executed",
+      "output": "4\n"
+    },
+    {
+      "name": "discord.Embed.entry",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"embeds\":[{\"title\":\"Hola\"}],\"allowed_mentions\":{\"parse\":[]}}\n"
+    },
+    {
+      "name": "discord.Embed.send",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Embed.send_files",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Components.append_entry",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.entries_json",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[{\"type\":10,\"content\":\"Hola\"}]\n"
+    },
+    {
+      "name": "discord.Components.append_text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.separator",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.link",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.premium",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.button",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.section",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.gallery",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.container",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"flags\":32768,\"components\":[{\"type\":10,\"content\":\"Hola\"}],\"allowed_mentions\":{\"parse\":[]}}\n"
+    },
+    {
+      "name": "discord.Components.send",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Components.file",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.send_files",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.reply",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
+    },
+    {
+      "name": "discord.Interaction.reply_files",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.defer_http",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.defer_http_task",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.defer_http_update",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.GatewayEvent.http_response",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.GatewayEvent.http_receipt",
+      "native": "compiled",
+      "web": "executed",
+      "output": "7\n"
+    },
+    {
+      "name": "discord.GatewayEvent.complete_http",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.GatewayEvent.queue_http",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.GatewayEvent.http_delivered",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.defer",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":5,\"data\":{\"flags\":64}}\n"
+    },
+    {
+      "name": "discord.Interaction.ack",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":6}\n"
+    },
+    {
+      "name": "discord.Interaction.reply_components",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.update_components",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.option",
+      "native": "compiled",
+      "web": "executed",
+      "output": "\"Ana\"\n"
+    },
+    {
+      "name": "discord.Interaction.command_group",
+      "native": "compiled",
+      "web": "executed",
+      "output": "drinks\n"
+    },
+    {
+      "name": "discord.Interaction.subcommand",
+      "native": "compiled",
+      "web": "executed",
+      "output": "find\n"
+    },
+    {
+      "name": "discord.Interaction.focused",
+      "native": "compiled",
+      "web": "executed",
+      "output": "query\n"
+    },
+    {
+      "name": "discord.Bot.bind_interaction",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.can",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true false\n"
+    },
+    {
+      "name": "discord.Interaction.bot_can",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.permission",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.cooldown",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.restrict",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.has_role",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.persist_cooldowns",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.can_moderate",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.CooldownBucket.remaining",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.CooldownBucket.reset",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.cooldown_remaining",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.reset_cooldown",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Bot.slash",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
+    },
+    {
+      "name": "discord.Bot.slash_with_options",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
+    },
+    {
+      "name": "discord.Bot.user_menu",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.message_menu",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.target_id",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
+    },
+    {
+      "name": "discord.Interaction.target",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"id\":\"42\",\"username\":\"Ada\"}\n"
+    },
+    {
+      "name": "discord.Interaction.target_username",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Ada\n"
+    },
+    {
+      "name": "discord.Interaction.target_content",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Hola\n"
+    },
+    {
+      "name": "discord.Bot.on_button",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.on_select",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.on_modal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Bot.on_autocomplete",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":8,\"data\":{\"choices\":[{\"name\":\"Café\",\"value\":\"cafe\"}]}}\n"
+    },
+    {
+      "name": "discord.Bot.preview_interaction",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
+    },
+    {
+      "name": "discord.Interaction.option_text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Ana\n"
+    },
+    {
+      "name": "discord.Interaction.values",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42 43\n"
+    },
+    {
+      "name": "discord.Interaction.field",
+      "native": "compiled",
+      "web": "executed",
+      "output": "Hola\n"
+    },
+    {
+      "name": "discord.Modal.add_label",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Modal.text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Modal.payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.open_modal",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Select.placeholder",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Select.option",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Select.disable",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Select.default_id",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Select.channels",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Select.payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.select",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Modal.select",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Modal.help_text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.author",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embed.timestamp",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embeds.add",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embeds.payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Embeds.send",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Embeds.send_files",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.reply_embeds",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.SlashOptions.add",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.SlashOptions.subcommand",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.SlashOptions.group",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.SlashOptions.choose",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.SlashOptions.payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.CommandChoices.add",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.CommandChoices.integer",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.CommandChoices.number",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[{\"name\":\"Half\",\"value\":0.5}]\n"
+    },
+    {
+      "name": "discord.CommandChoices.payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[{\"name\":\"Diez\",\"value\":10}]\n"
+    },
+    {
+      "name": "discord.Interaction.autocomplete",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"type\":8,\"data\":{\"choices\":[{\"name\":\"Café\",\"value\":\"cafe\"}]}}\n"
+    },
+    {
+      "name": "discord.Interaction.field_data",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[\"42\"]\n"
+    },
+    {
+      "name": "discord.Interaction.has_field",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true false\n"
+    },
+    {
+      "name": "discord.Interaction.field_values",
+      "native": "compiled",
+      "web": "executed",
+      "output": "100 200\n"
+    },
+    {
+      "name": "discord.Interaction.field_attachment",
+      "native": "compiled",
+      "web": "executed",
+      "output": "report.pdf 42\n"
+    },
+    {
+      "name": "discord.Modal.file",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Buttons.button",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Buttons.link",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Buttons.premium",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Buttons.disable",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Components.row",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Modal.choice_group",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Modal.radio",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Modal.checkbox_group",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Modal.checkbox",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.checked",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.Interaction.respond",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.edit_response",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.edit_reply",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.followup",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.edit_followup_payload",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.edit_followup",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Interaction.delete_followup",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.member",
+      "native": "compiled",
+      "web": "executed",
+      "output": "456\n"
+    },
+    {
+      "name": "discord.Guild.channels",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.create_channel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.audit",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.roles",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.move_role",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.role_ref",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
+    },
+    {
+      "name": "discord.Guild.create_role",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Role.id",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
+    },
+    {
+      "name": "discord.Role.read",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Role.permissions",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Role.edit",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Role.delete",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Member.id",
+      "native": "compiled",
+      "web": "executed",
+      "output": "456\n"
+    },
+    {
+      "name": "discord.Member.read",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Member.kick",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Member.ban",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Member.unban",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Member.nickname",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Member.timeout",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Member.role",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Member.dm",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.id",
+      "native": "compiled",
+      "web": "executed",
+      "output": "123\n"
+    },
+    {
+      "name": "discord.Channel.read",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.rename",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.topic",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.move",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.delete",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.lock",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.unlock",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.overwrite",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.clear_overwrite",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.move_channel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.private_channel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Webhook.id",
+      "native": "compiled",
+      "web": "executed",
+      "output": "901\n"
+    },
+    {
+      "name": "discord.Channel.create_webhook",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Webhook.read",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Webhook.edit",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Webhook.delete",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Webhook.send",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Webhook.send_files",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.invite",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.invites",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Guild.invites",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.thread",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.thread_from",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.archive",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.lock_thread",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.thread_member",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.post",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.apply_tags",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.ForumTags.tag",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "discord.ForumTags.payload",
+      "native": "compiled",
+      "web": "executed",
+      "output": "[{\"name\":\"Ideas\",\"moderated\":false,\"emoji_name\":\"✅\"}]\n"
+    },
+    {
+      "name": "discord.Channel.set_forum_tags",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.slowmode",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.delete_message",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.edit_message",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.edit_components",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.purge",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.pin",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "discord.Channel.react",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "json.Fields.raw",
+      "native": "compiled",
+      "web": "executed",
+      "output": "42\n"
+    },
+    {
+      "name": "json.Object.set",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "json.Object.encode",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"n\":42}\n"
+    },
+    {
+      "name": "json.Object.with",
+      "native": "compiled",
+      "web": "executed",
+      "output": "{\"status\":true}\n"
+    },
+    {
+      "name": "network.SocketResult.ok",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketTask.poll",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketTask.wait",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketTask.cancel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "network.SocketTask.close",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
       "name": "random.Generator.seed",
       "native": "compiled",
       "web": "executed",
@@ -4755,30 +5686,6 @@
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
-    },
-    {
-      "name": "json.Object.set",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "json.Object.with",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"status\":true}\n"
-    },
-    {
-      "name": "json.Object.encode",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"n\":42}\n"
-    },
-    {
-      "name": "json.Fields.raw",
-      "native": "compiled",
-      "web": "executed",
-      "output": "42\n"
     },
     {
       "name": "stats.LinearModel.predict",
@@ -4907,1432 +5814,252 @@
       "output": "true true\n"
     },
     {
-      "name": "discord.Bot.prefix",
+      "name": "web.Response.ok",
       "native": "compiled",
       "web": "executed",
-      "output": "¡Hola!\n"
-    },
-    {
-      "name": "discord.Bot.status",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.activity",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.command",
-      "native": "compiled",
-      "web": "executed",
-      "output": "Pong!\n"
-    },
-    {
-      "name": "discord.Bot.preview",
-      "native": "compiled",
-      "web": "executed",
-      "output": "Pong! true\n"
-    },
-    {
-      "name": "discord.Bot.start",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Embed.title",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.description",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.footer",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.color",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.field",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"embeds\":[{\"title\":\"Hola\"}],\"allowed_mentions\":{\"parse\":[]}}\n"
-    },
-    {
-      "name": "discord.Embed.send",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Message.matches",
-      "native": "compiled",
-      "web": "executed",
-      "output": "¡Hola, 456!\n"
-    },
-    {
-      "name": "discord.Message.reply",
-      "native": "compiled",
-      "web": "executed",
-      "output": "¡Hola, 456!\n"
-    },
-    {
-      "name": "discord.Bot.on_message",
-      "native": "compiled",
-      "web": "executed",
-      "output": "¡Hola, 456!\n"
-    },
-    {
-      "name": "discord.Bot.preview_event",
-      "native": "compiled",
-      "web": "executed",
-      "output": "¡Hola, 456!\n"
-    },
-    {
-      "name": "discord.Embed.url",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.image",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.thumbnail",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.append_entry",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.entries_json",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[{\"type\":10,\"content\":\"Hola\"}]\n"
-    },
-    {
-      "name": "discord.Components.text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.separator",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.link",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.button",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.section",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.gallery",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.container",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"flags\":32768,\"components\":[{\"type\":10,\"content\":\"Hola\"}],\"allowed_mentions\":{\"parse\":[]}}\n"
-    },
-    {
-      "name": "discord.Components.send",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Components.append_text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.select",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Components.row",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.bind_interaction",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.slash",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
-    },
-    {
-      "name": "discord.Bot.slash_with_options",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
-    },
-    {
-      "name": "discord.Bot.on_button",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.on_select",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.on_modal",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.preview_interaction",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
-    },
-    {
-      "name": "discord.Interaction.reply",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
-    },
-    {
-      "name": "discord.Interaction.defer",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":5,\"data\":{\"flags\":64}}\n"
-    },
-    {
-      "name": "discord.Interaction.ack",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":6}\n"
-    },
-    {
-      "name": "discord.Interaction.reply_components",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.update_components",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.option",
-      "native": "compiled",
-      "web": "executed",
-      "output": "\"Ana\"\n"
-    },
-    {
-      "name": "discord.Interaction.option_text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "Ana\n"
-    },
-    {
-      "name": "discord.Interaction.values",
-      "native": "compiled",
-      "web": "executed",
-      "output": "42 43\n"
-    },
-    {
-      "name": "discord.Interaction.field",
-      "native": "compiled",
-      "web": "executed",
-      "output": "Hola\n"
-    },
-    {
-      "name": "discord.Interaction.field_data",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[\"42\"]\n"
-    },
-    {
-      "name": "discord.Interaction.open_modal",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.reply_embeds",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.add_label",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.select",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.help_text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.file",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Select.placeholder",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Select.option",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Select.default_id",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Select.channels",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Select.payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Buttons.button",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Buttons.link",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.SlashOptions.add",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.SlashOptions.payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.text_size",
-      "native": "compiled",
-      "web": "executed",
-      "output": "4\n"
-    },
-    {
-      "name": "discord.Embed.entry",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.author",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embed.timestamp",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embeds.add",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embeds.payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Embeds.send",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Modal.choice_group",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.radio",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.checkbox_group",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Modal.checkbox",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.checked",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.respond",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.edit_response",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.edit_reply",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.followup",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.command_group",
-      "native": "compiled",
-      "web": "executed",
-      "output": "drinks\n"
-    },
-    {
-      "name": "discord.Interaction.subcommand",
-      "native": "compiled",
-      "web": "executed",
-      "output": "find\n"
-    },
-    {
-      "name": "discord.Interaction.focused",
-      "native": "compiled",
-      "web": "executed",
-      "output": "query\n"
-    },
-    {
-      "name": "discord.Bot.on_autocomplete",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":8,\"data\":{\"choices\":[{\"name\":\"Café\",\"value\":\"cafe\"}]}}\n"
-    },
-    {
-      "name": "discord.SlashOptions.subcommand",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.SlashOptions.group",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.SlashOptions.choose",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.CommandChoices.add",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.CommandChoices.integer",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.CommandChoices.payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[{\"name\":\"Diez\",\"value\":10}]\n"
-    },
-    {
-      "name": "discord.Interaction.autocomplete",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"type\":8,\"data\":{\"choices\":[{\"name\":\"Café\",\"value\":\"cafe\"}]}}\n"
-    },
-    {
-      "name": "discord.GatewayEvent.field",
-      "native": "compiled",
-      "web": "executed",
-      "output": "\"999\"\n"
-    },
-    {
-      "name": "discord.GatewayEvents.intent",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.GatewayEvents.intent_mask",
-      "native": "compiled",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "name": "discord.GatewayEvents.on",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.GatewayEvents.preview",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.start_with_events",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.member",
-      "native": "compiled",
-      "web": "executed",
-      "output": "456\n"
-    },
-    {
-      "name": "discord.Member.id",
-      "native": "compiled",
-      "web": "executed",
-      "output": "456\n"
-    },
-    {
-      "name": "discord.Member.read",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Member.kick",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Member.ban",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Member.unban",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Member.nickname",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Member.timeout",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Member.role",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Member.dm",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Components.premium",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Buttons.premium",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.edit_followup",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.edit_followup_payload",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.delete_followup",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.id",
-      "native": "compiled",
-      "web": "executed",
-      "output": "123\n"
-    },
-    {
-      "name": "discord.Channel.read",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.slowmode",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.pin",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.delete_message",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.purge",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.react",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Components.send_files",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Embed.send_files",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Embeds.send_files",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Components.file",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Select.disable",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Buttons.disable",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.user_menu",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.message_menu",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.target_id",
-      "native": "compiled",
-      "web": "executed",
-      "output": "42\n"
-    },
-    {
-      "name": "discord.Interaction.target",
-      "native": "compiled",
-      "web": "executed",
-      "output": "{\"id\":\"42\",\"username\":\"Ada\"}\n"
-    },
-    {
-      "name": "discord.Guild.channels",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.create_channel",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.audit",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.roles",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.create_role",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.role_ref",
-      "native": "compiled",
-      "web": "executed",
-      "output": "42\n"
-    },
-    {
-      "name": "discord.Role.id",
-      "native": "compiled",
-      "web": "executed",
-      "output": "42\n"
-    },
-    {
-      "name": "discord.Role.read",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Role.permissions",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Role.edit",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Role.delete",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.rename",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.topic",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.move",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.delete",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.edit_message",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.edit_components",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.has_field",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true false\n"
-    },
-    {
-      "name": "discord.Interaction.field_values",
-      "native": "compiled",
-      "web": "executed",
-      "output": "100 200\n"
-    },
-    {
-      "name": "discord.Interaction.field_attachment",
-      "native": "compiled",
-      "web": "executed",
-      "output": "report.pdf 42\n"
-    },
-    {
-      "name": "discord.Interaction.target_username",
-      "native": "compiled",
-      "web": "executed",
-      "output": "Ada\n"
-    },
-    {
-      "name": "discord.Interaction.target_content",
-      "native": "compiled",
-      "web": "executed",
-      "output": "Hola\n"
-    },
-    {
-      "name": "discord.Interaction.can",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true false\n"
-    },
-    {
-      "name": "discord.CommandChoices.number",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[{\"name\":\"Half\",\"value\":0.5}]\n"
-    },
-    {
-      "name": "discord.Guild.move_role",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.reply_files",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Bot.cooldown",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.persist_cooldowns",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Bot.permission",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.bot_can",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.can_moderate",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.cooldown_remaining",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.reset_cooldown",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.CooldownBucket.remaining",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.CooldownBucket.reset",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.move_channel",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.private_channel",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Guild.invites",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.lock",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.unlock",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.overwrite",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.clear_overwrite",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.create_webhook",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.invite",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.invites",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.thread",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.thread_from",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.archive",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.lock_thread",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.thread_member",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.post",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Channel.apply_tags",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.ForumTags.tag",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.ForumTags.payload",
-      "native": "compiled",
-      "web": "executed",
-      "output": "[{\"name\":\"Ideas\",\"moderated\":false,\"emoji_name\":\"✅\"}]\n"
-    },
-    {
-      "name": "discord.Channel.set_forum_tags",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Webhook.id",
-      "native": "compiled",
-      "web": "executed",
-      "output": "901\n"
-    },
-    {
-      "name": "discord.Webhook.read",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Webhook.edit",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Webhook.delete",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Webhook.send",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Webhook.send_files",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Bot.restrict",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.has_role",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.GatewayEvents.on_http",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.defer_http",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.GatewayEvent.http_response",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.GatewayEvent.complete_http",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.GatewayEvent.http_receipt",
-      "native": "compiled",
-      "web": "executed",
-      "output": "7\n"
-    },
-    {
-      "name": "discord.GatewayEvent.http_delivered",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.GatewayEvent.queue_http",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.GatewayEvents.on_http_delivery",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "discord.Interaction.defer_http_task",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "discord.Interaction.defer_http_update",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.get",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.head",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.options",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.delete",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.post",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.put",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.patch",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Request.header",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.query",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.form",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.file",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.bearer",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.basic",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.api_key",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.timeout",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.redirects",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.retries",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.text",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.json",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.download_to",
-      "native": "compiled",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "name": "http.Request.send",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Request.start",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Task.id",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Task.poll",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Task.await",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Task.cancel",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Task.progress",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Response.ok",
-      "native": "compiled",
-      "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Response.json",
+      "name": "web.Response.json",
       "native": "compiled",
       "web": "executed",
       "output": "{\"ok\":true}\n"
     },
     {
-      "name": "http.Response.header",
+      "name": "web.Response.header",
       "native": "compiled",
       "web": "executed",
       "output": "ready\n"
     },
     {
-      "name": "http.Client.base_url",
+      "name": "web.Request.header",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.cookies",
+      "name": "web.Request.query",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.timeout",
+      "name": "web.Request.form",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.bearer",
+      "name": "web.Request.file",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.basic",
+      "name": "web.Request.bearer",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.api_key",
+      "name": "web.Request.basic",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.redirects",
+      "name": "web.Request.api_key",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.retries",
+      "name": "web.Request.timeout",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.request",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.close",
-      "native": "compiled",
-      "web": "native-only"
-    },
-    {
-      "name": "http.Client.cookie_file",
+      "name": "web.Request.redirects",
       "native": "compiled",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "name": "http.Client.metrics",
+      "name": "web.Request.retries",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Request.text",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Request.json",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Request.download_to",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Request.send",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.TaskGroup.add",
+      "name": "web.Request.start",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.TaskGroup.cancel",
+      "name": "web.Task.poll",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "http.TaskGroup.await",
+      "name": "web.Task.await",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "network.SocketTask.poll",
+      "name": "web.Task.cancel",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "network.SocketTask.wait",
+      "name": "web.Task.progress",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "network.SocketTask.cancel",
+      "name": "web.Client.base_url",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.cookies",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.cookie_file",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.timeout",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.bearer",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.basic",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.api_key",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.redirects",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.retries",
+      "native": "compiled",
+      "web": "executed",
+      "output": "true\n"
+    },
+    {
+      "name": "web.Client.metrics",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "network.SocketTask.close",
+      "name": "web.Client.request",
       "native": "compiled",
       "web": "native-only"
     },
     {
-      "name": "network.SocketResult.ok",
+      "name": "web.Client.close",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.Client.get",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.Client.delete",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.Client.head",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.Client.options",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.Client.post",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.Client.put",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.Client.patch",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.Task.id",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.TaskGroup.add",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.TaskGroup.cancel",
+      "native": "compiled",
+      "web": "native-only"
+    },
+    {
+      "name": "web.TaskGroup.await",
       "native": "compiled",
       "web": "native-only"
     }
@@ -7642,675 +7369,471 @@
     },
     {
       "index": 217,
-      "name": "animation.clamp01",
-      "web": "executed",
-      "output": "1.000000\n"
-    },
-    {
-      "index": 218,
-      "name": "animation.linear",
-      "web": "executed",
-      "output": "5.000000\n"
-    },
-    {
-      "index": 219,
-      "name": "animation.ease_in",
-      "web": "executed",
-      "output": "0.250000\n"
-    },
-    {
-      "index": 220,
-      "name": "animation.ease_out",
-      "web": "executed",
-      "output": "0.750000\n"
-    },
-    {
-      "index": 221,
-      "name": "animation.smoothstep",
-      "web": "executed",
-      "output": "0.500000\n"
-    },
-    {
-      "index": 222,
-      "name": "animation.frame",
-      "web": "executed",
-      "output": "2\n"
-    },
-    {
-      "index": 223,
       "name": "vector.dot2",
       "web": "executed",
       "output": "11.000000\n"
     },
     {
-      "index": 224,
+      "index": 218,
       "name": "vector.cross2",
       "web": "executed",
       "output": "1.000000\n"
     },
     {
-      "index": 225,
+      "index": 219,
       "name": "vector.length2",
       "web": "executed",
       "output": "5.000000\n"
     },
     {
-      "index": 226,
+      "index": 220,
       "name": "vector.distance2",
       "web": "executed",
       "output": "5.000000\n"
     },
     {
-      "index": 227,
+      "index": 221,
       "name": "vector.normalized_x",
       "web": "executed",
       "output": "0.600000\n"
     },
     {
-      "index": 228,
+      "index": 222,
       "name": "vector.normalized_y",
       "web": "executed",
       "output": "0.800000\n"
     },
     {
-      "index": 229,
+      "index": 223,
       "name": "matrix.size",
       "web": "executed",
       "output": "6\n"
     },
     {
-      "index": 230,
+      "index": 224,
       "name": "matrix.zeros",
       "web": "executed",
       "output": "[0, 0, 0, 0]\n"
     },
     {
-      "index": 231,
+      "index": 225,
       "name": "matrix.identity",
       "web": "executed",
       "output": "[1, 0, 0, 1]\n"
     },
     {
-      "index": 232,
-      "name": "physics.overlap",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "index": 233,
-      "name": "physics.contains",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "index": 234,
-      "name": "physics.clamp_position",
-      "web": "executed",
-      "output": "90\n"
-    },
-    {
-      "index": 235,
-      "name": "physics.integrate",
-      "web": "executed",
-      "output": "20.000000\n"
-    },
-    {
-      "index": 236,
-      "name": "physics.gravity",
-      "web": "executed",
-      "output": "9.800000\n"
-    },
-    {
-      "index": 237,
-      "name": "canvas.size",
-      "web": "executed",
-      "output": "12\n"
-    },
-    {
-      "index": 238,
-      "name": "sprite.solid",
-      "web": "executed",
-      "output": "[255, 255]\n"
-    },
-    {
-      "index": 239,
-      "name": "camera.screen",
-      "web": "executed",
-      "output": "30\n"
-    },
-    {
-      "index": 240,
-      "name": "camera.world",
-      "web": "executed",
-      "output": "12\n"
-    },
-    {
-      "index": 241,
-      "name": "camera.follow",
-      "web": "executed",
-      "output": "40\n"
-    },
-    {
-      "index": 242,
-      "name": "camera.visible",
-      "web": "executed",
-      "output": "true\n"
-    },
-    {
-      "index": 243,
+      "index": 226,
       "name": "dictionary.create",
       "web": "executed",
       "output": "0\n"
     },
     {
-      "index": 244,
+      "index": 227,
       "name": "dictionary.capacity",
       "web": "executed",
       "output": "4\n"
     },
     {
-      "index": 245,
+      "index": 228,
       "name": "dictionary.locate",
       "web": "executed",
       "output": "-1\n"
     },
     {
-      "index": 246,
+      "index": 229,
       "name": "dictionary.get",
       "web": "executed",
       "output": "-1\n"
     },
     {
-      "index": 247,
+      "index": 230,
       "name": "buffer.create",
       "web": "executed",
       "output": "0\n"
     },
     {
-      "index": 248,
+      "index": 231,
       "name": "buffer.capacity",
       "web": "executed",
       "output": "4\n"
     },
     {
-      "index": 249,
+      "index": 232,
       "name": "stack.create",
       "web": "executed",
       "output": "0\n"
     },
     {
-      "index": 250,
+      "index": 233,
       "name": "stack.capacity",
       "web": "executed",
       "output": "3\n"
     },
     {
-      "index": 251,
+      "index": 234,
       "name": "stack.push",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "index": 252,
+      "index": 235,
       "name": "queue.create",
       "web": "executed",
       "output": "0\n"
     },
     {
-      "index": 253,
+      "index": 236,
       "name": "queue.capacity",
       "web": "executed",
       "output": "3\n"
     },
     {
-      "index": 254,
+      "index": 237,
       "name": "queue.push",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "index": 255,
+      "index": 238,
       "name": "stats.mean",
       "web": "executed",
       "output": "4.000000\n"
     },
     {
-      "index": 256,
+      "index": 239,
       "name": "stats.minimum",
       "web": "executed",
       "output": "2\n"
     },
     {
-      "index": 257,
+      "index": 240,
       "name": "stats.maximum",
       "web": "executed",
       "output": "6\n"
     },
     {
-      "index": 258,
+      "index": 241,
       "name": "stats.variance",
       "web": "executed",
       "output": "1.000000\n"
     },
     {
-      "index": 259,
+      "index": 242,
       "name": "stats.deviation",
       "web": "executed",
       "output": "1.000000\n"
     },
     {
-      "index": 260,
+      "index": 243,
       "name": "stats.total",
       "web": "executed",
       "output": "12\n"
     },
     {
-      "index": 261,
+      "index": 244,
       "name": "time.elapsed",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "index": 262,
+      "index": 245,
       "name": "time.elapsed_ns",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "index": 263,
+      "index": 246,
       "name": "json.boolean",
       "web": "executed",
       "output": "true\nfalse\n"
     },
     {
-      "index": 264,
+      "index": 247,
       "name": "json.integers",
       "web": "executed",
       "output": "[1,2,3]\n"
     },
     {
-      "index": 265,
+      "index": 248,
       "name": "json.valid",
       "web": "executed",
       "output": "true\nfalse\n"
     },
     {
-      "index": 266,
+      "index": 249,
       "name": "json.get_raw_large",
       "web": "executed",
       "output": "{\"score\":100}\n"
     },
     {
-      "index": 267,
+      "index": 250,
       "name": "json.ws",
       "web": "executed",
       "output": "2\n"
     },
     {
-      "index": 268,
+      "index": 251,
       "name": "json.hex",
       "web": "executed",
       "output": "true\nfalse\n"
     },
     {
-      "index": 269,
+      "index": 252,
       "name": "json.digit",
       "web": "executed",
       "output": "true\nfalse\n"
     },
     {
-      "index": 270,
+      "index": 253,
       "name": "json.quoted",
       "web": "executed",
       "output": "6\n"
     },
     {
-      "index": 271,
+      "index": 254,
       "name": "json.number",
       "web": "executed",
       "output": "5\n"
     },
     {
-      "index": 272,
+      "index": 255,
       "name": "json.value",
       "web": "executed",
       "output": "5\n"
     },
     {
-      "index": 273,
+      "index": 256,
       "name": "vector.scale",
       "web": "executed",
       "output": "[2, 4, 6]\n"
     },
     {
-      "index": 274,
+      "index": 257,
       "name": "matrix.transpose",
       "web": "executed",
       "output": "[1, 4, 2, 5, 3, 6]\n"
     },
     {
-      "index": 275,
-      "name": "canvas.create",
-      "web": "executed",
-      "output": "[0, 0, 0, 0]\n"
-    },
-    {
-      "index": 276,
-      "name": "canvas.line",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "index": 277,
-      "name": "canvas.circle",
-      "web": "executed",
-      "output": "5\n"
-    },
-    {
-      "index": 278,
-      "name": "sprite.rotate90",
-      "web": "executed",
-      "output": "[3, 1, 4, 2]\n"
-    },
-    {
-      "index": 279,
-      "name": "sprite.scale_nearest",
-      "web": "executed",
-      "output": "[1, 1, 2, 2]\n"
-    },
-    {
-      "index": 280,
-      "name": "particles.create",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "index": 281,
-      "name": "particles.burst",
-      "web": "executed",
-      "output": "3\n"
-    },
-    {
-      "index": 282,
+      "index": 258,
       "name": "image.flip_x",
       "web": "executed",
       "output": "[2, 1, 4, 3]\n"
     },
     {
-      "index": 283,
+      "index": 259,
       "name": "image.flip_y",
       "web": "executed",
       "output": "[3, 4, 1, 2]\n"
     },
     {
-      "index": 284,
+      "index": 260,
       "name": "image.crop",
       "web": "executed",
       "output": "[2, 4]\n"
     },
     {
-      "index": 285,
+      "index": 261,
       "name": "image.grayscale",
       "web": "executed",
       "output": "[0, 16777215]\n"
     },
     {
-      "index": 286,
+      "index": 262,
       "name": "dictionary.contains",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "index": 287,
+      "index": 263,
       "name": "dictionary.size",
       "web": "executed",
       "output": "1\n"
     },
     {
-      "index": 288,
+      "index": 264,
       "name": "dictionary.set",
       "web": "executed",
       "output": "true\n42\n"
     },
     {
-      "index": 289,
+      "index": 265,
       "name": "buffer.size",
       "web": "executed",
       "output": "1\n"
     },
     {
-      "index": 290,
+      "index": 266,
       "name": "buffer.get",
       "web": "executed",
       "output": "42\n"
     },
     {
-      "index": 291,
+      "index": 267,
       "name": "buffer.set",
       "web": "executed",
       "output": "9\n"
     },
     {
-      "index": 292,
+      "index": 268,
       "name": "buffer.pop",
       "web": "executed",
       "output": "7\n"
     },
     {
-      "index": 293,
+      "index": 269,
       "name": "buffer.values",
       "web": "executed",
       "output": "[5]\n"
     },
     {
-      "index": 294,
+      "index": 270,
       "name": "stack.size",
       "web": "executed",
       "output": "1\n"
     },
     {
-      "index": 295,
+      "index": 271,
       "name": "queue.size",
       "web": "executed",
       "output": "1\n"
     },
     {
-      "index": 296,
+      "index": 272,
       "name": "json.get_raw",
       "web": "executed",
       "output": "\"TRIPOL\"\n100\n"
     },
     {
-      "index": 297,
+      "index": 273,
       "name": "json.literal",
       "web": "executed",
       "output": "4\n-1\n"
     },
     {
-      "index": 298,
+      "index": 274,
       "name": "matrix.add",
       "web": "executed",
       "output": "[4, 6]\n"
     },
     {
-      "index": 299,
+      "index": 275,
       "name": "matrix.dot",
       "web": "executed",
       "output": "11\n"
     },
     {
-      "index": 300,
-      "name": "Canvas preview",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 301,
-      "name": "WebGPU triangle",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 302,
-      "name": "Moving square",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 303,
-      "name": "Sprite preview",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 304,
-      "name": "Particle burst",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 305,
-      "name": "Image flip preview",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 306,
-      "name": "Animation frames",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 307,
-      "name": "Camera preview",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 308,
-      "name": "Collision preview",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 309,
-      "name": "RGB color preview",
-      "web": "executed",
-      "output": ""
-    },
-    {
-      "index": 310,
+      "index": 276,
       "name": "SIMPLE R2 embed bot",
       "web": "executed",
       "output": "{\"type\":4,\"data\":{\"embeds\":[{\"title\":\"TRIPOL\",\"description\":\"Mi lenguaje de programacion\",\"color\":16777215,\"fields\":[{\"name\":\"Version\",\"value\":\"0.28\",\"inline\":false}]}],\"allowed_mentions\":{\"parse\":[]}}}\n"
     },
     {
-      "index": 311,
+      "index": 277,
       "name": "SIMPLE R2 Components V2 bot",
       "web": "executed",
       "output": "{\"type\":4,\"data\":{\"flags\":32768,\"components\":[{\"type\":17,\"accent_color\":16777215,\"components\":[{\"type\":10,\"content\":\"# TRIPOL\"},{\"type\":10,\"content\":\"Mi lenguaje de programacion\"},{\"type\":14,\"divider\":true,\"spacing\":1},{\"type\":1,\"components\":[{\"type\":2,\"style\":1,\"label\":\"Aceptar\",\"custom_id\":\"accept\"}]},{\"type\":1,\"components\":[{\"type\":2,\"style\":5,\"label\":\"GitHub\",\"url\":\"https://github.com/tripollang/Tripol\"}]}]}],\"allowed_mentions\":{\"parse\":[]}}}\n"
     },
     {
-      "index": 312,
+      "index": 278,
       "name": "Discord button styles and emoji",
       "web": "executed",
       "output": "{\"flags\":32768,\"components\":[{\"type\":17,\"accent_color\":16777215,\"components\":[{\"type\":10,\"content\":\"# Panel de control\"},{\"type\":14,\"divider\":true,\"spacing\":1},{\"type\":1,\"components\":[{\"type\":2,\"style\":1,\"label\":\"Inicio\",\"custom_id\":\"home\"},{\"type\":2,\"style\":2,\"label\":\"Cancelar\",\"custom_id\":\"cancel\",\"disabled\":true},{\"type\":2,\"style\":3,\"label\":\"Aceptar\",\"custom_id\":\"accept\",\"emoji\":{\"name\":\"✅\"}},{\"type\":2,\"style\":4,\"custom_id\":\"delete\",\"emoji\":{\"name\":\"🗑️\"}},{\"type\":2,\"style\":5,\"label\":\"GitHub\",\"url\":\"https://github.com/tripollang/Tripol\",\"emoji\":{\"name\":\"🔗\"}}]},{\"type\":1,\"components\":[{\"type\":2,\"style\":6,\"sku_id\":\"123456789012345678\"}]},{\"type\":1,\"components\":[{\"type\":2,\"style\":3,\"label\":\"Aprueba\",\"custom_id\":\"approve\",\"emoji\":{\"id\":\"234567890123456789\",\"name\":\"check\",\"animated\":false}}]},{\"type\":1,\"components\":[{\"type\":2,\"style\":1,\"label\":\"Celebra\",\"custom_id\":\"celebrate\",\"emoji\":{\"id\":\"345678901234567890\",\"name\":\"party\",\"animated\":true}}]},{\"type\":1,\"components\":[{\"type\":3,\"custom_id\":\"state\",\"min_values\":1,\"max_values\":1,\"options\":[{\"label\":\"Listo\",\"value\":\"ready\",\"default\":false,\"description\":\"Disponible\",\"emoji\":{\"name\":\"✅\"}}]}]}]}],\"allowed_mentions\":{\"parse\":[]}}\n"
     },
     {
-      "index": 313,
+      "index": 279,
       "name": "Discord user context menu",
       "web": "executed",
       "output": "{\"type\":4,\"data\":{\"content\":\"ID: 42\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
     },
     {
-      "index": 314,
+      "index": 280,
       "name": "Discord form attachment metadata",
       "web": "executed",
       "output": "report.pdf 42\n"
     },
     {
-      "index": 315,
+      "index": 281,
       "name": "Discord fractional command choices",
       "web": "executed",
       "output": "[{\"name\":\"Half\",\"value\":0.5}]\n"
     },
     {
-      "index": 316,
+      "index": 282,
       "name": "Discord stability bot (native)",
       "web": "native-only"
     },
     {
-      "index": 317,
+      "index": 283,
       "name": "Discord slash cooldown setup",
       "web": "executed",
       "output": "true\n"
     },
     {
-      "index": 318,
+      "index": 284,
       "name": "Discord forum labels",
       "web": "executed",
       "output": "[{\"name\":\"Ideas\",\"moderated\":false,\"emoji_name\":\"✅\"}]\n"
     },
     {
-      "index": 319,
+      "index": 285,
       "name": "Discord daily points",
       "web": "native-only"
     },
     {
-      "index": 320,
+      "index": 286,
       "name": "Discord channel moderation",
       "web": "native-only"
     },
     {
-      "index": 321,
+      "index": 287,
       "name": "Discord resource management",
       "web": "native-only"
     },
     {
-      "index": 322,
+      "index": 288,
       "name": "HTTP request builder",
       "web": "executed",
       "output": "GET\n"
     },
     {
-      "index": 323,
+      "index": 289,
       "name": "HTTP local requests",
       "web": "native-only"
     },
     {
-      "index": 324,
+      "index": 290,
       "name": "Discord deferred HTTP",
       "web": "native-only"
     },
     {
-      "index": 325,
+      "index": 291,
       "name": "Discord HTTP services",
       "web": "native-only"
     },
     {
-      "index": 326,
+      "index": 292,
       "name": "Decode a typed report",
       "web": "executed",
       "output": "Temperatura 20 21\n"
     },
     {
-      "index": 327,
+      "index": 293,
       "name": "SIMPLE R3 Final Polish",
       "web": "executed",
       "output": "Alex 100 1.500000\n0\n{\"name\":\"Lina\",\"health\":100,\"speed\":2.75,\"points\":7}\n10\n"
     },
     {
-      "index": 328,
+      "index": 294,
       "name": "Asynchronous HTTP group",
       "web": "native-only"
     },
     {
-      "index": 329,
+      "index": 295,
       "name": "Native cooperative tasks",
       "web": "native-only"
     },
     {
-      "index": 330,
+      "index": 296,
       "name": "Discord dashboard with HTTP await",
       "web": "native-only"
     }
