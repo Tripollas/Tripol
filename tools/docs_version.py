@@ -151,6 +151,26 @@ def main():
         if not re.search(r"[0-9a-f]{64}", installer):
             problems.append(name + ": missing SHA-256 pin")
     js = (ROOT / "docs/docs.js").read_text(encoding="utf-8")
+    lessons = json.loads(re.search(r"const LEARN_LESSONS=(\[[^\n]+\]);", js)[1])
+    lesson_files = [item["file"] for item in lessons]
+    if len(lesson_files) != len(set(lesson_files)) or [item["num"] for item in lessons] != list(range(1, len(lessons) + 1)):
+        problems.append("Learning navigation must have unique pages and consecutive lesson numbers")
+    course = (ROOT / "docs/learn.html").read_text(encoding="utf-8")
+    search = json.loads(re.search(r"const DOC_SEARCH = (\[.*\]);", (ROOT / "docs/search-data.js").read_text(encoding="utf-8"), re.S)[1])
+    total = len(lessons)
+    for item in lessons:
+        file, num = item["file"], item["num"]
+        lesson = ROOT / "docs" / file
+        if not lesson.is_file():
+            problems.append("Missing learning page: " + file)
+            continue
+        content = lesson.read_text(encoding="utf-8")
+        if f"LESSON {num:02d} OF {total}" not in content or f"LECCIÓN {num:02d} DE {total}" not in content:
+            problems.append("Incorrect lesson progress: " + file)
+        if f'href="{file}"' not in course or not any(entry["url"] == file for entry in search):
+            problems.append("Missing course or search link: " + file)
+        if re.search(r"Available in TRIPOL 0\.[0-2]\d development|try/catch/finally/throw are native features not yet supported by web", content):
+            problems.append("Obsolete learning content: " + file)
     if re.search(r"\.side-kicker[^\n]*textContent\s*=", js) or re.search(r"\bcrumb\.textContent\s*=", js):
         problems.append("docs.js must not override generated version labels")
     for path in changed:
