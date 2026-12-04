@@ -143,6 +143,7 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="native_update_write" {operation=211;first=3;second=1;third=1;fourth=2;result=2}
     else if name=="native_source_line_end" {operation=212;first=3;second=1}
     else if name=="native_file_size" {operation=213;first=3}
+    else if name=="native_process_slot_free" {operation=214;result=2}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -190,6 +191,10 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     }
     if kind==212 {return self_native_call(image,"source_line_end")}
     if kind==213 {return self_native_call(image,"file_size")}
+    if kind==214 {
+        self_fix(image.link,gen_jump(code,"488d05"),"test_process_state")
+        return gen_bytes(code,"48837808000f94c00fb6c0")
+    }
     if kind==50 {return self_native_call(image,"self_text_byte")}
     if kind==51 {return self_native_call(image,"int_text")}
     if kind==52 {return self_native_call(image,"text_slice")}

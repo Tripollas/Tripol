@@ -1,5 +1,6 @@
-"""PROCESS R2 native regression tests (Windows/Linux, all supported profiles)."""
+"""Isolated native-only PROCESS R2 candidate. Does not replace published stdlib."""
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -12,7 +13,6 @@ program = r'''
 import tripol.process
 assert process.supported()
 assert process.id()>0
-assert process.is_windows() or process.is_linux()
 assert process.executable()!="" and process.cwd()!=""
 assert process.argc()==3
 assert process.arg(0)=="hello world"
@@ -23,33 +23,43 @@ assert process.arg(3,"fallback")=="fallback"
 values=process.args()
 assert len(values)==3 and values[0]=="hello world" and values[1]=="" and values[2]=="--flag"
 assert process.env("TRIPOL_PROCESS_R2_TEST")=="available"
-assert process.run("missing-executable")==126
-assert process.run(CHILD)==7
-first=process.capture(CHILD,"work",5000)
-assert first.code==7 and first.failed() and not first.ok() and not first.timed_out()
+assert process.run_inherited("missing-executable")==126
+assert process.run_inherited(CHILD)==7
+first=process.run(CHILD,"work",5000)
+assert first.exit_code==7 and first.failed() and not first.success and not first.timed_out()
 assert first.output=="child output\n" or first.output=="child output\r\n"
 assert not first.truncated and first.duration_ms>=0
-second=process.capture(GOOD,"work",5000)
-assert second.ok() and second.code==0
+cmd=process.command(GOOD)
+assert cmd.directory("work") and cmd.timeout(5000)
+second=cmd.run()
+assert second.success and second.code==0
 large=process.capture(FLOOD,"work",10000)
 assert large.ok() and large.truncated and len(large.output)==65535
-slow=process.capture(SLOW,"work",50)
+child=process.start(SLOW,"work",50)
+assert child.active
+assert process.start(GOOD).code==-3
+slow=child.wait()
 assert slow.timed_out() and slow.failed()
 assert process.capture("missing-executable").code==-3
 assert process.capture(GOOD,"missing-directory").code==-3
 assert process.capture(GOOD,"work",0).code==-3
-again=process.capture(GOOD,"work",5000)
-assert again.ok()
+again=cmd.start()
+assert again.wait().ok()
+assert not again.running()
+assert again.exit_code()==0
 show "PROCESS R2 verified"
 '''
 with tempfile.TemporaryDirectory(prefix="tripol-process-") as tmp:
     work = Path(tmp)
     (work / "work").mkdir()
+    library = work / "stdlib"
+    shutil.copytree(root / "stdlib", library)
+    shutil.copy2(root / "compiler" / "process-r2" / "process.tri", library / "process.tri")
     def build(name, source, profile="balanced"):
         src = work / (name + ".tri")
         dst = work / (name + extension)
         src.write_text(source, encoding="utf-8")
-        run([compiler, "build", src, "--stdlib", root / "stdlib",
+        run([compiler, "build", src, "--stdlib", library,
              "--profile", profile, "-o", dst], cwd=work, isolated=True)
         return dst
     child = build("child", 'import tripol.process\nshow "child output"\nprocess.exit(7)\n')

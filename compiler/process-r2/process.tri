@@ -1,0 +1,152 @@
+// PROCESS R2 — current process, arguments and explicit native child execution.
+// No shell, PATH lookup or child arguments. Only trusted executable paths.
+func id()->int {return process_id()}
+func platform()->string {return platform_name()}
+func exit(code=0)->int {return process_exit(code)}
+
+// Current process
+func supported()->bool {return platform()=="windows" or platform()=="linux"}
+func is_windows()->bool {return platform()=="windows"}
+func is_linux()->bool {return platform()=="linux"}
+func executable()->string {return native_executable_path()}
+func cwd()->string {return native_source_path(".")}
+func argc()->int {return native_arg_count()}
+func arg(index:int,fallback="")->string {
+    if index<0 or index>=argc() {return fallback}
+    return native_arg_at(index+1)
+}
+func args()->string_list {
+    values=string_list()
+    for i in range(argc()) {values.add(native_arg_at(i+1))}
+    return values
+}
+func env(name:string)->string {return env_get(name)}
+
+// Explicit executable paths. The native runner does not search PATH.
+func __executable(path:string)->string {
+    if path=="" {return ""}
+    if native_file_kind(path)!=2 {return ""}
+    return native_source_path(path)
+}
+func run_inherited(path:string)->int {
+    if not supported() {return 126}
+    resolved=__executable(path)
+    if resolved=="" {return 126}
+    return native_process_run(resolved)
+}
+
+struct ProcessResult {
+    code:int
+    exit_code:int
+    success:bool
+    output:string
+    truncated:bool
+    duration_ms:int
+}
+func ProcessResult.ok(self:ProcessResult)->bool {return self.success}
+func ProcessResult.failed(self:ProcessResult)->bool {return not self.success}
+func ProcessResult.timed_out(self:ProcessResult)->bool {return self.code==-1}
+
+struct ChildProcess {
+    active:bool
+    code:int
+    output:string
+    truncated:bool
+    started:int
+    timeout_ms:int
+    duration_ms:int
+}
+
+func ChildProcess.read(self:ChildProcess)->string {
+    if not self.active {return ""}
+    chunk=native_test_read()
+    remaining=65535-len(self.output)
+    if len(chunk)>remaining {
+        if remaining>0 {self.output+=slice(chunk,0,remaining)}
+        self.truncated=true
+    } else if chunk!="" {self.output+=chunk}
+    return chunk
+}
+func ChildProcess.running(self:ChildProcess)->bool {
+    if not self.active or self.code!=-2 {return false}
+    self.code=native_test_poll()
+    return self.code==-2
+}
+func ChildProcess.elapsed(self:ChildProcess)->int {
+    if self.active {return monotonic_ms()-self.started}
+    return self.duration_ms
+}
+func ChildProcess.exit_code(self:ChildProcess)->int {
+    self.running()
+    return self.code
+}
+func ChildProcess.close(self:ChildProcess)->int {
+    if self.active {
+        if self.running() {self.code=-4}
+        native_test_close()
+        self.duration_ms=monotonic_ms()-self.started
+        self.active=false
+    }
+    return self.code
+}
+func ChildProcess.result(self:ChildProcess)->ProcessResult {
+    return ProcessResult(self.code,self.code,self.code==0,self.output,self.truncated,self.elapsed())
+}
+func ChildProcess.wait(self:ChildProcess)->ProcessResult {
+    if not self.active {return self.result()}
+    deadline=self.started+self.timeout_ms
+    while self.running() {
+        if monotonic_ms()>=deadline {self.code=-1;break}
+        if self.read()=="" {sleep_ms(1)}
+    }
+    while monotonic_ms()<deadline {
+        if self.read()=="" {break}
+    }
+    self.close()
+    return self.result()
+}
+
+func start(path:string,directory=".",timeout=10000)->ChildProcess {
+    child=ChildProcess(false,-3,"",false,0,timeout,0)
+    if not supported() or timeout<1 or timeout>3600000 {return child}
+    if not native_process_slot_free() {return child}
+    resolved=__executable(path)
+    if resolved=="" or directory=="" or native_file_kind(directory)!=1 {return child}
+    work=native_source_path(directory)
+    if work=="" {return child}
+    child.started=monotonic_ms()
+    if not native_test_start(resolved,work) {return child}
+    child.active=true
+    child.code=-2
+    return child
+}
+func run(path:string,directory=".",timeout=10000)->ProcessResult {
+    child=start(path,directory,timeout)
+    return child.wait()
+}
+func capture(path:string,directory=".",timeout=10000)->ProcessResult {
+    return run(path,directory,timeout)
+}
+
+struct ProcessCommand {
+    path:string
+    workdir:string
+    timeout_ms:int
+}
+func command(path:string)->ProcessCommand {return ProcessCommand(path,".",10000)}
+func ProcessCommand.directory(self:ProcessCommand,path:string)->bool {
+    if path=="" {return false}
+    self.workdir=path
+    return true
+}
+func ProcessCommand.timeout(self:ProcessCommand,milliseconds:int)->bool {
+    if milliseconds<1 or milliseconds>3600000 {return false}
+    self.timeout_ms=milliseconds
+    return true
+}
+func ProcessCommand.start(self:ProcessCommand)->ChildProcess {
+    return start(self.path,self.workdir,self.timeout_ms)
+}
+func ProcessCommand.run(self:ProcessCommand)->ProcessResult {
+    return run(self.path,self.workdir,self.timeout_ms)
+}
