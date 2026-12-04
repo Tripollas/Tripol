@@ -1,13 +1,13 @@
 """Verify the native PROCESS R2 library on the isolated development catalog."""
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from bootstrap import run
+from development_stdlib import stage
 
 PROFILES = ("compact", "balanced", "fast", "debug")
 PROGRAM = r'''
@@ -59,15 +59,13 @@ show "PROCESS R2 verified"
 
 def main():
     compiler, launcher = (Path(value).resolve() for value in sys.argv[1:])
-    root = Path(__file__).resolve().parents[1]
     python = Path(sys.executable).resolve()
     suffix = ".exe" if os.name == "nt" else ""
     with tempfile.TemporaryDirectory(prefix="tripol-process-") as tmp:
         work = Path(tmp)
         (work / "espacio ñ").mkdir()
         library = work / "stdlib"
-        shutil.copytree(root / "stdlib", library)
-        shutil.copy2(root / "compiler/process-r2/process.tri", library / "process.tri")
+        stage(library, ("process",))
         script = work / "fixture.py"
         script.write_text(
             "import os,sys,time\n"

@@ -1,6 +1,8 @@
 # SYSTEM R2 · Candidata nativa / Native candidate
 
-Compila con la candidata `compiler/system-r2/system.tri` como reemplazo en un árbol temporal de bibliotecas. Ejecuta con `tripol-net-run` de la misma revisión. La referencia pública v0.31 conserva su API. / Build with the candidate `compiler/system-r2/system.tri` overlaid onto a temporary library tree. Run with the matching `tripol-net-run`. The public v0.31 reference retains its API.
+Prepara el catálogo con `python compiler/development_stdlib.py /ruta/stdlib --modules system`. Compila con `tripc build ejemplo.tri --stdlib /ruta/stdlib`. / Stage the candidate catalog with the development library script and pass it to the native compiler with `--stdlib`.
+
+Compila con la candidata `compiler/system-r2/extension.tri` como reemplazo en un árbol temporal de bibliotecas. Ejecuta con `tripol-net-run` de la misma revisión. La referencia pública v0.31 conserva su API. / Build with the candidate `compiler/system-r2/extension.tri` overlaid onto a temporary library tree. Run with the matching `tripol-net-run`. The public v0.31 reference retains its API.
 
 ## Identidad y directorios / Identity and directories
 

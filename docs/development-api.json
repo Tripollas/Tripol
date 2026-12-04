@@ -4,6 +4,41 @@
     "files": {
       "reference": "docs/files-r2.md",
       "preview": "preview/files-r2.html"
+    },
+    "process": {
+      "reference": "docs/process-r2.md",
+      "preview": "preview/process-r2.html",
+      "source": "compiler/process-r2/process.tri"
+    },
+    "system": {
+      "reference": "docs/system-r2.md",
+      "preview": "preview/system-r2.html",
+      "source": "compiler/system-r2/extension.tri",
+      "extends_published": true,
+      "imports": [
+        "tripol.errors",
+        "tripol.json"
+      ]
+    },
+    "crypto": {
+      "reference": "docs/crypto-r2.md",
+      "preview": "preview/crypto-r2.html",
+      "source": "compiler/crypto-r2/extension.tri",
+      "extends_published": true,
+      "imports": [
+        "tripol.json"
+      ]
+    },
+    "regex": {
+      "reference": "docs/regex-r2.md",
+      "preview": "preview/regex-r2.html",
+      "source": "compiler/regex-r2/regex.tri"
+    },
+    "json": {
+      "reference": "docs/json-r2.md",
+      "preview": "preview/json-r2.html",
+      "source": "compiler/json-r2/extension.tri",
+      "extends_published": true
     }
   }
 }

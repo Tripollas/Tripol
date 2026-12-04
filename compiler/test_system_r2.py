@@ -1,13 +1,13 @@
 """Exercise native SYSTEM R2 against the local operating system."""
 import os
 from pathlib import Path
-import shutil
 import socket
 import subprocess
 import sys
 import tempfile
 
 from bootstrap import run
+from development_stdlib import stage
 
 SOURCE = '''
 import tripol.system
@@ -40,15 +40,13 @@ show "SYSTEM R2 verified"
 
 def main():
     compiler, launcher = (Path(arg).resolve() for arg in sys.argv[1:])
-    root = Path(__file__).resolve().parents[1]
     expected_memory = None
     if Path("/proc/meminfo").exists():
         expected_memory = int(Path("/proc/meminfo").read_text().splitlines()[0].split()[1]) * 1024
     with tempfile.TemporaryDirectory(prefix="tripol-system-") as directory:
         directory = Path(directory)
         libraries = directory / "stdlib"
-        shutil.copytree(root / "stdlib", libraries)
-        shutil.copy2(root / "compiler/system-r2/system.tri", libraries / "system.tri")
+        stage(libraries, ("system",))
         source = directory / "system.tri"
         source.write_text(SOURCE, encoding="utf-8")
         for profile in ("compact", "balanced", "fast", "debug"):

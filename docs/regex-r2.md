@@ -1,5 +1,7 @@
 # REGEX R2 · Candidata nativa / Native candidate
 
+Prepara el catálogo con `python compiler/development_stdlib.py /ruta/stdlib --modules regex`. Compila con `tripc build ejemplo.tri --stdlib /ruta/stdlib`. / Stage the candidate catalog with the development library script and pass it to the native compiler with `--stdlib`.
+
 La candidata usa PCRE2 con UTF-8 y propiedades Unicode. Compila con `compiler/regex-r2/regex.tri` como reemplazo en un árbol temporal de bibliotecas y ejecuta con el lanzador de la misma revisión. v0.31 conserva el matcher publicado. / The candidate uses PCRE2 with UTF-8 and Unicode properties. Build with the candidate module overlaid onto a temporary library tree and run with the matching launcher. v0.31 retains its published matcher.
 
 ## Patrones y búsquedas / Patterns and search

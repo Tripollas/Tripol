@@ -1,12 +1,12 @@
 """Official FIPS, RFC, and NIST known-answer tests for the native crypto candidate."""
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 
 from bootstrap import run
+from development_stdlib import stage
 
 SOURCE = '''
 import tripol.crypto
@@ -61,12 +61,10 @@ SEED = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031c
 
 def main():
     compiler, launcher = (Path(arg).resolve() for arg in sys.argv[1:])
-    root = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory(prefix="tripol-crypto-") as temporary:
         directory = Path(temporary)
         libraries = directory / "stdlib"
-        shutil.copytree(root / "stdlib", libraries)
-        shutil.copy2(root / "compiler/crypto-r2/crypto.tri", libraries / "crypto.tri")
+        stage(libraries, ("crypto",))
         source = directory / "crypto.tri"
         numbered = [f'{line}, "crypto assertion on line {i}"' if line.startswith("assert ") else line
                     for i, line in enumerate(SOURCE.splitlines(), 1)]

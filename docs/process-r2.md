@@ -1,5 +1,7 @@
 # PROCESS R2 · Candidata nativa / Native candidate
 
+Prepara el catálogo con `python compiler/development_stdlib.py /ruta/stdlib --modules process`. Compila con `tripc build ejemplo.tri --stdlib /ruta/stdlib`. / Stage the candidate catalog with the development library script and pass it to the native compiler with `--stdlib`.
+
 La API publicada de v0.31 conserva `id`, `platform` y `exit`. La candidata se compila con el compilador y el lanzador nativos de la misma revisión usando el módulo de `compiler/process-r2` como reemplazo temporal en un árbol de bibliotecas. / The published v0.31 API retains `id`, `platform`, and `exit`. The candidate uses the matching native compiler and launcher and the module in `compiler/process-r2` as an overlay in a temporary library tree.
 
 ## Ejecución / Execution

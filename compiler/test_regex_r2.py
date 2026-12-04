@@ -1,12 +1,12 @@
 """Regression tests for reusable, resource-bounded PCRE2 regular expressions."""
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 
 from bootstrap import run
+from development_stdlib import stage
 
 SOURCE = r'''
 import tripol.regex
@@ -43,12 +43,10 @@ show "REGEX R2 verified"
 
 def main():
     compiler, launcher = (Path(arg).resolve() for arg in sys.argv[1:])
-    root = Path(__file__).resolve().parents[1]
     with tempfile.TemporaryDirectory(prefix="tripol-regex-") as temporary:
         directory = Path(temporary)
         library = directory / "stdlib"
-        shutil.copytree(root / "stdlib", library)
-        shutil.copy2(root / "compiler/regex-r2/regex.tri", library / "regex.tri")
+        stage(library, ("regex",))
         source = directory / "regex.tri"
         source.write_text("\n".join(f'{line}, "regex line {i}"' if line.startswith("assert ") else line
                                     for i, line in enumerate(SOURCE.splitlines(), 1)), encoding="utf-8")

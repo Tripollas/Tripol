@@ -1,13 +1,3 @@
-import tripol.errors
-import tripol.json
-
-func platform() -> string {return platform_name()}
-func architecture() -> string {return "x86_64"}
-func compiler() -> string {return compiler_version()}
-func is_windows() -> bool {return platform()=="windows"}
-func is_linux() -> bool {return platform()=="linux"}
-
-
 func __query(name:string)->string {
     if not gw_host_available() {return ""}
     return http_exchange("sys",name)

@@ -1,0 +1,230 @@
+// A parsed value keeps the validated lexical representation, including large
+// integers and decimal precision that cannot fit native scalar types.
+struct Value {
+    __raw:string
+    error:string
+}
+struct Array {
+    __items:string_list
+}
+struct ObjectResult {
+    object:Object
+    error:string
+}
+
+func parse(source:string)->Value {
+    n=len(source)
+    i=ws(source,0,n)
+    end=value(source,i,n,0)
+    if end<0 or ws(source,end,n)!=n {return Value("","invalid_json")}
+    return Value(slice(source,i,end),"")
+}
+func Value.ok(self:Value)->bool {return self.error=="" and self.__raw!=""}
+func Value.encode(self:Value)->string {return self.__raw}
+func Value.kind(self:Value)->string {
+    if not self.ok() {return "missing"}
+    b=byte_at(self.__raw,0)
+    if b==34 {return "string"}
+    if b==123 {return "object"}
+    if b==91 {return "array"}
+    if b==116 or b==102 {return "boolean"}
+    if b==110 {return "null"}
+    return "number"
+}
+func Value.is_null(self:Value)->bool {return self.kind()=="null"}
+func Value.as_text(self:Value,fallback="")->string {
+    if self.kind()!="string" {return fallback}
+    result=unquote(self.__raw)
+    if result=="" and self.__raw!="\"\"" {return fallback}
+    return result
+}
+func Value.as_int(self:Value,fallback=0)->int {return errors.int_or(self.__raw,fallback)}
+func Value.as_float(self:Value,fallback=0.0)->float {
+    if self.kind()!="number" {return fallback}
+    bits=__parse_finite_decimal_bits(self.__raw)
+    if bits==9221120237041090560 {return fallback}
+    return float_from_bits(bits)
+}
+func Value.as_bool(self:Value,fallback=false)->bool {
+    if self.kind()!="boolean" {return fallback}
+    return self.__raw=="true"
+}
+
+func Value.get(self:Value,key:string)->Value {
+    if self.kind()!="object" {return Value("","expected_object")}
+    raw=self.__raw
+    n=len(raw)
+    i=ws(raw,1,n)
+    while byte_at(raw,i)!=125 {
+        key_end=quoted(raw,i,n)
+        spelling=slice(raw,i,key_end)
+        i=ws(raw,ws(raw,key_end,n)+1,n)
+        end=value(raw,i,n,1)
+        same=string_equals(spelling,key)
+        if len(key)>512 {same=unquote(spelling)==key}
+        if same {return Value(slice(raw,i,end),"")}
+        i=ws(raw,end,n)
+        if byte_at(raw,i)==44 {i=ws(raw,i+1,n)}
+    }
+    return Value("","missing_key")
+}
+func Value.at(self:Value,index:int)->Value {
+    if self.kind()!="array" {return Value("","expected_array")}
+    if index<0 {return Value("","missing_index")}
+    raw=self.__raw
+    n=len(raw)
+    i=ws(raw,1,n)
+    while byte_at(raw,i)!=93 {
+        end=value(raw,i,n,1)
+        if index==0 {return Value(slice(raw,i,end),"")}
+        index-=1
+        i=ws(raw,end,n)
+        if byte_at(raw,i)==44 {i=ws(raw,i+1,n)}
+    }
+    return Value("","missing_index")
+}
+func __pointer_token(token:string)->Value {
+    out=""
+    start=0
+    i=0
+    while i<len(token) {
+        if byte_at(token,i)==126 {
+            out+=slice(token,start,i)
+            i+=1
+            if i==len(token) {return Value("","invalid_pointer")}
+            b=byte_at(token,i)
+            if b==48 {out+="~"} else if b==49 {out+="/"} else {return Value("","invalid_pointer")}
+            start=i+1
+        }
+        i+=1
+    }
+    return Value(quote(out+slice(token,start,len(token))),"")
+}
+func Value.pointer(self:Value,path:string)->Value {
+    if path=="" {return self}
+    if byte_at(path,0)!=47 {return Value("","invalid_pointer")}
+    current=self
+    i=1
+    while i<=len(path) {
+        end=i
+        while end<len(path) and byte_at(path,end)!=47 {end+=1}
+        token=__pointer_token(slice(path,i,end))
+        if not token.ok() {return token}
+        key=token.as_text()
+        if current.kind()=="array" {
+            if key=="" or (len(key)>1 and byte_at(key,0)==48) {return Value("","invalid_index")}
+            for j in range(len(key)) {if not digit(byte_at(key,j)) {return Value("","invalid_index")}}
+            current=current.at(errors.int_or(key,-1))
+        } else {
+            current=current.get(key)
+        }
+        if not current.ok() {return current}
+        i=end+1
+    }
+    return current
+}
+
+func array()->Array {return Array(string_list())}
+func Value.as_array(self:Value)->Array {
+    if self.kind()!="array" {return array()}
+    return Array(__decode_array(self.__raw))
+}
+func Array.size(self:Array)->int {return self.__items.size()}
+func Array.get(self:Array,index:int)->Value {
+    items=self.__items
+    if index<0 or index>=items.size() {return Value("","missing_index")}
+    return Value(items[index],"")
+}
+func Array.add(self:Array,item:Value)->bool {
+    if not item.ok() {return false}
+    items=self.__items
+    items.add(item.__raw)
+    return true
+}
+func Array.add(self:Array,item:string)->bool {return self.add(Value(quote(item),""))}
+func Array.add(self:Array,item:int)->bool {return self.add(Value(text(item),""))}
+func Array.add(self:Array,item:bool)->bool {return self.add(Value(boolean(item),""))}
+func Array.add(self:Array,item:float)->bool {return self.add(Value(__encode_float(item),""))}
+func Array.add(self:Array,item:Object)->bool {return self.add(Value(item.encode(),""))}
+func Array.add(self:Array,item:Array)->bool {return self.add(Value(item.encode(),""))}
+func Array.add_null(self:Array)->bool {return self.add(Value("null",""))}
+func Array.set(self:Array,index:int,item:Value)->bool {
+    items=self.__items
+    if index<0 or index>=items.size() or not item.ok() {return false}
+    items.set(index,item.__raw)
+    return true
+}
+func Array.remove(self:Array,index:int)->bool {
+    items=self.__items
+    if index<0 or index>=items.size() {return false}
+    items.remove_at(index)
+    return true
+}
+func Array.encode(self:Array)->string {
+    items=self.__items
+    result="["
+    for item in items {result=__append(result,item)}
+    return result+"]"
+}
+
+func Object.size(self:Object)->int {return self.__keys.size()}
+func Object.get(self:Object,key:string)->Value {
+    raw=__decode_field(self,key)
+    if raw=="" {return Value("","missing_key")}
+    return Value(raw,"")
+}
+func Object.has(self:Object,key:string)->bool {return self.get(key).ok()}
+func Object.keys(self:Object)->string_list {
+    source=self.__keys
+    keys=string_list()
+    for key in source {keys.add(key)}
+    return keys
+}
+func Object.set(self:Object,key:string,item:Value)->bool {
+    if not item.ok() {return false}
+    return self.__put(key,item.__raw)
+}
+func Object.set(self:Object,key:string,item:Array)->bool {return self.__put(key,item.encode())}
+func Object.set(self:Object,key:string,item:float)->bool {return self.__put(key,__encode_float(item))}
+func Object.set_null(self:Object,key:string)->bool {return self.__put(key,"null")}
+func Object.remove(self:Object,key:string)->bool {
+    keys=self.__keys
+    values=self.__values
+    for i in range(keys.size()) {
+        if keys[i]==key {
+            keys.remove_at(i)
+            values.remove_at(i)
+            return true
+        }
+    }
+    return false
+}
+func Value.as_object(self:Value)->ObjectResult {
+    result=object()
+    if self.kind()!="object" {return ObjectResult(result,"expected_object")}
+    raw=self.__raw
+    n=len(raw)
+    i=ws(raw,1,n)
+    while byte_at(raw,i)!=125 {
+        end=quoted(raw,i,n)
+        encoded=slice(raw,i,end)
+        key=unquote(encoded)
+        if key=="" and encoded!="\"\"" {return ObjectResult(object(),"unsupported_key")}
+        if result.has(key) {return ObjectResult(object(),"duplicate_key")}
+        i=ws(raw,ws(raw,end,n)+1,n)
+        end=value(raw,i,n,1)
+        result.__put(key,slice(raw,i,end))
+        i=ws(raw,end,n)
+        if byte_at(raw,i)==44 {i=ws(raw,i+1,n)}
+    }
+    return ObjectResult(result,"")
+}
+func read_value(path:string)->Value {
+    source=read_text(path)
+    if source=="" {return Value("","read_or_empty")}
+    return parse(source)
+}
+func write_value(path:string,document:Value)->bool {
+    if not document.ok() {return false}
+    return write_text(path,document.__raw)==len(document.__raw)
+}
