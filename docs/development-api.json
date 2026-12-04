@@ -1,0 +1,9 @@
+{
+  "published": "0.31.0",
+  "modules": {
+    "files": {
+      "reference": "docs/files-r2.md",
+      "preview": "preview/files-r2.html"
+    }
+  }
+}

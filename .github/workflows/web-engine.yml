@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*']
     paths:
       - 'core/**'
       - 'compiler/**'
@@ -103,7 +104,7 @@ jobs:
           name: tripol-web-engine
           path: web-dist/
       - name: Publish compiler assets to the documentation branch
-        if: github.ref_name == 'main'
+        if: github.ref_type == 'tag'
         run: |
           git fetch origin "refs/heads/$DOCS_BRANCH:refs/remotes/origin/$DOCS_BRANCH"
           git worktree add --detach /tmp/tripol-pages "origin/$DOCS_BRANCH"
@@ -120,7 +121,7 @@ jobs:
             git push origin "HEAD:refs/heads/$DOCS_BRANCH"
           fi
       - name: Request Pages rebuild
-        if: github.ref_name == 'main'
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${{ github.repository }}/pages/builds" || echo "Pages rebuild must be requested manually if branch deployment is not triggered"

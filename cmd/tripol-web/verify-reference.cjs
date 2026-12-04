@@ -61,22 +61,47 @@ async function main() {
       .map(([, name, count]) => [name, Number(count)]));
     assert.equal(catalog.length, expectedCounts.size, 'catalog modules and compiler inventory differ');
     let signatureCount = 0;
+    let developmentCount = 0;
+    const development = JSON.parse(fs.readFileSync('docs/development-api.json','utf8'));
+    const version = native(['--version'],dir);
+    assert.equal(version.status,0,error(version));
+    assert.ok(version.stdout.includes(development.published), 'Published version and development manifest disagree');
     const readSite = file => cp.execFileSync('git', ['show', `${siteRef}:${file}`], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
     const reference = siteRef ? readSite('TRIPOL-AI.md') : null;
     if (reference !== null) assert.equal(reference, fs.readFileSync('TRIPOL-AI.md', 'utf8'), 'TRIPOL-AI.md differs between branches');
     const ai = reference !== null ? signatures.referenceSignatures(reference) : null;
     for (const lib of catalog) {
-      assert.equal(lib.functions.length, expectedCounts.get(lib.name), lib.name);
+      const candidate = development.modules[lib.name];
+      if (!candidate) assert.equal(lib.functions.length, expectedCounts.get(lib.name), lib.name);
       const module = native(['docs', lib.name], dir);
       assert.equal(module.status, 0, error(module));
       const names = [...new Set([...module.stdout.matchAll(/^func\s+(\w+)\s*\(/gm)]
         .map(m => m[1]).filter(name => !name.startsWith('__')))].sort();
-      assert.equal(JSON.stringify(lib.functions.map(f => f.name).sort()), JSON.stringify(names), lib.name);
+      const publishedNames=Array.from(lib.functions,f=>f.name).sort();
+      if (!candidate) assert.deepEqual(publishedNames,names,lib.name);
+      else for (const name of publishedNames) assert.ok(names.includes(name), `Removed published function ${lib.name}.${name}`);
       const methodNames = [...new Set([...module.stdout.matchAll(/^func\s+(\w+)\.(\w+)\s*\(/gm)]
         .filter(m => !m[2].startsWith('__')).map(m => m[1] + '.' + m[2]))].sort();
       const documentedMethods = Array.from(lib.methods || [], f => f.receiver + '.' + f.name).sort();
-      assert.deepEqual(documentedMethods, methodNames, lib.name);
+      if (!candidate) assert.deepEqual(documentedMethods, methodNames, lib.name);
+      else for (const name of documentedMethods) assert.ok(methodNames.includes(name), `Removed published method ${lib.name}.${name}`);
       const publicAPI = signatures.publicSignatures(module.stdout, lib.name);
+      if (candidate) {
+        assert.equal(names.length,expectedCounts.get(lib.name),lib.name+' CLI function count');
+        const doc = fs.readFileSync(candidate.reference,'utf8');
+        const declared = [...doc.matchAll(/^- `(func [^`]+)`$/gm)].map(m=>m[1]+' {}').join('\n');
+        const candidateAPI=signatures.publicSignatures(declared,lib.name);
+        assert.deepEqual([...candidateAPI.keys()].sort(),[...publicAPI.keys()].sort(),lib.name+' development documentation inventory');
+        const decode=s=>s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g,m=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&#x27;':"'"})[m]);
+        const preview=siteRef ? readSite(candidate.preview) : null;
+        const previewSigs=preview===null ? null : signatures.publicSignatures([...preview.matchAll(/data-copy="(func [^"]+)"/g)].map(m=>decode(m[1])+' {}').join('\n'),lib.name);
+        if(previewSigs!==null)assert.deepEqual([...previewSigs.keys()].sort(),[...publicAPI.keys()].sort(),lib.name+' development preview inventory');
+        for(const [name,expected] of publicAPI){
+          signatures.verifySignature(expected,candidateAPI.get(name).join('\n'),name,'development reference');
+          if(previewSigs!==null)signatures.verifySignature(expected,previewSigs.get(name).join('\n'),name,'development preview');
+          developmentCount+=expected.length;
+        }
+      }
       const html = siteRef ? signatures.htmlSignatures(readSite(`docs/libraries/${context.TripolCandidateLibraries && lib.name === "discord" ? "discord-v031" : lib.name}.html`), lib.name) : null;
       for (const f of [...lib.functions, ...(lib.methods || [])]) {
         const name = [lib.name, f.receiver, f.name].filter(Boolean).join('.');
@@ -109,6 +134,7 @@ async function main() {
       else web(row, source, input, expected);
       examples.push(row);
     }
+    console.log(`DEVELOPMENT API SIGNATURES ${developmentCount} verified variations`);
     console.log(`API SIGNATURES ${signatureCount} verified variations across ${rows.length + methods.length} entries`);
     const allRows = [...rows, ...methods];
     const summary = allRows.reduce((counts, row) => {
@@ -119,7 +145,7 @@ async function main() {
       return counts;
     }, {});
     fs.writeFileSync(path.join(__dirname, 'reference-report.json'), JSON.stringify({
-      modules: catalog.length, functions: rows.length, methods: methods.length, summary, rows, methodRows: methods, examples,
+      developmentSignatures: developmentCount, modules: catalog.length, functions: rows.length, methods: methods.length, summary, rows, methodRows: methods, examples,
     }, null, 2));
     console.log('REFERENCE', `${rows.length} functions, ${methods.length} methods`, summary);
     const webOK = row => ['executed', 'native-only'].includes(row.web);
