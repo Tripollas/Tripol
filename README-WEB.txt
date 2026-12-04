@@ -1,3 +1,3 @@
-TRIPOL  v0.30.0 — Official website
+TRIPOL v0.31.0 — Official website
 
-Serve this branch with python -m http.server 8000. English and Spanish reference pages cover 64 modules, 449 functions and 196 methods (645 catalog entries). The Playground uses the verified web with WebGPU and Canvas 2D graphics previews. The installation scripts verify the published v0.27.0 assets. The archived v0.24 binaries remain in downloads/.
+The published preview includes 56 libraries, 733 functions and 307 methods. The independent Playground has 287 web examples and 10 native-only examples. Installation scripts pin verified v0.31.0 assets. Historical v0.30 documentation remains accessible.

@@ -1,14 +1,12 @@
 #!/bin/sh
 set -eu
 [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || { echo 'TRIPOL requires Linux x86-64' >&2; exit 1; }
-name='TRIPOL-v0.30-Linux-x64.tar.gz'
-expected='af1e473cb81050ae4e56e4653d32c2b1b7b0775f4bcb64696a1371c0cd62d6cd'
+name='TRIPOL-v0.31-Linux-x64.tar.gz'
+expected='f266cfb5cdd6dea9ce16800fb8eb38db82d6f71c05dc42ae443e8efc36052d85'
+installer_hash='748d2b7e21e2c5e71df19db9e6cb262d3bc3d443c5a37a33c5fdee726996a2a6'
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
-curl --fail --location --proto '=https' -o "$tmp/$name" "https://github.com/tripollang/Tripol/releases/download/v0.30.0/$name"
-printf '%s  %s\n' "$expected" "$tmp/$name" | sha256sum -c -
-tar -xzf "$tmp/$name" -C "$tmp" tripol
-mkdir -p "$HOME/.local/bin"
-install -m 755 "$tmp/tripol" "$HOME/.local/bin/tripol"
-"$HOME/.local/bin/tripol" --version
-printf '%s\n' 'If needed add $HOME/.local/bin to your PATH (no shell configuration modified).'
+curl --fail --location --proto '=https' -o "$tmp/$name" "https://github.com/tripollang/Tripol/releases/download/v0.31.0/$name"
+curl --fail --location --proto '=https' -o "$tmp/install.sh" "https://github.com/tripollang/Tripol/releases/download/v0.31.0/install.sh"
+printf '%s  %s\n' "$expected" "$tmp/$name" "$installer_hash" "$tmp/install.sh" | sha256sum -c -
+sh "$tmp/install.sh" "$tmp/$name" "$expected" "${1:-$HOME/.local}"

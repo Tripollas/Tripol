@@ -21,7 +21,7 @@ CLI_DIALECTS = {
 
 def load_versions(root=ROOT):
     versions = json.loads((root / "docs/version.json").read_text(encoding="utf-8"))
-    if set(versions) != {"published", "development"} or any(not isinstance(v, str) or not re.fullmatch(VERSION, v) for v in versions.values()):
+    if set(versions) not in ({"published", "development"}, {"published", "development", "historical"}) or any(not isinstance(v, str) or not re.fullmatch(VERSION, v) for v in versions.values()):
         raise ValueError("Expected published and development semantic versions")
     if tuple(map(int, versions["development"].split("."))) < tuple(map(int, versions["published"].split("."))):
         raise ValueError("Development version precedes published release")
@@ -93,12 +93,18 @@ def main():
         raise SystemExit("No documentation pages found")
     for path in paths:
         text = path.read_bytes().decode("utf-8")
-        updated = normalize(text, versions)
+        # Keep the reviewed v0.30 reference intact. Only the explicit v0.31
+        # pages and the documentation landing page use the new release label.
+        current_pages = {"docs/index.html", "docs/genesis.html", "docs/libraries-v031.html", "docs/libraries/web.html", "docs/libraries/discord-v031.html"}
+        page_versions = dict(versions)
+        if "historical" in versions and str(path.relative_to(ROOT)).replace("\\", "/") not in current_pages:
+            page_versions["published"] = versions["historical"]
+        updated = normalize(text, page_versions)
         if updated != text:
             changed.append(str(path.relative_to(ROOT)))
             if not args.check:
                 path.write_bytes(updated.encode("utf-8"))
-        issues = validate_page(updated) + review_issues(updated, versions) + cli_issues(updated) + repository_issues(updated)
+        issues = validate_page(updated) + review_issues(updated, page_versions) + cli_issues(updated) + repository_issues(updated)
         problems.extend(f"{path.relative_to(ROOT)}: {issue}" for issue in issues)
     home = ROOT / "index.html"
     original = home.read_bytes().decode("utf-8")

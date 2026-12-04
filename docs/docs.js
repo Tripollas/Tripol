@@ -11,6 +11,18 @@ function localLinks(){for(const a of $$('a[href]')){const raw=a.getAttribute('hr
 const side=document.querySelector('#doc-side');
 const meta=document.querySelector('.lib-meta > span:first-child');if(meta)meta.textContent='Standard library';
 const guide=side.querySelector('nav[aria-label="Guides"]');
+// Keep v0.30 reference pages visibly historical rather than relabeling their API.
+const sidebarVersion=side.querySelector('.side-kicker')?.textContent||'';
+if(sidebarVersion.includes('0.30.0')){
+ const note=document.createElement('p');note.className='doc-note';
+ const label=document.createElement('span');label.textContent='Historical v0.30 reference. The published v0.31 uses tripc and the updated standard library. ';label.dataset.es='Referencia histórica de v0.30. La versión publicada v0.31 usa tripc y la biblioteca estándar actualizada. ';
+ const link=document.createElement('a');link.href=root+'libraries-v031.html';link.textContent='Open v0.31 catalog';link.dataset.es='Abrir catálogo v0.31';
+ note.append(label,link);document.querySelector('#article')?.prepend(note);
+}
+const currentCatalogLink=document.createElement('a');currentCatalogLink.href=root+'libraries-v031.html';
+const currentCatalogLabel=document.createElement('span');currentCatalogLabel.textContent='v0.31 standard library';currentCatalogLabel.dataset.es='Biblioteca estándar v0.31';currentCatalogLink.append(currentCatalogLabel);
+if(!guide.querySelector('a[href$="libraries-v031.html"]'))guide.prepend(currentCatalogLink);
+
 for(const [file,label] of [['genesis','self'],['update','update']]){let a=guide.querySelector('a[href$="'+file+'.html"]');if(!a){a=document.createElement('a');a.href=root+file+'.html';guide.append(a);}a.textContent=label;}
 const libs=side.querySelector('.side-libs');
 const candidateLibraries=globalThis.TripolCandidateLibraries;
@@ -39,9 +51,9 @@ function libraryLearningOrder(){
    header.dataset.es=g.es;header.textContent=g.en;header.dataset.level=String(i);fragment.append(header);
    for(const name of g.names){
     let a=links.get(name);
-    if(!a&&kind==='side'){a=document.createElement('a');a.href=root+'libraries/'+name+'.html';const label=document.createElement('span'),n=document.createElement('small');label.textContent=name;a.append(label,n)}
+    if(!a&&kind==='side'){a=document.createElement('a');a.href=root+'libraries/'+(name==='discord'&&candidateLibraries?'discord-v031':name)+'.html';const label=document.createElement('span'),n=document.createElement('small');label.textContent=name;a.append(label,n)}
     if(!a)continue;
-    links.delete(name);a.dataset.level=String(i);
+    links.delete(name);if(candidateLibraries&&name==='discord')a.href=root+'libraries/discord-v031.html';a.dataset.level=String(i);
     const n=a.querySelector('small');if(n){if(kind==='side')n.textContent=String(libraryCount(name));else if(n.firstChild?.nodeType===3)n.firstChild.nodeValue=String(libraryCount(name))+' '}
     if(kind==='catalog'&&typeof a.dataset.filter==='string'){a.dataset.filter+=' '+g.en+' '+g.es+' '+(typeof DOC_SEARCH==='undefined'?[]:DOC_SEARCH).filter(x=>x.url.startsWith('libraries/'+name+'.html#')).map(x=>x.title).join(' ')}
     fragment.append(a)
