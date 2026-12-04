@@ -141,6 +141,7 @@ func self_primitive(context:SelfAnalysis,id:int,name:string,token:int,depth:int)
     else if name=="native_publish_update_directory" {operation=209;first=3;second=3;third=3}
     else if name=="native_update_network" {operation=210;result=2}
     else if name=="native_update_write" {operation=211;first=3;second=1;third=1;fourth=2;result=2}
+    else if name=="native_source_line_end" {operation=212;first=3;second=1}
     if operation==0 {return 0}
 
     link=ast_field(tree,id,2)
@@ -186,6 +187,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         if kind==100 {self_native_call(image,"parseint")}
         return 0
     }
+    if kind==212 {return self_native_call(image,"source_line_end")}
     if kind==50 {return self_native_call(image,"self_text_byte")}
     if kind==51 {return self_native_call(image,"int_text")}
     if kind==52 {return self_native_call(image,"text_slice")}
@@ -195,7 +197,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         gen_bytes(code,"4885c0")
         skip=gen_jump(code,"0f89")
         gen_bytes(code,"48f7d8")
-        gen_guard(code)
+        gen_guard(image)
         return gen_patch(code,skip,len(code))
     }
     if kind==56 {return self_native_call(image,"has_prefix")}
@@ -250,7 +252,7 @@ func gen_primitive(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
         gen_bytes(code,"4989c1488b44c808")
         retry=len(code)
         gen_bytes(code,"4989c24901d2")
-        gen_guard(code)
+        gen_guard(image)
         gen_bytes(code,"f04d0fb154c908")
         gen_patch(code,gen_jump(code,"0f85"),retry)
         return gen_bytes(code,"4c89d0")

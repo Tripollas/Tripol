@@ -2,7 +2,7 @@ import "syntax.tri"
 
 // Node IDs are one-based. A zero link indicates an absent expression.
 // Rows store opcode, operands, source token and the bound type.
-func ast_create()->list {return list(128)}
+func ast_create(tokens=0)->list {return list(max(128,min(4194304,tokens*2)))}
 
 func ast_node(tree:list,kind:int,left:int,right:int,token:int)->int {
     id=len(tree)/5+1

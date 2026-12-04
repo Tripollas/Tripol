@@ -139,7 +139,7 @@ func gen_dictionary_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->i
     tree=unit.expressions
     if row.operation!=1 {gen_expression(image,unit,row.index);gen_bytes(code,"50")}
     gen_expression(image,unit,row.value)
-    if row.operation!=1 {gen_binary(code,row.operation)}
+    if row.operation!=1 {gen_binary(image,row.operation)}
     gen_binding_rcx(image,row.slot)
     if self_may_publish(unit,row.value) {
         gen_bytes(code,"4889cf")

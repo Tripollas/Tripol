@@ -17,6 +17,17 @@ func self_char(chunks:string_list,offset:int)->int {
  return byte_at(chunks[offset/512],offset%512)
 }
 
+func self_skip_comment(chunks:string_list,offset:int,size:int)->int {
+ while offset<size {
+  base=offset-offset%512
+  part=chunks[base/512]
+  stop=native_source_line_end(part,offset-base)
+  offset=base+stop
+  if stop<len(part) {return offset}
+ }
+ return size
+}
+
 func self_source_slice(source:string,chunks:string_list,start:int,end:int)->string {
  if start/512==(end-1)/512 {
   return slice(chunks[start/512],start%512,start%512+end-start)
@@ -60,6 +71,7 @@ func boot_tokens(source:string,chunks:string_list,path:string,capture:SelfDiagno
  invalid=native_utf8_error(source)
  if invalid>=0 {self_error_at(source,path,invalid,"Invalid UTF-8 source. Save this file as UTF-8",capture)}
  out=list(min(16384,max(64,n/4)));i=0
+ sample=n>=32768
  if has_prefix(source,"﻿") {i=3}
  while i<n {
   b=self_char(chunks,i)
@@ -67,7 +79,7 @@ func boot_tokens(source:string,chunks:string_list,path:string,capture:SelfDiagno
   interpolated=b==102 and i+1<n and self_char(chunks,i+1)==34
   if b==32 or b==9 or b==13 {i+=1}
   else if b==35 or (b==47 and i+1<n and self_char(chunks,i+1)==47) {
-   while i<n and self_char(chunks,i)!=10 {i+=1}
+   i=self_skip_comment(chunks,i,n)
   } else if b==10 {kind=5;i+=1}
   else if boot_identifier(b) and not interpolated {
    kind=1;i+=1
@@ -101,6 +113,15 @@ func boot_tokens(source:string,chunks:string_list,path:string,capture:SelfDiagno
   if kind!=0 {
    if i-start>65535 {self_error_at(source,path,start,"Token exceeds 65,535 bytes",capture)}
    out.add(kind);out.add(start);out.add(i)
+  }
+  if sample and i>=8192 {
+   sample=false
+   estimate=min(4194304,(len(out)*n/i)*5/4)
+   if estimate>out.capacity() {
+    tokens=list(estimate)
+    for word in out {tokens.add(word)}
+    out=tokens
+   }
   }
  }
  return out

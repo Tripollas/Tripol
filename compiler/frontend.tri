@@ -60,6 +60,7 @@ struct SelfProject {
     visits:SelfSymbols
     types:SelfTypes
     standard:SelfSymbols
+    analysis_locals:list[SelfSymbols]
     root:string=""
     library:string=""
     total:int=0
@@ -106,7 +107,8 @@ func self_module(unit:SelfProgram,id:int)->SelfProgram {
 func self_project()->SelfProject {
     let modules:list[SelfProgram]=list()
     let functions:list[SelfFunction]=list()
-    return SelfProject(modules,functions,self_symbols(),self_symbols(),self_types(),self_symbols())
+    let locals:list[SelfSymbols]=list(0)
+    return SelfProject(modules,functions,self_symbols(),self_symbols(),self_types(),self_symbols(),locals)
 }
 
 func self_assignment(word:string)->int {
@@ -372,10 +374,10 @@ func self_parse(source:string,path:string)->SelfProgram {
 
 func self_parse_unit(source:string,path:string,project:SelfProject,namespace="")->SelfProgram {
     p=self_parser(source,path,project.types,namespace,project.diagnostic)
-    let statements:list[SelfStatement]=list()
+    let statements:list[SelfStatement]=list(max(4,len(p.words)/10))
     let imports:list[SelfImport]=list()
     modules=project.modules
-    unit=SelfProgram(p,ast_create(),statements,imports,project,len(modules)+1)
+    unit=SelfProgram(p,ast_create(len(p.words)),statements,imports,project,len(modules)+1)
     modules.add(unit)
     inside=p.units
     inside.add(unit)

@@ -36,20 +36,27 @@ func gen_trap(code:list,status=10)->int {
  gen_bytes(code,"b8");gen_imm(code,status,4)
  at=gen_jump(code,"e9");gen_patch(code,at,15);return 0
 }
-func gen_guard(code:list)->int {
- ok=gen_jump(code,"0f81");gen_trap(code);gen_patch(code,ok,len(code));return 0
+func gen_arithmetic_branch(image:SelfImage,opcode:string)->int {
+ jumps=image.arithmetic_jumps
+ jumps.add(gen_jump(image.code,opcode))
+ return 0
+}
+func gen_guard(image:SelfImage)->int {
+ return gen_arithmetic_branch(image,"0f80")
 }
 // RAX holds RHS; left operand is on stack. Preserve checked signed semantics.
-func gen_binary(code:list,kind:int)->int {
- if kind==4 {gen_bytes(code,"594801c8");gen_guard(code);return 0}
- if kind==5 {gen_bytes(code,"594829c14889c8");gen_guard(code);return 0}
- if kind==6 {gen_bytes(code,"59480fafc1");gen_guard(code);return 0}
+func gen_binary(image:SelfImage,kind:int)->int {
+ code=image.code
+ if kind==4 {gen_bytes(code,"594801c8");return gen_guard(image)}
+ if kind==5 {gen_bytes(code,"594829c14889c8");return gen_guard(image)}
+ if kind==6 {gen_bytes(code,"59480fafc1");return gen_guard(image)}
  assert kind==7 or kind==8,"Invalid binary AST"
  gen_bytes(code,"4889c1584885c9")
- nonzero=gen_jump(code,"0f85");gen_trap(code);gen_patch(code,nonzero,len(code))
+ gen_arithmetic_branch(image,"0f84")
  gen_bytes(code,"4883f9ff");normal=gen_jump(code,"0f85")
- gen_bytes(code,"48ba00000000000000804839d0");nonmin=gen_jump(code,"0f85")
- gen_trap(code);gen_patch(code,normal,len(code));gen_patch(code,nonmin,len(code))
+ gen_bytes(code,"48ba00000000000000804839d0")
+ gen_arithmetic_branch(image,"0f84")
+ gen_patch(code,normal,len(code))
  gen_bytes(code,"489948f7f9")
  if kind==8 {gen_bytes(code,"4889d0")}
  return 0
@@ -60,6 +67,7 @@ struct SelfImage {
     live:ints
     queue:list
     optimization:int
+    arithmetic_jumps:list
     output:int=0
     output_text:int=0
     output_raw:int=0
@@ -198,7 +206,7 @@ func gen_index_store(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
     if fixed {gen_bytes(code,"52")} else {gen_bytes(code,"50")}
     if row.operation!=1 {gen_bytes(code,"ff32")}
     gen_expression(image,unit,row.value)
-    if row.operation!=1 {gen_binary(code,row.operation)}
+    if row.operation!=1 {gen_binary(image,row.operation)}
     if fixed {return gen_bytes(code,"5a488902")}
     // Reload the backing after evaluating a RHS that may shrink an alias.
     gen_bytes(code,"4989c058")
@@ -258,6 +266,7 @@ func gen_user_call(image:SelfImage,unit:SelfProgram,target:int,head:int)->int {
     code=image.code
     tree=unit.expressions
     fn=self_fn(unit,target)
+    if image.optimization==2 and gen_inline_integer(image,unit,fn,head) {return 0}
     args=fn.params
     defaults=fn.defaults
     count=0
@@ -339,7 +348,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==31 {return gen_collection_length(image,unit,left)}
     if kind>=40 and kind<=49 {return gen_list_method(image,unit,id,kind)}
     if kind==120 {return gen_collection_sum(image,unit,left)}
-    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=211 {return gen_primitive(image,unit,id,kind)}
+    if kind>=50 and kind<=69 or kind>=100 and kind<=119 or kind>=121 and kind<=212 {return gen_primitive(image,unit,id,kind)}
     if kind==83 {
         gen_bytes(code,"488d85")
         gen_imm(code,-self_slot_index(left)*8,4)
@@ -354,7 +363,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
         gen_expression(image,unit,left)
         if ast_field(tree,id,4)==5 {return gen_bytes(code,"480fbaf83f")}
         gen_bytes(code,"48f7d8")
-        return gen_guard(code)
+        return gen_guard(image)
     }
     if kind==9 {return gen_user_call(image,unit,left,right)}
     if kind==18 {
@@ -379,7 +388,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
         gen_bytes(code,"4889c158")
         return self_native_call(image,"concat")
     }
-    if kind<=8 {return gen_binary(code,kind)}
+    if kind<=8 {return gen_binary(image,kind)}
     if ast_field(tree,left,4)==3 {
         gen_bytes(code,"59")
         gen_call(code,image.equal_text)
@@ -468,7 +477,7 @@ func gen_loop(image:SelfImage,unit:SelfProgram,row:SelfStatement)->int {
     if range_loop {
         gen_load(code,row.slot)
         gen_bytes(code,"4883c001")
-        gen_guard(code)
+        gen_guard(image)
         gen_store(code,row.slot)
     }
     back=gen_jump(code,"e9")
@@ -628,13 +637,21 @@ func gen_transport_marker(image:ints,link:SelfLink)->ints {
     return raw
 }
 
+func gen_capacity(unit:SelfProgram,profile:string)->int {
+    if profile!="debug" or len(unit.project.functions)<256 {return 512}
+    estimate=512+len(unit.project.functions)*18
+    modules=unit.project.modules
+    for owner in modules {estimate+=len(owner.statements)*12+len(owner.expressions)*2}
+    return min(self_code_limit(),estimate)
+}
+
 func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
     assert profile=="compact" or profile=="balanced" or profile=="fast" or profile=="debug","Unknown native code profile"
-    code=list(512)
+    code=list(gen_capacity(unit,profile))
     optimization=0
     if profile=="balanced" {optimization=1}
     if profile=="fast" {optimization=2}
-    image=SelfImage(code,self_link(target),ints(0),list(0),optimization)
+    image=SelfImage(code,self_link(target),ints(0),list(0),optimization,list(0))
     entry=gen_jump(code,"e9");print_jump=gen_jump(code,"e9");exit_jump=gen_jump(code,"e9");raise_jump=gen_jump(code,"e9")
     functions=unit.project.functions
     for i in range(len(functions)) {gen_jump(code,"e9")}
@@ -702,6 +719,12 @@ func gen_program(unit:SelfProgram,target:string,profile="debug")->ints {
             gen_function(image,self_module(unit,fn.module),target_id)
             i+=1
         }
+    }
+    jumps=image.arithmetic_jumps
+    if len(jumps)!=0 {
+        address=len(code)
+        self_native_trap(image,"arithmetic_error",10,false)
+        for at in jumps {gen_patch(code,at,address)}
     }
     arena=self_materialize(image)
     if target=="linux" {self_start_linux(image,entry,start)}

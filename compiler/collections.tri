@@ -335,7 +335,7 @@ func gen_collection_sum(image:SelfImage,unit:SelfProgram,receiver:int)->int {
     gen_bytes(code,"4939c8")
     done=gen_jump(code,"0f83")
     gen_bytes(code,"4a0354c008")
-    gen_guard(code)
+    gen_guard(image)
     gen_bytes(code,"49ffc0")
     gen_patch(code,gen_jump(code,"e9"),start)
     gen_patch(code,done,len(code))

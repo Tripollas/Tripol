@@ -551,7 +551,9 @@ func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:Sel
     fn.state=1
     let inference:SelfFunction?=null
     if fn.result==0 {inference=some(fn)}
-    context=SelfAnalysis(unit,self_symbols(),fn.result,list(),list(),0,depth,true,parent,fn.captures,inference)
+    pool=unit.project.analysis_locals
+    let locals:SelfSymbols=self_analysis_table(pool)
+    context=SelfAnalysis(unit,locals,fn.result,list(0),list(0),0,depth,true,parent,fn.captures,inference)
     if fn.anonymous {self_allocate_slot(context.locals)}
     params=fn.params
     kinds=fn.types
@@ -569,7 +571,15 @@ func self_analyze_function(unit:SelfProgram,fn:SelfFunction,depth:int,parent:Sel
     }
     fn.frame=context.locals.high_water
     fn.state=2
+    // Any nested inference has completed. Captures retain slots, not the table.
+    self_reset_symbols(locals)
+    pool.add(locals)
     return 0
+}
+
+func self_analysis_table(pool:list[SelfSymbols])->SelfSymbols {
+    if len(pool)==0 {return self_symbols()}
+    return pool.remove_at(len(pool)-1)
 }
 
 func self_default_type(unit:SelfProgram,context:SelfAnalysis,expression:int,expected:int)->int {

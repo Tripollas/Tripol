@@ -420,7 +420,7 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
     if kind==77 {return wasm_callback(image,frame,out,unit,left,token)}
     if kind==78 {return wasm_indirect(image,frame,out,unit,left,right)}
     if kind==59 {return wasm_input(image,frame,out,unit,right)}
-    if kind==51 or (kind>=56 and kind<=58) or (kind>=60 and kind<=62) or (kind>=64 and kind<=66) or (kind>=104 and kind<=106) or (kind>=110 and kind<=112) or (kind>=114 and kind<=115) or kind==145 or kind==153 or kind==163 or (kind>=165 and kind<=170 and kind!=168) or kind==175 or kind==193 {
+    if kind==51 or (kind>=56 and kind<=58) or (kind>=60 and kind<=62) or (kind>=64 and kind<=66) or (kind>=104 and kind<=106) or (kind>=110 and kind<=112) or (kind>=114 and kind<=115) or kind==145 or kind==153 or kind==163 or (kind>=165 and kind<=170 and kind!=168) or kind==175 or kind==193 or kind==212 {
         return wasm_host_arguments(image,frame,out,unit,right,kind)
     }
     if kind==102 {

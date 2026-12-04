@@ -15,6 +15,22 @@ func self_symbols()->SelfSymbols {
     return SelfSymbols(string_list(16),list(16),list(16),ints(32),list(8))
 }
 
+func self_reset_symbols(table:SelfSymbols)->int {
+    names=table.names
+    values=table.values
+    hashes=table.hashes
+    scope=table.scope
+    names.clear()
+    values.clear()
+    hashes.clear()
+    scope.clear()
+    array_fill(table.buckets,0)
+    table.first=0
+    table.frame=0
+    table.high_water=0
+    return 0
+}
+
 func self_name_hash(name:string)->int {
     hash=0
     for i in range(len(name)) {hash=(hash*131+byte_at(name,i))%2147483647}
@@ -100,10 +116,11 @@ func self_enter_scope(table:SelfSymbols)->int {
 }
 
 func self_bind(table:SelfSymbols,name:string,value:int)->int {
+    if table.first==0 {return self_set(table,name,value)}
     old=self_value(table,name)
     id=self_set(table,name,value)
     changes=table.scope
-    if table.first>0 {changes.add(id);changes.add(old)}
+    changes.add(id);changes.add(old)
     return id
 }
 

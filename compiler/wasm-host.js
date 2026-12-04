@@ -288,6 +288,12 @@ async function runTripolWasm(bytes, write, { readLine, files, writeFile, renderF
       return chunks;
     }
     if (code === 193) return BigInt(badUtf8(bytesAt(a, maxSourceBytes)));
+    if (code === 212) {
+      const source = bytesAt(a);
+      if (b < 0n || b > BigInt(source.length)) throw RangeError('Source offset out of bounds');
+      const end = source.indexOf(10, Number(b));
+      return BigInt(end < 0 ? source.length : end);
+    }
     const array = span(a, 8);
     if (code === 110 || code === 111) {
       const offset = code === 110 ? 0n : b;

@@ -14,22 +14,87 @@ func self_fold_integer(kind:int,left:int,right:int)->int? {
     return some(value)
 }
 
+func self_fold_expression(tree:list,id:int,depth:int)->int? {
+    if depth>=64 or ast_field(tree,id,4)!=1 {return null}
+    kind=ast_field(tree,id,0)
+    left=ast_field(tree,id,1)
+    if kind==1 {return some(left)}
+    if kind<3 or kind>6 {return null}
+    lhs=self_fold_expression(tree,left,depth+1)
+    if not lhs.has() {return null}
+    if kind==3 {return self_fold_integer(5,0,lhs.unwrap())}
+    rhs=self_fold_expression(tree,ast_field(tree,id,2),depth+1)
+    if not rhs.has() {return null}
+    return self_fold_integer(kind,lhs.unwrap(),rhs.unwrap())
+}
+
+// RAX already holds the nonliteral operand. x86 imm8 is sign extended.
+func gen_accumulator_integer(image:SelfImage,kind:int,literal:int)->int {
+    code=image.code
+    if (kind==4 or kind==5) and literal==0 or kind==6 and literal==1 {return 0}
+    if kind==6 and literal==0 {return gen_bytes(code,"31c0")}
+    if kind==6 and literal==2 {gen_bytes(code,"4801c0")}
+    else if kind==6 and literal==-1 {gen_bytes(code,"48f7d8")}
+    else if literal>=-128 and literal<=127 {
+        if kind==4 {gen_bytes(code,"4883c0")}
+        else if kind==5 {gen_bytes(code,"4883e8")}
+        else {gen_bytes(code,"486bc0")}
+        gen_imm(code,literal,1)
+    } else {
+        if kind==4 {gen_bytes(code,"4805")}
+        else if kind==5 {gen_bytes(code,"482d")}
+        else {gen_bytes(code,"4869c0")}
+        gen_imm(code,literal,4)
+    }
+    return gen_guard(image)
+}
+
 func gen_integer_literal_operation(image:SelfImage,unit:SelfProgram,kind:int,left:int,right:int)->bool {
     tree=unit.expressions
-    if ast_field(tree,right,0)!=1 or ast_field(tree,left,4)!=1 {return false}
-    literal=ast_field(tree,right,1)
-    code=image.code
-    if ast_field(tree,left,0)==1 {
-        folded=self_fold_integer(kind,ast_field(tree,left,1),literal)
-        if folded.has() {gen_value(code,folded.unwrap());return true}
+    if ast_field(tree,left,4)!=1 {return false}
+    right_constant=self_fold_expression(tree,right,0)
+    if not right_constant.has() {return false}
+    literal=right_constant.unwrap()
+    left_constant=self_fold_expression(tree,left,0)
+    if left_constant.has() {
+        folded=self_fold_integer(kind,left_constant.unwrap(),literal)
+        if folded.has() {gen_value(image.code,folded.unwrap());return true}
     }
-    if image.optimization!=2 or literal< -2147483648 or literal>2147483647 {return false}
+    if literal< -2147483648 or literal>2147483647 or (image.optimization==1 and (literal< -128 or literal>127)) {return false}
     // The literal has no effects. Keep evaluation of the left operand and the overflow guard.
     gen_expression(image,unit,left)
-    if kind==4 {gen_bytes(code,"4805")}
-    else if kind==5 {gen_bytes(code,"482d")}
-    else {gen_bytes(code,"4869c0")}
-    gen_imm(code,literal,4)
-    gen_guard(code)
+    gen_accumulator_integer(image,kind,literal)
+    return true
+}
+
+// Inline a checked scalar wrapper only when it uses its sole argument once.
+func gen_inline_integer(image:SelfImage,unit:SelfProgram,fn:SelfFunction,head:int)->bool {
+    if fn.record or fn.anonymous or fn.result!=1 or fn.body==0 or head==0 {return false}
+    types=fn.types
+    if len(types)!=1 or types[0]!=1 {return false}
+    owner=self_module(unit,fn.module)
+    row=self_stmt(owner,fn.body)
+    if row.kind!=5 or row.next!=0 {return false}
+    tree=owner.expressions
+    action=ast_field(tree,row.value,0)
+    input=ast_field(unit.expressions,head,1)
+    if action==2 and self_slot_index(ast_field(tree,row.value,1))==1 {
+        gen_expression(image,unit,input)
+        return true
+    }
+    if action<4 or action>6 {return false}
+    parameter=ast_field(tree,row.value,1)
+    constant=ast_field(tree,row.value,2)
+    if ast_field(tree,parameter,0)!=2 or self_slot_index(ast_field(tree,parameter,1))!=1 {return false}
+    amount=self_fold_expression(tree,constant,0)
+    if not amount.has() or amount.unwrap()< -2147483648 or amount.unwrap()>2147483647 {return false}
+    literal=amount.unwrap()
+    supplied=self_fold_expression(unit.expressions,input,0)
+    if supplied.has() {
+        folded=self_fold_integer(action,supplied.unwrap(),literal)
+        if folded.has() {gen_value(image.code,folded.unwrap());return true}
+    }
+    gen_expression(image,unit,input)
+    gen_accumulator_integer(image,action,literal)
     return true
 }
