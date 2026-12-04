@@ -1,0 +1,11 @@
+{
+  "name": "tripol-button-benchmark",
+  "private": true,
+  "dependencies": {
+    "discord.js": "14.25.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "5.9.3"
+  }
+}

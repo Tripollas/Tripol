@@ -1,0 +1,215 @@
+{
+  "target": "linux",
+  "stage0": {
+    "version": "TRIPOL 0.31.0",
+    "sha256": "b29205b3ad71e33b9e8c00708ee2b28d62d14c5648823668d1e903a4d05d0697"
+  },
+  "stage1": {
+    "sha256": "62a2391915ab47cada594d57351aa764eb378c13c6edfab899f93a0ced3846ac",
+    "bytes": 348100,
+    "differential_programs": 4,
+    "invalid_programs": 16,
+    "native_stress_programs": 1
+  },
+  "stage2": {
+    "sha256": "7eba2db7501fa4bcaeb5240e4b245162c172f9d897b31bad912e350be2e61107",
+    "bytes": 437596,
+    "differential_programs": 4,
+    "invalid_programs": 16,
+    "native_stress_programs": 1
+  },
+  "stage3": {
+    "sha256": "7eba2db7501fa4bcaeb5240e4b245162c172f9d897b31bad912e350be2e61107",
+    "bytes": 437596,
+    "differential_programs": 4,
+    "invalid_programs": 16,
+    "native_stress_programs": 1
+  },
+  "native_cli": {
+    "commands": [
+      "build",
+      "check",
+      "run",
+      "compile-report",
+      "bench",
+      "new basic",
+      "libs",
+      "docs",
+      "fmt",
+      "test",
+      "ir (bound AST)",
+      "pkg list",
+      "pkg verify",
+      "pkg add",
+      "pkg remove",
+      "pkg update",
+      "pkg install",
+      "lsp"
+    ],
+    "profiles": {
+      "compact": 3424,
+      "balanced": 3389,
+      "fast": 3389,
+      "debug": 26531
+    },
+    "bytes": 602552,
+    "lsp": {
+      "utf16": true,
+      "overlay": true,
+      "large_buffer_bytes": 74807,
+      "invalid_frames": 3,
+      "completion": true,
+      "hover": true,
+      "signature_help": true,
+      "definition": true,
+      "symbols": true,
+      "formatting": true
+    }
+  },
+  "vault": {
+    "reference_lock_parity": true,
+    "compiled_locked_imports": 2,
+    "rejections": 4,
+    "transactions": {
+      "lock_unchanged_on_rejection": 9,
+      "offline_install": true,
+      "explicit_update": true,
+      "interrupted_staging_ignored": true,
+      "go_reads_native_lock": true
+    }
+  },
+  "scratch_lifetimes": {
+    "promotion_and_reclamation": true,
+    "text_length_rewind_cases": 128,
+    "rejected_control_or_capture_escapes": 3
+  },
+  "native_tasks": {
+    "ordered_join": true,
+    "nested_wait": true,
+    "error_and_cancellation_paths": 5,
+    "reusable_jobs_preserve_handles": true,
+    "full_queue_rejections_without_allocation": 1000,
+    "conditional_and_loop_awaits": true,
+    "structured_group": true,
+    "active_cancellation": true,
+    "exclusive_awaits": 1000000,
+    "exclusive_arena_growth_bytes": 0,
+    "static_scratch_diagnostics": 3,
+    "stress_workloads": [
+      {
+        "completed_tasks": 40000,
+        "arena_growth_bytes": 640144
+      },
+      {
+        "completed_tasks": 100000,
+        "arena_growth_bytes": 1600144
+      },
+      {
+        "completed_tasks": 1000000,
+        "arena_growth_bytes": 16000144
+      }
+    ]
+  },
+  "native_apis": {
+    "managed_https_tls": [
+      "untrusted certificate rejected",
+      "explicitly trusted certificate accepted"
+    ],
+    "unique_signatures": 67,
+    "cases": {
+      "process_and_data": [
+        "atomic.load",
+        "atomic.exchange",
+        "atomic.add",
+        "atomic.compare_exchange",
+        "audio.square_wave",
+        "audio.wav_mono",
+        "audio.save_wav",
+        "audio.playback_supported",
+        "crypto.sha256_text",
+        "crypto.sha256",
+        "crypto.sha256_bytes",
+        "env.get",
+        "process.id",
+        "process.platform",
+        "files.write",
+        "files.append",
+        "files.read",
+        "io.write",
+        "io.read",
+        "random.seed",
+        "random.int",
+        "random.unit()",
+        "random.unit(int)",
+        "random.reset",
+        "random.generator",
+        "random.Generator.int",
+        "random.Generator.unit",
+        "random.Generator.reset",
+        "random.Generator.seed"
+      ],
+      "atomic_bounds": [],
+      "atomic_overflow": [],
+      "thread_api": [
+        "thread.supported",
+        "thread.sleep"
+      ],
+      "thread_error": [],
+      "desktop_events": [
+        "events.left",
+        "events.right",
+        "events.up",
+        "events.down",
+        "events.escape",
+        "events.space",
+        "events.mouse_x",
+        "events.mouse_y",
+        "events.pad_connected",
+        "events.pad_buttons",
+        "events.pad_axis",
+        "events.pad_trigger",
+        "game.wait",
+        "game.gl_frame"
+      ],
+      "desktop_ui_validation": [],
+      "desktop_ui_unavailable": [],
+      "raw_http": [
+        "network.ipv4",
+        "network.loopback",
+        "network.exchange",
+        "http.get_raw",
+        "http.status",
+        "http.body",
+        "http.parse_response"
+      ],
+      "hosted_http": [
+        "http.get",
+        "http.Response.ok",
+        "http.Response.header",
+        "http.request",
+        "http.Request.start",
+        "http.Task.id",
+        "http.Task.await",
+        "http.download(string,string,func(Progress)->void)",
+        "https.get(string)",
+        "http.group",
+        "http.TaskGroup.add",
+        "http.TaskGroup.await",
+        "http.post(string,json.Object)",
+        "http.Client.post(string,json.Object)",
+        "http.Request.json(json.Object)"
+      ],
+      "hosted_https": [
+        "https.get(string)"
+      ]
+    },
+    "managed_http_launcher": "explicit Stage 0 net-run"
+  },
+  "discord_adapter": {
+    "local_bridge_frames_verified": 7
+  },
+  "discord_library": {
+    "library_frames_verified": 22,
+    "explicit_http_continuation": true
+  }
+}

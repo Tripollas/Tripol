@@ -1,0 +1,501 @@
+{
+  "workload": "mixed",
+  "input": "500000\nalpha:beta_gamma=delta-123456\n",
+  "expected": "16344631564",
+  "method": "500,000 operations on a 1,024-slot array, ASCII lookup and exact modular arithmetic. The array starts zeroed. The timed loop reads input-dependent bytes. Warm build caches and alternating launches. RSS measured separately using smaps_rollup after exec. Runtime bytes exclude shared libraries and standard modules.",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "affinity": [
+    2
+  ],
+  "runs": 7,
+  "results": [
+    {
+      "name": "TRIPOL",
+      "tool_version": "TRIPOL 0.31.0",
+      "build_flags": [
+        "build",
+        "--profile",
+        "fast"
+      ],
+      "source_bytes": 363,
+      "build_samples_ms": [
+        1.55657,
+        2.643795,
+        1.608547
+      ],
+      "internal_samples_ms": [
+        4.280995,
+        4.378797,
+        4.393054,
+        4.361204,
+        4.343892,
+        4.270756,
+        4.323254
+      ],
+      "process_samples_ms": [
+        4.802827,
+        4.801655,
+        4.793039,
+        4.734669,
+        4.70228,
+        5.851832,
+        4.677874
+      ],
+      "peak_rss_samples_kib": [
+        32,
+        36,
+        32
+      ],
+      "startup_with_input_samples_ms": [
+        1.531663,
+        1.445332,
+        1.454119,
+        1.509281,
+        1.451524,
+        0.366653,
+        0.340956
+      ],
+      "bytes": 2445,
+      "runtime_input_bytes": null,
+      "internal_median_ms": 4.343892,
+      "process_median_ms": 4.793039,
+      "build_median_ms": 1.608547,
+      "startup_with_input_median_ms": 1.451524,
+      "peak_rss_kib_median": 32,
+      "internal_p95_ms": 4.393054
+    },
+    {
+      "name": "TRIPOL 0308fb1",
+      "tool_version": "TRIPOL 0.31.0",
+      "build_flags": [
+        "build",
+        "--profile",
+        "fast"
+      ],
+      "source_bytes": 363,
+      "build_samples_ms": [
+        1.714163,
+        1.555738,
+        2.782573
+      ],
+      "internal_samples_ms": [
+        5.015984,
+        4.784273,
+        4.801845,
+        4.802868,
+        4.802066,
+        4.737094,
+        4.759156
+      ],
+      "process_samples_ms": [
+        5.408135,
+        5.157788,
+        5.1698,
+        5.170532,
+        5.249028,
+        5.106433,
+        5.136168
+      ],
+      "peak_rss_samples_kib": [
+        32,
+        32,
+        32
+      ],
+      "startup_with_input_samples_ms": [
+        1.498962,
+        1.484495,
+        0.347587,
+        0.402741,
+        1.50286,
+        1.506486,
+        1.517507
+      ],
+      "bytes": 2558,
+      "runtime_input_bytes": null,
+      "internal_median_ms": 4.801845,
+      "process_median_ms": 5.1698,
+      "build_median_ms": 1.714163,
+      "startup_with_input_median_ms": 1.498962,
+      "peak_rss_kib_median": 32,
+      "internal_p95_ms": 5.015984
+    },
+    {
+      "name": "C",
+      "tool_version": "gcc (Debian 14.2.0-19) 14.2.0",
+      "build_flags": [
+        "-O3"
+      ],
+      "source_bytes": 902,
+      "build_samples_ms": [
+        49.366068,
+        51.065342,
+        48.397018
+      ],
+      "internal_samples_ms": [
+        1.209563,
+        1.212389,
+        1.276588,
+        1.199595,
+        1.265488,
+        1.200757,
+        1.344274
+      ],
+      "process_samples_ms": [
+        3.346654,
+        3.196174,
+        2.147791,
+        3.172269,
+        3.261396,
+        3.216893,
+        3.334321
+      ],
+      "peak_rss_samples_kib": [
+        648,
+        652,
+        652
+      ],
+      "startup_with_input_samples_ms": [
+        0.99818,
+        0.902932,
+        0.8965,
+        0.886381,
+        1.970721,
+        1.962386,
+        0.926977
+      ],
+      "bytes": 16232,
+      "runtime_input_bytes": null,
+      "internal_median_ms": 1.212389,
+      "process_median_ms": 3.216893,
+      "build_median_ms": 49.366068,
+      "startup_with_input_median_ms": 0.926977,
+      "peak_rss_kib_median": 652,
+      "internal_p95_ms": 1.344274
+    },
+    {
+      "name": "C++",
+      "tool_version": "g++ (Debian 14.2.0-19) 14.2.0",
+      "build_flags": [
+        "-O3"
+      ],
+      "source_bytes": 902,
+      "build_samples_ms": [
+        67.275258,
+        63.632743,
+        63.113923
+      ],
+      "internal_samples_ms": [
+        1.243486,
+        1.203542,
+        1.217849,
+        1.228339,
+        1.213631,
+        1.234229,
+        1.251381
+      ],
+      "process_samples_ms": [
+        2.162609,
+        2.094351,
+        2.153663,
+        3.184152,
+        3.173622,
+        3.254964,
+        2.162288
+      ],
+      "peak_rss_samples_kib": [
+        652,
+        652,
+        652
+      ],
+      "startup_with_input_samples_ms": [
+        0.963856,
+        0.962302,
+        2.056891,
+        0.897953,
+        2.102616,
+        0.887924,
+        1.942579
+      ],
+      "bytes": 16240,
+      "runtime_input_bytes": null,
+      "internal_median_ms": 1.228339,
+      "process_median_ms": 2.162609,
+      "build_median_ms": 63.632743,
+      "startup_with_input_median_ms": 0.963856,
+      "peak_rss_kib_median": 652,
+      "internal_p95_ms": 1.251381
+    },
+    {
+      "name": "Rust",
+      "tool_version": "rustc 1.85.0 (4d91de4e4 2025-02-17)",
+      "build_flags": [
+        "-C",
+        "opt-level=3",
+        "-C",
+        "overflow-checks=yes",
+        "-C",
+        "strip=symbols"
+      ],
+      "source_bytes": 728,
+      "build_samples_ms": [
+        136.06687,
+        163.091641,
+        130.887142
+      ],
+      "internal_samples_ms": [
+        1.346759,
+        1.362708,
+        1.306253,
+        1.365113,
+        1.361066,
+        1.338443,
+        1.51902
+      ],
+      "process_samples_ms": [
+        2.519765,
+        2.566901,
+        3.533713,
+        2.577993,
+        2.471915,
+        2.472757,
+        2.585126
+      ],
+      "peak_rss_samples_kib": [
+        1124,
+        1080,
+        1084
+      ],
+      "startup_with_input_samples_ms": [
+        1.102073,
+        1.064102,
+        2.154674,
+        1.118814,
+        1.112402,
+        2.17947,
+        2.173509
+      ],
+      "bytes": 375264,
+      "runtime_input_bytes": null,
+      "internal_median_ms": 1.361066,
+      "process_median_ms": 2.566901,
+      "build_median_ms": 136.06687,
+      "startup_with_input_median_ms": 1.118814,
+      "peak_rss_kib_median": 1084,
+      "internal_p95_ms": 1.51902
+    },
+    {
+      "name": "Go",
+      "tool_version": "go version go1.23.12 linux/amd64",
+      "build_flags": [
+        "build",
+        "-trimpath",
+        "-ldflags=-s -w"
+      ],
+      "source_bytes": 608,
+      "build_samples_ms": [
+        132.23853,
+        131.373326,
+        146.713398
+      ],
+      "internal_samples_ms": [
+        1.992352,
+        1.350907,
+        1.337441,
+        1.906161,
+        1.342641,
+        1.786818,
+        1.791758
+      ],
+      "process_samples_ms": [
+        4.18183,
+        3.485574,
+        3.362114,
+        2.97905,
+        3.34427,
+        2.881037,
+        3.957803
+      ],
+      "peak_rss_samples_kib": [
+        1680,
+        1684,
+        1688
+      ],
+      "startup_with_input_samples_ms": [
+        0.979574,
+        0.885549,
+        0.863368,
+        0.891811,
+        0.845575,
+        2.006438,
+        0.847819
+      ],
+      "bytes": 1491096,
+      "runtime_input_bytes": null,
+      "internal_median_ms": 1.786818,
+      "process_median_ms": 3.362114,
+      "build_median_ms": 132.23853,
+      "startup_with_input_median_ms": 0.885549,
+      "peak_rss_kib_median": 1684,
+      "internal_p95_ms": 1.992352
+    },
+    {
+      "name": "Python",
+      "tool_version": "Python 3.12.14",
+      "build_flags": null,
+      "source_bytes": 432,
+      "build_samples_ms": [],
+      "internal_samples_ms": [
+        198.039672,
+        209.953607,
+        186.396153,
+        188.074339,
+        191.611858,
+        181.00564,
+        193.901183
+      ],
+      "process_samples_ms": [
+        211.991634,
+        222.811418,
+        199.78853,
+        200.729172,
+        205.39269,
+        194.584587,
+        207.917104
+      ],
+      "peak_rss_samples_kib": [
+        6648,
+        6664,
+        6656
+      ],
+      "startup_with_input_samples_ms": [
+        13.113538,
+        12.228661,
+        11.852801,
+        13.345901,
+        13.196974,
+        13.003383,
+        13.786273
+      ],
+      "runtime_version": "Python 3.12.14",
+      "runtime_bytes_on_disk": 30894944,
+      "bytes": null,
+      "runtime_input_bytes": 432,
+      "internal_median_ms": 191.611858,
+      "process_median_ms": 205.39269,
+      "build_median_ms": null,
+      "startup_with_input_median_ms": 13.113538,
+      "peak_rss_kib_median": 6656,
+      "internal_p95_ms": 209.953607
+    },
+    {
+      "name": "JavaScript",
+      "tool_version": "v24.22.3",
+      "build_flags": null,
+      "source_bytes": 638,
+      "build_samples_ms": [],
+      "internal_samples_ms": [
+        23.631923,
+        19.727038,
+        23.436559,
+        20.309925,
+        32.816192,
+        20.690173,
+        19.013269
+      ],
+      "process_samples_ms": [
+        56.266208,
+        51.183308,
+        55.41998,
+        50.466182,
+        64.3733,
+        53.920006,
+        49.61192
+      ],
+      "peak_rss_samples_kib": [
+        33028,
+        33000,
+        33072
+      ],
+      "startup_with_input_samples_ms": [
+        32.202389,
+        29.985429,
+        32.386723,
+        27.934749,
+        30.457508,
+        31.777457,
+        28.809218
+      ],
+      "runtime_version": "v24.22.3",
+      "runtime_bytes_on_disk": 126951512,
+      "bytes": null,
+      "runtime_input_bytes": 638,
+      "internal_median_ms": 20.690173,
+      "process_median_ms": 53.920006,
+      "build_median_ms": null,
+      "startup_with_input_median_ms": 30.457508,
+      "peak_rss_kib_median": 33028,
+      "internal_p95_ms": 32.816192
+    },
+    {
+      "name": "TypeScript",
+      "tool_version": "Version 5.9.3",
+      "build_flags": [
+        "--target",
+        "ES2022",
+        "--module",
+        "Node16",
+        "--skipLibCheck"
+      ],
+      "source_bytes": 802,
+      "build_samples_ms": [
+        835.188078,
+        890.101592,
+        859.587397
+      ],
+      "internal_samples_ms": [
+        20.417605,
+        20.786472,
+        19.589883,
+        40.817528,
+        20.155306,
+        24.222163,
+        18.935896
+      ],
+      "process_samples_ms": [
+        52.060242,
+        63.131296,
+        50.322534,
+        80.635523,
+        52.084397,
+        56.245919,
+        48.48925
+      ],
+      "peak_rss_samples_kib": [
+        34528,
+        33256,
+        33008
+      ],
+      "startup_with_input_samples_ms": [
+        32.030499,
+        34.993557,
+        29.845048,
+        32.136938,
+        31.744827,
+        32.093857,
+        31.34449
+      ],
+      "runtime_version": "v24.22.3",
+      "runtime_bytes_on_disk": 126951512,
+      "bytes": null,
+      "runtime_input_bytes": 719,
+      "internal_median_ms": 20.417605,
+      "process_median_ms": 52.084397,
+      "build_median_ms": 859.587397,
+      "startup_with_input_median_ms": 32.030499,
+      "peak_rss_kib_median": 33256,
+      "internal_p95_ms": 40.817528
+    }
+  ],
+  "skipped": []
+}

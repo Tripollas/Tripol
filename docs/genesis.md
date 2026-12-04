@@ -38,8 +38,8 @@ The `self-bootstrap-Linux` or `self-bootstrap-Windows` Compiler CI artifact incl
 | --- | --- |
 | `debug` | Conserva todas las rutinas comprobadas / Retains all checked routines |
 | `compact` | Emite los cuerpos alcanzables desde el programa, incluidas referencias de callbacks / Emits bodies reachable from the program, including callback references |
-| `balanced` | Añade plegado seguro de suma, resta y multiplicación literales / Adds safe folding of literal additions, subtractions and multiplications |
-| `fast` | Añade instrucciones inmediatas con comprobación de desbordamiento / Adds immediate instructions with overflow checks |
+| `balanced` | Pliega subárboles constantes de suma, resta y multiplicación seguras y usa inmediatos cortos / Folds checked constant addition, subtraction and multiplication subtrees and uses short immediates |
+| `fast` | Usa inmediatos de 32 bits e integra funciones escalares sencillas conservando la evaluación y las comprobaciones / Uses 32-bit immediates and inlines simple scalar wrappers while preserving evaluation and checks |
 
 Desde la raíz del repositorio en Linux x86-64 puedes generar y usar también el driver histórico por stdin. En Windows añade `.exe` a los ejecutables y elige `--target windows`.
 

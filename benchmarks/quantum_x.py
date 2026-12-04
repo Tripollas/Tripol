@@ -1,6 +1,19 @@
 #!/usr/bin/env python3
-"""Linux checked Fibonacci comparison: independent tools, identical algorithm/output."""
-import argparse,json,os,pathlib,platform,shutil,statistics,subprocess,sys,tempfile,time
+"""Linux language benchmarks with common input and verified results."""
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+
+import phase5_workload as mixed
 
 TRI='''import tripol.time
 func fib(n:int)->int {if n<=1 {return n};return fib(n-1)+fib(n-2)}
@@ -53,70 +66,218 @@ fn now()i64{var t:Timespec=undefined;if(clock_gettime(1,&t)!=0)@panic("clock");r
 fn fib(n:i64)i64{if(n<=1)return n;return fib(n-1)+fib(n-2);}
 pub fn main()void{var n:i64=0;if(scanf("%lld",&n)!=1 or n<0 or n>35)@panic("input");const t=now();const v=fib(n);const ns=now()-t;_=printf("%lld\nTRIPOL_NS: %lld\n",v,ns);}
 '''
-def run(cmd,cwd,input_text=None,timeout=180):
-    start=time.perf_counter_ns()
-    proc=subprocess.run(cmd,cwd=cwd,input=input_text,text=True,capture_output=True,timeout=timeout,env=dict(os.environ,TRIPOL_NO_UPDATE="1"))
-    ms=(time.perf_counter_ns()-start)/1e6
-    if proc.returncode:raise RuntimeError(f"{cmd[0]}: {proc.stderr[-1000:]}")
-    return proc.stdout,ms
+JAVASCRIPT = """
+const input = require("node:fs").readFileSync(0, "utf8").trim();
+const n = BigInt(input);
+if (n < 0n || n > 35n) throw Error("input");
+function fib(n) {
+    if (n <= 1n) return n;
+    const result = fib(n - 1n) + fib(n - 2n);
+    if (result > 9223372036854775807n) throw Error("overflow");
+    return result;
+}
+const start = process.hrtime.bigint();
+const result = fib(n);
+const duration = process.hrtime.bigint() - start;
+console.log(result.toString());
+console.log("TRIPOL_NS:", duration.toString());
+"""
+TYPESCRIPT = JAVASCRIPT.replace(
+    'const input = require("node:fs").readFileSync(0, "utf8").trim();',
+    'declare const require: (name: string) => {readFileSync: (fd: number, encoding: string) => string};\n'
+    'declare const process: {hrtime: {bigint: () => bigint}};\n'
+    'const input = require("node:fs").readFileSync(0, "utf8").trim();',
+).replace("function fib(n)", "function fib(n: bigint): bigint")
 
-def p95(values):
-    import math
-    return sorted(values)[max(0,math.ceil(len(values)*.95)-1)]
-def main():
-    p=argparse.ArgumentParser();p.add_argument("--compiler",required=True);p.add_argument("--runs",type=int,default=7);p.add_argument("--out",required=True);p.add_argument("--baseline", action="append", default=[], metavar="LABEL=COMPILER");a=p.parse_args()
-    if platform.system()!="Linux" or not 1<=a.runs<=30:p.error("Linux, 1..30 runs required")
-    results=[];skipped=[]
-    with tempfile.TemporaryDirectory(prefix="tripol-x-") as td:
-        d=pathlib.Path(td)
-        cases=[("TRIPOL",str(pathlib.Path(a.compiler).resolve()),".tri",TRI,lambda tool,s,b:[tool,"build",str(s),"--profile",("fast" if "compact|balanced|fast|debug" in subprocess.check_output([tool,"--help"],text=True) else "turbo"),"-o",str(b)]),("C",shutil.which("gcc"),".c",C,lambda t,s,b:[t,"-O3",str(s),"-o",str(b)]),("C++",shutil.which("g++"),".cpp",C,lambda t,s,b:[t,"-O3",str(s),"-o",str(b)]),("Rust",shutil.which("rustc"),".rs",RUST,lambda t,s,b:[t,str(s),"-C","opt-level=3","-C","overflow-checks=yes","-C","strip=symbols","-o",str(b)]),("Go",shutil.which("go"),".go",GO,lambda t,s,b:[t,"build","-trimpath","-ldflags=-s -w","-o",str(b),str(s)]),("Zig",shutil.which("zig"),".zig",ZIG,lambda t,s,b:[t,"build-exe",str(s),"-O","ReleaseSafe","-lc","-femit-bin="+str(b)]),("Python",sys.executable,".py",PYTHON,None)]
-        baselines = []
-        for item in a.baseline:
-            label, sep, command = item.partition("=")
-            if not sep or not label or not command:
-                p.error("--baseline requires LABEL=COMPILER")
-            baselines.append(("TRIPOL " + label, str(pathlib.Path(command).resolve()), *cases[0][2:]))
-        cases[1:1] = baselines
-        for i,(name,tool,ext,source,build) in enumerate(cases):
-            if not tool:skipped.append({"name":name,"reason":"compiler unavailable"});continue
-            s=d/(f"case{i}"+ext);b=d/f"bin{i}";s.write_text(source,encoding="utf8")
-            builds=[]
+
+def run(command, cwd, data=None):
+    env = dict(os.environ, TRIPOL_NO_UPDATE="1")
+    started = time.perf_counter_ns()
+    result = subprocess.run(command, cwd=cwd, input=data, text=True, capture_output=True, timeout=180, env=env)
+    elapsed = (time.perf_counter_ns() - started) / 1e6
+    if result.returncode:
+        raise RuntimeError(f"{command[0]}: {result.stdout[-1000:]} {result.stderr[-1000:]}")
+    return result.stdout, elapsed
+
+
+def measured_rss(command, cwd, data):
+    # Keep the input pipe open briefly to observe even very short-lived
+    # executables after exec. The child high-water mark can include the fork.
+    peak = 0
+    env = dict(os.environ, TRIPOL_NO_UPDATE="1")
+    with subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, env=env) as child:
+        maps = Path(f"/proc/{child.pid}/smaps_rollup")
+        launch = time.monotonic()
+        fed = False
+        while child.poll() is None:
+            elapsed = time.monotonic() - launch
+            if elapsed > 20:
+                child.kill()
+                raise TimeoutError(f"RSS probe timed out for {command[0]}")
             try:
+                lines = maps.read_text().splitlines()
+                resident = next(int(line.split()[1]) for line in lines if line.startswith("Rss:"))
+                peak = max(peak, resident)
+            except (OSError, StopIteration):
+                pass
+            if not fed and elapsed >= 0.004:
+                child.stdin.write(data.encode())
+                child.stdin.close()
+                fed = True
+            time.sleep(0.0005)
+        if child.returncode:
+            raise RuntimeError(f"RSS probe failed for {command[0]}")
+    return peak or None
+
+
+def fixture(root, name, tool, ext, content, flags, runtime=None):
+    source = root / ("source" + ext)
+    source.write_text(content, encoding="utf8")
+    if flags is None:
+        build = None
+        product = source
+    elif ext == ".cts":
+        build = [tool, *flags, str(source)]
+        product = root / "source.cjs"
+    else:
+        product = root / "program"
+        build = [tool, *flags, str(source), "-o", str(product)]
+        if name == "Go":
+            build = [tool, *flags, "-o", str(product), str(source)]
+        if name == "Zig":
+            build = [tool, *flags, "-femit-bin=" + str(product), str(source)]
+    command = [str(product)] if runtime is None else [runtime, str(product)]
+    version, _ = run([tool, "version" if name in {"Go", "Zig"} else "--version"], root)
+    result = {"name": name, "tool_version": version.splitlines()[0], "build_flags": flags,
+              "source_bytes": source.stat().st_size, "build_samples_ms": [],
+              "internal_samples_ms": [], "process_samples_ms": [], "peak_rss_samples_kib": [],
+              "startup_with_input_samples_ms": []}
+    if runtime:
+        version, _ = run([runtime, "--version"], root)
+        result["runtime_version"] = version.splitlines()[0]
+        result["runtime_bytes_on_disk"] = Path(runtime).resolve().stat().st_size
+    return build, product, command, result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compiler", required=True)
+    parser.add_argument("--runs", type=int, default=7)
+    parser.add_argument("--workload", choices=("fibonacci", "mixed"), default="fibonacci")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--typescript", help="path to tsc or an executable in PATH")
+    parser.add_argument("--baseline", action="append", default=[], metavar="LABEL=COMPILER")
+    args = parser.parse_args()
+    if platform.system() != "Linux" or not 1 <= args.runs <= 30:
+        parser.error("Linux and 1..30 runs required")
+    os.environ.setdefault("TRIPOL_STDLIB", str(Path(__file__).resolve().parents[1] / "stdlib"))
+
+    def tripol(name, path):
+        tool = str(Path(path).resolve())
+        help_text = subprocess.check_output([tool, "--help"], text=True)
+        profile = "fast" if "compact|balanced|fast|debug" in help_text else "turbo"
+        return name, tool, ".tri", TRI, ["build", "--profile", profile]
+
+    variants = [tripol("TRIPOL", args.compiler)]
+    for item in args.baseline:
+        label, separator, path = item.partition("=")
+        if not separator or not label or not path:
+            parser.error("--baseline requires LABEL=COMPILER")
+        variants.append(tripol("TRIPOL " + label, path))
+    node = shutil.which("node")
+    tsc = shutil.which(args.typescript or "tsc")
+    variants.extend((
+        ("C", shutil.which("gcc"), ".c", C, ["-O3"]),
+        ("C++", shutil.which("g++"), ".cpp", C, ["-O3"]),
+        ("Rust", shutil.which("rustc"), ".rs", RUST, ["-C", "opt-level=3", "-C", "overflow-checks=yes", "-C", "strip=symbols"]),
+        ("Go", shutil.which("go"), ".go", GO, ["build", "-trimpath", "-ldflags=-s -w"]),
+        ("Zig", shutil.which("zig"), ".zig", ZIG, ["build-exe", "-O", "ReleaseSafe", "-lc"]),
+        ("Python", sys.executable, ".py", PYTHON, None, sys.executable),
+        ("JavaScript", node, ".cjs", JAVASCRIPT, None, node),
+        ("TypeScript", tsc if node else None, ".cts", TYPESCRIPT,
+         ["--target", "ES2022", "--module", "Node16", "--skipLibCheck"], node),
+    ))
+    expected, data, startup_data = "832040", "30\n", "0\n"
+    method = "Checked Fibonacci(30), input before timer. Fibonacci(0) measures process startup and minimal I/O."
+    if args.workload == "mixed":
+        sources = {"C": mixed.C, "C++": mixed.C, "Rust": mixed.RUST, "Go": mixed.GO,
+                   "Python": mixed.PYTHON, "JavaScript": mixed.JS, "TypeScript": mixed.TS}
+        variants = [variant[:3] + (mixed.TRI if variant[0].startswith("TRIPOL") else sources[variant[0]],) + variant[4:]
+                    for variant in variants if variant[0] != "Zig"]
+        expected = mixed.checksum()
+        data = f"{mixed.OPERATIONS}\n{mixed.INPUT}\n"
+        startup_data = f"0\n{mixed.INPUT}\n"
+        method = ("500,000 operations on a 1,024-slot array, ASCII lookup and exact modular arithmetic. "
+                  "The array starts zeroed. The timed loop reads input-dependent bytes.")
+    cpu = next(line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
+               if line.startswith("model name"))
+    skipped = []
+    with tempfile.TemporaryDirectory(prefix="tripol-quantum-") as temporary:
+        root = Path(temporary)
+        cases = []
+        for index, variant in enumerate(variants):
+            if variant[1] is None:
+                skipped.append({"name": variant[0], "reason": "required tool unavailable"})
+                continue
+            directory = root / str(index)
+            directory.mkdir()
+            cases.append(fixture(directory, *variant))
+
+        def sample(command, record):
+            out, wall = run(command, root, data)
+            lines = out.strip().splitlines()
+            if len(lines) != 2 or lines[0] != expected or not lines[1].startswith("TRIPOL_NS:"):
+                raise ValueError(f"{command[0]} output mismatch: {out!r}")
+            ns = int(lines[1].split(":")[1])
+            if ns < 0:
+                raise ValueError("negative internal time")
+            if record:
+                record["internal_samples_ms"].append(ns / 1e6)
+                record["process_samples_ms"].append(wall)
+                out, startup = run(command, root, startup_data)
+                assert out.splitlines()[0] == "0"
+                record["startup_with_input_samples_ms"].append(startup)
+
+        for iteration in range(4):
+            for build, product, _, result in cases[::1 if iteration % 2 == 0 else -1]:
                 if build:
-                    for _ in range(3):_,ms=run(build(tool,s,b),d);builds.append(ms)
-                    cmd=[str(b)];size=b.stat().st_size
-                else:cmd=[tool,str(s)];size=None
-                version_args=["--version"] if name!="Go" else ["version"]
-                ver,_=run([tool]+version_args,d)
-                results.append({"name":name,"tool_version":ver.splitlines()[0],"cmd":cmd,"bytes":size,"build_samples_ms":builds,"internal_samples_ms":[],"process_samples_ms":[]})
-            except Exception as e:
-                if name.startswith("TRIPOL"):raise
-                skipped.append({"name":name,"reason":str(e)})
-        def sample(r,record):
-            out,ms=run(r["cmd"],d,"30\n")
-            lines=out.strip().splitlines()
-            if len(lines)!=2 or lines[0]!="832040" or not lines[1].startswith("TRIPOL_NS:"):raise ValueError(r["name"]+" output mismatch "+repr(out))
-            ns=int(lines[1].split(":")[1])
-            if ns<0:raise ValueError("negative timer")
-            if record:r["internal_samples_ms"].append(ns/1e6);r["process_samples_ms"].append(ms)
-        for r in results:sample(r,False)
-        for i in range(a.runs):
-            for r in results[::1 if i%2==0 else -1]:sample(r,True)
-        for r in results:
-            r["internal_median_ms"]=statistics.median(r["internal_samples_ms"])
-            r["internal_p95_ms"]=p95(r["internal_samples_ms"])
-            r["process_median_ms"]=statistics.median(r["process_samples_ms"])
-            r["build_median_ms"]=statistics.median(r["build_samples_ms"]) if r["build_samples_ms"] else None
-            # Separate RSS probe to avoid timing wrapper overhead in measured samples.
-            timer="/usr/bin/time"
-            if pathlib.Path(timer).is_file():
-                rss=d/"rss.txt"
-                try:
-                    subprocess.run([timer,"-f","%M","-o",str(rss),*r["cmd"]],input="30\n",text=True,capture_output=True,check=True,timeout=180)
-                    r["peak_rss_kib_separate_probe"]=int(rss.read_text().strip())
-                except Exception:r["peak_rss_kib_separate_probe"]=None
-            del r["cmd"]
-            print(f"LANG {r['name']} {r['internal_median_ms']:.6f}ms size={r['bytes']}")
-        out=pathlib.Path(a.out);out.parent.mkdir(parents=True,exist_ok=True)
-        out.write_text(json.dumps({"method":"checked signed Fibonacci(30), input before internal timer, 3 builds, alternating runs, warm-up, verified result 832040; Linux RSS separate probe; Python source is not a native binary","host":platform.platform(),"runs":a.runs,"results":results,"skipped":skipped},indent=2)+"\n",encoding="utf8")
-if __name__=="__main__":main()
+                    product.unlink(missing_ok=True)
+                    _, elapsed = run(build, product.parent)
+                    if iteration:
+                        result["build_samples_ms"].append(elapsed)
+        for _, _, command, _ in cases:
+            sample(command, None)
+        for iteration in range(args.runs):
+            for _, _, command, result in cases[::1 if iteration % 2 == 0 else -1]:
+                sample(command, result)
+
+        results = []
+        for _, product, command, result in cases:
+            for _ in range(3):
+                peak = measured_rss(command, root, data)
+                if peak is not None:
+                    result["peak_rss_samples_kib"].append(peak)
+            result["bytes"] = product.stat().st_size if len(command) == 1 else None
+            result["runtime_input_bytes"] = product.stat().st_size if len(command) > 1 else None
+            for metric, field in (("internal", "internal_samples_ms"), ("process", "process_samples_ms"),
+                                  ("build", "build_samples_ms"), ("startup_with_input", "startup_with_input_samples_ms"),
+                                  ("peak_rss_kib", "peak_rss_samples_kib")):
+                values = result[field]
+                result[metric + ("_median" if metric == "peak_rss_kib" else "_median_ms")] = statistics.median(values) if values else None
+            ordered = sorted(result["internal_samples_ms"])
+            result["internal_p95_ms"] = ordered[math.ceil(len(ordered) * 0.95) - 1]
+            results.append(result)
+            print(f"LANG {result['name']} {result['internal_median_ms']:.6f}ms size={result['bytes']}")
+        output = Path(args.out)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps({
+            "workload": args.workload, "input": data, "expected": expected,
+            "method": method + " Warm build caches and alternating launches. RSS measured separately using smaps_rollup after exec. "
+                      "Runtime bytes exclude shared libraries and standard modules.",
+            "host": platform.platform(), "cpu": cpu, "affinity": sorted(os.sched_getaffinity(0)),
+            "runs": args.runs, "results": results, "skipped": skipped,
+        }, indent=2) + "\n", encoding="utf8")
+
+
+if __name__ == "__main__":
+    main()

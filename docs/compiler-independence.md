@@ -1,5 +1,9 @@
 # TRIPOL v0.31.0 en desarrollo / Development status
 
+## Fase 5 · Optimización final / Final optimization
+
+El compilador reutiliza tablas locales, reserva buffers según la carga y comparte la ruta de error aritmético. Discord evita repetir la proyección de una interacción al elegir el callback y construir su contexto. La comparativa incluye builds de 24.000 funciones, cuatro perfiles, siete lenguajes y un banco de botones con Gateway y REST locales. / The compiler reuses local tables, reserves buffers by workload and shares the arithmetic failure path. Discord reuses one interaction projection to select the callback and build its context. The measurements cover 24,000-function builds, four profiles, seven other languages and button replies through a local Gateway and REST server. [Informe / Report](phase5-optimization.md)
+
 ## Fase 4.5.1 · Compilador web propio / Self-hosted browser compiler
 
 | Componente / Component | Estado de desarrollo / Development status |

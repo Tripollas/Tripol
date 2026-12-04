@@ -1,0 +1,23 @@
+import tripol.discord
+import tripol.env
+
+struct Run {received:int;limit:int}
+
+func confirm(ctx:discord.Interaction,run:Run)->string {
+    arrived=monotonic_ns()
+    content="Confirmed"
+    decided=monotonic_ns()
+    body=ctx.reply(content,true)
+    built=monotonic_ns()
+    assert ctx.respond(body),"Fixture did not acknowledge the button"
+    acknowledged=monotonic_ns()
+    show "sample",ctx.id,arrived,decided,built,acknowledged
+    run.received+=1
+    if run.received==run.limit {process_exit(0)}
+    return ""
+}
+
+run=Run(0,parse_int(env.get("BUTTON_COUNT")))
+bot=discord.bot()
+bot.on_button("confirm",func(ctx) {return confirm(ctx,run)})
+bot.start()
