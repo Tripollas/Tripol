@@ -9354,7 +9354,7 @@ ES · Define un pie de hasta 512 bytes UTF-8.
 import tripol.discord
 
 embed = discord.embed()
-show embed.footer("DISCORD REVOLUTION")
+show embed.footer("TRIPOL")
 ```
 
 **Expected output / Salida esperada:**
