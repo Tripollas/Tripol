@@ -1,4 +1,6 @@
 import unittest
+import subprocess
+from pathlib import Path
 from docs_version import branding_issues, current_cli_issues, cli_issues, normalize, pinned_download_issues, repository_issues, review_issues, validate_page
 
 class VersionTests(unittest.TestCase):
@@ -50,6 +52,9 @@ class VersionTests(unittest.TestCase):
     def test_obsolete_branding_in_visible_content(self):
         self.assertTrue(branding_issues('<h2>Quantum syntax</h2>'))
         self.assertEqual(branding_issues('<h2 id="quantum-syntax">Functions</h2>'), [])
+
+    def test_documentation_code_rendering(self):
+        subprocess.run(['node', str(Path(__file__).with_name('test_docs_render.js'))], check=True)
 
     def test_repository_reference(self):
         self.assertEqual(repository_issues('https://github.com/tripollang/Tripol/releases/tag/v0.28.0'), [])
