@@ -73,6 +73,11 @@ def cli_issues(text):
                 issues.append(f"Unknown {dialect} profile {profile[1]}")
     return issues
 
+CURRENT_CLI_GUIDES = {"docs/inicio.html", "docs/build.html", "docs/update.html", "docs/errors.html", "docs/discord.html", "docs/graphics.html", "docs/learn-hello.html", "docs/learn-modules.html"}
+LEGACY_CLI = re.compile(r'\btripol(?:\.exe)?\s+(?:--[\w-]+|(?:build|run|check|test|fmt|libs|docs|bench|new|compile-report|pkg|update|learn|fix|explain|discord-run)\b)')
+def current_cli_issues(text):
+    return ["Use tripc rather than the legacy executable: " + match.group(0) for match in LEGACY_CLI.finditer(text)]
+
 def repository_issues(text):
     return ["Replace the obsolete repository URL with the official tripollang URL"] if OLD_REPOSITORY.search(text) else []
 
@@ -105,6 +110,8 @@ def main():
             if not args.check:
                 path.write_bytes(updated.encode("utf-8"))
         issues = validate_page(updated) + review_issues(updated, page_versions) + cli_issues(updated) + repository_issues(updated)
+        if str(path.relative_to(ROOT)).replace("\\", "/") in CURRENT_CLI_GUIDES:
+            issues += current_cli_issues(updated)
         problems.extend(f"{path.relative_to(ROOT)}: {issue}" for issue in issues)
     home = ROOT / "index.html"
     original = home.read_bytes().decode("utf-8")
