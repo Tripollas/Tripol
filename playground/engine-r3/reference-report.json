@@ -2789,7 +2789,7 @@
       "name": "profiler.elapsed",
       "native": "compiled",
       "web": "executed",
-      "output": "4950\n30716\n"
+      "output": "4950\n26841\n"
     },
     {
       "name": "queue.create",
@@ -3988,7 +3988,7 @@
       "name": "time.now_ms",
       "native": "compiled",
       "web": "executed",
-      "output": "55203\n"
+      "output": "55780\n"
     },
     {
       "name": "time.elapsed",
@@ -4011,7 +4011,7 @@
       "name": "time.now_ns",
       "native": "compiled",
       "web": "executed",
-      "output": "55234509486\n"
+      "output": "56012651544\n"
     },
     {
       "name": "time.elapsed_ns",
