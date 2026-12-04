@@ -1,7 +1,9 @@
 (function ui(){
 'use strict';
-const $=id=>document.getElementById(id),examples=TripolExamples,metadata=TripolExampleMeta,libraries=TripolLibraries,editor=$('code'),stdin=$('stdin'),output=$('output'),status=$('status');
-let wasmBinary=null,engineReady=false,engineChecked=false,engineVersion=0,independentReady=false;
+const stableCatalog={examples:TripolExamples,metadata:TripolExampleMeta,libraries:TripolLibraries};
+let {examples,metadata,libraries}=stableCatalog;
+const $=id=>document.getElementById(id),editor=$('code'),stdin=$('stdin'),output=$('output'),status=$('status');
+let wasmBinary=null,engineReady=false,engineChecked=false,engineVersion=0,independentReady=false,independentCatalog=false;
 let lang='en',active=0,worker=null,timer=null,started=0,completionIndex=0,completionItems=[],completionPrefix='',lastSource=null,errorLine=null,errorColumn=null,engineChosen=false,completionInfo={},completionLibrary=null,exampleTab='examples',librarySelected=null,loadedLibraryExample=null;
 const preview=TripolGraphics.create($('graphics-preview'),()=>lang);
 const tools=TripolEditor,highlight=$('highlight'),completion=$('completion');
@@ -24,15 +26,29 @@ async function checkIndependentEngine(){
   if(!response.ok)return;
   const manifest=await response.json();
   independentReady=manifest.engine==='tripol-development'&&manifest.abi===1&&/^[a-f0-9]{40}$/.test(manifest.commit);
+  independentCatalog=manifest.library_count===56;
   if(independentReady&&!engineChosen&&new URL(location.href).searchParams.get('engine')==='independent'){
    engineChosen=true;$('engine-select').value='independent';
   }
-  engineLabel();updateHelp();
+  syncCatalog();engineLabel();updateHelp();
  }catch{}
 }
 async function checkEngine(){for(const version of [3,2,1]){try{const base='engine-r'+version+'/',r=await fetch(base+'manifest.json?refresh='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const m=await r.json();if(m.verified!==true||m.abi!==version||!/^[0-9a-f]{40}$/.test(m.commit))continue;const names=['wasm_exec.js','tripol-compiler.wasm'];if(version>=2)names.push('host-r'+version+'.js');const files=await Promise.all(names.map(p=>fetch(base+p,{method:'HEAD',cache:'no-store'})));if(files.every(r=>r.ok)){engineReady=true;engineVersion=version;break}}catch{}}engineChecked=true;engineLabel();if(!engineChosen&&engineReady)$('engine-select').value='wasm';updateHelp()}
 const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const levelName=i=>say(['Beginner','Intermediate','Advanced'][i],['Principiante','Intermedio','Avanzado'][i]);
+function syncCatalog(){
+ const candidate=independentCatalog&&$('engine-select').value==='independent';
+ const next=candidate?TripolCandidateExamples:stableCatalog.examples;
+ if(examples===next)return;
+ const current=selectedExample();
+ ({examples,metadata,libraries}=candidate?{
+  examples:TripolCandidateExamples,metadata:TripolCandidateExampleMeta,libraries:TripolCandidateLibraries
+ }:stableCatalog);
+ globalThis.TripolLibraries=libraries;
+ active=current?examples.findIndex(row=>row[2]===current.source):-1;
+ loadedLibraryExample=null;
+ hideCompletion();list();renderLibraries();updateHelp();
+}
 function selectedExample(){return loadedLibraryExample||(active>=0?{source:examples[active][2],expected:examples[active][3],input:examples[active][4]||'',meta:metadata[active]}:null)}
 function currentImports(src){return [...src.matchAll(/^\s*import\s+tripol\.([a-z_]\w*)\s*(?:\/\/[^\n]*)?$/gm)].map(m=>m[1])}
 function importSource(src,name){if(!libraries.some(l=>l.name===name)||currentImports(src).includes(name))return src;return 'import tripol.'+name+'\n\n'+src}
@@ -41,7 +57,7 @@ function clearFeedback(){ $('error-assist').hidden=true }
 function updateHelp(){
  const item=selectedExample(),meta=item?.meta,match=!!item&&editor.value===item.source;
  $('example-help').hidden=!item;
- if(item){$('example-summary').textContent=(meta?.native?say('Native only · ','Solo nativo · '):meta?.lib?say('Web Engine R3 candidate · ','Candidato para Web Engine R3 · '):'')+(meta?.en?say(meta.en,meta.es):'');const a=$('example-doc');a.href='../docs/'+(meta?.lib?'libraries/'+meta.lib+'.html':'learn.html')+'?lang='+lang}
+ if(item){$('example-summary').textContent=(meta?.native?say('Native only · ','Solo nativo · '):meta?.lib?say('Web Engine R3 candidate · ','Candidato para Web Engine R3 · '):'')+(meta?.en?say(meta.en,meta.es):'');const a=$('example-doc');a.href='../docs/'+(meta?.lib?'libraries/'+(libraries===globalThis.TripolCandidateLibraries&&meta.lib==='discord'?'discord-v031':meta.lib)+'.html':'learn.html')+'?lang='+lang}
 
 }
 function list(){
@@ -125,7 +141,7 @@ function generatedFiles(files=[]){
 
 function run(compileOnly=false){preview.reset();clearFeedback();const item=selectedExample();if(item?.meta?.native&&editor.value===item.source){setStatus(say('Native example: download the .tri file and run locally.','Ejemplo nativo: descarga el .tri y ejecútalo localmente.'),'error');return}const independent=$('engine-select').value==='independent';if(!independent&&currentImports(editor.value).length&&($('engine-select').value==='interpreter'&&!compileOnly||engineVersion<3)){setStatus(say('Libraries require Web Engine R3. Select it in the engine menu.','Las bibliotecas requieren Web Engine R3. Selecciónalo en el menú del motor.'),'error');return}const runSource=editor.value,runInput=stdin.value;generatedFiles();$('more').open=false;const requested=independent||compileOnly||$('engine-select').value==='wasm';if(requested&&!(independent?independentReady:engineReady)){setStatus(say('WASM is not available. Select the interpreter for supported code.','WASM no está disponible. Selecciona el intérprete para código compatible.'),'error');return}wasmBinary=null;$('wasm-download').disabled=true;const web=independent||compileOnly||$('engine-select').value==='wasm';if(/\b(?:input|input_int|console\.ask|console\.ask_int)\s*\(/.test(editor.value))$('input-panel').open=true;stop(false);hideCompletion();clearError();output.textContent='';if(editor.value.length>32768||stdin.value.length>32768){setStatus(say('Input limit: 32 KiB','Límite de entrada: 32 KiB'),'error');return}started=performance.now();setStatus(say('Running…','Ejecutando…'));$('run').disabled=true;$('stop').disabled=false;try{const current=new Worker(independent?'web-worker-native-dev.js':web?(engineVersion===3?'web-worker-r3.2.js':engineVersion===2?'web-worker-r2.js':'web-worker-r1.1.js'):'worker-r2.1.js');worker=current;current.onmessage=({data})=>{if(worker!==current)return;let ms=Math.round(performance.now()-started);if(data.ok&&data.binary){wasmBinary=data.binary;$('wasm-download').disabled=false;}if(data.ok&&Array.isArray(data.files))generatedFiles(data.files);if(!data.ok){showError(data.error);explainError(data.error)}if(!compileOnly&&Array.isArray(data.frames)&&data.frames.length)preview.show(data.frames);output.textContent=data.output+(data.ok?'':`\nError: ${data.error}\n`);stop(false);setStatus(data.ok?(web?say(`WASM · compile ${data.compileMs.toFixed(2)} ms · run ${data.runMs.toFixed(2)} ms`,`WASM · compilar ${data.compileMs.toFixed(2)} ms · ejecutar ${data.runMs.toFixed(2)} ms`):say(`Finished · ${ms} ms · ${data.steps} steps`,`Finalizado · ${ms} ms · ${data.steps} pasos`)):say('Execution error','Error de ejecución'),data.ok?'ok':'error')};current.onerror=()=>{if(worker!==current)return;stop(false);setStatus(say('Worker failed. Serve the site over HTTP(S).','Error del Worker. Abre la web por HTTP(S).'),'error')};current.postMessage({source:editor.value,input:stdin.value,compileOnly});timer=setTimeout(()=>{if(worker!==current)return;stop(false);setStatus(say('Time limit reached','Límite de tiempo alcanzado'),'error')},web?15000:2000)}catch(e){stop(false);setStatus(String(e.message),'error')}}
 $('run').onclick=()=>run(false);$('more').addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#engine-settings'))$('more').open=false});document.addEventListener('click',e=>{if(!e.target.closest('#more'))$('more').open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('more').open=false});$('wasm-compile').onclick=()=>run(true);$('wasm-download').onclick=()=>{if(!wasmBinary)return;const u=URL.createObjectURL(new Blob([wasmBinary],{type:'application/wasm'}));const a=document.createElement('a');a.href=u;a.download='main.wasm';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('stop').onclick=()=>stop();$('new').onclick=()=>{if(canReplace()){load(-1);editor.focus()}};$('reset').onclick=()=>{if(confirm(say('Restore the selected example?','¿Restaurar el ejemplo seleccionado?'))){if(loadedLibraryExample){editor.value=loadedLibraryExample.source;stdin.value=loadedLibraryExample.input;clearFeedback();sync()}else load(active)}};$('clear').onclick=()=>{output.textContent=''};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(editor.value);setStatus(say('Code copied','Código copiado'),'ok')}catch{editor.focus();editor.select();setStatus(say('Press Ctrl+C to copy','Pulsa Ctrl+C para copiar'))}};$('save').onclick=()=>{let url=URL.createObjectURL(new Blob([editor.value],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='main.tri';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('example-search').addEventListener('input',list);$('example-level').addEventListener('change',list);$('tab-examples').onclick=()=>selectTab('examples');$('tab-libraries').onclick=()=>selectTab('libraries');$('library-search').addEventListener('input',renderLibraries);$('example-category').addEventListener('change',list);$('engine-select').addEventListener('change',()=>{engineChosen=true;stop(false);setStatus($('engine-select').value==='independent'?say('TRIPOL v0.31 · development compiler','TRIPOL v0.31 · compilador en desarrollo'):$('engine-select').value==='wasm'?(engineVersion===3?say('WASM R3 · extended language support (experimental)','WASM R3 · sintaxis ampliada (experimental)'):engineVersion===2?say('WASM R2 · integers, booleans and text','WASM R2 · enteros, booleanos y texto'):say('WASM R1 · integers and booleans only','WASM R1 · solo enteros y booleanos')):say('Ready to run','Listo para ejecutar'));});
+$('example-search').addEventListener('input',list);$('example-level').addEventListener('change',list);$('tab-examples').onclick=()=>selectTab('examples');$('tab-libraries').onclick=()=>selectTab('libraries');$('library-search').addEventListener('input',renderLibraries);$('example-category').addEventListener('change',list);$('engine-select').addEventListener('change',()=>{engineChosen=true;stop(false);syncCatalog();setStatus($('engine-select').value==='independent'?say('TRIPOL v0.31 · development compiler','TRIPOL v0.31 · compilador en desarrollo'):$('engine-select').value==='wasm'?(engineVersion===3?say('WASM R3 · extended language support (experimental)','WASM R3 · sintaxis ampliada (experimental)'):engineVersion===2?say('WASM R2 · integers, booleans and text','WASM R2 · enteros, booleanos y texto'):say('WASM R1 · integers and booleans only','WASM R1 · solo enteros y booleanos')):say('Ready to run','Listo para ejecutar'));});
 $('format').onclick=()=>{const result=tools.format(editor.value);if(result.length>32768){setStatus(say('Formatted code exceeds limit','El formato supera el límite'),'error');return}editor.value=result;hideCompletion();clearError();sync();setStatus(say('Indentation formatted','Sangría formateada'),'ok')};
 $('open').onclick=()=>$('open-file').click();
 $('open-file').onchange=async()=>{const f=$('open-file').files[0];$('open-file').value='';if(!f||!canReplace())return;if(f.size>32768){setStatus(say('File limit: 32 KiB','Límite de archivo: 32 KiB'),'error');return}try{const value=await f.text();load(-1);editor.value=value;sync();editor.focus()}catch(e){setStatus(String(e.message),'error')}};

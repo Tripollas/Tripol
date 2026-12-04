@@ -3,7 +3,9 @@
 ./tripc check demo/main.tri
 ./tripc test demo/main.tri
 ./tripc run demo/main.tri
-./tripc build demo/main.tri</code></pre><h2 id="optimization"><span data-es="Perfiles y optimización">Profiles and optimization</span></h2>
+./tripc build demo/main.tri</code></pre>
+<p><a href="libraries-v031.html"><span data-es="Catálogo de 56 bibliotecas del candidato">56-library candidate catalog</span></a> · <a href="https://github.com/tripollang/Tripol/blob/main/docs/native-distribution.md"><span data-es="Instalación del candidato">Install the candidate</span></a> · <a href="https://github.com/tripollang/Tripol/blob/main/docs/migration-v031.md"><span data-es="Migración desde v0.30">Migrate from v0.30</span></a></p>
+<h2 id="optimization"><span data-es="Perfiles y optimización">Profiles and optimization</span></h2>
 <p><span data-es="compact conserva los cuerpos alcanzables. balanced añade plegado constante e inmediatos cortos. fast integra funciones escalares sencillas. debug conserva todos los cuerpos. Los cuatro perfiles conservan las comprobaciones aritméticas.">compact emits reachable bodies. balanced adds constant folding and short immediates. fast inlines simple scalar wrappers. debug retains all bodies. All four profiles preserve arithmetic checks.</span></p>
 <pre><code class="language-sh" data-tripol-cli="development">./tripc compile-report demo/main.tri --profile fast --json</code></pre>
 <p><a href="https://github.com/tripollang/Tripol/blob/main/docs/phase5-optimization.md"><span data-es="Mediciones reproducibles y límites ↗">Reproducible measurements and limits ↗</span></a></p>

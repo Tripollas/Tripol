@@ -1795,25 +1795,18 @@ Crea un hilo con `channel.thread(name)` o `channel.thread_from(message_id, name)
 
 # Complete standard library reference / Biblioteca estándar completa
 
-Source: `playground/library-catalog-r6.1.js` at gh-pages `de3b2448bad3bcefd718ea8e1a786937bc6b0b18`. 64 modules, 775 functions and 301 object methods (1076 catalog entries). Native flags, targets, examples and expected output are copied from the catalog; they are not proof of live execution or full browser support. Signatures identify documented entries, not necessarily every overload.
+TRIPOL v0.31 release candidate / Candidato de lanzamiento TRIPOL v0.31.
 
-Module index: `arrays` (8), `cli` (5), `collections` (6), `console` (3), `convert` (8), `csv` (3), `datetime` (7), `errors` (7), `files` (5), `math` (12), `path` (6), `random` (3), `search` (4), `sort` (4), `text` (9), `validate` (6), `animation` (6), `buffer` (8), `camera` (4), `canvas` (10), `colors` (8), `dictionary` (8), `geometry` (6), `heap` (6), `image` (6), `io` (2), `json` (17), `matrix` (6), `particles` (6), `physics` (5), `queue` (7), `regex` (2), `sequences` (4), `sprite` (6), `stack` (7), `stats` (6), `stream` (6), `testing` (4), `time` (6), `utf8` (5), `vector` (7), `atomic` (4), `audio` (6), `binary` (8), `bits` (6), `bitset` (6), `checksum` (3), `compression` (3), `crypto` (3), `discord` (98 functions + 196 methods), `encoding` (4), `env` (1), `events` (14), `game` (7), `http` (3), `https` (1), `memory` (4), `network` (3), `process` (3), `profiler` (2), `simd` (1), `system` (5), `thread` (3), `ui` (7).
-
-## tripol.arrays — 50 functions
-
-Import: `import tripol.arrays`
-
-Checked fixed-length int64 arrays; mutators require dynamic storage, new results are copies; half-open ranges.
+## tripol.arrays — 50 functions, 0 methods
 
 ### arrays.make
 
-`func arrays.make(n:int, value:int) -> ints`
+```tripol
+func arrays.make(n:int, value:int) -> ints
+```
 
-EN: Create an array filled with a single value.
-
-ES: Crea un arreglo lleno del mismo valor.
-
-Native example flag: false.
+EN · Create an array filled with a single value.
+ES · Crea un arreglo lleno del mismo valor.
 
 ```tripol
 import tripol.arrays
@@ -1821,21 +1814,18 @@ import tripol.arrays
 show arrays.make(3, 7)
 ```
 
-Documented expected output:
-
-```text
+```output
 [7, 7, 7]
 ```
 
 ### arrays.total
 
-`func arrays.total(a:ints) -> int`
+```tripol
+func arrays.total(a:ints) -> int
+```
 
-EN: Sum every integer in an array.
-
-ES: Suma todos los enteros de un arreglo.
-
-Native example flag: false.
+EN · Sum every integer in an array.
+ES · Suma todos los enteros de un arreglo.
 
 ```tripol
 import tripol.arrays
@@ -1844,21 +1834,18 @@ a = [1, 2, 3]
 show arrays.total(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 6
 ```
 
 ### arrays.count
 
-`func arrays.count(a:ints, value:int) -> int`
+```tripol
+func arrays.count(a:ints, value:int) -> int
+```
 
-EN: Count occurrences of a value.
-
-ES: Cuenta las apariciones de un valor.
-
-Native example flag: false.
+EN · Count occurrences of a value.
+ES · Cuenta las apariciones de un valor.
 
 ```tripol
 import tripol.arrays
@@ -1867,21 +1854,18 @@ a = [2, 5, 2]
 show arrays.count(a, 2)
 ```
 
-Documented expected output:
-
-```text
+```output
 2
 ```
 
 ### arrays.contains
 
-`func arrays.contains(a:ints, value:int) -> bool`
+```tripol
+func arrays.contains(a:ints, value:int) -> bool
+```
 
-EN: Check whether a value appears in an array.
-
-ES: Comprueba si un valor aparece en un arreglo.
-
-Native example flag: false.
+EN · Check whether a value appears in an array.
+ES · Comprueba si un valor aparece en un arreglo.
 
 ```tripol
 import tripol.arrays
@@ -1890,21 +1874,18 @@ a = [1, 2, 3]
 show arrays.contains(a, 2)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### arrays.reversed
 
-`func arrays.reversed(a:ints) -> ints`
+```tripol
+func arrays.reversed(a:ints) -> ints
+```
 
-EN: Return a new array in reverse order.
-
-ES: Devuelve un arreglo nuevo en orden inverso.
-
-Native example flag: false.
+EN · Return a new array in reverse order.
+ES · Devuelve un arreglo nuevo en orden inverso.
 
 ```tripol
 import tripol.arrays
@@ -1913,21 +1894,18 @@ a = [1, 2, 3]
 show arrays.reversed(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 [3, 2, 1]
 ```
 
 ### arrays.copy
 
-`func arrays.copy(a:ints) -> ints`
+```tripol
+func arrays.copy(a:ints) -> ints
+```
 
-EN: Create an independent copy of an array.
-
-ES: Crea una copia independiente de un arreglo.
-
-Native example flag: false.
+EN · Create an independent copy of an array.
+ES · Crea una copia independiente de un arreglo.
 
 ```tripol
 import tripol.arrays
@@ -1938,21 +1916,18 @@ b[0] = 9
 show a, b
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 2] [9, 2]
 ```
 
 ### arrays.length
 
-`func arrays.length(a:ints) -> int`
+```tripol
+func arrays.length(a:ints) -> int
+```
 
-EN: Count elements in an array.
-
-ES: Cuenta los elementos de un arreglo.
-
-Native example flag: false.
+EN · Count elements in an array.
+ES · Cuenta los elementos de un arreglo.
 
 ```tripol
 import tripol.arrays
@@ -1961,21 +1936,18 @@ a = [10, 20, 30]
 show arrays.length(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 3
 ```
 
 ### arrays.copy_into
 
-`func arrays.copy_into(destination:ints, source:ints) -> bool`
+```tripol
+func arrays.copy_into(destination:ints, source:ints) -> bool
+```
 
-EN: Copy values into an existing dynamic array of equal length.
-
-ES: Copia valores a un arreglo dinámico existente de igual longitud.
-
-Native example flag: false.
+EN · Copy values into an existing dynamic array of equal length.
+ES · Copia valores a un arreglo dinámico existente de igual longitud.
 
 ```tripol
 import tripol.arrays
@@ -1986,22 +1958,19 @@ show arrays.copy_into(destination, source)
 show destination
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 [4, 7]
 ```
 
 ### arrays.zeros
 
-`func arrays.zeros(n:int)->ints`
+```tripol
+func arrays.zeros(n:int) ->ints
+```
 
-EN: Zero-filled array
-
-ES: Array de ceros
-
-Native example flag: false.
+EN · Zero-filled array
+ES · Array de ceros
 
 ```tripol
 import tripol.arrays
@@ -2009,21 +1978,18 @@ import tripol.arrays
 show arrays.zeros(3)
 ```
 
-Documented expected output:
-
-```text
+```output
 [0, 0, 0]
 ```
 
 ### arrays.ones
 
-`func arrays.ones(n:int)->ints`
+```tripol
+func arrays.ones(n:int) ->ints
+```
 
-EN: One-filled array
-
-ES: Array de unos
-
-Native example flag: false.
+EN · One-filled array
+ES · Array de unos
 
 ```tripol
 import tripol.arrays
@@ -2031,24 +1997,19 @@ import tripol.arrays
 show arrays.ones(3)
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 1, 1]
 ```
 
 ### arrays.range
 
-```text
-func arrays.range(start:int,end:int,step=1)->ints
-func arrays.range(end:int)->ints
+```tripol
+func arrays.range(start:int,end:int,step=1) ->ints
+func arrays.range(end:int) ->ints
 ```
 
-EN: Half-open integer sequence, positive or negative step
-
-ES: Secuencia entera semiabierta, paso positivo o negativo
-
-Native example flag: false.
+EN · Half-open integer sequence, positive or negative step
+ES · Secuencia entera semiabierta, paso positivo o negativo
 
 ```tripol
 import tripol.arrays
@@ -2056,24 +2017,19 @@ import tripol.arrays
 show arrays.range(5),arrays.range(5,-1,-2)
 ```
 
-Documented expected output:
-
-```text
+```output
 [0, 1, 2, 3, 4] [5, 3, 1]
 ```
 
 ### arrays.repeat
 
-```text
-func arrays.repeat(a:ints,times:int)->ints
-func arrays.repeat(value:int,times:int)->ints
+```tripol
+func arrays.repeat(a:ints,times:int) ->ints
+func arrays.repeat(value:int,times:int) ->ints
 ```
 
-EN: Repeat an array or scalar
-
-ES: Repite un array o un entero
-
-Native example flag: false.
+EN · Repeat an array or scalar
+ES · Repite un array o un entero
 
 ```tripol
 import tripol.arrays
@@ -2082,21 +2038,18 @@ a=[1,2]
 show arrays.repeat(a,2),arrays.repeat(7,3)
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 2, 1, 2] [7, 7, 7]
 ```
 
 ### arrays.concat
 
-`func arrays.concat(a:ints,b:ints)->ints`
+```tripol
+func arrays.concat(a:ints,b:ints) ->ints
+```
 
-EN: Join arrays in independent storage
-
-ES: Une arrays en almacenamiento independiente
-
-Native example flag: false.
+EN · Join arrays in independent storage
+ES · Une arrays en almacenamiento independiente
 
 ```tripol
 import tripol.arrays
@@ -2106,21 +2059,18 @@ b=[3,4]
 show arrays.concat(a,b)
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 2, 3, 4]
 ```
 
 ### arrays.slice
 
-`func arrays.slice(a:ints,start:int,end:int)->ints`
+```tripol
+func arrays.slice(a:ints,start:int,end:int) ->ints
+```
 
-EN: Copy a half-open slice
-
-ES: Copia una sección semiabierta
-
-Native example flag: false.
+EN · Copy a half-open slice
+ES · Copia una sección semiabierta
 
 ```tripol
 import tripol.arrays
@@ -2129,21 +2079,18 @@ a=[1,2,3,4]
 show arrays.slice(a,1,3)
 ```
 
-Documented expected output:
-
-```text
+```output
 [2, 3]
 ```
 
 ### arrays.from_list
 
-`func arrays.from_list(a:list)->ints`
+```tripol
+func arrays.from_list(a:list) ->ints
+```
 
-EN: Copy integer list to array
-
-ES: Copia una lista de enteros a array
-
-Native example flag: false.
+EN · Copy integer list to array
+ES · Copia una lista de enteros a array
 
 ```tripol
 import tripol.arrays
@@ -2151,21 +2098,18 @@ import tripol.arrays
 show arrays.from_list(list([1,2,3]))
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 2, 3]
 ```
 
 ### arrays.to_list
 
-`func arrays.to_list(a:ints)->list`
+```tripol
+func arrays.to_list(a:ints) ->list
+```
 
-EN: Copy array to growable integer list
-
-ES: Copia un array a lista ampliable
-
-Native example flag: false.
+EN · Copy array to growable integer list
+ES · Copia un array a lista ampliable
 
 ```tripol
 import tripol.arrays
@@ -2176,21 +2120,18 @@ b.add(4)
 show b
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 2, 3, 4]
 ```
 
 ### arrays.index_of
 
-`func arrays.index_of(a:ints,value:int)->int`
+```tripol
+func arrays.index_of(a:ints,value:int) ->int
+```
 
-EN: First matching index or -1
-
-ES: Primer índice coincidente o -1
-
-Native example flag: false.
+EN · First matching index or -1
+ES · Primer índice coincidente o -1
 
 ```tripol
 import tripol.arrays
@@ -2199,21 +2140,18 @@ a=[3,1,3]
 show arrays.index_of(a,3)
 ```
 
-Documented expected output:
-
-```text
+```output
 0
 ```
 
 ### arrays.last_index_of
 
-`func arrays.last_index_of(a:ints,value:int)->int`
+```tripol
+func arrays.last_index_of(a:ints,value:int) ->int
+```
 
-EN: Last matching index or -1
-
-ES: Último índice coincidente o -1
-
-Native example flag: false.
+EN · Last matching index or -1
+ES · Último índice coincidente o -1
 
 ```tripol
 import tripol.arrays
@@ -2222,21 +2160,18 @@ a=[3,1,3]
 show arrays.last_index_of(a,3)
 ```
 
-Documented expected output:
-
-```text
+```output
 2
 ```
 
 ### arrays.find_all
 
-`func arrays.find_all(a:ints,value:int)->ints`
+```tripol
+func arrays.find_all(a:ints,value:int) ->ints
+```
 
-EN: All matching indices
-
-ES: Todos los índices coincidentes
-
-Native example flag: false.
+EN · All matching indices
+ES · Todos los índices coincidentes
 
 ```tripol
 import tripol.arrays
@@ -2245,21 +2180,18 @@ a=[3,1,3]
 show arrays.find_all(a,3)
 ```
 
-Documented expected output:
-
-```text
+```output
 [0, 2]
 ```
 
 ### arrays.first
 
-`func arrays.first(a:ints)->int`
+```tripol
+func arrays.first(a:ints) ->int
+```
 
-EN: First element; rejects empty arrays
-
-ES: Primer elemento; rechaza arrays vacíos
-
-Native example flag: false.
+EN · First element; rejects empty arrays
+ES · Primer elemento; rechaza arrays vacíos
 
 ```tripol
 import tripol.arrays
@@ -2268,21 +2200,18 @@ a=[3,1,2]
 show arrays.first(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 3
 ```
 
 ### arrays.last
 
-`func arrays.last(a:ints)->int`
+```tripol
+func arrays.last(a:ints) ->int
+```
 
-EN: Last element; rejects empty arrays
-
-ES: Último elemento; rechaza arrays vacíos
-
-Native example flag: false.
+EN · Last element; rejects empty arrays
+ES · Último elemento; rechaza arrays vacíos
 
 ```tripol
 import tripol.arrays
@@ -2291,21 +2220,18 @@ a=[3,1,2]
 show arrays.last(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 2
 ```
 
 ### arrays.min
 
-`func arrays.min(a:ints)->int`
+```tripol
+func arrays.min(a:ints) ->int
+```
 
-EN: Minimum signed integer
-
-ES: Menor entero con signo
-
-Native example flag: false.
+EN · Minimum signed integer
+ES · Menor entero con signo
 
 ```tripol
 import tripol.arrays
@@ -2314,21 +2240,18 @@ a=[3,1,2]
 show arrays.min(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 1
 ```
 
 ### arrays.max
 
-`func arrays.max(a:ints)->int`
+```tripol
+func arrays.max(a:ints) ->int
+```
 
-EN: Maximum signed integer
-
-ES: Mayor entero con signo
-
-Native example flag: false.
+EN · Maximum signed integer
+ES · Mayor entero con signo
 
 ```tripol
 import tripol.arrays
@@ -2337,21 +2260,18 @@ a=[3,1,2]
 show arrays.max(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 3
 ```
 
 ### arrays.binary_search
 
-`func arrays.binary_search(a:ints,value:int)->int`
+```tripol
+func arrays.binary_search(a:ints,value:int) ->int
+```
 
-EN: First match in sorted ascending input, or -1
-
-ES: Primera coincidencia en orden ascendente o -1
-
-Native example flag: false.
+EN · First match in sorted ascending input, or -1
+ES · Primera coincidencia en orden ascendente o -1
 
 ```tripol
 import tripol.arrays
@@ -2360,21 +2280,18 @@ a=[1,2,2,3]
 show arrays.binary_search(a,2)
 ```
 
-Documented expected output:
-
-```text
+```output
 1
 ```
 
 ### arrays.fill
 
-`func arrays.fill(a:ints,value:int)->int`
+```tripol
+func arrays.fill(a:ints,value:int) ->int
+```
 
-EN: Fill dynamic array in place; return length
-
-ES: Rellena array dinámico; devuelve longitud
-
-Native example flag: false.
+EN · Fill dynamic array in place; return length
+ES · Rellena array dinámico; devuelve longitud
 
 ```tripol
 import tripol.arrays
@@ -2383,21 +2300,18 @@ a=arrays.zeros(3)
 show arrays.fill(a,7),a
 ```
 
-Documented expected output:
-
-```text
+```output
 3 [7, 7, 7]
 ```
 
 ### arrays.fill_range
 
-`func arrays.fill_range(a:ints,start:int,end:int,value:int)->int`
+```tripol
+func arrays.fill_range(a:ints,start:int,end:int,value:int) ->int
+```
 
-EN: Fill half-open interval in place
-
-ES: Rellena intervalo semiabierto en el mismo array
-
-Native example flag: false.
+EN · Fill half-open interval in place
+ES · Rellena intervalo semiabierto en el mismo array
 
 ```tripol
 import tripol.arrays
@@ -2406,21 +2320,18 @@ a=arrays.zeros(4)
 show arrays.fill_range(a,1,3,7),a
 ```
 
-Documented expected output:
-
-```text
+```output
 2 [0, 7, 7, 0]
 ```
 
 ### arrays.reverse_in_place
 
-`func arrays.reverse_in_place(a:ints)->int`
+```tripol
+func arrays.reverse_in_place(a:ints) ->int
+```
 
-EN: Reverse dynamic array in place
-
-ES: Invierte el array dinámico sin copiar
-
-Native example flag: false.
+EN · Reverse dynamic array in place
+ES · Invierte el array dinámico sin copiar
 
 ```tripol
 import tripol.arrays
@@ -2429,21 +2340,18 @@ a=arrays.range(1,4)
 show arrays.reverse_in_place(a),a
 ```
 
-Documented expected output:
-
-```text
+```output
 3 [3, 2, 1]
 ```
 
 ### arrays.swap
 
-`func arrays.swap(a:ints,i:int,j:int)->bool`
+```tripol
+func arrays.swap(a:ints,i:int,j:int) ->bool
+```
 
-EN: Swap two valid indices in place
-
-ES: Intercambia dos índices válidos
-
-Native example flag: false.
+EN · Swap two valid indices in place
+ES · Intercambia dos índices válidos
 
 ```tripol
 import tripol.arrays
@@ -2452,21 +2360,18 @@ a=arrays.range(1,4)
 show arrays.swap(a,0,2),a
 ```
 
-Documented expected output:
-
-```text
+```output
 true [3, 2, 1]
 ```
 
 ### arrays.replace
 
-`func arrays.replace(a:ints,old:int,value:int)->bool`
+```tripol
+func arrays.replace(a:ints,old:int,value:int) ->bool
+```
 
-EN: Replace first occurrence in place
-
-ES: Reemplaza primera coincidencia
-
-Native example flag: false.
+EN · Replace first occurrence in place
+ES · Reemplaza primera coincidencia
 
 ```tripol
 import tripol.arrays
@@ -2475,21 +2380,18 @@ a=arrays.make(3,1)
 show arrays.replace(a,1,9),a
 ```
 
-Documented expected output:
-
-```text
+```output
 true [9, 1, 1]
 ```
 
 ### arrays.replace_all
 
-`func arrays.replace_all(a:ints,old:int,value:int)->int`
+```tripol
+func arrays.replace_all(a:ints,old:int,value:int) ->int
+```
 
-EN: Replace all occurrences, returning count
-
-ES: Reemplaza todas las coincidencias y devuelve cantidad
-
-Native example flag: false.
+EN · Replace all occurrences, returning count
+ES · Reemplaza todas las coincidencias y devuelve cantidad
 
 ```tripol
 import tripol.arrays
@@ -2498,21 +2400,18 @@ a=arrays.make(3,1)
 show arrays.replace_all(a,1,9),a
 ```
 
-Documented expected output:
-
-```text
+```output
 3 [9, 9, 9]
 ```
 
 ### arrays.rotate
 
-`func arrays.rotate(a:ints,steps:int)->ints`
+```tripol
+func arrays.rotate(a:ints,steps:int) ->ints
+```
 
-EN: Right-rotated copy, negative steps rotate left
-
-ES: Copia rotada a la derecha; paso negativo a la izquierda
-
-Native example flag: false.
+EN · Right-rotated copy, negative steps rotate left
+ES · Copia rotada a la derecha; paso negativo a la izquierda
 
 ```tripol
 import tripol.arrays
@@ -2521,44 +2420,18 @@ a=[1,2,3]
 show arrays.rotate(a,1)
 ```
 
-Documented expected output:
-
-```text
-[3, 1, 2]
-```
-
-### arrays.unique
-
-`func arrays.unique(a:ints)->ints`
-
-EN: Keep first occurrence of each value
-
-ES: Conserva primera aparición de cada valor
-
-Native example flag: false.
-
-```tripol
-import tripol.arrays
-
-a=[3,1,3,2,1]
-show arrays.unique(a)
-```
-
-Documented expected output:
-
-```text
+```output
 [3, 1, 2]
 ```
 
 ### arrays.sort
 
-`func arrays.sort(a:ints)->int`
+```tripol
+func arrays.sort(a:ints) ->int
+```
 
-EN: Sort dynamic array in place, return length
-
-ES: Ordena array dinámico en el mismo almacenamiento
-
-Native example flag: false.
+EN · Sort dynamic array in place, return length
+ES · Ordena array dinámico en el mismo almacenamiento
 
 ```tripol
 import tripol.arrays
@@ -2567,21 +2440,18 @@ a=arrays.range(3,0,-1)
 show arrays.sort(a),a
 ```
 
-Documented expected output:
-
-```text
+```output
 3 [1, 2, 3]
 ```
 
 ### arrays.sorted
 
-`func arrays.sorted(a:ints)->ints`
+```tripol
+func arrays.sorted(a:ints) ->ints
+```
 
-EN: Return independent ascending copy
-
-ES: Devuelve copia ascendente independiente
-
-Native example flag: false.
+EN · Return independent ascending copy
+ES · Devuelve copia ascendente independiente
 
 ```tripol
 import tripol.arrays
@@ -2590,21 +2460,18 @@ a=[3,1,2]
 show arrays.sorted(a),a
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 2, 3] [3, 1, 2]
 ```
 
 ### arrays.is_sorted
 
-`func arrays.is_sorted(a:ints)->bool`
+```tripol
+func arrays.is_sorted(a:ints) ->bool
+```
 
-EN: Check ascending order
-
-ES: Comprueba orden ascendente
-
-Native example flag: false.
+EN · Check ascending order
+ES · Comprueba orden ascendente
 
 ```tripol
 import tripol.arrays
@@ -2613,21 +2480,38 @@ a=[1,2,2]
 show arrays.is_sorted(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
+```
+
+### arrays.unique
+
+```tripol
+func arrays.unique(a:ints) ->ints
+```
+
+EN · Keep first occurrence of each value
+ES · Conserva primera aparición de cada valor
+
+```tripol
+import tripol.arrays
+
+a=[3,1,3,2,1]
+show arrays.unique(a)
+```
+
+```output
+[3, 1, 2]
 ```
 
 ### arrays.equal
 
-`func arrays.equal(a:ints,b:ints)->bool`
+```tripol
+func arrays.equal(a:ints,b:ints) ->bool
+```
 
-EN: Exact integer-array equality
-
-ES: Igualdad exacta de arrays enteros
-
-Native example flag: false.
+EN · Exact integer-array equality
+ES · Igualdad exacta de arrays enteros
 
 ```tripol
 import tripol.arrays
@@ -2637,21 +2521,18 @@ b=[1,2]
 show arrays.equal(a,b)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### arrays.add
 
-`func arrays.add(a:ints,b:ints)->ints`
+```tripol
+func arrays.add(a:ints,b:ints) ->ints
+```
 
-EN: Checked elementwise addition
-
-ES: Suma verificada elemento a elemento
-
-Native example flag: false.
+EN · Checked elementwise addition
+ES · Suma verificada elemento a elemento
 
 ```tripol
 import tripol.arrays
@@ -2661,21 +2542,18 @@ b=[3,4]
 show arrays.add(a,b)
 ```
 
-Documented expected output:
-
-```text
+```output
 [4, 6]
 ```
 
 ### arrays.subtract
 
-`func arrays.subtract(a:ints,b:ints)->ints`
+```tripol
+func arrays.subtract(a:ints,b:ints) ->ints
+```
 
-EN: Checked elementwise subtraction
-
-ES: Resta verificada elemento a elemento
-
-Native example flag: false.
+EN · Checked elementwise subtraction
+ES · Resta verificada elemento a elemento
 
 ```tripol
 import tripol.arrays
@@ -2685,21 +2563,18 @@ b=[3,4]
 show arrays.subtract(a,b)
 ```
 
-Documented expected output:
-
-```text
+```output
 [-2, -2]
 ```
 
 ### arrays.multiply
 
-`func arrays.multiply(a:ints,b:ints)->ints`
+```tripol
+func arrays.multiply(a:ints,b:ints) ->ints
+```
 
-EN: Checked elementwise multiplication
-
-ES: Multiplicación verificada elemento a elemento
-
-Native example flag: false.
+EN · Checked elementwise multiplication
+ES · Multiplicación verificada elemento a elemento
 
 ```tripol
 import tripol.arrays
@@ -2709,21 +2584,18 @@ b=[3,4]
 show arrays.multiply(a,b)
 ```
 
-Documented expected output:
-
-```text
+```output
 [3, 8]
 ```
 
 ### arrays.dot
 
-`func arrays.dot(a:ints,b:ints)->int`
+```tripol
+func arrays.dot(a:ints,b:ints) ->int
+```
 
-EN: Checked dot product
-
-ES: Producto escalar verificado
-
-Native example flag: false.
+EN · Checked dot product
+ES · Producto escalar verificado
 
 ```tripol
 import tripol.arrays
@@ -2733,21 +2605,18 @@ b=[3,4]
 show arrays.dot(a,b)
 ```
 
-Documented expected output:
-
-```text
+```output
 11
 ```
 
 ### arrays.map
 
-`func arrays.map(a:ints,transform:func(int)->int)->ints`
+```tripol
+func arrays.map(a:ints,transform:func(int)->int) ->ints
+```
 
-EN: Apply integer callback to each element
-
-ES: Transforma cada elemento con callback entero
-
-Native example flag: false.
+EN · Apply integer callback to each element
+ES · Transforma cada elemento con callback entero
 
 ```tripol
 import tripol.arrays
@@ -2756,21 +2625,18 @@ a=[1,2,3]
 show arrays.map(a,func(n) {return n*2})
 ```
 
-Documented expected output:
-
-```text
+```output
 [2, 4, 6]
 ```
 
 ### arrays.filter
 
-`func arrays.filter(a:ints,predicate:func(int)->bool)->ints`
+```tripol
+func arrays.filter(a:ints,predicate:func(int)->bool) ->ints
+```
 
-EN: Keep elements matching callback
-
-ES: Conserva elementos que cumplen callback
-
-Native example flag: false.
+EN · Keep elements matching callback
+ES · Conserva elementos que cumplen callback
 
 ```tripol
 import tripol.arrays
@@ -2779,21 +2645,18 @@ a=[1,2,3,4]
 show arrays.filter(a,func(n) {return n>=3})
 ```
 
-Documented expected output:
-
-```text
+```output
 [3, 4]
 ```
 
 ### arrays.reduce
 
-`func arrays.reduce(a:ints,initial:int,combine:func(int,int)->int)->int`
+```tripol
+func arrays.reduce(a:ints,initial:int,combine:func(int,int)->int) ->int
+```
 
-EN: Left fold with explicit initial value
-
-ES: Reducción de izquierda a derecha con valor inicial
-
-Native example flag: false.
+EN · Left fold with explicit initial value
+ES · Reducción de izquierda a derecha con valor inicial
 
 ```tripol
 import tripol.arrays
@@ -2802,21 +2665,18 @@ a=[1,2,3]
 show arrays.reduce(a,0,func(x,y) {return x+y})
 ```
 
-Documented expected output:
-
-```text
+```output
 6
 ```
 
 ### arrays.any
 
-`func arrays.any(a:ints,predicate:func(int)->bool)->bool`
+```tripol
+func arrays.any(a:ints,predicate:func(int)->bool) ->bool
+```
 
-EN: True if any callback result is true
-
-ES: Verdadero si alguna coincidencia cumple
-
-Native example flag: false.
+EN · True if any callback result is true
+ES · Verdadero si alguna coincidencia cumple
 
 ```tripol
 import tripol.arrays
@@ -2825,21 +2685,18 @@ a=[1,2,3]
 show arrays.any(a,func(n) {return n==2})
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### arrays.all
 
-`func arrays.all(a:ints,predicate:func(int)->bool)->bool`
+```tripol
+func arrays.all(a:ints,predicate:func(int)->bool) ->bool
+```
 
-EN: True if every callback result is true
-
-ES: Verdadero si todas las coincidencias cumplen
-
-Native example flag: false.
+EN · True if every callback result is true
+ES · Verdadero si todas las coincidencias cumplen
 
 ```tripol
 import tripol.arrays
@@ -2848,21 +2705,18 @@ a=[1,2,3]
 show arrays.all(a,func(n) {return n>0})
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### arrays.take
 
-`func arrays.take(a:ints,count:int)->ints`
+```tripol
+func arrays.take(a:ints,count:int) ->ints
+```
 
-EN: Copy first count elements
-
-ES: Copia primeros elementos
-
-Native example flag: false.
+EN · Copy first count elements
+ES · Copia primeros elementos
 
 ```tripol
 import tripol.arrays
@@ -2871,21 +2725,18 @@ a=[1,2,3]
 show arrays.take(a,2)
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 2]
 ```
 
 ### arrays.drop
 
-`func arrays.drop(a:ints,count:int)->ints`
+```tripol
+func arrays.drop(a:ints,count:int) ->ints
+```
 
-EN: Copy remaining elements after count
-
-ES: Copia elementos restantes tras descartar
-
-Native example flag: false.
+EN · Copy remaining elements after count
+ES · Copia elementos restantes tras descartar
 
 ```tripol
 import tripol.arrays
@@ -2894,21 +2745,18 @@ a=[1,2,3]
 show arrays.drop(a,1)
 ```
 
-Documented expected output:
-
-```text
+```output
 [2, 3]
 ```
 
 ### arrays.prefix_sum
 
-`func arrays.prefix_sum(a:ints)->ints`
+```tripol
+func arrays.prefix_sum(a:ints) ->ints
+```
 
-EN: Checked inclusive prefix sums
-
-ES: Sumas acumuladas inclusivas verificadas
-
-Native example flag: false.
+EN · Checked inclusive prefix sums
+ES · Sumas acumuladas inclusivas verificadas
 
 ```tripol
 import tripol.arrays
@@ -2917,21 +2765,18 @@ a=[1,2,3]
 show arrays.prefix_sum(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 3, 6]
 ```
 
 ### arrays.cumulative_product
 
-`func arrays.cumulative_product(a:ints)->ints`
+```tripol
+func arrays.cumulative_product(a:ints) ->ints
+```
 
-EN: Checked inclusive cumulative products
-
-ES: Productos acumulados inclusivos verificados
-
-Native example flag: false.
+EN · Checked inclusive cumulative products
+ES · Productos acumulados inclusivos verificados
 
 ```tripol
 import tripol.arrays
@@ -2940,21 +2785,18 @@ a=[2,3,4]
 show arrays.cumulative_product(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 [2, 6, 24]
 ```
 
 ### arrays.is_empty
 
-`func arrays.is_empty(a:ints)->bool`
+```tripol
+func arrays.is_empty(a:ints) ->bool
+```
 
-EN: Check whether array length is zero
-
-ES: Comprueba si la longitud es cero
-
-Native example flag: false.
+EN · Check whether array length is zero
+ES · Comprueba si la longitud es cero
 
 ```tripol
 import tripol.arrays
@@ -2962,13679 +2804,20 @@ import tripol.arrays
 show arrays.is_empty(arrays.zeros(0))
 ```
 
-Documented expected output:
-
-```text
-true
-```
-
-
----
-
-## tripol.cli — 5 functions
-
-Import: `import tripol.cli`
-
-### cli.option_name
-
-`func cli.option_name(name:string) -> bool`
-
-EN: Validate an option name without the leading two dashes.
-
-ES: Valida un nombre de opción sin los dos guiones iniciales.
-
-Native example flag: false.
-
-```tripol
-import tripol.cli
-
-show cli.option_name("retries")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### cli.find_option
-
-`func cli.find_option(line:string,name:string) -> int`
-
-EN: Find the byte offset of the last named option in the input text, or return -1.
-
-ES: Busca la posición en bytes de la última opción indicada o devuelve -1.
-
-Native example flag: false.
-
-```tripol
-import tripol.cli
-
-show cli.find_option("build --fast","fast")
-```
-
-Documented expected output:
-
-```text
-6
-```
-
-### cli.has
-
-`func cli.has(line:string,name:string) -> bool`
-
-EN: Check for a named option in whitespace-delimited input text.
-
-ES: Comprueba si aparece la opción indicada en texto separado por espacios.
-
-Native example flag: false.
-
-```tripol
-import tripol.cli
-
-show cli.has("--fast --count=3","fast")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### cli.value
-
-`func cli.value(line:string,name:string,fallback="") -> string`
-
-EN: Read the last value assigned to the named option, using a fallback when absent.
-
-ES: Lee el último valor de la opción indicada o usa el valor por defecto si falta.
-
-Native example flag: false.
-
-```tripol
-import tripol.cli
-
-show cli.value("--mode=fast","mode","slow")
-```
-
-Documented expected output:
-
-```text
-fast
-```
-
-### cli.integer
-
-`func cli.integer(line:string,name:string,fallback=0) -> int`
-
-EN: Read an integer option or use the given fallback value.
-
-ES: Lee una opción entera o usa el valor por defecto indicado.
-
-Native example flag: false.
-
-```tripol
-import tripol.cli
-
-show cli.integer("--count=3","count",1)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
----
-
-## tripol.collections — 6 functions
-
-Import: `import tripol.collections`
-
-### collections.append
-
-`func collections.append(a:ints,value:int) -> ints`
-
-EN: Return a new array with an extra element at the end.
-
-ES: Devuelve un arreglo nuevo con un elemento adicional al final.
-
-Native example flag: false.
-
-Note: The original array is not modified.
-
-Nota: El arreglo original no cambia.
-
-```tripol
-import tripol.collections
-
-a = [1, 2]
-show collections.append(a, 3)
-```
-
-Documented expected output:
-
-```text
-[1, 2, 3]
-```
-
-### collections.concat
-
-`func collections.concat(a:ints,b:ints) -> ints`
-
-EN: Join two arrays into a new one.
-
-ES: Une dos arreglos en uno nuevo.
-
-Native example flag: false.
-
-```tripol
-import tripol.collections
-
-a = [1, 2]
-b = [3, 4]
-show collections.concat(a, b)
-```
-
-Documented expected output:
-
-```text
-[1, 2, 3, 4]
-```
-
-### collections.part
-
-`func collections.part(a:ints,start:int,end:int) -> ints`
-
-EN: Copy a range, including start but excluding end.
-
-ES: Copia un intervalo, incluyendo start pero excluyendo end.
-
-Native example flag: false.
-
-```tripol
-import tripol.collections
-
-a = [10, 20, 30, 40]
-show collections.part(a, 1, 3)
-```
-
-Documented expected output:
-
-```text
-[20, 30]
-```
-
-### collections.remove_at
-
-`func collections.remove_at(a:ints,index:int) -> ints`
-
-EN: Copy an array without an indexed element.
-
-ES: Copia un arreglo sin el elemento indicado.
-
-Native example flag: false.
-
-```tripol
-import tripol.collections
-
-a = [10, 20, 30]
-show collections.remove_at(a, 1)
-```
-
-Documented expected output:
-
-```text
-[10, 30]
-```
-
-### collections.insert
-
-`func collections.insert(a:ints,index:int,value:int) -> ints`
-
-EN: Make a new array with a value inserted at an index.
-
-ES: Crea un arreglo nuevo insertando un valor en un índice.
-
-Native example flag: false.
-
-```tripol
-import tripol.collections
-
-a = [10, 30]
-show collections.insert(a, 1, 20)
-```
-
-Documented expected output:
-
-```text
-[10, 20, 30]
-```
-
-### collections.equal
-
-`func collections.equal(a:ints,b:ints) -> bool`
-
-EN: Check whether two arrays contain the same ordered values.
-
-ES: Comprueba si dos arreglos contienen los mismos valores en el mismo orden.
-
-Native example flag: false.
-
-```tripol
-import tripol.collections
-
-a = [1, 2]
-b = [1, 2]
-show collections.equal(a, b)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
----
-
-## tripol.console — 3 functions
-
-Import: `import tripol.console`
-
-### console.ask
-
-`func console.ask(prompt:string) -> string`
-
-EN: Display a prompt and read a line of text.
-
-ES: Muestra una pregunta y lee una línea de texto.
-
-Native example flag: false.
-
-Note: Enter Ada when prompted; output includes the prompt and Ada.
-
-Nota: Introduce Ada cuando se solicite; la salida incluye la pregunta y Ada.
-
-```tripol
-import tripol.console
-
-name = console.ask("Name:")
-show name
-```
-
-Documented input:
-
-```text
-Ada
-```
-
-### console.ask_int
-
-`func console.ask_int(prompt:string) -> int`
-
-EN: Display a prompt and read an integer.
-
-ES: Muestra una pregunta y lee un entero.
-
-Native example flag: false.
-
-Note: Enter 16 to obtain 17 after the prompt.
-
-Nota: Introduce 16 para obtener 17 después de la pregunta.
-
-```tripol
-import tripol.console
-
-age = console.ask_int("Age:")
-show age + 1
-```
-
-Documented input:
-
-```text
-16
-```
-
-### console.line
-
-`func console.line(message:string) -> int`
-
-EN: Print a line and return zero.
-
-ES: Imprime una línea y devuelve cero.
-
-Native example flag: false.
-
-```tripol
-import tripol.console
-
-console.line("Hola TRIPOL")
-```
-
-Documented expected output:
-
-```text
-Hola TRIPOL
-```
-
----
-
-## tripol.convert — 60 functions
-
-Import: `import tripol.convert`
-
-Checked scalar conversions, optional results, bases 2..36 and universal units. KB/MB/GB are decimal; KiB/MiB/GiB binary.
-
-### convert.celsius_to_fahrenheit
-
-`func convert.celsius_to_fahrenheit(c:float) -> float`
-
-EN: Convert Celsius to Fahrenheit.
-
-ES: Convierte grados Celsius a Fahrenheit.
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.celsius_to_fahrenheit(20.0)
-```
-
-Documented expected output:
-
-```text
-68.000000
-```
-
-### convert.fahrenheit_to_celsius
-
-`func convert.fahrenheit_to_celsius(f:float) -> float`
-
-EN: Convert Fahrenheit to Celsius.
-
-ES: Convierte grados Fahrenheit a Celsius.
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.fahrenheit_to_celsius(68.0)
-```
-
-Documented expected output:
-
-```text
-20.000000
-```
-
-### convert.km_to_miles
-
-`func convert.km_to_miles(k:float) -> float`
-
-EN: Convert kilometers to miles.
-
-ES: Convierte kilómetros a millas.
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.km_to_miles(1.609344)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.miles_to_km
-
-`func convert.miles_to_km(m:float) -> float`
-
-EN: Convert miles to kilometers.
-
-ES: Convierte millas a kilómetros.
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.miles_to_km(1.0)
-```
-
-Documented expected output:
-
-```text
-1.609344
-```
-
-### convert.kg_to_lb
-
-`func convert.kg_to_lb(k:float) -> float`
-
-EN: Convert kilograms to pounds.
-
-ES: Convierte kilogramos a libras.
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.kg_to_lb(0.45359237)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.lb_to_kg
-
-`func convert.lb_to_kg(l:float) -> float`
-
-EN: Convert pounds to kilograms.
-
-ES: Convierte libras a kilogramos.
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.lb_to_kg(1.0)
-```
-
-Documented expected output:
-
-```text
-0.453592
-```
-
-### convert.celsius_to_kelvin
-
-`func convert.celsius_to_kelvin(c:float) -> float`
-
-EN: Convert Celsius to kelvin.
-
-ES: Convierte grados Celsius a kelvin.
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.celsius_to_kelvin(0.0)
-```
-
-Documented expected output:
-
-```text
-273.150000
-```
-
-### convert.kelvin_to_celsius
-
-`func convert.kelvin_to_celsius(k:float) -> float`
-
-EN: Convert kelvin to Celsius.
-
-ES: Convierte kelvin a grados Celsius.
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.kelvin_to_celsius(273.15)
-```
-
-Documented expected output:
-
-```text
-0.000000
-```
-
-### convert.to_int
-
-```text
-func convert.to_int(value:string)->int
-func convert.to_int(value:float)->int
-func convert.to_int(value:int)->int
-func convert.to_int(value:bool)->int
-```
-
-EN: Convert to checked int64, truncating decimals
-
-ES: Convierte a int64 verificado, truncando decimales
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.to_int("150"),convert.to_int(-3.9),convert.to_int(true)
-```
-
-Documented expected output:
-
-```text
-150 -3 1
-```
-
-### convert.to_float
-
-```text
-func convert.to_float(value:string)->float
-func convert.to_float(value:int)->float
-func convert.to_float(value:float)->float
-func convert.to_float(value:bool)->float
-```
-
-EN: Convert to finite binary64
-
-ES: Convierte a decimal binary64 finito
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.to_float("3.14"),convert.to_float(2)
-```
-
-Documented expected output:
-
-```text
-3.140000 2.000000
-```
-
-### convert.to_string
-
-```text
-func convert.to_string(value:string)->string
-func convert.to_string(value:int)->string
-func convert.to_string(value:bool)->string
-func convert.to_string(value:float)->string
-```
-
-EN: Convert to text; decimal output is exact
-
-ES: Convierte a texto; la expansión decimal es exacta
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.to_string(2026),convert.to_string(0.5),convert.to_string(true)
-```
-
-Documented expected output:
-
-```text
-2026 0.5 true
-```
-
-### convert.to_bool
-
-```text
-func convert.to_bool(value:string)->bool
-func convert.to_bool(value:bool)->bool
-func convert.to_bool(value:int)->bool
-func convert.to_bool(value:float)->bool
-```
-
-EN: Convert recognized text or finite scalar to boolean
-
-ES: Convierte texto reconocido o escalar finito a booleano
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.to_bool("YES"),convert.to_bool(0)
-```
-
-Documented expected output:
-
-```text
-true false
-```
-
-### convert.try_int
-
-```text
-func convert.try_int(value:string)->int?
-func convert.try_int(value:int)->int?
-func convert.try_int(value:bool)->int?
-func convert.try_int(value:float)->int?
-```
-
-EN: Optional integer conversion; null on invalid input
-
-ES: Conversión entera opcional; null si falla
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.try_int("bad").or_else(7),convert.try_int("42").unwrap()
-```
-
-Documented expected output:
-
-```text
-7 42
-```
-
-### convert.try_float
-
-```text
-func convert.try_float(value:string)->float?
-func convert.try_float(value:float)->float?
-func convert.try_float(value:int)->float?
-func convert.try_float(value:bool)->float?
-```
-
-EN: Optional finite decimal conversion
-
-ES: Conversión decimal finita opcional
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.try_float("bad").has(),convert.try_float("0.5").unwrap()
-```
-
-Documented expected output:
-
-```text
-false 0.500000
-```
-
-### convert.try_bool
-
-```text
-func convert.try_bool(value:string)->bool?
-func convert.try_bool(value:bool)->bool?
-func convert.try_bool(value:int)->bool?
-func convert.try_bool(value:float)->bool?
-```
-
-EN: Optional boolean conversion
-
-ES: Conversión booleana opcional
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.try_bool("maybe").has(),convert.try_bool("yes").unwrap()
-```
-
-Documented expected output:
-
-```text
-false true
-```
-
-### convert.type_of
-
-```text
-func convert.type_of(value:int)->string
-func convert.type_of(value:float)->string
-func convert.type_of(value:bool)->string
-func convert.type_of(value:string)->string
-func convert.type_of(value:ints)->string
-func convert.type_of(value:list)->string
-func convert.type_of(value:string_list)->string
-func convert.type_of(value:float_list)->string
-func convert.type_of(value:bool_list)->string
-```
-
-EN: Return the supported scalar or array/list type name
-
-ES: Devuelve el nombre del tipo escalar o de colección compatible
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.type_of(42),convert.type_of(0.5),convert.type_of(true)
-```
-
-Documented expected output:
-
-```text
-int float bool
-```
-
-### convert.to_binary
-
-`func convert.to_binary(value:int)->string`
-
-EN: Signed binary numeral
-
-ES: Numeral binario con signo
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.to_binary(255)
-```
-
-Documented expected output:
-
-```text
-11111111
-```
-
-### convert.from_binary
-
-`func convert.from_binary(value:string)->int`
-
-EN: Read a signed binary numeral
-
-ES: Lee un numeral binario con signo
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.from_binary("11111111")
-```
-
-Documented expected output:
-
-```text
-255
-```
-
-### convert.to_hex
-
-`func convert.to_hex(value:int)->string`
-
-EN: Uppercase signed hexadecimal numeral
-
-ES: Numeral hexadecimal con signo en mayúsculas
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.to_hex(255)
-```
-
-Documented expected output:
-
-```text
-FF
-```
-
-### convert.from_hex
-
-`func convert.from_hex(value:string)->int`
-
-EN: Read case-insensitive hexadecimal
-
-ES: Lee hexadecimal sin distinguir mayúsculas
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.from_hex("ff")
-```
-
-Documented expected output:
-
-```text
-255
-```
-
-### convert.to_octal
-
-`func convert.to_octal(value:int)->string`
-
-EN: Signed octal numeral
-
-ES: Numeral octal con signo
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.to_octal(255)
-```
-
-Documented expected output:
-
-```text
-377
-```
-
-### convert.from_octal
-
-`func convert.from_octal(value:string)->int`
-
-EN: Read signed octal numeral
-
-ES: Lee un numeral octal con signo
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.from_octal("377")
-```
-
-Documented expected output:
-
-```text
-255
-```
-
-### convert.to_base
-
-`func convert.to_base(value:int,base:int)->string`
-
-EN: Format a signed integer in base 2..36
-
-ES: Formatea entero con signo en base 2..36
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.to_base(35,36)
-```
-
-Documented expected output:
-
-```text
-Z
-```
-
-### convert.from_base
-
-`func convert.from_base(value:string,base:int)->int`
-
-EN: Parse a checked signed integer in base 2..36
-
-ES: Lee entero verificado con signo en base 2..36
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.from_base("Z",36)
-```
-
-Documented expected output:
-
-```text
-35
-```
-
-### convert.length
-
-```text
-func convert.length(value:float,from:string,to:string)->float
-func convert.length(value:int,from:string,to:string)->float
-```
-
-EN: Convert length using mm, cm, m, km, in, ft, yd, mi, nmi
-
-ES: Convierte longitud entre mm, cm, m, km, in, ft, yd, mi, nmi
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.length(5,"km","m")
-```
-
-Documented expected output:
-
-```text
-5000.000000
-```
-
-### convert.mass
-
-```text
-func convert.mass(value:float,from:string,to:string)->float
-func convert.mass(value:int,from:string,to:string)->float
-```
-
-EN: Convert mass using mg, g, kg, t, oz, lb
-
-ES: Convierte masa entre mg, g, kg, t, oz, lb
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.mass(2,"kg","g")
-```
-
-Documented expected output:
-
-```text
-2000.000000
-```
-
-### convert.temperature
-
-```text
-func convert.temperature(value:float,from:string,to:string)->float
-func convert.temperature(value:int,from:string,to:string)->float
-```
-
-EN: Convert C, F or K
-
-ES: Convierte C, F o K
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.temperature(30,"C","F")
-```
-
-Documented expected output:
-
-```text
-86.000000
-```
-
-### convert.volume
-
-```text
-func convert.volume(value:float,from:string,to:string)->float
-func convert.volume(value:int,from:string,to:string)->float
-```
-
-EN: Convert mL, L, m3 and US liquid measures gal, qt, pt, cup, floz
-
-ES: Convierte mL, L, m3 y medidas líquidas estadounidenses
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.volume(2,"L","mL")
-```
-
-Documented expected output:
-
-```text
-2000.000000
-```
-
-### convert.speed
-
-```text
-func convert.speed(value:float,from:string,to:string)->float
-func convert.speed(value:int,from:string,to:string)->float
-```
-
-EN: Convert m/s, km/h, mph, ft/s or kn
-
-ES: Convierte m/s, km/h, mph, ft/s o kn
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.speed(36,"km/h","m/s")
-```
-
-Documented expected output:
-
-```text
-10.000000
-```
-
-### convert.storage
-
-```text
-func convert.storage(value:float,from:string,to:string)->float
-func convert.storage(value:int,from:string,to:string)->float
-```
-
-EN: Convert decimal and binary storage units, bit and B
-
-ES: Convierte unidades digitales decimales y binarias, bit y B
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.storage(5,"GB","MB"),convert.storage(5,"GiB","MiB")
-```
-
-Documented expected output:
-
-```text
-5000.000000 5120.000000
-```
-
-### convert.duration
-
-```text
-func convert.duration(value:float,from:string,to:string)->float
-func convert.duration(value:int,from:string,to:string)->float
-```
-
-EN: Convert ns, us, ms, s, min, h, d, wk
-
-ES: Convierte ns, us, ms, s, min, h, d, wk
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.duration(2,"h","s")
-```
-
-Documented expected output:
-
-```text
-7200.000000
-```
-
-### convert.angle
-
-```text
-func convert.angle(value:float,from:string,to:string)->float
-func convert.angle(value:int,from:string,to:string)->float
-```
-
-EN: Convert rad, deg, turn and grad
-
-ES: Convierte rad, deg, turn y grad
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.angle(180,"deg","rad")
-```
-
-Documented expected output:
-
-```text
-3.141593
-```
-
-### convert.meters_to_feet
-
-`func convert.meters_to_feet(v:float)->float`
-
-EN: Meters to feet
-
-ES: Metros a pies
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.meters_to_feet(0.3048)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.feet_to_meters
-
-`func convert.feet_to_meters(v:float)->float`
-
-EN: Feet to meters
-
-ES: Pies a metros
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.feet_to_meters(1.0)
-```
-
-Documented expected output:
-
-```text
-0.304800
-```
-
-### convert.cm_to_inches
-
-`func convert.cm_to_inches(v:float)->float`
-
-EN: Centimeters to inches
-
-ES: Centímetros a pulgadas
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.cm_to_inches(2.54)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.inches_to_cm
-
-`func convert.inches_to_cm(v:float)->float`
-
-EN: Inches to centimeters
-
-ES: Pulgadas a centímetros
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.inches_to_cm(1.0)
-```
-
-Documented expected output:
-
-```text
-2.540000
-```
-
-### convert.meters_to_km
-
-`func convert.meters_to_km(v:float)->float`
-
-EN: Meters to kilometers
-
-ES: Metros a kilómetros
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.meters_to_km(1000.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.km_to_meters
-
-`func convert.km_to_meters(v:float)->float`
-
-EN: Kilometers to meters
-
-ES: Kilómetros a metros
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.km_to_meters(1.0)
-```
-
-Documented expected output:
-
-```text
-1000.000000
-```
-
-### convert.grams_to_kg
-
-`func convert.grams_to_kg(v:float)->float`
-
-EN: Grams to kilograms
-
-ES: Gramos a kilogramos
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.grams_to_kg(1000.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.kg_to_grams
-
-`func convert.kg_to_grams(v:float)->float`
-
-EN: Kilograms to grams
-
-ES: Kilogramos a gramos
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.kg_to_grams(1.0)
-```
-
-Documented expected output:
-
-```text
-1000.000000
-```
-
-### convert.liters_to_gallons
-
-`func convert.liters_to_gallons(v:float)->float`
-
-EN: Liters to US liquid gallons
-
-ES: Litros a galones líquidos estadounidenses
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.liters_to_gallons(3.785411784)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.gallons_to_liters
-
-`func convert.gallons_to_liters(v:float)->float`
-
-EN: US liquid gallons to liters
-
-ES: Galones líquidos estadounidenses a litros
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.gallons_to_liters(1.0)
-```
-
-Documented expected output:
-
-```text
-3.785412
-```
-
-### convert.bytes_to_kb
-
-`func convert.bytes_to_kb(v:float)->float`
-
-EN: Bytes to decimal KB
-
-ES: Bytes a KB decimal
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.bytes_to_kb(1000.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.kb_to_bytes
-
-`func convert.kb_to_bytes(v:float)->float`
-
-EN: Decimal KB to bytes
-
-ES: KB decimal a bytes
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.kb_to_bytes(1.0)
-```
-
-Documented expected output:
-
-```text
-1000.000000
-```
-
-### convert.bytes_to_mb
-
-`func convert.bytes_to_mb(v:float)->float`
-
-EN: Bytes to decimal MB
-
-ES: Bytes a MB decimal
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.bytes_to_mb(1000000.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.mb_to_bytes
-
-`func convert.mb_to_bytes(v:float)->float`
-
-EN: Decimal MB to bytes
-
-ES: MB decimal a bytes
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.mb_to_bytes(1.0)
-```
-
-Documented expected output:
-
-```text
-1000000.000000
-```
-
-### convert.bytes_to_gb
-
-`func convert.bytes_to_gb(v:float)->float`
-
-EN: Bytes to decimal GB
-
-ES: Bytes a GB decimal
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.bytes_to_gb(1000000000.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.gb_to_bytes
-
-`func convert.gb_to_bytes(v:float)->float`
-
-EN: Decimal GB to bytes
-
-ES: GB decimal a bytes
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.gb_to_bytes(1.0)
-```
-
-Documented expected output:
-
-```text
-1000000000.000000
-```
-
-### convert.bytes_to_tb
-
-`func convert.bytes_to_tb(v:float)->float`
-
-EN: Bytes to decimal TB
-
-ES: Bytes a TB decimal
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.bytes_to_tb(1000000000000.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.tb_to_bytes
-
-`func convert.tb_to_bytes(v:float)->float`
-
-EN: Decimal TB to bytes
-
-ES: TB decimal a bytes
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.tb_to_bytes(1.0)
-```
-
-Documented expected output:
-
-```text
-1000000000000.000000
-```
-
-### convert.bytes_to_bits
-
-`func convert.bytes_to_bits(v:float)->float`
-
-EN: Bytes to bits
-
-ES: Bytes a bits
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.bytes_to_bits(1.0)
-```
-
-Documented expected output:
-
-```text
-8.000000
-```
-
-### convert.bits_to_bytes
-
-`func convert.bits_to_bytes(v:float)->float`
-
-EN: Bits to bytes
-
-ES: Bits a bytes
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.bits_to_bytes(8.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.kmh_to_mph
-
-`func convert.kmh_to_mph(v:float)->float`
-
-EN: Kilometers/hour to miles/hour
-
-ES: Kilómetros/hora a millas/hora
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.kmh_to_mph(1.609344)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.mph_to_kmh
-
-`func convert.mph_to_kmh(v:float)->float`
-
-EN: Miles/hour to kilometers/hour
-
-ES: Millas/hora a kilómetros/hora
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.mph_to_kmh(1.0)
-```
-
-Documented expected output:
-
-```text
-1.609344
-```
-
-### convert.ms_to_kmh
-
-`func convert.ms_to_kmh(v:float)->float`
-
-EN: Meters/second to kilometers/hour
-
-ES: Metros/segundo a kilómetros/hora
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.ms_to_kmh(1.0)
-```
-
-Documented expected output:
-
-```text
-3.600000
-```
-
-### convert.kmh_to_ms
-
-`func convert.kmh_to_ms(v:float)->float`
-
-EN: Kilometers/hour to meters/second
-
-ES: Kilómetros/hora a metros/segundo
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.kmh_to_ms(3.6)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.hours_to_seconds
-
-`func convert.hours_to_seconds(v:float)->float`
-
-EN: Hours to seconds
-
-ES: Horas a segundos
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.hours_to_seconds(1.0)
-```
-
-Documented expected output:
-
-```text
-3600.000000
-```
-
-### convert.seconds_to_hours
-
-`func convert.seconds_to_hours(v:float)->float`
-
-EN: Seconds to hours
-
-ES: Segundos a horas
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.seconds_to_hours(3600.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### convert.fahrenheit_to_kelvin
-
-`func convert.fahrenheit_to_kelvin(v:float)->float`
-
-EN: Fahrenheit to Kelvin
-
-ES: Fahrenheit a Kelvin
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.fahrenheit_to_kelvin(32.0)
-```
-
-Documented expected output:
-
-```text
-273.150000
-```
-
-### convert.kelvin_to_fahrenheit
-
-`func convert.kelvin_to_fahrenheit(v:float)->float`
-
-EN: Kelvin to Fahrenheit
-
-ES: Kelvin a Fahrenheit
-
-Native example flag: false.
-
-```tripol
-import tripol.convert
-
-show convert.kelvin_to_fahrenheit(273.15)
-```
-
-Documented expected output:
-
-```text
-32.000000
-```
-
-
----
-
-## tripol.csv — 3 functions
-
-Import: `import tripol.csv`
-
-### csv.escape
-
-`func csv.escape(field:string) -> string`
-
-EN: Quote one CSV field and double any embedded double quote.
-
-ES: Entrecomilla un campo CSV y duplica las comillas dobles internas.
-
-Native example flag: false.
-
-```tripol
-import tripol.csv
-
-show csv.escape("a,b")
-```
-
-Documented expected output:
-
-```text
-"a,b"
-```
-
-### csv.fields
-
-`func csv.fields(record:string) -> int`
-
-EN: Count fields in one comma-separated record, returning -1 for invalid quoting.
-
-ES: Cuenta los campos de un registro separado por comas y devuelve -1 si las comillas son inválidas.
-
-Native example flag: false.
-
-```tripol
-import tripol.csv
-
-show csv.fields("\"a,b\",c")
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### csv.valid
-
-`func csv.valid(record:string) -> bool`
-
-EN: Validate a single CSV record, including quoted fields.
-
-ES: Valida un registro CSV, incluidos los campos entrecomillados.
-
-Native example flag: false.
-
-```tripol
-import tripol.csv
-
-show csv.valid("a,b,c")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
----
-
-## tripol.datetime — 18 functions + 20 methods ( development)
-
-Import: `import tripol.datetime`
-
-UTC by default; named zones: ten regions, 2000–2050. Fixed offsets remain supported. DateTime stores a fixed offset.
-
-### datetime.leap
-
-```text
-func datetime.leap(y:int) -> bool
-```
-
-EN: Check whether a year has 366 days.
-
-ES: Comprueba si un año es bisiesto y tiene 366 días.
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.leap(2024)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### datetime.days_in_month
-
-```text
-func datetime.days_in_month(y:int,m:int) -> int
-```
-
-EN: Count the days in a month and year.
-
-ES: Devuelve cuántos días tiene un mes de un año concreto.
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.days_in_month(2024, 2)
-```
-
-Documented expected output:
-
-```text
-29
-```
-
-### datetime.valid
-
-```text
-func datetime.valid(y:int,m:int,d:int) -> bool
-```
-
-EN: Check whether a date exists.
-
-ES: Comprueba si una fecha es válida.
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.valid(2024, 2, 29)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### datetime.day_of_year
-
-```text
-func datetime.day_of_year(y:int,m:int,d:int) -> int
-```
-
-EN: Find the position of a day within its year.
-
-ES: Devuelve la posición de un día dentro de su año.
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.day_of_year(2024, 2, 1)
-```
-
-Documented expected output:
-
-```text
-32
-```
-
-### datetime.ordinal
-
-```text
-func datetime.ordinal(y:int,m:int,d:int) -> int
-```
-
-EN: Return the day number counted from year 1.
-
-ES: Devuelve el número de día contado desde el año 1.
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.ordinal(1, 1, 1)
-show datetime.ordinal(1, 1, 2)
-```
-
-Documented expected output:
-
-```text
-1
-2
-```
-
-### datetime.weekday
-
-```text
-func datetime.weekday(y:int,m:int,d:int) -> int
-```
-
-EN: Return a weekday number, with Monday = 1.
-
-ES: Devuelve el número del día de la semana, con lunes = 1.
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.weekday(2024, 1, 1)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### datetime.days_between
-
-```text
-func datetime.days_between(y1:int,m1:int,d1:int,y2:int,m2:int,d2:int) -> int
-```
-
-EN: Calculate the signed difference in days between dates.
-
-ES: Calcula la diferencia con signo en días entre fechas.
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.days_between(2024, 1, 1, 2024, 1, 3)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### datetime.valid_time
-
-```text
-func datetime.valid_time(hour:int,minute:int,second:int)->bool
-```
-
-EN: Validate time fields
-
-ES: Valida campos horarios
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.valid_time(23,59,59)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### datetime.valid_offset
-
-```text
-func datetime.valid_offset(offset_minutes:int)->bool
-```
-
-EN: Validate UTC offset in minutes
-
-ES: Valida desplazamiento UTC en minutos
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.valid_offset(-300)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### datetime.create
-
-```text
-func datetime.create(year:int,month:int,day:int,hour=0,minute=0,second=0,offset_minutes=0)->DateTime
-```
-
-EN: Create a date/time object
-
-ES: Crea un objeto de fecha y hora
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29)
-show d.iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T00:00:00Z
-```
-
-### datetime.from_ordinal
-
-```text
-func datetime.from_ordinal(value:int)->DateTime
-```
-
-EN: Convert a Gregorian ordinal
-
-ES: Convierte un ordinal gregoriano
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.from_ordinal(1)
-show d.iso()
-```
-
-Documented expected output:
-
-```text
-0001-01-01T00:00:00Z
-```
-
-### datetime.from_unix
-
-```text
-func datetime.from_unix(value:int,offset_minutes=0)->DateTime
-func datetime.from_unix(value:int,zone:string)->DateTime
-```
-
-EN: Convert Unix seconds
-
-ES: Convierte segundos Unix
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.from_unix(0,-300)
-show d.iso()
-```
-
-Documented expected output:
-
-```text
-1969-12-31T19:00:00-05:00
-```
-
-### datetime.parse
-
-```text
-func datetime.parse(value:string)->DateTime
-```
-
-EN: Parse an ISO date/time
-
-ES: Interpreta fecha y hora ISO
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.parse("2024-02-29")
-show d.iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T00:00:00Z
-```
-
-### datetime.timezone_offset
-
-```text
-func datetime.timezone_offset(value:int,zone:string)->int
-```
-
-EN: Get named zone offset at an instant
-
-ES: Obtiene desplazamiento de zona en un instante
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.timezone_offset(1704067200,"America/Bogota")
-```
-
-Documented expected output:
-
-```text
--300
-```
-
-### datetime.now
-
-```text
-func datetime.now(zone="UTC")->DateTime
-func datetime.now(offset_minutes:int)->DateTime
-```
-
-EN: Read the wall clock
-
-ES: Lee el reloj civil
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.now("America/Bogota")
-show d.offset_minutes
-```
-
-Documented expected output:
-
-```text
--300
-```
-
-### datetime.today
-
-```text
-func datetime.today(zone="UTC")->DateTime
-func datetime.today(offset_minutes:int)->DateTime
-```
-
-EN: Read the current calendar date at midnight
-
-ES: Lee fecha actual a medianoche
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.today()
-show d.hour,d.minute,d.second
-```
-
-Documented expected output:
-
-```text
-0 0 0
-```
-
-### datetime.utc
-
-```text
-func datetime.utc()->DateTime
-```
-
-EN: Read the UTC wall clock
-
-ES: Lee el reloj UTC
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.utc()
-show d.offset_minutes
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### datetime.unix
-
-```text
-func datetime.unix()->int
-```
-
-EN: Read current Unix seconds
-
-ES: Lee segundos Unix actuales
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-show datetime.unix()>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### datetime.DateTime.to_unix
-
-```text
-func datetime.DateTime.to_unix()->int
-```
-
-EN: Convert to Unix seconds
-
-ES: Convierte a segundos Unix
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show datetime.parse("1970-01-01").to_unix()
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### datetime.DateTime.format
-
-```text
-func datetime.DateTime.format(pattern="YYYY-MM-DD HH:mm:ss")->string
-```
-
-EN: Format date and time
-
-ES: Formatea fecha y hora
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.format("DD/MM/YYYY")
-```
-
-Documented expected output:
-
-```text
-29/02/2024
-```
-
-### datetime.DateTime.iso
-
-```text
-func datetime.DateTime.iso()->string
-```
-
-EN: Format an ISO date/time
-
-ES: Formatea fecha y hora ISO
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T12:00:00Z
-```
-
-### datetime.DateTime.weekday
-
-```text
-func datetime.DateTime.weekday()->int
-```
-
-EN: Weekday, Monday=1
-
-ES: Día de la semana, lunes=1
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.weekday()
-```
-
-Documented expected output:
-
-```text
-4
-```
-
-### datetime.DateTime.day_of_year
-
-```text
-func datetime.DateTime.day_of_year()->int
-```
-
-EN: Day of year
-
-ES: Día del año
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.day_of_year()
-```
-
-Documented expected output:
-
-```text
-60
-```
-
-### datetime.DateTime.is_weekend
-
-```text
-func datetime.DateTime.is_weekend()->bool
-```
-
-EN: Check weekend
-
-ES: Comprueba fin de semana
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.is_weekend()
-```
-
-Documented expected output:
-
-```text
-false
-```
-
-### datetime.DateTime.is_leap_year
-
-```text
-func datetime.DateTime.is_leap_year()->bool
-```
-
-EN: Check leap year
-
-ES: Comprueba año bisiesto
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.is_leap_year()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### datetime.DateTime.add_days
-
-```text
-func datetime.DateTime.add_days(days:int)->DateTime
-```
-
-EN: Add calendar days
-
-ES: Suma días de calendario
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.add_days(1).iso()
-```
-
-Documented expected output:
-
-```text
-2024-03-01T12:00:00Z
-```
-
-### datetime.DateTime.add_months
-
-```text
-func datetime.DateTime.add_months(months:int)->DateTime
-```
-
-EN: Add calendar months
-
-ES: Suma meses de calendario
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.add_months(1).iso()
-```
-
-Documented expected output:
-
-```text
-2024-03-29T12:00:00Z
-```
-
-### datetime.DateTime.add_years
-
-```text
-func datetime.DateTime.add_years(years:int)->DateTime
-```
-
-EN: Add calendar years
-
-ES: Suma años de calendario
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.add_years(1).iso()
-```
-
-Documented expected output:
-
-```text
-2025-02-28T12:00:00Z
-```
-
-### datetime.DateTime.add_seconds
-
-```text
-func datetime.DateTime.add_seconds(seconds:int)->DateTime
-```
-
-EN: Add seconds
-
-ES: Suma segundos
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.add_seconds(1).iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T12:00:01Z
-```
-
-### datetime.DateTime.add_minutes
-
-```text
-func datetime.DateTime.add_minutes(minutes:int)->DateTime
-```
-
-EN: Add minutes
-
-ES: Suma minutos
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.add_minutes(1).iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T12:01:00Z
-```
-
-### datetime.DateTime.add_hours
-
-```text
-func datetime.DateTime.add_hours(hours:int)->DateTime
-```
-
-EN: Add hours
-
-ES: Suma horas
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.add_hours(1).iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T13:00:00Z
-```
-
-### datetime.DateTime.diff_days
-
-```text
-func datetime.DateTime.diff_days(other:DateTime)->int
-```
-
-EN: Signed local calendar day difference
-
-ES: Diferencia de días locales con signo
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.diff_days(d.add_days(2))
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### datetime.DateTime.diff_seconds
-
-```text
-func datetime.DateTime.diff_seconds(other:DateTime)->int
-```
-
-EN: Signed elapsed second difference
-
-ES: Diferencia de segundos con signo
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.diff_seconds(d.add_seconds(2))
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### datetime.DateTime.compare
-
-```text
-func datetime.DateTime.compare(other:DateTime)->int
-```
-
-EN: Compare two instants
-
-ES: Compara dos instantes
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.compare(d.add_days(1))
-```
-
-Documented expected output:
-
-```text
--1
-```
-
-### datetime.DateTime.start_of_month
-
-```text
-func datetime.DateTime.start_of_month()->DateTime
-```
-
-EN: First day of month at midnight
-
-ES: Primer día del mes a medianoche
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.start_of_month().iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-01T00:00:00Z
-```
-
-### datetime.DateTime.end_of_month
-
-```text
-func datetime.DateTime.end_of_month()->DateTime
-```
-
-EN: Last day of month at 23:59:59
-
-ES: Último día del mes a las 23:59:59
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.end_of_month().iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T23:59:59Z
-```
-
-### datetime.DateTime.with_offset
-
-```text
-func datetime.DateTime.with_offset(offset_minutes:int)->DateTime
-```
-
-EN: Convert to another fixed UTC offset
-
-ES: Convierte a otro desplazamiento UTC fijo
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.with_offset(-300).iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T07:00:00-05:00
-```
-
-### datetime.DateTime.in_zone
-
-```text
-func datetime.DateTime.in_zone(zone:string)->DateTime
-```
-
-EN: Convert to a supported named zone
-
-ES: Convierte a una zona horaria compatible
-
-Native example flag: false.
-
-```tripol
-import tripol.datetime
-
-d=datetime.create(2024,2,29,hour:12)
-show d.in_zone("America/New_York").iso()
-```
-
-Documented expected output:
-
-```text
-2024-02-29T07:00:00-05:00
-```
-
----
-
-## tripol.errors — 7 functions
-
-Import: `import tripol.errors`
-
-### errors.is_int
-
-`func errors.is_int(s:string) -> bool`
-
-EN: Check whether text represents a valid signed 64-bit integer.
-
-ES: Comprueba si el texto representa un entero válido de 64 bits con signo.
-
-Native example flag: false.
-
-```tripol
-import tripol.errors
-
-show errors.is_int("-42")
-show errors.is_int("abc")
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-### errors.int_or
-
-`func errors.int_or(s:string,fallback:int) -> int`
-
-EN: Convert text to an integer or return a fallback.
-
-ES: Convierte texto a entero o devuelve un valor alternativo.
-
-Native example flag: false.
-
-```tripol
-import tripol.errors
-
-show errors.int_or("abc", 7)
-```
-
-Documented expected output:
-
-```text
-7
-```
-
-### errors.can_divide
-
-`func errors.can_divide(a:int,b:int) -> bool`
-
-EN: Check whether integer division avoids zero and overflow.
-
-ES: Comprueba si una división entera evita el cero y el desbordamiento.
-
-Native example flag: false.
-
-```tripol
-import tripol.errors
-
-show errors.can_divide(10, 0)
-```
-
-Documented expected output:
-
-```text
-false
-```
-
-### errors.div_or
-
-`func errors.div_or(a:int,b:int,fallback:int) -> int`
-
-EN: Divide safely or return a fallback.
-
-ES: Divide de forma segura o devuelve un valor alternativo.
-
-Native example flag: false.
-
-```tripol
-import tripol.errors
-
-show errors.div_or(10, 0, -1)
-```
-
-Documented expected output:
-
-```text
--1
-```
-
-### errors.get_or
-
-`func errors.get_or(a:ints,index:int,fallback:int) -> int`
-
-EN: Read an array element or return a fallback for an invalid index.
-
-ES: Lee un elemento o devuelve un valor alternativo si el índice no es válido.
-
-Native example flag: false.
-
-```tripol
-import tripol.errors
-
-a = [10, 20]
-show errors.get_or(a, 5, -1)
-```
-
-Documented expected output:
-
-```text
--1
-```
-
-### errors.message
-
-`func errors.message(code:int) -> string`
-
-EN: Get the English description of an exception code.
-
-ES: Obtiene la descripción en inglés de un código de excepción.
-
-Native example flag: false.
-
-```tripol
-import tripol.errors
-
-show errors.message(11)
-```
-
-Documented expected output:
-
-```text
-Index out of bounds
-```
-
-### errors.message_es
-
-`func errors.message_es(code:int) -> string`
-
-EN: Get the Spanish description of an exception code.
-
-ES: Obtiene la descripción en español de un código de excepción.
-
-Native example flag: false.
-
-```tripol
-import tripol.errors
-
-show errors.message_es(11)
-```
-
-Documented expected output:
-
-```text
-Indice fuera de rango
-```
-
----
-
-## tripol.files — 5 functions
-
-Import: `import tripol.files`
-
-### files.read
-
-`func files.read(path:string) -> string`
-
-EN: Read text from a file.
-
-ES: Lee texto de un archivo.
-
-Native example flag: false.
-
-```tripol
-import tripol.files
-
-files.write("demo.txt", "Hola")
-show files.read("demo.txt")
-```
-
-Documented expected output:
-
-```text
-Hola
-```
-
-### files.write
-
-`func files.write(path:string, content:string) -> int`
-
-EN: Write text, replacing previous content.
-
-ES: Escribe texto, reemplazando el contenido anterior.
-
-Native example flag: false.
-
-```tripol
-import tripol.files
-
-files.write("demo.txt", "Hola")
-show files.read("demo.txt")
-```
-
-Documented expected output:
-
-```text
-Hola
-```
-
-### files.append
-
-`func files.append(path:string, content:string) -> int`
-
-EN: Add text at the end of a file.
-
-ES: Añade texto al final de un archivo.
-
-Native example flag: false.
-
-```tripol
-import tripol.files
-
-files.write("demo.txt", "Hola")
-files.append("demo.txt", " TRIPOL")
-show files.read("demo.txt")
-```
-
-Documented expected output:
-
-```text
-Hola TRIPOL
-```
-
-### files.write_line
-
-`func files.write_line(path:string, content:string) -> int`
-
-EN: Replace file contents with a line ending in a newline.
-
-ES: Reemplaza el contenido con una línea terminada en salto de línea.
-
-Native example flag: false.
-
-```tripol
-import tripol.files
-
-files.write_line("demo.txt", "Hola")
-show len(files.read("demo.txt"))
-```
-
-Documented expected output:
-
-```text
-5
-```
-
-### files.append_line
-
-`func files.append_line(path:string, content:string) -> int`
-
-EN: Append a line ending in a newline.
-
-ES: Añade una línea terminada en salto de línea.
-
-Native example flag: false.
-
-```tripol
-import tripol.files
-
-files.write_line("demo.txt", "Uno")
-files.append_line("demo.txt", "Dos")
-show len(files.read("demo.txt"))
-```
-
-Documented expected output:
-
-```text
-8
-```
-
----
-
-## tripol.math — 70 functions
-
-Import: `import tripol.math`
-
-Angles in radians, bounded domains and approximate transcendental routines. Non-finite values for classification only.
-
-### math.square
-
-`func math.square(n:int) -> int`
-
-EN: Multiply a number by itself.
-
-ES: Multiplica un número por sí mismo.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.square(5)
-```
-
-Documented expected output:
-
-```text
-25
-```
-
-### math.cube
-
-`func math.cube(n:int) -> int`
-
-EN: Multiply a number by itself three times.
-
-ES: Multiplica un número por sí mismo tres veces.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.cube(3)
-```
-
-Documented expected output:
-
-```text
-27
-```
-
-### math.clamp
-
-```text
-func math.clamp(n:int, low:int, high:int) -> int
-func math.clamp(n:float,low:float,high:float)->float
-```
-
-EN: Keep a number within two limits. Integer and float overloads.
-
-ES: Mantiene un número entre dos límites. Sobrecargas de enteros y decimales.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.clamp(120, 0, 100)
-```
-
-Documented expected output:
-
-```text
-100
-```
-
-### math.power
-
-`func math.power(base:int, exponent:int) -> int`
-
-EN: Raise an integer to a nonnegative exponent.
-
-ES: Eleva un entero a un exponente no negativo.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.power(2, 4)
-```
-
-Documented expected output:
-
-```text
-16
-```
-
-### math.gcd
-
-`func math.gcd(a:int, b:int) -> int`
-
-EN: Find the greatest common divisor of two integers.
-
-ES: Calcula el máximo común divisor de dos enteros.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.gcd(12, 18)
-```
-
-Documented expected output:
-
-```text
-6
-```
-
-### math.root
-
-`func math.root(x:float) -> float`
-
-EN: Calculate the square root of a nonnegative decimal.
-
-ES: Calcula la raíz cuadrada de un decimal no negativo.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.root(81.0)
-```
-
-Documented expected output:
-
-```text
-9.000000
-```
-
-### math.pi
-
-`func math.pi() -> float`
-
-EN: Return the mathematical constant pi.
-
-ES: Devuelve la constante matemática pi.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.pi()
-```
-
-Documented expected output:
-
-```text
-3.141593
-```
-
-### math.percent
-
-`func math.percent(value:float, rate:float) -> float`
-
-EN: Calculate a percentage of a number.
-
-ES: Calcula un porcentaje de un número.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.percent(200.0, 10.0)
-```
-
-Documented expected output:
-
-```text
-20.000000
-```
-
-### math.sqrt_value
-
-`func math.sqrt_value(x:float) -> float`
-
-EN: Calculate a square root, just like math.root.
-
-ES: Calcula una raíz cuadrada, igual que math.root.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.sqrt_value(25.0)
-```
-
-Documented expected output:
-
-```text
-5.000000
-```
-
-### math.absolute
-
-```text
-func math.absolute(n:int) -> int
-func math.absolute(n:float)->float
-```
-
-EN: Return the distance of an integer from zero. Integer and float overloads.
-
-ES: Devuelve la distancia de un entero respecto a cero. Sobrecargas de enteros y decimales.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.absolute(-8)
-```
-
-Documented expected output:
-
-```text
-8
-```
-
-### math.minimum
-
-```text
-func math.minimum(a:int,b:int) -> int
-func math.minimum(a:float,b:float)->float
-```
-
-EN: Return the smaller integer. Integer and float overloads.
-
-ES: Devuelve el menor de dos enteros. Sobrecargas de enteros y decimales.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.minimum(3, 8)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### math.maximum
-
-```text
-func math.maximum(a:int,b:int) -> int
-func math.maximum(a:float,b:float)->float
-```
-
-EN: Return the larger integer. Integer and float overloads.
-
-ES: Devuelve el mayor de dos enteros. Sobrecargas de enteros y decimales.
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.maximum(3, 8)
-```
-
-Documented expected output:
-
-```text
-8
-```
-
-### math.e
-
-`func math.e()->float`
-
-EN: Euler's number
-
-ES: Número de Euler
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.e(),2.718281828459045)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.tau
-
-`func math.tau()->float`
-
-EN: Two times pi
-
-ES: Dos veces pi
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.tau(),2.0*math.pi())
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.phi
-
-`func math.phi()->float`
-
-EN: Golden ratio
-
-ES: Proporción áurea
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.phi(),1.618033988749895)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.epsilon
-
-`func math.epsilon()->float`
-
-EN: Binary64 machine epsilon
-
-ES: Épsilon de precisión binary64
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.epsilon()==0.0000000000000002220446049250313
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.infinity
-
-`func math.infinity()->float`
-
-EN: Positive infinity for classification
-
-ES: Infinito positivo para clasificación
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show not math.is_finite(math.infinity())
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.nan
-
-`func math.nan()->float`
-
-EN: Quiet NaN for classification
-
-ES: NaN silencioso para clasificación
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.is_nan(math.nan())
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.is_nan
-
-`func math.is_nan(x:float)->bool`
-
-EN: Detect NaN from binary64 bits
-
-ES: Detecta NaN mediante sus bits
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.is_nan(math.nan())
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.is_finite
-
-`func math.is_finite(x:float)->bool`
-
-EN: Detect finite values
-
-ES: Detecta valores finitos
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.is_finite(1.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.approximately
-
-`func math.approximately(a:float,b:float,tolerance=0.000000001)->bool`
-
-EN: Compare with absolute tolerance
-
-ES: Compara con tolerancia absoluta
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(0.1+0.2,0.3)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.trunc
-
-`func math.trunc(x:float)->float`
-
-EN: Truncate toward zero
-
-ES: Trunca hacia cero
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.trunc(-2.9)==-2.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.floor
-
-`func math.floor(x:float)->float`
-
-EN: Round down
-
-ES: Redondea hacia abajo
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.floor(-2.1)==-3.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.ceil
-
-`func math.ceil(x:float)->float`
-
-EN: Round up
-
-ES: Redondea hacia arriba
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.ceil(-2.1)==-2.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.round
-
-`func math.round(x:float)->float`
-
-EN: Round nearest, ties away from zero
-
-ES: Redondea al más cercano, mitades lejos de cero
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.round(-2.5)==-3.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.sign
-
-```text
-func math.sign(x:float)->int
-func math.sign(x:int)->int
-```
-
-EN: Return -1, 0 or 1
-
-ES: Devuelve -1, 0 o 1
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.sign(-2.5)==-1
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.mod
-
-`func math.mod(n:int,divisor:int)->int`
-
-EN: Nonnegative integer remainder
-
-ES: Resto entero no negativo
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.mod(-7,3)==2
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.fraction
-
-`func math.fraction(x:float)->float`
-
-EN: Signed fractional part
-
-ES: Parte fraccionaria con signo
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.fraction(-2.5)==-0.5
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.reciprocal
-
-`func math.reciprocal(x:float)->float`
-
-EN: Multiplicative inverse
-
-ES: Inverso multiplicativo
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.reciprocal(4.0)==0.25
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.radians
-
-`func math.radians(x:float)->float`
-
-EN: Degrees to radians
-
-ES: Convierte grados a radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.radians(180.0),math.pi())
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.degrees
-
-`func math.degrees(x:float)->float`
-
-EN: Radians to degrees
-
-ES: Convierte radianes a grados
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.degrees(math.pi()),180.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.sin
-
-`func math.sin(x:float)->float`
-
-EN: Sine in radians
-
-ES: Seno en radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.sin(math.pi()/6.0),0.5)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.cos
-
-`func math.cos(x:float)->float`
-
-EN: Cosine in radians
-
-ES: Coseno en radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.cos(math.pi()/3.0),0.5)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.tan
-
-`func math.tan(x:float)->float`
-
-EN: Tangent in radians
-
-ES: Tangente en radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.tan(math.pi()/4.0),1.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.atan
-
-`func math.atan(x:float)->float`
-
-EN: Arctangent in radians
-
-ES: Arcotangente en radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.atan(1.0),math.pi()/4.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.atan2
-
-`func math.atan2(y:float,x:float)->float`
-
-EN: Quadrant-aware angle from y,x
-
-ES: Ángulo según cuadrante desde y,x
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.atan2(1.0,-1.0),3.0*math.pi()/4.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.asin
-
-`func math.asin(x:float)->float`
-
-EN: Arcsine in radians
-
-ES: Arcoseno en radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.asin(0.5),math.pi()/6.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.acos
-
-`func math.acos(x:float)->float`
-
-EN: Arccosine in radians
-
-ES: Arcocoseno en radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.acos(0.5),math.pi()/3.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.ln
-
-`func math.ln(x:float)->float`
-
-EN: Natural logarithm
-
-ES: Logaritmo natural
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.ln(math.e()),1.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.log2
-
-`func math.log2(x:float)->float`
-
-EN: Base-two logarithm
-
-ES: Logaritmo en base dos
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.log2(1024.0),10.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.log10
-
-`func math.log10(x:float)->float`
-
-EN: Base-ten logarithm
-
-ES: Logaritmo en base diez
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.log10(1000.0),3.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.log
-
-`func math.log(x:float,base:float)->float`
-
-EN: Logarithm in a given base
-
-ES: Logaritmo en una base indicada
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.log(81.0,3.0),4.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.exp
-
-`func math.exp(x:float)->float`
-
-EN: Natural exponential
-
-ES: Exponencial natural
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.exp(1.0),math.e())
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.pow
-
-```text
-func math.pow(base:float,exponent:float)->float
-func math.pow(base:int,exponent:int)->int
-func math.pow(base:float,exponent:int)->float
-func math.pow(base:int,exponent:float)->float
-```
-
-EN: Integer or floating-point power
-
-ES: Potencia entera o decimal
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.pow(2,10)==1024 and math.approximately(math.pow(2.0,0.5),sqrt(2.0))
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.nth_root
-
-`func math.nth_root(x:float,n:int)->float`
-
-EN: Positive-degree real root
-
-ES: Raíz real de grado positivo
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.nth_root(81.0,4),3.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.cbrt
-
-`func math.cbrt(x:float)->float`
-
-EN: Real cube root
-
-ES: Raíz cúbica real
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.cbrt(-27.0),-3.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.sinh
-
-`func math.sinh(x:float)->float`
-
-EN: Hyperbolic sine
-
-ES: Seno hiperbólico
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.sinh(1.0),1.1752011936438014)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.cosh
-
-`func math.cosh(x:float)->float`
-
-EN: Hyperbolic cosine
-
-ES: Coseno hiperbólico
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.cosh(1.0),1.5430806348152437)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.tanh
-
-`func math.tanh(x:float)->float`
-
-EN: Hyperbolic tangent
-
-ES: Tangente hiperbólica
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.tanh(1.0),0.7615941559557649)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.hypot
-
-`func math.hypot(x:float,y:float)->float`
-
-EN: Scaled Euclidean norm
-
-ES: Norma euclidiana escalada
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.hypot(3.0,4.0)==5.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.factorial
-
-`func math.factorial(n:int)->int`
-
-EN: Checked factorial, 0..20
-
-ES: Factorial verificado, 0..20
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.factorial(5)==120
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.fibonacci
-
-`func math.fibonacci(n:int)->int`
-
-EN: Fibonacci number, 0..92
-
-ES: Número de Fibonacci, 0..92
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.fibonacci(20)==6765
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.lcm
-
-`func math.lcm(a:int,b:int)->int`
-
-EN: Least common multiple
-
-ES: Mínimo común múltiplo
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.lcm(12,18)==36
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.is_even
-
-`func math.is_even(n:int)->bool`
-
-EN: Test even integer
-
-ES: Comprueba entero par
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.is_even(42)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.is_odd
-
-`func math.is_odd(n:int)->bool`
-
-EN: Test odd integer
-
-ES: Comprueba entero impar
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.is_odd(-7)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.is_prime
-
-`func math.is_prime(n:int)->bool`
-
-EN: Test primality by trial division
-
-ES: Comprueba primalidad por división de prueba
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.is_prime(97)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.next_prime
-
-`func math.next_prime(n:int)->int`
-
-EN: Strictly next prime
-
-ES: Siguiente primo estrictamente mayor
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.next_prime(97)==101
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.divisors
-
-`func math.divisors(n:int)->list`
-
-EN: Sorted positive divisors
-
-ES: Divisores positivos ordenados
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-d=math.divisors(12)
-show len(d),d[0],d[5]
-```
-
-Documented expected output:
-
-```text
-6 1 12
-```
-
-### math.combinations
-
-`func math.combinations(n:int,k:int)->int`
-
-EN: Checked binomial coefficient
-
-ES: Coeficiente binomial verificado
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.combinations(5,2)==10
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.permutations
-
-`func math.permutations(n:int,k:int)->int`
-
-EN: Checked ordered selections
-
-ES: Selecciones ordenadas verificadas
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.permutations(5,3)==60
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.lerp
-
-`func math.lerp(a:float,b:float,t:float)->float`
-
-EN: Linear interpolation
-
-ES: Interpolación lineal
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.lerp(0.0,100.0,0.5)==50.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.inverse_lerp
-
-`func math.inverse_lerp(a:float,b:float,value:float)->float`
-
-EN: Position within an interval
-
-ES: Posición relativa en un intervalo
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.inverse_lerp(0.0,100.0,25.0)==0.25
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.smoothstep
-
-`func math.smoothstep(t:float)->float`
-
-EN: Clamped cubic easing
-
-ES: Suavizado cúbico acotado
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.smoothstep(0.5)==0.5
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.smootherstep
-
-`func math.smootherstep(t:float)->float`
-
-EN: Clamped quintic easing
-
-ES: Suavizado quíntico acotado
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.smootherstep(0.5)==0.5
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.remap
-
-`func math.remap(value:float,old_min:float,old_max:float,new_min:float,new_max:float)->float`
-
-EN: Map a value between ranges
-
-ES: Transforma un valor entre rangos
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.remap(5.0,0.0,10.0,0.0,100.0)==50.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.distance
-
-`func math.distance(x:float,y:float,u:float,v:float)->float`
-
-EN: Euclidean distance in 2D
-
-ES: Distancia euclidiana 2D
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.distance(0.0,0.0,3.0,4.0)==5.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.distance3d
-
-`func math.distance3d(x:float,y:float,z:float,u:float,v:float,w:float)->float`
-
-EN: Euclidean distance in 3D
-
-ES: Distancia euclidiana 3D
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.distance3d(0.0,0.0,0.0,0.0,3.0,4.0)==5.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.wrap
-
-`func math.wrap(value:float,low:float,high:float)->float`
-
-EN: Wrap into a half-open interval
-
-ES: Envuelve en un intervalo semiabierto
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.wrap(-1.0,0.0,10.0)==9.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.move_toward
-
-`func math.move_toward(value:float,target:float,step:float)->float`
-
-EN: Move toward target without overshoot
-
-ES: Avanza al objetivo sin sobrepasarlo
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.move_toward(0.0,10.0,3.0)==3.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### math.angle
-
-`func math.angle(x:float,y:float,u:float,v:float)->float`
-
-EN: Direction between points in radians
-
-ES: Dirección entre puntos en radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.math
-
-show math.approximately(math.angle(0.0,0.0,1.0,1.0),math.pi()/4.0)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-
----
-
-## tripol.path — 6 functions
-
-Import: `import tripol.path`
-
-### path.separator
-
-`func path.separator(b:int) -> bool`
-
-EN: Check whether a byte is a slash or backslash.
-
-ES: Comprueba si un byte representa una barra normal o invertida.
-
-Native example flag: false.
-
-```tripol
-import tripol.path
-
-show path.separator(47)
-show path.separator(92)
-```
-
-Documented expected output:
-
-```text
-true
-true
-```
-
-### path.last_separator
-
-`func path.last_separator(s:string) -> int`
-
-EN: Find the final separator's byte index, or -1.
-
-ES: Busca el índice por bytes del último separador, o -1.
-
-Native example flag: false.
-
-```tripol
-import tripol.path
-
-show path.last_separator("a/b.txt")
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### path.basename
-
-`func path.basename(s:string) -> string`
-
-EN: Return the last path component.
-
-ES: Devuelve el último componente de una ruta.
-
-Native example flag: false.
-
-```tripol
-import tripol.path
-
-show path.basename("docs/main.tri")
-```
-
-Documented expected output:
-
-```text
-main.tri
-```
-
-### path.dirname
-
-`func path.dirname(s:string) -> string`
-
-EN: Return the path before the last separator.
-
-ES: Devuelve la ruta anterior al último separador.
-
-Native example flag: false.
-
-```tripol
-import tripol.path
-
-show path.dirname("docs/main.tri")
-```
-
-Documented expected output:
-
-```text
-docs
-```
-
-### path.extension
-
-`func path.extension(s:string) -> string`
-
-EN: Return the last filename extension, including its dot.
-
-ES: Devuelve la última extensión del nombre, incluyendo el punto.
-
-Native example flag: false.
-
-```tripol
-import tripol.path
-
-show path.extension("main.tri")
-```
-
-Documented expected output:
-
-```text
-.tri
-```
-
-### path.join
-
-`func path.join(a:string,b:string) -> string`
-
-EN: Join path text with a slash when needed.
-
-ES: Une textos de ruta con una barra cuando hace falta.
-
-Native example flag: false.
-
-Note: Lexical only: does not resolve traversal or check the filesystem.
-
-Nota: Solo manipula texto: no resuelve rutas relativas ni comprueba el sistema de archivos.
-
-```tripol
-import tripol.path
-
-show path.join("docs", "main.tri")
-```
-
-Documented expected output:
-
-```text
-docs/main.tri
-```
-
----
-
-## tripol.random — 41 functions
-
-Import: `import tripol.random`
-
-Xoshiro256++ seeded by SplitMix64, not cryptographic; six independent Generator methods. Old explicit-seed functions retain their Park–Miller semantics.
-
-### random.next
-
-`func random.next(seed:int) -> int`
-
-EN: Advance the deterministic pseudorandom seed.
-
-ES: Avanza la semilla pseudoaleatoria determinista.
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.next(1)
-```
-
-Documented expected output:
-
-```text
-48271
-```
-
-### random.unit
-
-```text
-func random.unit(seed:int) -> float
-func random.unit()->float
-```
-
-EN: Legacy seeded Park–Miller unit or global Xoshiro unit in [0,1).
-
-ES: Unidad Park–Miller con semilla o unidad Xoshiro global en [0,1).
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.unit(1) > 0.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.bounded
-
-`func random.bounded(seed:int,limit:int) -> int`
-
-EN: Generate a deterministic integer from 0 to limit-1.
-
-ES: Genera un entero determinista desde 0 hasta limit-1.
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.bounded(1, 10)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### random.seed
-
-`func random.seed(value:int)->int`
-
-EN: Set the global seed
-
-ES: Establece la semilla global
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.seed(42)
-```
-
-Documented expected output:
-
-```text
-42
-```
-
-### random.reset
-
-`func random.reset()->int`
-
-EN: Replay the last global seed
-
-ES: Reinicia la última semilla global
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-a=random.int(1,100)
-random.reset()
-show a==random.int(1,100)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.int
-
-`func random.int(low:int,high:int)->int`
-
-EN: Unbiased inclusive integer interval
-
-ES: Intervalo entero inclusivo sin sesgo de módulo
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-show random.int(5,5)==5
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.float
-
-`func random.float(low:float,high:float)->float`
-
-EN: Uniform decimal interval
-
-ES: Intervalo decimal uniforme
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-x=random.float(0.0,1.0)
-show x>=0.0 and x<=1.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.bool
-
-`func random.bool()->bool`
-
-EN: Random boolean
-
-ES: Booleano aleatorio
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-a=random.bool()
-random.reset()
-show a==random.bool()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.range
-
-```text
-func random.range(low:int,high:int)->int
-func random.range(low:float,high:float)->float
-```
-
-EN: Integer or decimal interval
-
-ES: Intervalo entero o decimal
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-show random.range(4,4)==4,random.range(2.0,2.0)==2.0
-```
-
-Documented expected output:
-
-```text
-true true
-```
-
-### random.sign
-
-`func random.sign()->int`
-
-EN: Random -1 or 1
-
-ES: Signo aleatorio -1 o 1
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-x=random.sign()
-show x==-1 or x==1
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.digit
-
-`func random.digit()->int`
-
-EN: Random digit 0..9
-
-ES: Dígito aleatorio 0..9
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-x=random.digit()
-show x>=0 and x<=9
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.chance
-
-```text
-func random.chance(percent:float)->bool
-func random.chance(percent:int)->bool
-```
-
-EN: Percent probability 0..100
-
-ES: Probabilidad porcentual 0..100
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.chance(0),random.chance(100)
-```
-
-Documented expected output:
-
-```text
-false true
-```
-
-### random.bernoulli
-
-`func random.bernoulli(p:float)->bool`
-
-EN: Bernoulli probability 0..1
-
-ES: Probabilidad Bernoulli 0..1
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.bernoulli(0.0),random.bernoulli(1.0)
-```
-
-Documented expected output:
-
-```text
-false true
-```
-
-### random.uniform
-
-`func random.uniform(low:float,high:float)->float`
-
-EN: Uniform decimal distribution
-
-ES: Distribución decimal uniforme
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.uniform(2.0,2.0)==2.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.normal
-
-`func random.normal(mean=0.0,deviation=1.0)->float`
-
-EN: Box–Muller normal distribution
-
-ES: Distribución normal Box–Muller
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-show random.normal(10.0,0.0)==10.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.exponential
-
-`func random.exponential(rate:float)->float`
-
-EN: Exponential distribution with positive rate
-
-ES: Distribución exponencial con tasa positiva
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-show random.exponential(2.0)>=0.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.binomial
-
-`func random.binomial(trials:int,p:float)->int`
-
-EN: Binomial count of successes
-
-ES: Número binomial de éxitos
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.binomial(10,1.0)==10
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.poisson
-
-`func random.poisson(lambda:float)->int`
-
-EN: Poisson count (lambda 0..30)
-
-ES: Conteo de Poisson (lambda 0..30)
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.poisson(0.0)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### random.triangular
-
-`func random.triangular(low:float,high:float,mode:float)->float`
-
-EN: Triangular distribution
-
-ES: Distribución triangular
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-x=random.triangular(0.0,1.0,0.5)
-show x>=0.0 and x<=1.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.permutation
-
-`func random.permutation(n:int)->list`
-
-EN: Fisher–Yates permutation of indices
-
-ES: Permutación Fisher–Yates de índices
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-p=random.permutation(5)
-p.sort()
-show p
-```
-
-Documented expected output:
-
-```text
-[0, 1, 2, 3, 4]
-```
-
-### random.unique_ints
-
-`func random.unique_ints(low:int,high:int,count:int)->list`
-
-EN: Sample unique integers
-
-ES: Muestra de enteros únicos
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-p=random.unique_ints(5,7,3)
-p.sort()
-show p
-```
-
-Documented expected output:
-
-```text
-[5, 6, 7]
-```
-
-### random.weighted_choice
-
-```text
-func random.weighted_choice(weights:float_list)->int
-func random.weighted_choice(items:list,weights:float_list)->int
-func random.weighted_choice(items:string_list,weights:float_list)->string
-func random.weighted_choice(items:float_list,weights:float_list)->float
-func random.weighted_choice(items:bool_list,weights:float_list)->bool
-```
-
-EN: Select by nonnegative weights; one argument returns an index
-
-ES: Elige según pesos no negativos; un argumento devuelve índice
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-items=list(["a","b"])
-weights=list([0.0,1.0])
-show random.weighted_choice(items,weights)
-```
-
-Documented expected output:
-
-```text
-b
-```
-
-### random.choice
-
-```text
-func random.choice(items:list)->int
-func random.choice(items:string_list)->string
-func random.choice(items:float_list)->float
-func random.choice(items:bool_list)->bool
-```
-
-EN: Choose one element of a typed list
-
-ES: Elige un elemento de una lista tipada
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.choice(list(["Ada"]))
-```
-
-Documented expected output:
-
-```text
-Ada
-```
-
-### random.choices
-
-```text
-func random.choices(items:list,count:int)->list
-func random.choices(items:string_list,count:int)->string_list
-func random.choices(items:float_list,count:int)->float_list
-func random.choices(items:bool_list,count:int)->bool_list
-```
-
-EN: Sample with replacement
-
-ES: Selecciona con reemplazo
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.choices(list([7]),3)
-```
-
-Documented expected output:
-
-```text
-[7, 7, 7]
-```
-
-### random.shuffle
-
-```text
-func random.shuffle(items:list)->list
-func random.shuffle(items:string_list)->string_list
-func random.shuffle(items:float_list)->float_list
-func random.shuffle(items:bool_list)->bool_list
-```
-
-EN: Return a shuffled copy of a list
-
-ES: Devuelve una copia mezclada de una lista
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-a=list([1,2,3])
-b=random.shuffle(a)
-b.sort()
-show b,a
-```
-
-Documented expected output:
-
-```text
-[1, 2, 3] [1, 2, 3]
-```
-
-### random.sample
-
-```text
-func random.sample(items:list,count:int)->list
-func random.sample(items:string_list,count:int)->string_list
-func random.sample(items:float_list,count:int)->float_list
-func random.sample(items:bool_list,count:int)->bool_list
-```
-
-EN: Sample positions without replacement
-
-ES: Selecciona posiciones sin reemplazo
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-a=random.sample(list([1,2,3]),3)
-a.sort()
-show a
-```
-
-Documented expected output:
-
-```text
-[1, 2, 3]
-```
-
-### random.letter
-
-`func random.letter()->string`
-
-EN: Random ASCII letter
-
-ES: Letra ASCII aleatoria
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show len(random.letter())
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### random.lowercase
-
-`func random.lowercase()->string`
-
-EN: Random lowercase ASCII letter
-
-ES: Letra ASCII minúscula aleatoria
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show len(random.lowercase())
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### random.uppercase
-
-`func random.uppercase()->string`
-
-EN: Random uppercase ASCII letter
-
-ES: Letra ASCII mayúscula aleatoria
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show len(random.uppercase())
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### random.string
-
-`func random.string(length:int,alphabet="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")->string`
-
-EN: Random string from an ASCII alphabet
-
-ES: Texto aleatorio de alfabeto ASCII
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.string(4,"x")
-```
-
-Documented expected output:
-
-```text
-xxxx
-```
-
-### random.alphanumeric
-
-`func random.alphanumeric(length:int)->string`
-
-EN: Random ASCII alphanumeric text
-
-ES: Texto alfanumérico ASCII aleatorio
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show len(random.alphanumeric(8))
-```
-
-Documented expected output:
-
-```text
-8
-```
-
-### random.hex
-
-`func random.hex(length:int)->string`
-
-EN: Random lowercase hexadecimal text
-
-ES: Texto hexadecimal en minúsculas aleatorio
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show len(random.hex(8))
-```
-
-Documented expected output:
-
-```text
-8
-```
-
-### random.dice
-
-`func random.dice(sides=6)->int`
-
-EN: Roll an inclusive die
-
-ES: Lanza un dado inclusivo
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-show random.dice(1)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### random.coin
-
-`func random.coin()->string`
-
-EN: Return heads or tails
-
-ES: Devuelve heads o tails
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-x=random.coin()
-show x=="heads" or x=="tails"
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.color
-
-`func random.color()->int`
-
-EN: Packed RGB24 color
-
-ES: Color RGB24 empaquetado
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-x=random.color()
-show x>=0 and x<=16777215
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.angle
-
-`func random.angle()->float`
-
-EN: Uniform angle in radians
-
-ES: Ángulo uniforme en radianes
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-x=random.angle()
-show x>=0.0 and x<6.283185307179586
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.point2d
-
-`func random.point2d(low:float,high:float)->float_list`
-
-EN: Uniform 2D point
-
-ES: Punto uniforme 2D
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-p=random.point2d(1.0,1.0)
-show len(p),p[0]==1.0,p[1]==1.0
-```
-
-Documented expected output:
-
-```text
-2 true true
-```
-
-### random.point3d
-
-`func random.point3d(low:float,high:float)->float_list`
-
-EN: Uniform 3D point
-
-ES: Punto uniforme 3D
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-p=random.point3d(1.0,1.0)
-show len(p),p[2]==1.0
-```
-
-Documented expected output:
-
-```text
-3 true
-```
-
-### random.direction2d
-
-`func random.direction2d()->float_list`
-
-EN: Uniform unit direction in 2D
-
-ES: Dirección unitaria uniforme 2D
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-p=random.direction2d()
-show len(p),p[0]*p[0]+p[1]*p[1]>0.999999
-```
-
-Documented expected output:
-
-```text
-2 true
-```
-
-### random.direction3d
-
-`func random.direction3d()->float_list`
-
-EN: Uniform unit direction on a sphere
-
-ES: Dirección unitaria uniforme en una esfera
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-random.seed(42)
-p=random.direction3d()
-show len(p),p[0]*p[0]+p[1]*p[1]+p[2]*p[2]>0.999999
-```
-
-Documented expected output:
-
-```text
-3 true
-```
-
-### random.generator
-
-`func random.generator(value:int)->Generator`
-
-EN: Create an independent seeded generator
-
-ES: Crea un generador independiente con semilla
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-g=random.generator(42)
-h=random.generator(42)
-show g.int(1,100)==h.int(1,100)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.Generator.seed
-
-`func random.Generator.seed(value:int) ->int`
-
-EN: Reseed independent generator
-
-ES: Cambia la semilla independiente
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-g=random.generator(42)
-show g.seed(7)
-```
-
-Documented expected output:
-
-```text
-7
-```
-
-### random.Generator.reset
-
-`func random.Generator.reset() ->int`
-
-EN: Replay independent seed
-
-ES: Reinicia la semilla independiente
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-g=random.generator(42)
-a=g.int(1,100)
-g.reset()
-show a==g.int(1,100)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.Generator.int
-
-`func random.Generator.int(low:int,high:int) ->int`
-
-EN: Unbiased integer interval
-
-ES: Intervalo entero sin sesgo
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-g=random.generator(42)
-show g.int(3,3)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### random.Generator.unit
-
-`func random.Generator.unit() ->float`
-
-EN: Independent decimal in [0,1)
-
-ES: Decimal independiente en [0,1)
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-g=random.generator(42)
-x=g.unit()
-show x>=0.0 and x<1.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.Generator.float
-
-`func random.Generator.float(low:float,high:float) ->float`
-
-EN: Independent uniform decimal interval
-
-ES: Intervalo decimal uniforme independiente
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-g=random.generator(42)
-show g.float(3.0,3.0)==3.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### random.Generator.bool
-
-`func random.Generator.bool() ->bool`
-
-EN: Independent random boolean
-
-ES: Booleano aleatorio independiente
-
-Native example flag: false.
-
-```tripol
-import tripol.random
-
-g=random.generator(42)
-a=g.bool()
-g.reset()
-show a==g.bool()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-
----
-
-## tripol.search — 4 functions
-
-Import: `import tripol.search`
-
-### search.linear
-
-`func search.linear(a:ints, value:int) -> int`
-
-EN: Find the first occurrence of a value, or -1.
-
-ES: Busca la primera aparición de un valor, o -1.
-
-Native example flag: false.
-
-```tripol
-import tripol.search
-
-a = [8, 3, 8]
-show search.linear(a, 8)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### search.lower_bound
-
-`func search.lower_bound(a:ints, value:int) -> int`
-
-EN: Find the insertion index in an ascending sorted array.
-
-ES: Busca el índice de inserción en un arreglo ordenado ascendentemente.
-
-Native example flag: false.
-
-```tripol
-import tripol.search
-
-a = [1, 3, 5]
-show search.lower_bound(a, 4)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### search.binary
-
-`func search.binary(a:ints, value:int) -> int`
-
-EN: Find a value in an ascending sorted array, or -1.
-
-ES: Busca un valor en un arreglo ordenado ascendentemente, o -1.
-
-Native example flag: false.
-
-```tripol
-import tripol.search
-
-a = [1, 3, 5]
-show search.binary(a, 5)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### search.last
-
-`func search.last(a:ints,value:int) -> int`
-
-EN: Find the last occurrence of a value, or -1.
-
-ES: Busca la última aparición de un valor, o -1.
-
-Native example flag: false.
-
-```tripol
-import tripol.search
-
-a = [8, 3, 8]
-show search.last(a, 8)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
----
-
-## tripol.sort — 4 functions
-
-Import: `import tripol.sort`
-
-### sort.sift
-
-`func sort.sift(a:ints, root:int, size:int) -> int`
-
-EN: Restore the max-heap property below a selected root in a dynamic array.
-
-ES: Restaura la propiedad de montículo máximo bajo una raíz en un arreglo dinámico.
-
-Native example flag: false.
-
-Note: Advanced helper; use ascending() for ordinary sorting.
-
-Nota: Función avanzada; usa ascending() para ordenar normalmente.
-
-```tripol
-import tripol.sort
-
-a = ints(3)
-a[0] = 1
-a[1] = 3
-a[2] = 2
-sort.sift(a, 0, 3)
-show a
-```
-
-Documented expected output:
-
-```text
-[3, 1, 2]
-```
-
-### sort.ascending
-
-`func sort.ascending(a:ints) -> ints`
-
-EN: Return a sorted copy from smallest to largest.
-
-ES: Devuelve una copia ordenada de menor a mayor.
-
-Native example flag: false.
-
-```tripol
-import tripol.sort
-
-a = [3, 1, 2]
-show sort.ascending(a)
-```
-
-Documented expected output:
-
-```text
-[1, 2, 3]
-```
-
-### sort.descending
-
-`func sort.descending(a:ints) -> ints`
-
-EN: Return a sorted copy from largest to smallest.
-
-ES: Devuelve una copia ordenada de mayor a menor.
-
-Native example flag: false.
-
-```tripol
-import tripol.sort
-
-a = [3, 1, 2]
-show sort.descending(a)
-```
-
-Documented expected output:
-
-```text
-[3, 2, 1]
-```
-
-### sort.sorted
-
-`func sort.sorted(a:ints) -> bool`
-
-EN: Check whether an array is sorted in ascending order.
-
-ES: Comprueba si un arreglo está ordenado ascendentemente.
-
-Native example flag: false.
-
-```tripol
-import tripol.sort
-
-a = [1, 2, 3]
-show sort.sorted(a)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
----
-
-## tripol.text — 50 functions ( development)
-
-Import: `import tripol.text`
-
-### text.size
-
-`func text.size(s:string) -> int`
-
-EN: Count UTF-8 bytes, not necessarily visible characters.
-
-ES: Cuenta bytes UTF-8, no necesariamente caracteres visibles.
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.size("TRIPOL")
-```
-
-Documented expected output:
-
-```text
-6
-```
-
-### text.empty
-
-`func text.empty(s:string) -> bool`
-
-EN: Check whether a string is empty.
-
-ES: Comprueba si una cadena está vacía.
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.empty("")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.from_int
-
-`func text.from_int(n:int) -> string`
-
-EN: Convert an integer to text.
-
-ES: Convierte un entero en texto.
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.from_int(42)
-```
-
-Documented expected output:
-
-```text
-42
-```
-
-### text.to_int
-
-`func text.to_int(s:string) -> int`
-
-EN: Convert valid integer text into a number.
-
-ES: Convierte texto entero válido en un número.
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.to_int("42") + 1
-```
-
-Documented expected output:
-
-```text
-43
-```
-
-### text.part
-
-`func text.part(s:string, start:int, end:int) -> string`
-
-EN: Copy bytes from start (included) to end (excluded).
-
-ES: Copia bytes desde start (incluido) hasta end (excluido).
-
-Native example flag: false.
-
-Note: UTF-8 characters may use several bytes.
-
-Nota: Los caracteres UTF-8 pueden ocupar varios bytes.
-
-```tripol
-import tripol.text
-
-show text.part("TRIPOL", 0, 3)
-```
-
-Documented expected output:
-
-```text
-TRI
-```
-
-### text.starts_with
-
-`func text.starts_with(s:string, prefix:string) -> bool`
-
-EN: Check whether text begins with a prefix.
-
-ES: Comprueba si un texto comienza por un prefijo.
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.starts_with("TRIPOL", "TRI")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.ends_with
-
-`func text.ends_with(s:string, suffix:string) -> bool`
-
-EN: Check whether text ends with a suffix.
-
-ES: Comprueba si un texto termina con un sufijo.
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.ends_with("main.tri", ".tri")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.index_of
-
-`func text.index_of(s:string,needle:string) -> int`
-
-EN: Find the first byte index of a substring, or -1.
-
-ES: Encuentra el primer índice por bytes de un fragmento, o -1.
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.index_of("TRIPOL", "POL")
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### text.contains
-
-`func text.contains(s:string,needle:string) -> bool`
-
-EN: Check whether text contains a substring.
-
-ES: Comprueba si un texto contiene un fragmento.
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.contains("Hello TRIPOL", "TRIPOL")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.length
-
-`func text.length(s:string)->int`
-
-EN: Count Unicode scalar values
-
-ES: Cuenta valores escalares Unicode
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.length("aé😀")
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### text.valid_utf8
-
-`func text.valid_utf8(s:string)->bool`
-
-EN: Validate UTF-8
-
-ES: Valida UTF-8
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.valid_utf8("España")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.last_index_of
-
-`func text.last_index_of(s:string,needle:string)->int`
-
-EN: Find the last byte index
-
-ES: Busca el último índice por bytes
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.last_index_of("ababa","ba")
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### text.count
-
-`func text.count(s:string,needle:string)->int`
-
-EN: Count non-overlapping matches
-
-ES: Cuenta coincidencias no solapadas
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.count("aaaa","aa")
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### text.replace
-
-`func text.replace(s:string,needle:string,value:string)->string`
-
-EN: Replace all matches
-
-ES: Reemplaza todas las coincidencias
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.replace("a-b-a","a","x")
-```
-
-Documented expected output:
-
-```text
-x-b-x
-```
-
-### text.replace_first
-
-`func text.replace_first(s:string,needle:string,value:string)->string`
-
-EN: Replace first match
-
-ES: Reemplaza la primera coincidencia
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.replace_first("aba","a","x")
-```
-
-Documented expected output:
-
-```text
-xba
-```
-
-### text.replace_last
-
-`func text.replace_last(s:string,needle:string,value:string)->string`
-
-EN: Replace last match
-
-ES: Reemplaza la última coincidencia
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.replace_last("aba","a","x")
-```
-
-Documented expected output:
-
-```text
-abx
-```
-
-### text.remove
-
-`func text.remove(s:string,needle:string)->string`
-
-EN: Remove all matches
-
-ES: Elimina todas las coincidencias
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.remove("a-b","-")
-```
-
-Documented expected output:
-
-```text
-ab
-```
-
-### text.insert
-
-`func text.insert(s:string,index:int,value:string)->string`
-
-EN: Insert at a byte boundary
-
-ES: Inserta en un límite de bytes
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.insert("ab",1,"X")
-```
-
-Documented expected output:
-
-```text
-aXb
-```
-
-### text.before
-
-`func text.before(s:string,delimiter:string)->string`
-
-EN: Text before delimiter
-
-ES: Texto antes del delimitador
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.before("a:b",":")
-```
-
-Documented expected output:
-
-```text
-a
-```
-
-### text.after
-
-`func text.after(s:string,delimiter:string)->string`
-
-EN: Text after delimiter
-
-ES: Texto después del delimitador
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.after("a:b",":")
-```
-
-Documented expected output:
-
-```text
-b
-```
-
-### text.between
-
-`func text.between(s:string,left:string,right:string)->string`
-
-EN: Text between delimiters
-
-ES: Texto entre delimitadores
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.between("[ok]","[","]")
-```
-
-Documented expected output:
-
-```text
-ok
-```
-
-### text.trim_start
-
-`func text.trim_start(s:string)->string`
-
-EN: Trim leading whitespace
-
-ES: Elimina espacios iniciales
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.trim_start("  hola")
-```
-
-Documented expected output:
-
-```text
-hola
-```
-
-### text.trim_end
-
-`func text.trim_end(s:string)->string`
-
-EN: Trim trailing whitespace
-
-ES: Elimina espacios finales
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.trim_end("hola  ")
-```
-
-Documented expected output:
-
-```text
-hola
-```
-
-### text.trim
-
-`func text.trim(s:string)->string`
-
-EN: Trim both ends
-
-ES: Elimina espacios exteriores
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.trim("  hola  ")
-```
-
-Documented expected output:
-
-```text
-hola
-```
-
-### text.is_blank
-
-`func text.is_blank(s:string)->bool`
-
-EN: Check blank or empty text
-
-ES: Comprueba texto vacío o en blanco
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.is_blank("  ")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.reverse
-
-`func text.reverse(s:string)->string`
-
-EN: Reverse Unicode scalars
-
-ES: Invierte valores escalares Unicode
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.reverse("aé😀")
-```
-
-Documented expected output:
-
-```text
-😀éa
-```
-
-### text.repeat_text
-
-`func text.repeat_text(s:string,times:int)->string`
-
-EN: Repeat a string
-
-ES: Repite una cadena
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.repeat_text("ab",3)
-```
-
-Documented expected output:
-
-```text
-ababab
-```
-
-### text.split
-
-`func text.split(s:string,delimiter:string)->string_list`
-
-EN: Split into a string list
-
-ES: Separa en una lista de textos
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-parts=text.split("a,b",",")
-show len(parts),parts[0],parts[1]
-```
-
-Documented expected output:
-
-```text
-2 a b
-```
-
-### text.join
-
-`func text.join(items:string_list,delimiter="")->string`
-
-EN: Join a string list
-
-ES: Une una lista de textos
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-parts=text.split("a,b",",")
-show text.join(parts,"-")
-```
-
-Documented expected output:
-
-```text
-a-b
-```
-
-### text.words
-
-`func text.words(s:string)->string_list`
-
-EN: Split on whitespace
-
-ES: Separa palabras por espacios
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-parts=text.words("  uno dos ")
-show len(parts),parts[0],parts[1]
-```
-
-Documented expected output:
-
-```text
-2 uno dos
-```
-
-### text.lines
-
-`func text.lines(s:string)->string_list`
-
-EN: Split CR/LF/CRLF lines
-
-ES: Separa líneas CR/LF/CRLF
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-parts=text.lines("a\nb")
-show len(parts),parts[0],parts[1]
-```
-
-Documented expected output:
-
-```text
-2 a b
-```
-
-### text.word_count
-
-`func text.word_count(s:string)->int`
-
-EN: Count whitespace-separated words
-
-ES: Cuenta palabras separadas por espacios
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.word_count("uno dos")
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### text.line_count
-
-`func text.line_count(s:string)->int`
-
-EN: Count lines
-
-ES: Cuenta líneas
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.line_count("a\nb")
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### text.normalize_spaces
-
-`func text.normalize_spaces(s:string)->string`
-
-EN: Collapse whitespace
-
-ES: Normaliza espacios
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.normalize_spaces("  a  b " )
-```
-
-Documented expected output:
-
-```text
-a b
-```
-
-### text.truncate
-
-`func text.truncate(s:string,width:int)->string`
-
-EN: Keep at most N Unicode scalars
-
-ES: Conserva como máximo N escalares Unicode
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.truncate("aé😀",2)
-```
-
-Documented expected output:
-
-```text
-aé
-```
-
-### text.pad_start
-
-`func text.pad_start(s:string,width:int,pad=" ")->string`
-
-EN: Pad at the start
-
-ES: Rellena al inicio
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.pad_start("x",3,"0")
-```
-
-Documented expected output:
-
-```text
-00x
-```
-
-### text.pad_end
-
-`func text.pad_end(s:string,width:int,pad=" ")->string`
-
-EN: Pad at the end
-
-ES: Rellena al final
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.pad_end("x",3,".")
-```
-
-Documented expected output:
-
-```text
-x..
-```
-
-### text.center
-
-`func text.center(s:string,width:int,pad=" ")->string`
-
-EN: Center with padding
-
-ES: Centra con relleno
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.center("x",3,"-")
-```
-
-Documented expected output:
-
-```text
--x-
-```
-
-### text.upper
-
-`func text.upper(s:string)->string`
-
-EN: Uppercase per Unicode scalar
-
-ES: Convierte a mayúsculas por escalar Unicode
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.upper("España")
-```
-
-Documented expected output:
-
-```text
-ESPAÑA
-```
-
-### text.lower
-
-`func text.lower(s:string)->string`
-
-EN: Lowercase per Unicode scalar
-
-ES: Convierte a minúsculas por escalar Unicode
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.lower("ÁÉÑ")
-```
-
-Documented expected output:
-
-```text
-áéñ
-```
-
-### text.capitalize
-
-`func text.capitalize(s:string)->string`
-
-EN: Uppercase first scalar and lowercase the rest
-
-ES: Capitaliza el primer escalar y convierte el resto a minúsculas
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.capitalize("hOLA")
-```
-
-Documented expected output:
-
-```text
-Hola
-```
-
-### text.title
-
-`func text.title(s:string)->string`
-
-EN: Capitalize whitespace-separated words
-
-ES: Capitaliza palabras separadas por espacios
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.title("hola MUNDO")
-```
-
-Documented expected output:
-
-```text
-Hola Mundo
-```
-
-### text.is_numeric
-
-`func text.is_numeric(s:string)->bool`
-
-EN: Check Unicode decimal digits
-
-ES: Comprueba dígitos decimales Unicode
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.is_numeric("123")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.is_alpha
-
-`func text.is_alpha(s:string)->bool`
-
-EN: Check Unicode letters
-
-ES: Comprueba letras Unicode
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.is_alpha("España")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.is_alphanumeric
-
-`func text.is_alphanumeric(s:string)->bool`
-
-EN: Check Unicode letters and decimal digits
-
-ES: Comprueba letras y dígitos decimales Unicode
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.is_alphanumeric("A1")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.is_upper
-
-`func text.is_upper(s:string)->bool`
-
-EN: Check uppercase cased text
-
-ES: Comprueba texto con mayúsculas
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.is_upper("Á")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.is_lower
-
-`func text.is_lower(s:string)->bool`
-
-EN: Check lowercase cased text
-
-ES: Comprueba texto con minúsculas
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.is_lower("ñ")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.equals_ignore_case
-
-`func text.equals_ignore_case(s:string,other:string)->bool`
-
-EN: Compare scalar lowercase forms
-
-ES: Compara formas minúsculas por escalar
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.equals_ignore_case("HOLA","hola")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### text.remove_accents
-
-`func text.remove_accents(s:string)->string`
-
-EN: Remove supported Latin accents
-
-ES: Elimina acentos latinos compatibles
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.remove_accents("Árbol")
-```
-
-Documented expected output:
-
-```text
-Arbol
-```
-
-### text.slug
-
-`func text.slug(s:string)->string`
-
-EN: Create an ASCII lowercase URL slug
-
-ES: Crea un slug ASCII en minúsculas
-
-Native example flag: false.
-
-```tripol
-import tripol.text
-
-show text.slug("Mi canción")
-```
-
-Documented expected output:
-
-```text
-mi-cancion
-```
-
-
----
-
-## tripol.validate — 6 functions
-
-Import: `import tripol.validate`
-
-### validate.digit
-
-`func validate.digit(n:int) -> bool`
-
-EN: Check whether an ASCII byte represents a digit.
-
-ES: Comprueba si un byte ASCII representa un dígito.
-
-Native example flag: false.
-
-```tripol
-import tripol.validate
-
-show validate.digit(57)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### validate.letter
-
-`func validate.letter(n:int) -> bool`
-
-EN: Check whether an ASCII byte represents an English letter.
-
-ES: Comprueba si un byte ASCII representa una letra inglesa.
-
-Native example flag: false.
-
-```tripol
-import tripol.validate
-
-show validate.letter(65)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### validate.whitespace
-
-`func validate.whitespace(n:int) -> bool`
-
-EN: Check for space, tab, line feed or carriage return.
-
-ES: Comprueba si es espacio, tabulador, salto de línea o retorno de carro.
-
-Native example flag: false.
-
-```tripol
-import tripol.validate
-
-show validate.whitespace(32)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### validate.integer
-
-`func validate.integer(s:string) -> bool`
-
-EN: Check the spelling of a signed integer, without checking its numeric range.
-
-ES: Comprueba la escritura de un entero con signo, sin comprobar su rango numérico.
-
-Native example flag: false.
-
-Note: Use errors.is_int() to check the full int64 range.
-
-Nota: Usa errors.is_int() para comprobar todo el rango int64.
-
-```tripol
-import tripol.validate
-
-show validate.integer("-42")
-show validate.integer("3.5")
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-### validate.ascii
-
-`func validate.ascii(s:string) -> bool`
-
-EN: Check whether every byte is in the ASCII range.
-
-ES: Comprueba si todos los bytes pertenecen al rango ASCII.
-
-Native example flag: false.
-
-```tripol
-import tripol.validate
-
-show validate.ascii("TRIPOL")
-show validate.ascii("á")
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-### validate.identifier
-
-`func validate.identifier(s:string) -> bool`
-
-EN: Check an ASCII identifier beginning with a letter or underscore.
-
-ES: Comprueba un identificador ASCII que comienza por letra o guion bajo.
-
-Native example flag: false.
-
-Note: Does not check whether the name is a reserved keyword.
-
-Nota: No comprueba si el nombre es una palabra reservada.
-
-```tripol
-import tripol.validate
-
-show validate.identifier("player_1")
-show validate.identifier("1player")
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
----
-
-## tripol.animation — 6 functions
-
-Import: `import tripol.animation`
-
-### animation.clamp01
-
-`func animation.clamp01(t:float) -> float`
-
-EN: Limit a decimal to the range 0–1.
-
-ES: Limita un decimal al intervalo de 0 a 1.
-
-Native example flag: false.
-
-```tripol
-import tripol.animation
-
-show animation.clamp01(1.5)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### animation.linear
-
-`func animation.linear(a:float,b:float,t:float) -> float`
-
-EN: Interpolate between two values with progress from 0 to 1.
-
-ES: Interpola entre dos valores con un progreso de 0 a 1.
-
-Native example flag: false.
-
-```tripol
-import tripol.animation
-
-show animation.linear(0.0, 10.0, 0.5)
-```
-
-Documented expected output:
-
-```text
-5.000000
-```
-
-### animation.ease_in
-
-`func animation.ease_in(t:float) -> float`
-
-EN: Start an animation slowly and accelerate.
-
-ES: Inicia una animación lentamente y acelera.
-
-Native example flag: false.
-
-```tripol
-import tripol.animation
-
-show animation.ease_in(0.5)
-```
-
-Documented expected output:
-
-```text
-0.250000
-```
-
-### animation.ease_out
-
-`func animation.ease_out(t:float) -> float`
-
-EN: Start quickly and slow down near the end.
-
-ES: Comienza rápido y desacelera al final.
-
-Native example flag: false.
-
-```tripol
-import tripol.animation
-
-show animation.ease_out(0.5)
-```
-
-Documented expected output:
-
-```text
-0.750000
-```
-
-### animation.smoothstep
-
-`func animation.smoothstep(t:float) -> float`
-
-EN: Smooth the beginning and end of a transition.
-
-ES: Suaviza el inicio y el final de una transición.
-
-Native example flag: false.
-
-```tripol
-import tripol.animation
-
-show animation.smoothstep(0.5)
-```
-
-Documented expected output:
-
-```text
-0.500000
-```
-
-### animation.frame
-
-`func animation.frame(elapsed:int,frame_ms:int,count:int) -> int`
-
-EN: Find the current looping frame from elapsed milliseconds.
-
-ES: Calcula el fotograma actual de una animación repetitiva a partir de milisegundos.
-
-Native example flag: false.
-
-Note: Frame duration and count must be positive.
-
-Nota: La duración y cantidad de fotogramas deben ser positivas.
-
-```tripol
-import tripol.animation
-
-show animation.frame(250, 100, 4)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
----
-
-## tripol.buffer — 8 functions
-
-Import: `import tripol.buffer`
-
-### buffer.create
-
-`func buffer.create(initial=4) -> ints`
-
-EN: Create an empty growable integer buffer with an initial capacity.
-
-ES: Crea un búfer dinámico de enteros vacío con capacidad inicial.
-
-Native example flag: false.
-
-```tripol
-import tripol.buffer
-
-b = buffer.create(2)
-show buffer.size(b)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### buffer.capacity
-
-`func buffer.capacity(b:ints) -> int`
-
-EN: Return the number of storage positions currently allocated.
-
-ES: Devuelve cuántas posiciones de almacenamiento están reservadas.
-
-Native example flag: false.
-
-```tripol
-import tripol.buffer
-
-b = buffer.create(4)
-show buffer.capacity(b)
-```
-
-Documented expected output:
-
-```text
-4
-```
-
-### buffer.size
-
-`func buffer.size(b:ints) -> int`
-
-EN: Return the number of stored values.
-
-ES: Devuelve cuántos valores contiene el búfer.
-
-Native example flag: false.
-
-```tripol
-import tripol.buffer
-
-b = buffer.create()
-b = buffer.push(b, 10)
-show buffer.size(b)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### buffer.push
-
-`func buffer.push(b:ints,value:int) -> ints`
-
-EN: Append an integer and grow storage when necessary.
-
-ES: Añade un entero y amplía el almacenamiento si hace falta.
-
-Native example flag: false.
-
-Note: Always reassign the returned buffer.
-
-Nota: Reasigna siempre el búfer devuelto.
-
-```tripol
-import tripol.buffer
-
-b = buffer.create(1)
-b = buffer.push(b, 10)
-b = buffer.push(b, 20)
-show buffer.values(b)
-```
-
-Documented expected output:
-
-```text
-[10, 20]
-```
-
-### buffer.get
-
-`func buffer.get(b:ints,index:int) -> int`
-
-EN: Read an element at a zero-based index.
-
-ES: Lee un elemento por su índice, empezando en cero.
-
-Native example flag: false.
-
-```tripol
-import tripol.buffer
-
-b = buffer.create()
-b = buffer.push(b, 42)
-show buffer.get(b, 0)
-```
-
-Documented expected output:
-
-```text
-42
-```
-
-### buffer.set
-
-`func buffer.set(b:ints,index:int,value:int) -> int`
-
-EN: Replace an existing element and return the new value.
-
-ES: Reemplaza un elemento existente y devuelve el nuevo valor.
-
-Native example flag: false.
-
-```tripol
-import tripol.buffer
-
-b = buffer.create()
-b = buffer.push(b, 1)
-show buffer.set(b, 0, 9)
-```
-
-Documented expected output:
-
-```text
-9
-```
-
-### buffer.pop
-
-`func buffer.pop(b:ints) -> int`
-
-EN: Remove and return the last stored integer.
-
-ES: Elimina y devuelve el último entero guardado.
-
-Native example flag: false.
-
-Note: The buffer must not be empty.
-
-Nota: El búfer no debe estar vacío.
-
-```tripol
-import tripol.buffer
-
-b = buffer.create()
-b = buffer.push(b, 7)
-show buffer.pop(b)
-```
-
-Documented expected output:
-
-```text
-7
-```
-
-### buffer.values
-
-`func buffer.values(b:ints) -> ints`
-
-EN: Copy the logical contents into a new array.
-
-ES: Copia el contenido lógico a un arreglo nuevo.
-
-Native example flag: false.
-
-```tripol
-import tripol.buffer
-
-b = buffer.create()
-b = buffer.push(b, 5)
-show buffer.values(b)
-```
-
-Documented expected output:
-
-```text
-[5]
-```
-
----
-
-## tripol.camera — 4 functions
-
-Import: `import tripol.camera`
-
-### camera.screen
-
-`func camera.screen(world:int,origin:int,zoom=1) -> int`
-
-EN: Convert a world coordinate to a screen coordinate.
-
-ES: Convierte una coordenada del mundo en una de pantalla.
-
-Native example flag: false.
-
-```tripol
-import tripol.camera
-
-show camera.screen(12, 2, 3)
-```
-
-Documented expected output:
-
-```text
-30
-```
-
-### camera.world
-
-`func camera.world(screen_pos:int,origin:int,zoom=1) -> int`
-
-EN: Convert a screen coordinate back into world space using integer division.
-
-ES: Convierte una coordenada de pantalla al mundo con división entera.
-
-Native example flag: false.
-
-```tripol
-import tripol.camera
-
-show camera.world(30, 2, 3)
-```
-
-Documented expected output:
-
-```text
-12
-```
-
-### camera.follow
-
-`func camera.follow(pos:int,view:int,limit:int) -> int`
-
-EN: Center a camera on a position while staying inside world bounds.
-
-ES: Centra la cámara en una posición sin salir de los límites del mundo.
-
-Native example flag: false.
-
-```tripol
-import tripol.camera
-
-show camera.follow(50, 20, 100)
-```
-
-Documented expected output:
-
-```text
-40
-```
-
-### camera.visible
-
-`func camera.visible(x:int,y:int,w:int,h:int,vw:int,vh:int) -> bool`
-
-EN: Check whether a rectangle overlaps the visible viewport.
-
-ES: Comprueba si un rectángulo se cruza con el área visible.
-
-Native example flag: false.
-
-```tripol
-import tripol.camera
-
-show camera.visible(5, 5, 10, 10, 100, 100)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
----
-
-## tripol.canvas — 10 functions
-
-Import: `import tripol.canvas`
-
-### canvas.size
-
-`func canvas.size(w:int,h:int) -> int`
-
-EN: Calculate the number of pixels in a valid canvas.
-
-ES: Calcula la cantidad de píxeles de un lienzo válido.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-show canvas.size(4, 3)
-```
-
-Documented expected output:
-
-```text
-12
-```
-
-### canvas.create
-
-`func canvas.create(w:int,h:int) -> ints`
-
-EN: Allocate a zero-filled RGB framebuffer.
-
-ES: Reserva un arreglo de píxeles RGB inicializado en cero.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(2, 2)
-show p
-```
-
-Documented expected output:
-
-```text
-[0, 0, 0, 0]
-```
-
-### canvas.clear
-
-`func canvas.clear(pixels:ints,color:int) -> int`
-
-EN: Fill every pixel with a packed RGB color.
-
-ES: Rellena todos los píxeles con un color RGB empaquetado.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(2, 2)
-canvas.clear(p, 255)
-show p
-```
-
-Documented expected output:
-
-```text
-[255, 255, 255, 255]
-```
-
-### canvas.pixel
-
-`func canvas.pixel(pixels:ints,w:int,h:int,x:int,y:int,color:int) -> bool`
-
-EN: Write one pixel; return false if outside the canvas.
-
-ES: Escribe un píxel; devuelve false si está fuera del lienzo.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(2, 2)
-show canvas.pixel(p, 2, 2, 1, 0, 255)
-show p
-```
-
-Documented expected output:
-
-```text
-true
-[0, 255, 0, 0]
-```
-
-### canvas.get
-
-`func canvas.get(pixels:ints,w:int,h:int,x:int,y:int) -> int`
-
-EN: Read the packed color at a pixel coordinate.
-
-ES: Lee el color empaquetado de un píxel.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(2, 2)
-canvas.pixel(p, 2, 2, 1, 1, 255)
-show canvas.get(p, 2, 2, 1, 1)
-```
-
-Documented expected output:
-
-```text
-255
-```
-
-### canvas.rectangle
-
-`func canvas.rectangle(pixels:ints,w:int,h:int,x:int,y:int,rw:int,rh:int,color:int) -> int`
-
-EN: Draw a filled rectangle clipped to the canvas.
-
-ES: Dibuja un rectángulo relleno recortado a los límites del lienzo.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(3, 2)
-show canvas.rectangle(p, 3, 2, 1, 0, 2, 1, 255)
-show p
-```
-
-Documented expected output:
-
-```text
-2
-[0, 255, 255, 0, 0, 0]
-```
-
-### canvas.line
-
-`func canvas.line(p:ints,w:int,h:int,x:int,y:int,ex:int,ey:int,color:int) -> int`
-
-EN: Draw a line and return the number of pixels written.
-
-ES: Dibuja una línea y devuelve cuántos píxeles escribió.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(3, 3)
-show canvas.line(p, 3, 3, 0, 0, 2, 2, 255)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### canvas.circle
-
-`func canvas.circle(p:ints,w:int,h:int,x:int,y:int,r:int,color:int) -> int`
-
-EN: Draw a filled disk and return the number of visible pixels written.
-
-ES: Dibuja un círculo relleno y devuelve cuántos píxeles visibles escribió.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(3, 3)
-show canvas.circle(p, 3, 3, 1, 1, 1, 255)
-```
-
-Documented expected output:
-
-```text
-5
-```
-
-### canvas.blend
-
-`func canvas.blend(p:ints,w:int,h:int,x:int,y:int,color:int,opacity:int) -> bool`
-
-EN: Mix a color into one pixel using opacity from 0 to 100.
-
-ES: Mezcla un color con un píxel usando opacidad de 0 a 100.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(1, 1)
-show canvas.blend(p, 1, 1, 0, 0, 255, 50)
-show p
-```
-
-Documented expected output:
-
-```text
-true
-[127]
-```
-
-### canvas.tile_map
-
-`func canvas.tile_map(dst:ints,w:int,h:int,tiles:ints,cols:int,rows:int,palette:ints,side:int,ox:int,oy:int) -> int`
-
-EN: Draw visible palette-indexed tiles; tile zero is transparent.
-
-ES: Dibuja mosaicos visibles mediante índices de paleta; el mosaico cero es transparente.
-
-Native example flag: false.
-
-```tripol
-import tripol.canvas
-
-p = canvas.create(2, 1)
-tiles = [0, 1]
-palette = [0, 255]
-show canvas.tile_map(p, 2, 1, tiles, 2, 1, palette, 1, 0, 0)
-show p
-```
-
-Documented expected output:
-
-```text
-1
-[0, 255]
-```
-
----
-
-## tripol.colors — 8 functions
-
-Import: `import tripol.colors`
-
-### colors.rgb
-
-`func colors.rgb(r:int,g:int,b:int) -> int`
-
-EN: Pack red, green and blue channels into one RGB24 integer.
-
-ES: Empaqueta los canales rojo, verde y azul en un entero RGB24.
-
-Native example flag: false.
-
-```tripol
-import tripol.colors
-
-show colors.rgb(255, 0, 0)
-```
-
-Documented expected output:
-
-```text
-16711680
-```
-
-### colors.valid
-
-`func colors.valid(c:int) -> bool`
-
-EN: Check whether a number is a valid RGB24 color.
-
-ES: Comprueba si un número representa un color RGB24 válido.
-
-Native example flag: false.
-
-```tripol
-import tripol.colors
-
-show colors.valid(16777215)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### colors.red
-
-`func colors.red(c:int) -> int`
-
-EN: Extract the red channel.
-
-ES: Extrae el canal rojo.
-
-Native example flag: false.
-
-```tripol
-import tripol.colors
-
-show colors.red(colors.rgb(10, 20, 30))
-```
-
-Documented expected output:
-
-```text
-10
-```
-
-### colors.green
-
-`func colors.green(c:int) -> int`
-
-EN: Extract the green channel.
-
-ES: Extrae el canal verde.
-
-Native example flag: false.
-
-```tripol
-import tripol.colors
-
-show colors.green(colors.rgb(10, 20, 30))
-```
-
-Documented expected output:
-
-```text
-20
-```
-
-### colors.blue
-
-`func colors.blue(c:int) -> int`
-
-EN: Extract the blue channel.
-
-ES: Extrae el canal azul.
-
-Native example flag: false.
-
-```tripol
-import tripol.colors
-
-show colors.blue(colors.rgb(10, 20, 30))
-```
-
-Documented expected output:
-
-```text
-30
-```
-
-### colors.invert
-
-`func colors.invert(c:int) -> int`
-
-EN: Invert all three RGB channels.
-
-ES: Invierte los tres canales RGB.
-
-Native example flag: false.
-
-```tripol
-import tripol.colors
-
-show colors.invert(0)
-```
-
-Documented expected output:
-
-```text
-16777215
-```
-
-### colors.gray
-
-`func colors.gray(v:int) -> int`
-
-EN: Create a gray color with equal RGB channels.
-
-ES: Crea un color gris con los tres canales iguales.
-
-Native example flag: false.
-
-```tripol
-import tripol.colors
-
-show colors.gray(1)
-```
-
-Documented expected output:
-
-```text
-65793
-```
-
-### colors.mix
-
-`func colors.mix(a:int,b:int,percent:int) -> int`
-
-EN: Blend two colors using an integer percentage from 0 to 100.
-
-ES: Mezcla dos colores usando un porcentaje entero de 0 a 100.
-
-Native example flag: false.
-
-```tripol
-import tripol.colors
-
-show colors.mix(0, 255, 50)
-```
-
-Documented expected output:
-
-```text
-127
-```
-
----
-
-## tripol.dictionary — 8 functions
-
-Import: `import tripol.dictionary`
-
-### dictionary.create
-
-`func dictionary.create(capacity=32) -> ints`
-
-EN: Create a fixed-capacity map from text keys to integers.
-
-ES: Crea un mapa de capacidad fija con claves de texto y valores enteros.
-
-Native example flag: false.
-
-```tripol
-import tripol.dictionary
-
-d = dictionary.create(2)
-show dictionary.size(d)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### dictionary.capacity
-
-`func dictionary.capacity(d:ints) -> int`
-
-EN: Return the maximum number of entries.
-
-ES: Devuelve la cantidad máxima de entradas.
-
-Native example flag: false.
-
-```tripol
-import tripol.dictionary
-
-d = dictionary.create(4)
-show dictionary.capacity(d)
-```
-
-Documented expected output:
-
-```text
-4
-```
-
-### dictionary.locate
-
-`func dictionary.locate(d:ints,key:string) -> int`
-
-EN: Find the internal slot offset of a key, or -1.
-
-ES: Busca el desplazamiento interno de una clave, o -1.
-
-Native example flag: false.
-
-Note: Prefer get() or contains() for everyday use.
-
-Nota: Prefiere get() o contains() en el uso cotidiano.
-
-```tripol
-import tripol.dictionary
-
-d = dictionary.create(2)
-show dictionary.locate(d, "score")
-```
-
-Documented expected output:
-
-```text
--1
-```
-
-### dictionary.contains
-
-`func dictionary.contains(d:ints,key:string) -> bool`
-
-EN: Check if a key exists.
-
-ES: Comprueba si existe una clave.
-
-Native example flag: false.
-
-```tripol
-import tripol.dictionary
-
-d = dictionary.create(2)
-dictionary.set(d, "score", 42)
-show dictionary.contains(d, "score")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### dictionary.get
-
-`func dictionary.get(d:ints,key:string,fallback=0) -> int`
-
-EN: Read an integer by key, returning a fallback if missing.
-
-ES: Lee un entero por su clave, devolviendo un valor alternativo si falta.
-
-Native example flag: false.
-
-```tripol
-import tripol.dictionary
-
-d = dictionary.create(2)
-show dictionary.get(d, "score", -1)
-```
-
-Documented expected output:
-
-```text
--1
-```
-
-### dictionary.size
-
-`func dictionary.size(d:ints) -> int`
-
-EN: Count occupied entries.
-
-ES: Cuenta las entradas ocupadas.
-
-Native example flag: false.
-
-```tripol
-import tripol.dictionary
-
-d = dictionary.create(2)
-dictionary.set(d, "score", 42)
-show dictionary.size(d)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### dictionary.set
-
-`func dictionary.set(d:ints,key:string,value:int) -> bool`
-
-EN: Insert or update an integer; return false if full and the key is new.
-
-ES: Inserta o actualiza un entero; devuelve false si está lleno y la clave es nueva.
-
-Native example flag: false.
-
-Note: Keys must contain 1–32 UTF-8 bytes.
-
-Nota: Las claves deben tener entre 1 y 32 bytes UTF-8.
-
-```tripol
-import tripol.dictionary
-
-d = dictionary.create(2)
-show dictionary.set(d, "score", 42)
-show dictionary.get(d, "score")
-```
-
-Documented expected output:
-
-```text
-true
-42
-```
-
-### dictionary.remove
-
-`func dictionary.remove(d:ints,key:string) -> bool`
-
-EN: Remove an existing key; return false if absent.
-
-ES: Elimina una clave existente; devuelve false si no existe.
-
-Native example flag: false.
-
-```tripol
-import tripol.dictionary
-
-d = dictionary.create(2)
-dictionary.set(d, "score", 42)
-show dictionary.remove(d, "score")
-show dictionary.size(d)
-```
-
-Documented expected output:
-
-```text
-true
-0
-```
-
----
-
-## tripol.geometry — 6 functions
-
-Import: `import tripol.geometry`
-
-### geometry.rectangle
-
-`func geometry.rectangle(w:float,h:float) -> float`
-
-EN: Calculate a rectangle's area.
-
-ES: Calcula el área de un rectángulo.
-
-Native example flag: false.
-
-```tripol
-import tripol.geometry
-
-show geometry.rectangle(4.0, 3.0)
-```
-
-Documented expected output:
-
-```text
-12.000000
-```
-
-### geometry.circle
-
-`func geometry.circle(r:float) -> float`
-
-EN: Calculate the area of a circle.
-
-ES: Calcula el área de un círculo.
-
-Native example flag: false.
-
-```tripol
-import tripol.geometry
-
-show geometry.circle(1.0)
-```
-
-Documented expected output:
-
-```text
-3.141593
-```
-
-### geometry.circumference
-
-`func geometry.circumference(r:float) -> float`
-
-EN: Calculate the perimeter of a circle.
-
-ES: Calcula el perímetro de un círculo.
-
-Native example flag: false.
-
-```tripol
-import tripol.geometry
-
-show geometry.circumference(1.0)
-```
-
-Documented expected output:
-
-```text
-6.283185
-```
-
-### geometry.triangle
-
-`func geometry.triangle(b:float,h:float) -> float`
-
-EN: Calculate triangle area from base and height.
-
-ES: Calcula el área de un triángulo a partir de base y altura.
-
-Native example flag: false.
-
-```tripol
-import tripol.geometry
-
-show geometry.triangle(6.0, 4.0)
-```
-
-Documented expected output:
-
-```text
-12.000000
-```
-
-### geometry.distance
-
-`func geometry.distance(x:float,y:float,u:float,v:float) -> float`
-
-EN: Calculate Euclidean distance between two 2D points.
-
-ES: Calcula la distancia euclidiana entre dos puntos 2D.
-
-Native example flag: false.
-
-```tripol
-import tripol.geometry
-
-show geometry.distance(0.0, 0.0, 3.0, 4.0)
-```
-
-Documented expected output:
-
-```text
-5.000000
-```
-
-### geometry.lerp
-
-`func geometry.lerp(a:float,b:float,t:float) -> float`
-
-EN: Interpolate or extrapolate between two values.
-
-ES: Interpola o extrapola entre dos valores.
-
-Native example flag: false.
-
-Note: Unlike animation.linear, t is not clamped.
-
-Nota: A diferencia de animation.linear, t no se limita.
-
-```tripol
-import tripol.geometry
-
-show geometry.lerp(10.0, 20.0, 0.5)
-```
-
-Documented expected output:
-
-```text
-15.000000
-```
-
----
-
-## tripol.heap — 6 functions
-
-Import: `import tripol.heap`
-
-### heap.create
-
-`func heap.create(limit=32) -> ints`
-
-EN: Allocate a min-heap with space for the specified number of integers.
-
-ES: Crea un montículo mínimo con espacio para la cantidad indicada de enteros.
-
-Native example flag: false.
-
-```tripol
-import tripol.heap
-
-h=heap.create(3)
-show heap.size(h)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### heap.capacity
-
-`func heap.capacity(h:ints) -> int`
-
-EN: Read the maximum number of values accepted by the heap.
-
-ES: Lee la cantidad máxima de valores admitidos por el montículo.
-
-Native example flag: false.
-
-```tripol
-import tripol.heap
-
-h=heap.create(3)
-show heap.capacity(h)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### heap.size
-
-`func heap.size(h:ints) -> int`
-
-EN: Count the currently stored values in the heap.
-
-ES: Cuenta los valores almacenados actualmente en el montículo.
-
-Native example flag: false.
-
-```tripol
-import tripol.heap
-
-h=heap.create(3)
-heap.push(h,7)
-show heap.size(h)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### heap.push
-
-`func heap.push(h:ints,value:int) -> bool`
-
-EN: Insert an integer and return false if the heap is full.
-
-ES: Inserta un entero y devuelve false si el montículo está lleno.
-
-Native example flag: false.
-
-```tripol
-import tripol.heap
-
-h=heap.create(1)
-show heap.push(h,7),heap.push(h,4)
-```
-
-Documented expected output:
-
-```text
-true false
-```
-
-### heap.peek
-
-`func heap.peek(h:ints) -> int`
-
-EN: Read the smallest value of a nonempty heap.
-
-ES: Lee el menor valor de un montículo que contiene elementos.
-
-Native example flag: false.
-
-```tripol
-import tripol.heap
-
-h=heap.create(3)
-heap.push(h,7)
-heap.push(h,4)
-show heap.peek(h)
-```
-
-Documented expected output:
-
-```text
-4
-```
-
-### heap.pop
-
-`func heap.pop(h:ints) -> int`
-
-EN: Remove and return the smallest value of a nonempty heap.
-
-ES: Retira y devuelve el menor valor de un montículo que contiene elementos.
-
-Native example flag: false.
-
-```tripol
-import tripol.heap
-
-h=heap.create(2)
-heap.push(h,7)
-heap.push(h,4)
-show heap.pop(h),heap.pop(h)
-```
-
-Documented expected output:
-
-```text
-4 7
-```
-
----
-
-## tripol.image — 6 functions
-
-Import: `import tripol.image`
-
-### image.flip_x
-
-`func image.flip_x(pixels:ints,w:int,h:int) -> ints`
-
-EN: Return a horizontally mirrored image.
-
-ES: Devuelve una imagen reflejada horizontalmente.
-
-Native example flag: false.
-
-```tripol
-import tripol.image
-
-p = [1, 2, 3, 4]
-show image.flip_x(p, 2, 2)
-```
-
-Documented expected output:
-
-```text
-[2, 1, 4, 3]
-```
-
-### image.flip_y
-
-`func image.flip_y(pixels:ints,w:int,h:int) -> ints`
-
-EN: Return a vertically mirrored image.
-
-ES: Devuelve una imagen reflejada verticalmente.
-
-Native example flag: false.
-
-```tripol
-import tripol.image
-
-p = [1, 2, 3, 4]
-show image.flip_y(p, 2, 2)
-```
-
-Documented expected output:
-
-```text
-[3, 4, 1, 2]
-```
-
-### image.crop
-
-`func image.crop(pixels:ints,w:int,h:int,x:int,y:int,cw:int,ch:int) -> ints`
-
-EN: Copy a rectangular area into an independent image.
-
-ES: Copia un área rectangular a una imagen independiente.
-
-Native example flag: false.
-
-```tripol
-import tripol.image
-
-p = [1, 2, 3, 4]
-show image.crop(p, 2, 2, 1, 0, 1, 2)
-```
-
-Documented expected output:
-
-```text
-[2, 4]
-```
-
-### image.grayscale
-
-`func image.grayscale(pixels:ints) -> ints`
-
-EN: Convert RGB pixels to grayscale using weighted channels.
-
-ES: Convierte píxeles RGB a escala de grises ponderando los canales.
-
-Native example flag: false.
-
-```tripol
-import tripol.image
-
-p = [0, 16777215]
-show image.grayscale(p)
-```
-
-Documented expected output:
-
-```text
-[0, 16777215]
-```
-
-### image.ppm
-
-`func image.ppm(pixels:ints,w:int,h:int) -> string`
-
-EN: Encode a small RGB image in ASCII PPM (P3) format.
-
-ES: Codifica una imagen RGB pequeña en formato PPM ASCII (P3).
-
-Native example flag: false.
-
-Note: At most 256 pixels; not PNG or JPEG.
-
-Nota: Máximo 256 píxeles; no es PNG ni JPEG.
-
-```tripol
-import tripol.image
-
-p = [16711680]
-show image.ppm(p, 1, 1)
-```
-
-### image.save_ppm
-
-`func image.save_ppm(path:string,pixels:ints,w:int,h:int) -> int`
-
-EN: Save a small image as an ASCII PPM file.
-
-ES: Guarda una imagen pequeña como archivo PPM ASCII.
-
-Native example flag: true.
-
-Note: Requires file output support. At most 256 pixels.
-
-Nota: Requiere soporte de archivos. Máximo 256 píxeles.
-
-```tripol
-import tripol.image
-
-p = [16711680]
-show image.save_ppm("demo.ppm", p, 1, 1) > 0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
----
-
-## tripol.io — 2 functions
-
-Import: `import tripol.io`
-
-### io.read
-
-`func io.read(path:string,limit=65536) -> ints`
-
-EN: Read raw bytes from a path up to the specified limit.
-
-ES: Lee los bytes de una ruta hasta el límite indicado.
-
-Native example flag: false.
-
-```tripol
-import tripol.io
-
-data=ints(2)
-data[0]=255
-io.write("data.bin",data)
-show io.read("data.bin",2)
-```
-
-Documented expected output:
-
-```text
-[255, 0]
-```
-
-### io.write
-
-`func io.write(path:string,data:ints) -> int`
-
-EN: Write raw byte values to the specified path and return the byte count.
-
-ES: Escribe los bytes en la ruta indicada y devuelve la cantidad escrita.
-
-Native example flag: false.
-
-```tripol
-import tripol.io
-
-data=ints(2)
-data[0]=255
-show io.write("data.bin",data)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
----
-
-## tripol.json — 19 functions + 4 methods
-
-Import: `import tripol.json`
-
-### json.quote
-
-`func json.quote(s:string) -> string`
-
-EN: Escape text and surround it with JSON quotes.
-
-ES: Escapa un texto y lo rodea de comillas JSON.
-
-Native example flag: false.
-
-Note: The native encoder allocates one output string. The encoded result respects the TRIPOL string capacity.
-
-Nota: El codificador nativo reserva una cadena de salida. El resultado respeta la capacidad de cadena de TRIPOL.
-
-```tripol
-import tripol.json
-
-show json.quote("Hola \"TRIPOL\"")
-```
-
-Documented expected output:
-
-```text
-"Hola \"TRIPOL\""
-```
-
-### json.integer
-
-`func json.integer(n:int) -> string`
-
-EN: Convert an integer to JSON numeric text.
-
-ES: Convierte un entero en texto numérico JSON.
-
-Native example flag: false.
-
-```tripol
-import tripol.json
-
-show json.integer(-42)
-```
-
-Documented expected output:
-
-```text
--42
-```
-
-### json.boolean
-
-`func json.boolean(b:bool) -> string`
-
-EN: Convert a boolean into JSON text.
-
-ES: Convierte un booleano en texto JSON.
-
-Native example flag: false.
-
-```tripol
-import tripol.json
-
-show json.boolean(true)
-show json.boolean(false)
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-### json.pair
-
-`func json.pair(key:string,value:string) -> string`
-
-EN: Create a JSON object containing one string property.
-
-ES: Crea un objeto JSON con una propiedad de texto.
-
-Native example flag: false.
-
-Note: Both key and value are strings, not raw JSON values.
-
-Nota: La clave y el valor son textos, no valores JSON sin procesar.
-
-```tripol
-import tripol.json
-
-show json.pair("name", "TRIPOL")
-```
-
-Documented expected output:
-
-```text
-{"name":"TRIPOL"}
-```
-
-### json.integers
-
-`func json.integers(a:ints) -> string`
-
-EN: Convert an integer array into JSON array text.
-
-ES: Convierte un arreglo de enteros en texto de arreglo JSON.
-
-Native example flag: false.
-
-Note: Maximum 128 integers.
-
-Nota: Máximo 128 enteros.
-
-```tripol
-import tripol.json
-
-numbers = [1, 2, 3]
-show json.integers(numbers)
-```
-
-Documented expected output:
-
-```text
-[1,2,3]
-```
-
-### json.ws
-
-`func json.ws(s:string,i:int,n:int) -> int`
-
-EN: Skip JSON whitespace from a byte offset.
-
-ES: Salta los espacios en blanco JSON desde un índice de bytes.
-
-Native example flag: false.
-
-Note: Advanced scanner helper; offsets start at zero and n is the exclusive end.
-
-Nota: Función avanzada del analizador; los índices empiezan en cero y n es el límite exclusivo.
-
-```tripol
-import tripol.json
-
-s = "  42"
-show json.ws(s, 0, len(s))
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### json.hex
-
-`func json.hex(b:int) -> bool`
-
-EN: Check whether a byte is an ASCII hexadecimal digit.
-
-ES: Comprueba si un byte es un dígito hexadecimal ASCII.
-
-Native example flag: false.
-
-Note: 65 is A, 71 is G.
-
-Nota: 65 representa A y 71 representa G.
-
-```tripol
-import tripol.json
-
-show json.hex(65)
-show json.hex(71)
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-### json.digit
-
-`func json.digit(b:int) -> bool`
-
-EN: Check whether a byte is an ASCII decimal digit.
-
-ES: Comprueba si un byte es un dígito decimal ASCII.
-
-Native example flag: false.
-
-Note: 57 is 9, 65 is A.
-
-Nota: 57 representa 9 y 65 representa A.
-
-```tripol
-import tripol.json
-
-show json.digit(57)
-show json.digit(65)
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-### json.quoted
-
-`func json.quoted(s:string,i:int,n:int) -> int`
-
-EN: Scan a JSON quoted string and return the byte offset immediately after it.
-
-ES: Analiza una cadena JSON entre comillas y devuelve el índice de bytes justo después de ella.
-
-Native example flag: false.
-
-Note: Returns -1 if the string is invalid. Use quote() for creating strings.
-
-Nota: Devuelve -1 si la cadena no es válida. Usa quote() para crear cadenas.
-
-```tripol
-import tripol.json
-
-s = "\"hola\""
-show json.quoted(s, 0, len(s))
-```
-
-Documented expected output:
-
-```text
-6
-```
-
-### json.literal
-
-`func json.literal(s:string,i:int,n:int,w:string) -> int`
-
-EN: Match a literal token at the current byte offset.
-
-ES: Comprueba si un literal coincide desde el índice de bytes indicado.
-
-Native example flag: false.
-
-Note: Returns the offset after the match or -1. It does not validate a complete JSON document.
-
-Nota: Devuelve el índice posterior a la coincidencia o -1. No valida un documento JSON completo.
-
-```tripol
-import tripol.json
-
-s = "true"
-show json.literal(s, 0, len(s), "true")
-show json.literal(s, 0, len(s), "null")
-```
-
-Documented expected output:
-
-```text
-4
--1
-```
-
-### json.number
-
-`func json.number(s:string,i:int,n:int) -> int`
-
-EN: Scan a JSON number and return where it ends, without converting it to a number.
-
-ES: Analiza un número JSON y devuelve dónde termina, sin convertirlo a un número.
-
-Native example flag: false.
-
-Note: Returns -1 for invalid number syntax; use valid() to validate the complete input.
-
-Nota: Devuelve -1 para sintaxis numérica inválida; usa valid() para validar toda la entrada.
-
-```tripol
-import tripol.json
-
-s = "-12.5"
-show json.number(s, 0, len(s))
-```
-
-Documented expected output:
-
-```text
-5
-```
-
-### json.value
-
-`func json.value(s:string,i:int,n:int,depth:int) -> int`
-
-EN: Scan one JSON value (object, array, number, string, boolean or null).
-
-ES: Analiza un valor JSON (objeto, arreglo, número, texto, booleano o null).
-
-Native example flag: false.
-
-Note: Advanced scanner; returns the next byte offset or -1. Nesting is limited to depth 32.
-
-Nota: Analizador avanzado; devuelve el siguiente índice de bytes o -1. Profundidad máxima 32.
-
-```tripol
-import tripol.json
-
-s = "[1,2]"
-show json.value(s, 0, len(s), 0)
-```
-
-Documented expected output:
-
-```text
-5
-```
-
-### json.valid
-
-`func json.valid(s:string) -> bool`
-
-EN: Check whether the entire string contains valid JSON.
-
-ES: Comprueba si toda la cadena contiene JSON válido.
-
-Native example flag: false.
-
-Note: Maximum input 4096 bytes; nesting depth limited to 32.
-
-Nota: Máximo 4096 bytes de entrada y profundidad 32.
-
-```tripol
-import tripol.json
-
-show json.valid("{\"score\":100}")
-show json.valid("{score:100}")
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-### json.get_raw
-
-`func json.get_raw(s:string,key:string) -> string`
-
-EN: Read the original JSON text of a top-level property.
-
-ES: Lee el texto JSON original de una propiedad del objeto principal.
-
-Native example flag: false.
-
-Note: Maximum 4096 bytes. String values retain their quotes. Missing or invalid properties return empty text; this is not a general object decoder.
-
-Nota: Máximo 4096 bytes. Los valores de texto conservan sus comillas. Las propiedades ausentes o inválidas devuelven texto vacío; no es un decodificador general.
-
-```tripol
-import tripol.json
-
-profile = "{\"name\":\"TRIPOL\",\"score\":100}"
-show json.get_raw(profile, "name")
-show json.get_raw(profile, "score")
-```
-
-Documented expected output:
-
-```text
-"TRIPOL"
-100
-```
-
-### json.get_raw_large
-
-`func json.get_raw_large(s:string,key:string) -> string`
-
-EN: Read a top-level property from a larger JSON document.
-
-ES: Lee una propiedad del objeto principal de un documento JSON más grande.
-
-Native example flag: false.
-
-Note: Maximum 65535 input bytes and 512 key bytes. Returns raw JSON, not a decoded object.
-
-Nota: Máximo 65535 bytes de entrada y 512 bytes de clave. Devuelve JSON sin procesar, no un objeto decodificado.
-
-```tripol
-import tripol.json
-
-event = "{\"data\":{\"score\":100}}"
-show json.get_raw_large(event, "data")
-```
-
-Documented expected output:
-
-```text
-{"score":100}
-```
-
-### json.string_equals
-
-`func json.string_equals(raw:string, value:string) -> bool`
-
-EN: Compare a quoted JSON string to UTF-8 text after interpreting JSON escapes.
-
-ES: Compara una cadena JSON entre comillas con texto UTF-8 después de interpretar sus escapes.
-
-Native example flag: false.
-
-Note: The comparison accepts up to 512 decoded UTF-8 bytes and returns false for invalid escape sequences or unpaired surrogates.
-
-Nota: La comparación acepta hasta 512 bytes UTF-8 decodificados y devuelve false para escapes inválidos o pares sustitutos incompletos.
-
-```tripol
-import tripol.json
-
-raw = "\"caf\\u00e9\\/\\ud83d\\ude00\""
-show json.string_equals(raw, "café/😀")
-show json.string_equals(raw, "cafe/😀")
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-### json.unquote
-
-`func json.unquote(raw:string) -> string`
-
-EN: Decode JSON escapes and Unicode surrogate pairs.
-
-ES: Decodifica escapes JSON y pares de sustitutos Unicode.
-
-Native example flag: false.
-
-```tripol
-import tripol.json
-
-show json.unquote("\"caf\\u00e9 \\ud83d\\ude00\"")
-```
-
-Documented expected output:
-
-```text
-café 😀
-```
-
----
-
-### json.object
-
-Create an empty typed JSON object. / Crea un objeto JSON tipado vacío.
-
-```tripol
-func json.object() -> Object
-```
-
-```tripol
-import tripol.json
-
-obj=json.object()
-show obj.encode()
-```
-
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-{}
-```
-
-### json.Object.set
-
-Store a string, integer, boolean or nested object by key. / Guarda texto, entero, booleano u objeto anidado por clave.
-
-```tripol
-func json.Object.set(key:string,value:string) -> bool
-func json.Object.set(key:string,value:int) -> bool
-func json.Object.set(key:string,value:bool) -> bool
-func json.Object.set(key:string,value:Object) -> bool
-```
-
-```tripol
-import tripol.json
-
-obj=json.object()
-show obj.set("n",42)
-```
-
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-true
-```
-
-### json.Object.with
-
-Set a field and return the object for chaining. / Asigna un campo y devuelve el objeto para encadenar.
-
-```tripol
-func json.Object.with(key:string,value:string) -> Object
-func json.Object.with(key:string,value:int) -> Object
-func json.Object.with(key:string,value:bool) -> Object
-func json.Object.with(key:string,value:Object) -> Object
-```
-
-```tripol
-import tripol.json
-
-obj=json.object().with("status",true)
-show obj.encode()
-```
-
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-{"status":true}
-```
-
-### json.Object.encode
-
-Serialize the current object as JSON text. / Serializa el objeto como texto JSON.
-
-```tripol
-func json.Object.encode() -> string
-```
-
-```tripol
-import tripol.json
-
-obj=json.object()
-obj.set("n",42)
-show obj.encode()
-```
-
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-{"n":42}
-```
-
-### json.fields
-
-`func json.fields(s:string,keys:string_list) -> Fields`
-
-Valida el objeto una vez y conserva los rangos de las claves solicitadas.
-
-Validate an object once and retain ranges for the requested keys.
-
-```tripol
-import tripol.json
-
-projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
-show projected.raw(0)
-```
-
-### json.Fields.raw
-
-`func json.Fields.raw(index:int) -> string`
-
-Lee el valor JSON crudo en el índice de un selector, empezando desde cero.
-
-Read the raw JSON value at a zero-based selector index.
-
-```tripol
-import tripol.json
-
-projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
-show projected.raw(0)
-```
-
-
-## tripol.matrix — 6 functions
-
-Import: `import tripol.matrix`
-
-### matrix.size
-
-`func matrix.size(rows:int,cols:int) -> int`
-
-EN: Calculate the number of elements in a valid matrix shape.
-
-ES: Calcula cuántos elementos tiene una matriz de dimensiones válidas.
-
-Native example flag: false.
-
-```tripol
-import tripol.matrix
-
-show matrix.size(2, 3)
-```
-
-Documented expected output:
-
-```text
-6
-```
-
-### matrix.zeros
-
-`func matrix.zeros(rows:int,cols:int) -> ints`
-
-EN: Create a flat zero-filled integer matrix.
-
-ES: Crea una matriz plana de enteros llena de ceros.
-
-Native example flag: false.
-
-```tripol
-import tripol.matrix
-
-show matrix.zeros(2, 2)
-```
-
-Documented expected output:
-
-```text
-[0, 0, 0, 0]
-```
-
-### matrix.identity
-
-`func matrix.identity(n:int) -> ints`
-
-EN: Create a square identity matrix in row-major order.
-
-ES: Crea una matriz identidad cuadrada ordenada por filas.
-
-Native example flag: false.
-
-```tripol
-import tripol.matrix
-
-show matrix.identity(2)
-```
-
-Documented expected output:
-
-```text
-[1, 0, 0, 1]
-```
-
-### matrix.transpose
-
-`func matrix.transpose(a:ints,rows:int,cols:int) -> ints`
-
-EN: Swap rows and columns of a flat matrix.
-
-ES: Intercambia filas y columnas de una matriz plana.
-
-Native example flag: false.
-
-```tripol
-import tripol.matrix
-
-a = [1, 2, 3, 4, 5, 6]
-show matrix.transpose(a, 2, 3)
-```
-
-Documented expected output:
-
-```text
-[1, 4, 2, 5, 3, 6]
-```
-
-### matrix.add
-
-`func matrix.add(a:ints,b:ints) -> ints`
-
-EN: Add matching elements of two equally sized matrices.
-
-ES: Suma elementos correspondientes de dos matrices de igual tamaño.
-
-Native example flag: false.
-
-```tripol
-import tripol.matrix
-
-a = [1, 2]
-b = [3, 4]
-show matrix.add(a, b)
-```
-
-Documented expected output:
-
-```text
-[4, 6]
-```
-
-### matrix.dot
-
-`func matrix.dot(a:ints,b:ints) -> int`
-
-EN: Calculate the dot product of two integer vectors.
-
-ES: Calcula el producto escalar de dos vectores enteros.
-
-Native example flag: false.
-
-```tripol
-import tripol.matrix
-
-a = [1, 2]
-b = [3, 4]
-show matrix.dot(a, b)
-```
-
-Documented expected output:
-
-```text
-11
-```
-
----
-
-## tripol.particles — 6 functions
-
-Import: `import tripol.particles`
-
-### particles.create
-
-`func particles.create(n:int) -> ints`
-
-EN: Allocate a pool of particles with zero life.
-
-ES: Reserva un grupo de partículas con vida inicial cero.
-
-Native example flag: false.
-
-```tripol
-import tripol.particles
-
-p = particles.create(3)
-show particles.count(p)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### particles.count
-
-`func particles.count(p:ints) -> int`
-
-EN: Return the total number of particle slots.
-
-ES: Devuelve el total de espacios para partículas.
-
-Native example flag: false.
-
-```tripol
-import tripol.particles
-
-p = particles.create(3)
-show particles.count(p)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### particles.step
-
-`func particles.step(p:ints) -> int`
-
-EN: Advance positions and reduce life by one tick; count survivors.
-
-ES: Avanza las posiciones y reduce la vida un tick; cuenta las supervivientes.
-
-Native example flag: false.
-
-```tripol
-import tripol.particles
-
-p = particles.create(2)
-particles.burst(p, 5, 5, 1)
-show particles.step(p)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### particles.alive
-
-`func particles.alive(p:ints) -> int`
-
-EN: Count particles whose life is positive.
-
-ES: Cuenta las partículas cuya vida es positiva.
-
-Native example flag: false.
-
-```tripol
-import tripol.particles
-
-p = particles.create(3)
-particles.burst(p, 5, 5)
-show particles.alive(p)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### particles.burst
-
-`func particles.burst(p:ints,x:int,y:int,life=16) -> int`
-
-EN: Reset the pool into a deterministic burst at a position.
-
-ES: Reinicia el grupo como una explosión determinista en una posición.
-
-Native example flag: false.
-
-```tripol
-import tripol.particles
-
-p = particles.create(3)
-show particles.burst(p, 10, 10, 4)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### particles.draw
-
-`func particles.draw(p:ints,dst:ints,w:int,h:int,ox:int,oy:int,color:int) -> int`
-
-EN: Draw living particles into a clipped RGB framebuffer.
-
-ES: Dibuja partículas vivas dentro de un arreglo RGB recortado.
-
-Native example flag: false.
-
-```tripol
-import tripol.particles
-
-import tripol.canvas
-
-p = particles.create(1)
-particles.burst(p, 1, 1)
-frame = canvas.create(3, 3)
-show particles.draw(p, frame, 3, 3, 0, 0, 255)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
----
-
-## tripol.physics — 5 functions
-
-Import: `import tripol.physics`
-
-### physics.overlap
-
-`func physics.overlap(x:int,y:int,w:int,h:int,u:int,v:int,a:int,b:int) -> bool`
-
-EN: Check if two axis-aligned rectangles overlap with positive area.
-
-ES: Comprueba si dos rectángulos alineados a los ejes se superponen con área positiva.
-
-Native example flag: false.
-
-```tripol
-import tripol.physics
-
-show physics.overlap(0, 0, 10, 10, 5, 5, 10, 10)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### physics.contains
-
-`func physics.contains(x:int,y:int,w:int,h:int,px:int,py:int) -> bool`
-
-EN: Check whether a point is inside a rectangle.
-
-ES: Comprueba si un punto está dentro de un rectángulo.
-
-Native example flag: false.
-
-```tripol
-import tripol.physics
-
-show physics.contains(0, 0, 10, 10, 5, 5)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### physics.clamp_position
-
-`func physics.clamp_position(pos:int,extent:int,limit:int) -> int`
-
-EN: Keep an object of a given extent inside a movement limit.
-
-ES: Mantiene un objeto de tamaño dado dentro de un límite de movimiento.
-
-Native example flag: false.
-
-```tripol
-import tripol.physics
-
-show physics.clamp_position(95, 10, 100)
-```
-
-Documented expected output:
-
-```text
-90
-```
-
-### physics.integrate
-
-`func physics.integrate(pos:float,velocity:float,dt:float) -> float`
-
-EN: Advance a position at constant velocity for a time step.
-
-ES: Avanza una posición con velocidad constante durante un intervalo.
-
-Native example flag: false.
-
-```tripol
-import tripol.physics
-
-show physics.integrate(0.0, 10.0, 2.0)
-```
-
-Documented expected output:
-
-```text
-20.000000
-```
-
-### physics.gravity
-
-`func physics.gravity(velocity:float,acceleration:float,dt:float) -> float`
-
-EN: Update velocity using acceleration and a time step.
-
-ES: Actualiza la velocidad usando aceleración y un intervalo de tiempo.
-
-Native example flag: false.
-
-```tripol
-import tripol.physics
-
-show physics.gravity(0.0, 9.8, 1.0)
-```
-
-Documented expected output:
-
-```text
-9.800000
-```
-
----
-
-## tripol.queue — 7 functions
-
-Import: `import tripol.queue`
-
-### queue.create
-
-`func queue.create(limit=32) -> ints`
-
-EN: Create an empty bounded FIFO queue.
-
-ES: Crea una cola FIFO vacía de capacidad fija.
-
-Native example flag: false.
-
-```tripol
-import tripol.queue
-
-q = queue.create(3)
-show queue.size(q)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### queue.capacity
-
-`func queue.capacity(q:ints) -> int`
-
-EN: Return the maximum number of stored integers.
-
-ES: Devuelve la cantidad máxima de enteros almacenados.
-
-Native example flag: false.
-
-```tripol
-import tripol.queue
-
-q = queue.create(3)
-show queue.capacity(q)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### queue.size
-
-`func queue.size(q:ints) -> int`
-
-EN: Return the number of stored integers.
-
-ES: Devuelve la cantidad de enteros almacenados.
-
-Native example flag: false.
-
-```tripol
-import tripol.queue
-
-q = queue.create(3)
-queue.push(q, 10)
-show queue.size(q)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### queue.push
-
-`func queue.push(q:ints,value:int) -> bool`
-
-EN: Add an integer; return false when the container is full.
-
-ES: Añade un entero; devuelve false cuando el contenedor está lleno.
-
-Native example flag: false.
-
-```tripol
-import tripol.queue
-
-q = queue.create(3)
-show queue.push(q, 10)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### queue.peek
-
-`func queue.peek(q:ints) -> int`
-
-EN: Read the oldest value without removing it.
-
-ES: Lee el valor más antiguo sin eliminarlo.
-
-Native example flag: false.
-
-Note: Must not be empty.
-
-Nota: No debe estar vacío.
-
-```tripol
-import tripol.queue
-
-q = queue.create(3)
-queue.push(q, 10)
-queue.push(q, 20)
-show queue.peek(q)
-```
-
-Documented expected output:
-
-```text
-10
-```
-
-### queue.pop
-
-`func queue.pop(q:ints) -> int`
-
-EN: Remove and return the oldest value.
-
-ES: Elimina y devuelve el valor más antiguo.
-
-Native example flag: false.
-
-Note: Must not be empty.
-
-Nota: No debe estar vacío.
-
-```tripol
-import tripol.queue
-
-q = queue.create(3)
-queue.push(q, 10)
-queue.push(q, 20)
-show queue.pop(q)
-```
-
-Documented expected output:
-
-```text
-10
-```
-
-### queue.clear
-
-`func queue.clear(q:ints) -> int`
-
-EN: Remove all logical entries and return the previous count.
-
-ES: Elimina todas las entradas lógicas y devuelve la cantidad anterior.
-
-Native example flag: false.
-
-```tripol
-import tripol.queue
-
-q = queue.create(3)
-queue.push(q, 10)
-queue.push(q, 20)
-show queue.clear(q)
-show queue.size(q)
-```
-
-Documented expected output:
-
-```text
-2
-0
-```
-
----
-
-## tripol.regex — 2 functions
-
-Import: `import tripol.regex`
-
-### regex.valid
-
-`func regex.valid(pattern:string) -> bool`
-
-EN: Check if a pattern uses the supported literal, dot and star syntax.
-
-ES: Comprueba si el patrón usa la sintaxis admitida de literales, punto y asterisco.
-
-Native example flag: false.
-
-```tripol
-import tripol.regex
-
-show regex.valid("ab.*")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### regex.matches
-
-`func regex.matches(pattern:string,value:string) -> bool`
-
-EN: Match the complete string against a bounded byte-oriented pattern.
-
-ES: Compara toda la cadena con un patrón acotado que opera sobre bytes.
-
-Native example flag: false.
-
-```tripol
-import tripol.regex
-
-show regex.matches("ab.*","abacus")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
----
-
-## tripol.sequences — 4 functions
-
-Import: `import tripol.sequences`
-
-### sequences.arithmetic
-
-`func sequences.arithmetic(n:int,start:int,step:int) -> ints`
-
-EN: Create a sequence by adding a constant step.
-
-ES: Crea una secuencia sumando un paso constante.
-
-Native example flag: false.
-
-```tripol
-import tripol.sequences
-
-show sequences.arithmetic(4, 2, 3)
-```
-
-Documented expected output:
-
-```text
-[2, 5, 8, 11]
-```
-
-### sequences.fibonacci
-
-`func sequences.fibonacci(n:int) -> ints`
-
-EN: Create the first n Fibonacci numbers, beginning at zero.
-
-ES: Crea los primeros n números de Fibonacci empezando por cero.
-
-Native example flag: false.
-
-```tripol
-import tripol.sequences
-
-show sequences.fibonacci(7)
-```
-
-Documented expected output:
-
-```text
-[0, 1, 1, 2, 3, 5, 8]
-```
-
-### sequences.factorial
-
-`func sequences.factorial(n:int) -> int`
-
-EN: Calculate n factorial for integers from 0 to 20.
-
-ES: Calcula el factorial de un entero de 0 a 20.
-
-Native example flag: false.
-
-```tripol
-import tripol.sequences
-
-show sequences.factorial(5)
-```
-
-Documented expected output:
-
-```text
-120
-```
-
-### sequences.triangular
-
-`func sequences.triangular(n:int) -> int`
-
-EN: Calculate the sum of integers from 1 to n.
-
-ES: Calcula la suma de enteros desde 1 hasta n.
-
-Native example flag: false.
-
-```tripol
-import tripol.sequences
-
-show sequences.triangular(5)
-```
-
-Documented expected output:
-
-```text
-15
-```
-
----
-
-## tripol.sprite — 6 functions
-
-Import: `import tripol.sprite`
-
-### sprite.draw_key
-
-`func sprite.draw_key(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int,key:int) -> int`
-
-EN: Draw a sprite while skipping pixels matching a transparent color key.
-
-ES: Dibuja un sprite omitiendo los píxeles que coinciden con el color transparente.
-
-Native example flag: false.
-
-```tripol
-import tripol.sprite
-
-dst = ints(2)
-src = [0, 255]
-show sprite.draw_key(dst, 2, 1, src, 2, 1, 0, 0, 0)
-show dst
-```
-
-Documented expected output:
-
-```text
-1
-[0, 255]
-```
-
-### sprite.draw
-
-`func sprite.draw(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int) -> int`
-
-EN: Copy visible sprite pixels into a destination framebuffer.
-
-ES: Copia píxeles visibles de un sprite al arreglo de destino.
-
-Native example flag: false.
-
-```tripol
-import tripol.sprite
-
-dst = ints(2)
-src = [255]
-show sprite.draw(dst, 2, 1, src, 1, 1, 1, 0)
-show dst
-```
-
-Documented expected output:
-
-```text
-1
-[0, 255]
-```
-
-### sprite.solid
-
-`func sprite.solid(w:int,h:int,color:int) -> ints`
-
-EN: Create a rectangular sprite of one color.
-
-ES: Crea un sprite rectangular de un único color.
-
-Native example flag: false.
-
-```tripol
-import tripol.sprite
-
-show sprite.solid(2, 1, 255)
-```
-
-Documented expected output:
-
-```text
-[255, 255]
-```
-
-### sprite.rotate90
-
-`func sprite.rotate90(src:ints,w:int,h:int) -> ints`
-
-EN: Rotate a sprite clockwise by 90 degrees.
-
-ES: Gira un sprite 90 grados en sentido horario.
-
-Native example flag: false.
-
-```tripol
-import tripol.sprite
-
-src = [1, 2, 3, 4]
-show sprite.rotate90(src, 2, 2)
-```
-
-Documented expected output:
-
-```text
-[3, 1, 4, 2]
-```
-
-### sprite.scale_nearest
-
-`func sprite.scale_nearest(src:ints,w:int,h:int,nw:int,nh:int) -> ints`
-
-EN: Resize using nearest-neighbor sampling.
-
-ES: Cambia el tamaño usando vecino más cercano.
-
-Native example flag: false.
-
-```tripol
-import tripol.sprite
-
-src = [1, 2]
-show sprite.scale_nearest(src, 2, 1, 4, 1)
-```
-
-Documented expected output:
-
-```text
-[1, 1, 2, 2]
-```
-
-### sprite.draw_scaled
-
-`func sprite.draw_scaled(dst:ints,w:int,h:int,src:ints,sw:int,sh:int,x:int,y:int,dw:int,dh:int,key=-1,opacity=100) -> int`
-
-EN: Draw a scaled sprite with clipping, optional color key and opacity.
-
-ES: Dibuja un sprite escalado con recorte, color transparente opcional y opacidad.
-
-Native example flag: false.
-
-```tripol
-import tripol.sprite
-
-dst = ints(2)
-src = [255]
-show sprite.draw_scaled(dst, 2, 1, src, 1, 1, 0, 0, 2, 1)
-show dst
-```
-
-Documented expected output:
-
-```text
-2
-[255, 255]
-```
-
----
-
-## tripol.stack — 7 functions
-
-Import: `import tripol.stack`
-
-### stack.create
-
-`func stack.create(limit=32) -> ints`
-
-EN: Create an empty bounded LIFO stack.
-
-ES: Crea una pila LIFO vacía de capacidad fija.
-
-Native example flag: false.
-
-```tripol
-import tripol.stack
-
-s = stack.create(3)
-show stack.size(s)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### stack.capacity
-
-`func stack.capacity(s:ints) -> int`
-
-EN: Return the maximum number of stored integers.
-
-ES: Devuelve la cantidad máxima de enteros almacenados.
-
-Native example flag: false.
-
-```tripol
-import tripol.stack
-
-s = stack.create(3)
-show stack.capacity(s)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### stack.size
-
-`func stack.size(s:ints) -> int`
-
-EN: Return the number of stored integers.
-
-ES: Devuelve la cantidad de enteros almacenados.
-
-Native example flag: false.
-
-```tripol
-import tripol.stack
-
-s = stack.create(3)
-stack.push(s, 10)
-show stack.size(s)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### stack.push
-
-`func stack.push(s:ints,value:int) -> bool`
-
-EN: Add an integer; return false when the container is full.
-
-ES: Añade un entero; devuelve false cuando el contenedor está lleno.
-
-Native example flag: false.
-
-```tripol
-import tripol.stack
-
-s = stack.create(3)
-show stack.push(s, 10)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### stack.peek
-
-`func stack.peek(s:ints) -> int`
-
-EN: Read the last inserted value without removing it.
-
-ES: Lee el último valor insertado sin eliminarlo.
-
-Native example flag: false.
-
-Note: Must not be empty.
-
-Nota: No debe estar vacío.
-
-```tripol
-import tripol.stack
-
-s = stack.create(3)
-stack.push(s, 10)
-stack.push(s, 20)
-show stack.peek(s)
-```
-
-Documented expected output:
-
-```text
-20
-```
-
-### stack.pop
-
-`func stack.pop(s:ints) -> int`
-
-EN: Remove and return the last inserted value.
-
-ES: Elimina y devuelve el último valor insertado.
-
-Native example flag: false.
-
-Note: Must not be empty.
-
-Nota: No debe estar vacío.
-
-```tripol
-import tripol.stack
-
-s = stack.create(3)
-stack.push(s, 10)
-stack.push(s, 20)
-show stack.pop(s)
-```
-
-Documented expected output:
-
-```text
-20
-```
-
-### stack.clear
-
-`func stack.clear(s:ints) -> int`
-
-EN: Remove all logical entries and return the previous count.
-
-ES: Elimina todas las entradas lógicas y devuelve la cantidad anterior.
-
-Native example flag: false.
-
-```tripol
-import tripol.stack
-
-s = stack.create(3)
-stack.push(s, 10)
-stack.push(s, 20)
-show stack.clear(s)
-show stack.size(s)
-```
-
-Documented expected output:
-
-```text
-2
-0
-```
-
----
-
-## tripol.stats — 61 functions
-
-Import: `import tripol.stats`
-
-Checked Float64 statistics, integer arrays and decimal lists, Welford moments, compensated sums, regression, model evaluation, and streaming accumulator. Eleven methods counted separately.
-
-### stats.mean
-
-```text
-func stats.mean(a:ints)->float
-func stats.mean(a:float_list)->float
-```
-
-EN: Calculate the arithmetic average of a nonempty array.
-
-ES: Calcula el promedio aritmético de un arreglo no vacío.
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a = [2, 4, 6]
-show stats.mean(a)
-```
-
-Documented expected output:
-
-```text
-4.000000
-```
-
-### stats.minimum
-
-```text
-func stats.minimum(a:ints) -> int
-func stats.minimum(a:float_list)->float
-```
-
-EN: Find the smallest element of a nonempty array.
-
-ES: Busca el menor elemento de un arreglo no vacío.
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a = [2, 4, 6]
-show stats.minimum(a)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### stats.maximum
-
-```text
-func stats.maximum(a:ints) -> int
-func stats.maximum(a:float_list)->float
-```
-
-EN: Find the largest element of a nonempty array.
-
-ES: Busca el mayor elemento de un arreglo no vacío.
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a = [2, 4, 6]
-show stats.maximum(a)
-```
-
-Documented expected output:
-
-```text
-6
-```
-
-### stats.variance
-
-```text
-func stats.variance(a:ints)->float
-func stats.variance(a:float_list)->float
-```
-
-EN: Calculate population variance (divide by n).
-
-ES: Calcula la varianza poblacional (divide entre n).
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a = [2, 4]
-show stats.variance(a)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.deviation
-
-```text
-func stats.deviation(a:ints)->float
-func stats.deviation(a:float_list)->float
-```
-
-EN: Calculate population standard deviation.
-
-ES: Calcula la desviación estándar poblacional.
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a = [2, 4]
-show stats.deviation(a)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.total
-
-```text
-func stats.total(a:ints) -> int
-func stats.total(a:float_list)->float
-```
-
-EN: Sum all array elements.
-
-ES: Suma todos los elementos del arreglo.
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a = [2, 4, 6]
-show stats.total(a)
-```
-
-Documented expected output:
-
-```text
-12
-```
-
-### stats.accumulator
-
-`func stats.accumulator()->StatsAccumulator`
-
-EN: Create a constant-space streaming statistics accumulator
-
-ES: Crea un acumulador estadístico de memoria constante
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(10)
-s.add(20)
-show s.mean()
-```
-
-Documented expected output:
-
-```text
-15.000000
-```
-
-### stats.median
-
-```text
-func stats.median(a:ints)->float
-func stats.median(a:float_list)->float
-```
-
-EN: Type-7 interpolated median
-
-ES: Mediana interpolada tipo 7
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.median(a)
-```
-
-Documented expected output:
-
-```text
-3.000000
-```
-
-### stats.mode
-
-```text
-func stats.mode(a:ints)->int
-func stats.mode(a:float_list)->float
-```
-
-EN: Most frequent value; ties choose smallest
-
-ES: Moda; en empate elige el menor
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.mode(a)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### stats.range
-
-```text
-func stats.range(a:ints)->float
-func stats.range(a:float_list)->float
-```
-
-EN: Maximum minus minimum as float
-
-ES: Máximo menos mínimo como decimal
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.range(a)
-```
-
-Documented expected output:
-
-```text
-4.000000
-```
-
-### stats.midrange
-
-```text
-func stats.midrange(a:ints)->float
-func stats.midrange(a:float_list)->float
-```
-
-EN: Midpoint of extrema
-
-ES: Punto medio de los extremos
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.midrange(a)
-```
-
-Documented expected output:
-
-```text
-3.000000
-```
-
-### stats.geometric_mean
-
-```text
-func stats.geometric_mean(a:ints)->float
-func stats.geometric_mean(a:float_list)->float
-```
-
-EN: Geometric mean of nonnegative values
-
-ES: Media geométrica de valores no negativos
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-b=[4,4,4]
-show stats.geometric_mean(b)
-```
-
-Documented expected output:
-
-```text
-4.000000
-```
-
-### stats.harmonic_mean
-
-```text
-func stats.harmonic_mean(a:ints)->float
-func stats.harmonic_mean(a:float_list)->float
-```
-
-EN: Harmonic mean of positive values
-
-ES: Media armónica de valores positivos
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-b=[4,4,4]
-show stats.harmonic_mean(b)
-```
-
-Documented expected output:
-
-```text
-4.000000
-```
-
-### stats.weighted_mean
-
-```text
-func stats.weighted_mean(a:ints,weights:float_list)->float
-func stats.weighted_mean(a:float_list,weights:float_list)->float
-```
-
-EN: Mean with nonnegative float weights
-
-ES: Media con pesos decimales no negativos
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-w=list([1.0,1.0,1.0,1.0,1.0])
-show stats.weighted_mean(a,w)
-```
-
-Documented expected output:
-
-```text
-3.000000
-```
-
-### stats.trimmed_mean
-
-```text
-func stats.trimmed_mean(a:ints,fraction:float)->float
-func stats.trimmed_mean(a:float_list,fraction:float)->float
-```
-
-EN: Mean after removing floor(n*fraction) values at each end
-
-ES: Media tras descartar floor(n*fracción) valores en cada extremo
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.trimmed_mean(a,0.2)
-```
-
-Documented expected output:
-
-```text
-3.000000
-```
-
-### stats.rms
-
-```text
-func stats.rms(a:ints)->float
-func stats.rms(a:float_list)->float
-```
-
-EN: Scaled root mean square
-
-ES: Media cuadrática escalada
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-b=[3,3,3]
-show stats.rms(b)
-```
-
-Documented expected output:
-
-```text
-3.000000
-```
-
-### stats.summary
-
-```text
-func stats.summary(a:ints)->Summary
-func stats.summary(a:float_list)->Summary
-```
-
-EN: Return summary record with count, total, mean, median, extrema, variance and deviation
-
-ES: Devuelve resumen con conteo, suma, media, mediana, extremos, varianza y desviación
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-s=stats.summary(a)
-show s.count,s.mean,s.variance
-```
-
-Documented expected output:
-
-```text
-5 3.000000 2.000000
-```
-
-### stats.sample_variance
-
-```text
-func stats.sample_variance(a:ints)->float
-func stats.sample_variance(a:float_list)->float
-```
-
-EN: Sample variance with n-1 denominator
-
-ES: Varianza muestral con denominador n-1
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.sample_variance(a)
-```
-
-Documented expected output:
-
-```text
-2.500000
-```
-
-### stats.sample_deviation
-
-```text
-func stats.sample_deviation(a:ints)->float
-func stats.sample_deviation(a:float_list)->float
-```
-
-EN: Sample standard deviation
-
-ES: Desviación estándar muestral
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-b=[1,3]
-show stats.sample_deviation(b)
-```
-
-Documented expected output:
-
-```text
-1.414214
-```
-
-### stats.mean_absolute_deviation
-
-```text
-func stats.mean_absolute_deviation(a:ints)->float
-func stats.mean_absolute_deviation(a:float_list)->float
-```
-
-EN: Mean absolute deviation from mean
-
-ES: Desviación absoluta media respecto de la media
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.mean_absolute_deviation(a)
-```
-
-Documented expected output:
-
-```text
-1.200000
-```
-
-### stats.median_absolute_deviation
-
-```text
-func stats.median_absolute_deviation(a:ints)->float
-func stats.median_absolute_deviation(a:float_list)->float
-```
-
-EN: Median absolute deviation from median
-
-ES: Desviación absoluta mediana respecto de la mediana
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.median_absolute_deviation(a)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.standard_error
-
-```text
-func stats.standard_error(a:ints)->float
-func stats.standard_error(a:float_list)->float
-```
-
-EN: Sample deviation divided by square root of n
-
-ES: Desviación muestral dividida por raíz de n
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.standard_error(a)
-```
-
-Documented expected output:
-
-```text
-0.707107
-```
-
-### stats.coefficient_variation
-
-```text
-func stats.coefficient_variation(a:ints)->float
-func stats.coefficient_variation(a:float_list)->float
-```
-
-EN: Population deviation / absolute mean
-
-ES: Desviación poblacional / valor absoluto de media
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.coefficient_variation(a)
-```
-
-Documented expected output:
-
-```text
-0.471405
-```
-
-### stats.skewness
-
-```text
-func stats.skewness(a:ints)->float
-func stats.skewness(a:float_list)->float
-```
-
-EN: Population standardized third moment
-
-ES: Tercer momento poblacional estandarizado
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.skewness(a)
-```
-
-Documented expected output:
-
-```text
-0.000000
-```
-
-### stats.kurtosis
-
-```text
-func stats.kurtosis(a:ints)->float
-func stats.kurtosis(a:float_list)->float
-```
-
-EN: Population excess kurtosis
-
-ES: Exceso de curtosis poblacional
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.kurtosis(a)
-```
-
-Documented expected output:
-
-```text
--1.300000
-```
-
-### stats.z_score
-
-```text
-func stats.z_score(a:ints,value:float)->float
-func stats.z_score(a:ints,value:int)->float
-func stats.z_score(a:float_list,value:float)->float
-func stats.z_score(a:float_list,value:int)->float
-```
-
-EN: Standard score of an observation
-
-ES: Puntuación estándar de una observación
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.z_score(a,3)
-```
-
-Documented expected output:
-
-```text
-0.000000
-```
-
-### stats.z_scores
-
-```text
-func stats.z_scores(a:ints)->float_list
-func stats.z_scores(a:float_list)->float_list
-```
-
-EN: Standardize observations in original order
-
-ES: Estandariza observaciones en orden original
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=stats.z_scores(a)
-show b[2]
-```
-
-Documented expected output:
-
-```text
-0.000000
-```
-
-### stats.percentile
-
-```text
-func stats.percentile(a:ints,p:float)->float
-func stats.percentile(a:float_list,p:float)->float
-```
-
-EN: Interpolated percentile 0..100
-
-ES: Percentil interpolado 0..100
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.percentile(a,75.0)
-```
-
-Documented expected output:
-
-```text
-4.000000
-```
-
-### stats.quantile
-
-```text
-func stats.quantile(a:ints,q:float)->float
-func stats.quantile(a:float_list,q:float)->float
-```
-
-EN: Interpolated quantile 0..1
-
-ES: Cuantil interpolado 0..1
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.quantile(a,0.25)
-```
-
-Documented expected output:
-
-```text
-2.000000
-```
-
-### stats.quartiles
-
-```text
-func stats.quartiles(a:ints)->float_list
-func stats.quartiles(a:float_list)->float_list
-```
-
-EN: Q1, median and Q3
-
-ES: Q1, mediana y Q3
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.quartiles(a)
-```
-
-Documented expected output:
-
-```text
-[2.000000, 3.000000, 4.000000]
-```
-
-### stats.iqr
-
-```text
-func stats.iqr(a:ints)->float
-func stats.iqr(a:float_list)->float
-```
-
-EN: Interquartile range
-
-ES: Rango intercuartílico
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.iqr(a)
-```
-
-Documented expected output:
-
-```text
-2.000000
-```
-
-### stats.frequency
-
-```text
-func stats.frequency(a:ints,value:int)->int
-func stats.frequency(a:float_list,value:float)->int
-```
-
-EN: Count exact matches
-
-ES: Cuenta coincidencias exactas
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.frequency(a,2)
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### stats.relative_frequency
-
-```text
-func stats.relative_frequency(a:ints,value:int)->float
-func stats.relative_frequency(a:float_list,value:float)->float
-```
-
-EN: Frequency divided by observation count
-
-ES: Frecuencia dividida por número de observaciones
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.relative_frequency(a,2)
-```
-
-Documented expected output:
-
-```text
-0.200000
-```
-
-### stats.histogram
-
-```text
-func stats.histogram(a:ints,bins:int)->ints
-func stats.histogram(a:float_list,bins:int)->ints
-```
-
-EN: Equal-width histogram counts, maximum included
-
-ES: Conteos de histograma de ancho igual, máximo incluido
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.histogram(a,2)
-```
-
-Documented expected output:
-
-```text
-[2, 3]
-```
-
-### stats.outliers
-
-```text
-func stats.outliers(a:ints,factor=1.5)->list
-func stats.outliers(a:float_list,factor=1.5)->float_list
-```
-
-EN: Tukey-fence outliers, original order
-
-ES: Valores atípicos según cercas de Tukey, orden original
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-b=[1,1,2,3,100]
-show stats.outliers(b)
-```
-
-Documented expected output:
-
-```text
-[100]
-```
-
-### stats.covariance
-
-```text
-func stats.covariance(a:ints,b:ints)->float
-func stats.covariance(a:float_list,b:float_list)->float
-```
-
-EN: Population covariance of paired observations
-
-ES: Covarianza poblacional de observaciones emparejadas
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.covariance(a,b)
-```
-
-Documented expected output:
-
-```text
-4.000000
-```
-
-### stats.sample_covariance
-
-```text
-func stats.sample_covariance(a:ints,b:ints)->float
-func stats.sample_covariance(a:float_list,b:float_list)->float
-```
-
-EN: Sample covariance of paired observations
-
-ES: Covarianza muestral de observaciones emparejadas
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.sample_covariance(a,b)
-```
-
-Documented expected output:
-
-```text
-5.000000
-```
-
-### stats.correlation
-
-```text
-func stats.correlation(a:ints,b:ints)->float
-func stats.correlation(a:float_list,b:float_list)->float
-```
-
-EN: Pearson correlation
-
-ES: Correlación de Pearson
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.correlation(a,b)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.spearman
-
-```text
-func stats.spearman(a:ints,b:ints)->float
-func stats.spearman(a:float_list,b:float_list)->float
-```
-
-EN: Spearman correlation with average tied ranks
-
-ES: Correlación de Spearman con rangos promedio para empates
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.spearman(a,b)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.linear_regression
-
-```text
-func stats.linear_regression(a:ints,b:ints)->LinearModel
-func stats.linear_regression(a:float_list,b:float_list)->LinearModel
-```
-
-EN: Ordinary least squares with intercept
-
-ES: Mínimos cuadrados ordinarios con intercepto
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-m=stats.linear_regression(a,b)
-show m.predict(6)
-```
-
-Documented expected output:
-
-```text
-12.000000
-```
-
-### stats.predict
-
-```text
-func stats.predict(model:LinearModel,x:float)->float
-func stats.predict(model:LinearModel,x:int)->float
-```
-
-EN: Predict from a fitted linear model
-
-ES: Predice usando un modelo lineal ajustado
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-m=stats.linear_regression(a,b)
-show stats.predict(m,6)
-```
-
-Documented expected output:
-
-```text
-12.000000
-```
-
-### stats.r_squared
-
-```text
-func stats.r_squared(a:ints,b:ints)->float
-func stats.r_squared(a:float_list,b:float_list)->float
-```
-
-EN: Coefficient of determination
-
-ES: Coeficiente de determinación
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.r_squared(a,b)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.slope
-
-```text
-func stats.slope(a:ints,b:ints)->float
-func stats.slope(a:float_list,b:float_list)->float
-```
-
-EN: Least squares slope
-
-ES: Pendiente de mínimos cuadrados
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.slope(a,b)
-```
-
-Documented expected output:
-
-```text
-2.000000
-```
-
-### stats.intercept
-
-```text
-func stats.intercept(a:ints,b:ints)->float
-func stats.intercept(a:float_list,b:float_list)->float
-```
-
-EN: Least squares intercept
-
-ES: Intercepto de mínimos cuadrados
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.intercept(a,b)
-```
-
-Documented expected output:
-
-```text
-0.000000
-```
-
-### stats.residuals
-
-```text
-func stats.residuals(a:ints,b:ints)->float_list
-func stats.residuals(a:float_list,b:float_list)->float_list
-```
-
-EN: Observed minus fitted values
-
-ES: Observaciones menos valores ajustados
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.residuals(a,b)
-```
-
-Documented expected output:
-
-```text
-[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]
-```
-
-### stats.moving_average
-
-```text
-func stats.moving_average(a:ints,window:int)->float_list
-func stats.moving_average(a:float_list,window:int)->float_list
-```
-
-EN: Full-window simple moving average
-
-ES: Media móvil simple de ventanas completas
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.moving_average(a,3)
-```
-
-Documented expected output:
-
-```text
-[2.000000, 3.000000, 4.000000]
-```
-
-### stats.weighted_moving_average
-
-```text
-func stats.weighted_moving_average(a:ints,window:int)->float_list
-func stats.weighted_moving_average(a:float_list,window:int)->float_list
-```
-
-EN: Full-window linearly weighted moving average
-
-ES: Media móvil linealmente ponderada de ventanas completas
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.weighted_moving_average(a,2)
-```
-
-Documented expected output:
-
-```text
-[1.666667, 2.666667, 3.666667, 4.666667]
-```
-
-### stats.exponential_average
-
-```text
-func stats.exponential_average(a:ints,alpha:float)->float_list
-func stats.exponential_average(a:float_list,alpha:float)->float_list
-```
-
-EN: Exponential moving average, initialized from first value
-
-ES: Media móvil exponencial inicializada con primer valor
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.exponential_average(a,0.5)
-```
-
-Documented expected output:
-
-```text
-[1.000000, 1.500000, 2.250000, 3.125000, 4.062500]
-```
-
-### stats.growth_rate
-
-```text
-func stats.growth_rate(a:ints)->float_list
-func stats.growth_rate(a:float_list)->float_list
-```
-
-EN: Consecutive percentage growth
-
-ES: Crecimiento porcentual consecutivo
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.growth_rate(a)
-```
-
-Documented expected output:
-
-```text
-[100.000000, 50.000000, 33.333333, 25.000000]
-```
-
-### stats.difference
-
-```text
-func stats.difference(a:ints)->float_list
-func stats.difference(a:float_list)->float_list
-```
-
-EN: Consecutive differences
-
-ES: Diferencias consecutivas
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.difference(a)
-```
-
-Documented expected output:
-
-```text
-[1.000000, 1.000000, 1.000000, 1.000000]
-```
-
-### stats.cumulative_mean
-
-```text
-func stats.cumulative_mean(a:ints)->float_list
-func stats.cumulative_mean(a:float_list)->float_list
-```
-
-EN: Running arithmetic mean
-
-ES: Media aritmética acumulativa
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.cumulative_mean(a)
-```
-
-Documented expected output:
-
-```text
-[1.000000, 1.500000, 2.000000, 2.500000, 3.000000]
-```
-
-### stats.normalize
-
-```text
-func stats.normalize(a:ints)->float_list
-func stats.normalize(a:float_list)->float_list
-```
-
-EN: Min-max normalization; constant input yields zeros
-
-ES: Normalización min-max; entrada constante da ceros
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-show stats.normalize(a)
-```
-
-Documented expected output:
-
-```text
-[0.000000, 0.250000, 0.500000, 0.750000, 1.000000]
-```
-
-### stats.standardize
-
-```text
-func stats.standardize(a:ints)->float_list
-func stats.standardize(a:float_list)->float_list
-```
-
-EN: Population z-score normalization
-
-ES: Normalización poblacional z-score
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-v=stats.standardize(a)
-show v[2]
-```
-
-Documented expected output:
-
-```text
-0.000000
-```
-
-### stats.mae
-
-```text
-func stats.mae(a:ints,b:ints)->float
-func stats.mae(a:float_list,b:float_list)->float
-```
-
-EN: Mean absolute prediction error
-
-ES: Error absoluto medio de predicción
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.mae(a,b)
-```
-
-Documented expected output:
-
-```text
-3.000000
-```
-
-### stats.mse
-
-```text
-func stats.mse(a:ints,b:ints)->float
-func stats.mse(a:float_list,b:float_list)->float
-```
-
-EN: Mean squared prediction error
-
-ES: Error cuadrático medio de predicción
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.mse(a,b)
-```
-
-Documented expected output:
-
-```text
-11.000000
-```
-
-### stats.rmse
-
-```text
-func stats.rmse(a:ints,b:ints)->float
-func stats.rmse(a:float_list,b:float_list)->float
-```
-
-EN: Root mean squared prediction error
-
-ES: Raíz del error cuadrático medio
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.rmse(a,b)
-```
-
-Documented expected output:
-
-```text
-3.316625
-```
-
-### stats.mape
-
-```text
-func stats.mape(a:ints,b:ints)->float
-func stats.mape(a:float_list,b:float_list)->float
-```
-
-EN: Mean absolute percentage error, nonzero actuals
-
-ES: Error porcentual absoluto medio, valores reales no nulos
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3,4,5]
-b=[2,4,6,8,10]
-show stats.mape(a,b)
-```
-
-Documented expected output:
-
-```text
-100.000000
-```
-
-### stats.accuracy
-
-```text
-func stats.accuracy(a:ints,b:ints)->float
-func stats.accuracy(a:bool_list,b:bool_list)->float
-```
-
-EN: Binary classification accuracy
-
-ES: Exactitud de clasificación binaria
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-actual=[1,1,0,0]
-pred=[1,0,1,0]
-show stats.accuracy(actual,pred)
-```
-
-Documented expected output:
-
-```text
-0.500000
-```
-
-### stats.precision
-
-```text
-func stats.precision(a:ints,b:ints)->float
-func stats.precision(a:bool_list,b:bool_list)->float
-```
-
-EN: Binary positive predictive value
-
-ES: Precisión de clasificación binaria
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-actual=[1,1,0,0]
-pred=[1,0,1,0]
-show stats.precision(actual,pred)
-```
-
-Documented expected output:
-
-```text
-0.500000
-```
-
-### stats.recall
-
-```text
-func stats.recall(a:ints,b:ints)->float
-func stats.recall(a:bool_list,b:bool_list)->float
-```
-
-EN: Binary sensitivity
-
-ES: Sensibilidad de clasificación binaria
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-actual=[1,1,0,0]
-pred=[1,0,1,0]
-show stats.recall(actual,pred)
-```
-
-Documented expected output:
-
-```text
-0.500000
-```
-
-### stats.f1_score
-
-```text
-func stats.f1_score(a:ints,b:ints)->float
-func stats.f1_score(a:bool_list,b:bool_list)->float
-```
-
-EN: Binary F1 score
-
-ES: Puntuación F1 binaria
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-actual=[1,1,0,0]
-pred=[1,0,1,0]
-show stats.f1_score(actual,pred)
-```
-
-Documented expected output:
-
-```text
-0.500000
-```
-
-### stats.LinearModel.predict
-
-```text
-func stats.LinearModel.predict(x:float) ->float
-func stats.LinearModel.predict(x:int) ->float
-```
-
-EN: Predict from fitted model
-
-ES: Predice con un modelo ajustado
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-a=[1,2,3]
-b=[2,4,6]
-m=stats.linear_regression(a,b)
-show m.predict(4)
-```
-
-Documented expected output:
-
-```text
-8.000000
-```
-
-### stats.StatsAccumulator.add
-
-```text
-func stats.StatsAccumulator.add(value:float) ->int
-func stats.StatsAccumulator.add(value:int) ->int
-```
-
-EN: Add an observation online
-
-ES: Añade una observación en línea
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-show s.add(5),s.add(6.0)
-```
-
-Documented expected output:
-
-```text
-1 2
-```
-
-### stats.StatsAccumulator.count
-
-`func stats.StatsAccumulator.count() ->int`
-
-EN: Read observation count
-
-ES: Lee el número de observaciones
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(10)
-show s.count()
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-### stats.StatsAccumulator.mean
-
-`func stats.StatsAccumulator.mean() ->float`
-
-EN: Read running mean
-
-ES: Lee la media acumulada
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(10)
-s.add(20)
-show s.mean()
-```
-
-Documented expected output:
-
-```text
-15.000000
-```
-
-### stats.StatsAccumulator.total
-
-`func stats.StatsAccumulator.total() ->float`
-
-EN: Read compensated total
-
-ES: Lee la suma compensada
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(10)
-s.add(20)
-show s.total()
-```
-
-Documented expected output:
-
-```text
-30.000000
-```
-
-### stats.StatsAccumulator.variance
-
-`func stats.StatsAccumulator.variance() ->float`
-
-EN: Read population variance
-
-ES: Lee la varianza poblacional
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(1)
-s.add(3)
-show s.variance()
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.StatsAccumulator.sample_variance
-
-`func stats.StatsAccumulator.sample_variance() ->float`
-
-EN: Read sample variance
-
-ES: Lee la varianza muestral
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(1)
-s.add(3)
-show s.sample_variance()
-```
-
-Documented expected output:
-
-```text
-2.000000
-```
-
-### stats.StatsAccumulator.deviation
-
-`func stats.StatsAccumulator.deviation() ->float`
-
-EN: Read population standard deviation
-
-ES: Lee la desviación estándar poblacional
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(1)
-s.add(3)
-show s.deviation()
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.StatsAccumulator.minimum
-
-`func stats.StatsAccumulator.minimum() ->float`
-
-EN: Read running minimum
-
-ES: Lee el mínimo acumulado
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(3)
-s.add(1)
-show s.minimum()
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### stats.StatsAccumulator.maximum
-
-`func stats.StatsAccumulator.maximum() ->float`
-
-EN: Read running maximum
-
-ES: Lee el máximo acumulado
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(3)
-s.add(1)
-show s.maximum()
-```
-
-Documented expected output:
-
-```text
-3.000000
-```
-
-### stats.StatsAccumulator.reset
-
-`func stats.StatsAccumulator.reset() ->bool`
-
-EN: Clear observations and moments
-
-ES: Reinicia observaciones y momentos
-
-Native example flag: false.
-
-```tripol
-import tripol.stats
-
-s=stats.accumulator()
-s.add(1)
-show s.reset(),s.count()
-```
-
-Documented expected output:
-
-```text
-true 0
-```
-
-
----
-
-## tripol.stream — 6 functions
-
-Import: `import tripol.stream`
-
-### stream.create
-
-`func stream.create() -> ints`
-
-EN: Allocate a byte cursor positioned at the start of an array.
-
-ES: Crea un cursor de bytes situado al comienzo de un arreglo.
-
-Native example flag: false.
-
-```tripol
-import tripol.stream
-
-cursor=stream.create()
-show stream.position(cursor)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### stream.position
-
-`func stream.position(cursor:ints) -> int`
-
-EN: Read the cursor's zero-based byte offset.
-
-ES: Lee la posición en bytes del cursor, a partir de cero.
-
-Native example flag: false.
-
-```tripol
-import tripol.stream
-
-cursor=stream.create()
-show stream.position(cursor)
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### stream.remaining
-
-`func stream.remaining(cursor:ints,data:ints) -> int`
-
-EN: Count bytes available from the current offset to the end of the data.
-
-ES: Cuenta los bytes disponibles desde la posición actual hasta el final de los datos.
-
-Native example flag: false.
-
-```tripol
-import tripol.stream
-
-cursor=stream.create()
-data=ints(3)
-show stream.remaining(cursor,data)
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-### stream.seek
-
-`func stream.seek(cursor:ints,data:ints,offset:int) -> int`
-
-EN: Set the cursor to an offset within the data, including the end.
-
-ES: Coloca el cursor en una posición de los datos, incluido el final.
-
-Native example flag: false.
-
-```tripol
-import tripol.stream
-
-cursor=stream.create()
-data=ints(3)
-show stream.seek(cursor,data,2)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### stream.read_byte
-
-`func stream.read_byte(cursor:ints,data:ints) -> int`
-
-EN: Read a byte and advance the cursor by one.
-
-ES: Lee un byte y avanza el cursor una posición.
-
-Native example flag: false.
-
-```tripol
-import tripol.stream
-
-cursor=stream.create()
-data=ints(1)
-data[0]=255
-show stream.read_byte(cursor,data)
-```
-
-Documented expected output:
-
-```text
-255
-```
-
-### stream.read_u16
-
-`func stream.read_u16(cursor:ints,data:ints) -> int`
-
-EN: Read two bytes as a little-endian unsigned integer and advance the cursor.
-
-ES: Lee dos bytes como un entero sin signo en orden little-endian y avanza el cursor.
-
-Native example flag: false.
-
-```tripol
-import tripol.stream
-
-cursor=stream.create()
-data=ints(2)
-data[0]=52
-data[1]=18
-show stream.read_u16(cursor,data)
-```
-
-Documented expected output:
-
-```text
-4660
-```
-
----
-
-## tripol.testing — 4 functions
-
-Import: `import tripol.testing`
-
-### testing.equal_int
-
-`func testing.equal_int(actual:int,expected:int) -> bool`
-
-EN: Assert that two integers are equal; return true when they match.
-
-ES: Comprueba que dos enteros sean iguales; devuelve true si coinciden.
-
-Native example flag: false.
-
-Note: A mismatch triggers an assertion rather than returning false.
-
-Nota: Una diferencia provoca una aserción en vez de devolver false.
-
-```tripol
-import tripol.testing
-
-show testing.equal_int(2 + 3, 5)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### testing.equal_text
-
-`func testing.equal_text(actual:string,expected:string) -> bool`
-
-EN: Assert that two strings are equal.
-
-ES: Comprueba que dos textos sean iguales.
-
-Native example flag: false.
-
-```tripol
-import tripol.testing
-
-show testing.equal_text("TRI" + "POL", "TRIPOL")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### testing.equal_bool
-
-`func testing.equal_bool(actual:bool,expected:bool) -> bool`
-
-EN: Assert that two boolean values are equal.
-
-ES: Comprueba que dos valores booleanos sean iguales.
-
-Native example flag: false.
-
-```tripol
-import tripol.testing
-
-show testing.equal_bool(5 > 2, true)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### testing.near
-
-`func testing.near(actual:float,expected:float,tolerance:float) -> bool`
-
-EN: Assert that a decimal is within a nonnegative tolerance of the expected value.
-
-ES: Comprueba que un decimal esté dentro de una tolerancia no negativa del valor esperado.
-
-Native example flag: false.
-
-```tripol
-import tripol.testing
-
-show testing.near(3.14, 3.141, 0.01)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
----
-
-## tripol.time — 17 functions + 10 methods ( development)
-
-Import: `import tripol.time`
-
-### time.now_ms
-
-`func time.now_ms() -> int`
-
-EN: Read a monotonic timestamp in milliseconds.
-
-ES: Lee una marca de tiempo monotónica en milisegundos.
-
-Native example flag: false.
-
-Note: Not a calendar date or Unix timestamp.
-
-Nota: No es una fecha ni una marca de tiempo Unix.
-
-```tripol
-import tripol.time
-
-show time.now_ms()
-```
-
-### time.elapsed
-
-`func time.elapsed(start:int) -> int`
-
-EN: Calculate milliseconds elapsed since a previous timestamp.
-
-ES: Calcula los milisegundos transcurridos desde una marca anterior.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-start = time.now_ms()
-show time.elapsed(start) >= 0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.sleep
-
-```text
-func time.sleep(ms:int) -> int
-func time.sleep(value:int,unit:string) -> int
-```
-
-EN: Pause execution for a number of milliseconds.
-
-ES: Pausa la ejecución durante varios milisegundos.
-
-Native example flag: true.
-
-Note: Browser sleep requires an isolated worker with the relevant capability.
-
-Nota: La pausa web requiere un Worker aislado con la capacidad correspondiente.
-
-```tripol
-import tripol.time
-
-time.sleep(100)
-show "Ready"
-```
-
-Documented expected output:
-
-```text
-Ready
-```
-
-### time.seconds
-
-`func time.seconds(ms:int) -> float`
-
-EN: Convert milliseconds into decimal seconds.
-
-ES: Convierte milisegundos en segundos decimales.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.seconds(2500)
-```
-
-Documented expected output:
-
-```text
-2.500000
-```
-
-### time.now_ns
-
-`func time.now_ns() -> int`
-
-EN: Read a high-resolution monotonic timestamp in nanoseconds.
-
-ES: Lee una marca monotónica de alta resolución en nanosegundos.
-
-Native example flag: false.
-
-Note: Origin and precision depend on the target.
-
-Nota: El origen y la precisión dependen del destino.
-
-```tripol
-import tripol.time
-
-show time.now_ns()
-```
-
-### time.elapsed_ns
-
-`func time.elapsed_ns(start:int) -> int`
-
-EN: Calculate nanoseconds elapsed since a previous timestamp.
-
-ES: Calcula los nanosegundos transcurridos desde una marca anterior.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-start = time.now_ns()
-show time.elapsed_ns(start) >= 0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.to_ms
-
-`func time.to_ms(value:int,unit="s") -> int`
-
-EN: Convert an integer duration to milliseconds, checking overflow.
-
-ES: Convierte una duración entera a milisegundos y comprueba el desbordamiento.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.to_ms(2, unit: "min")
-```
-
-Documented expected output:
-
-```text
-120000
-```
-
-### time.minutes
-
-`func time.minutes(ms:int) -> float`
-
-EN: Convert milliseconds to decimal minutes.
-
-ES: Convierte milisegundos a minutos decimales.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.minutes(120000)
-```
-
-Documented expected output:
-
-```text
-2.000000
-```
-
-### time.hours
-
-`func time.hours(ms:int) -> float`
-
-EN: Convert milliseconds to decimal hours.
-
-ES: Convierte milisegundos a horas decimales.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.hours(7200000)
-```
-
-Documented expected output:
-
-```text
-2.000000
-```
-
-### time.days
-
-`func time.days(ms:int) -> float`
-
-EN: Convert milliseconds to decimal days of 24 hours.
-
-ES: Convierte milisegundos a días decimales de 24 horas.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.days(86400000)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### time.convert
-
-`func time.convert(ms:int,unit:string) -> float`
-
-EN: Convert milliseconds to ms, s, min, h or d.
-
-ES: Convierte milisegundos a ms, s, min, h o d.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.convert(1500, "s")
-```
-
-Documented expected output:
-
-```text
-1.500000
-```
-
-### time.format
-
-`func time.format(ms:int,style="clock") -> string`
-
-EN: Format a nonnegative duration, truncating fractional seconds; hours are not wrapped.
-
-ES: Formatea una duración no negativa, truncando segundos fraccionarios y sin reiniciar las horas.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.format(3661000)
-show time.format(3661000, style: "human")
-```
-
-Documented expected output:
-
-```text
-01:01:01
-1h 1m 1s
-```
-
-### time.deadline
-
-`func time.deadline(value:int,unit="ms") -> int`
-
-EN: Create a monotonic deadline in milliseconds.
-
-ES: Crea un plazo monotónico en milisegundos.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.deadline(0) <= time.now_ms()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.remaining
-
-`func time.remaining(until:int) -> int`
-
-EN: Return milliseconds remaining, clamped to zero.
-
-ES: Devuelve milisegundos restantes, con mínimo cero.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.remaining(time.now_ms())
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### time.expired
-
-`func time.expired(until:int) -> bool`
-
-EN: Check if a monotonic deadline has passed.
-
-ES: Comprueba si venció un plazo monotónico.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-show time.expired(time.now_ms())
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.timer
-
-`func time.timer() -> Timer`
-
-EN: Create and start a monotonic stopwatch.
-
-ES: Crea e inicia un cronómetro monotónico.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-t=time.timer()
-show t.running()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.countdown
-
-`func time.countdown(value:int,unit="ms") -> Countdown`
-
-EN: Start a countdown with a nonnegative duration.
-
-ES: Inicia una cuenta regresiva con duración no negativa.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-c=time.countdown(0)
-show c.finished()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.Timer.elapsed
-
-`func time.Timer.elapsed() -> int`
-
-EN: Read accumulated milliseconds, excluding pauses.
-
-ES: Lee los milisegundos acumulados, sin contar las pausas.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-t=time.timer()
-show t.elapsed()>=0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.Timer.seconds
-
-`func time.Timer.seconds() -> float`
-
-EN: Read accumulated decimal seconds.
-
-ES: Lee los segundos decimales acumulados.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-t=time.timer()
-show t.seconds()>=0.0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.Timer.running
-
-`func time.Timer.running() -> bool`
-
-EN: Check whether the stopwatch is running.
-
-ES: Comprueba si el cronómetro está en marcha.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-t=time.timer()
-show t.running()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.Timer.pause
-
-`func time.Timer.pause() -> bool`
-
-EN: Pause once; return false if already paused.
-
-ES: Pausa una vez; devuelve false si ya estaba pausado.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-t=time.timer()
-show t.pause(),t.pause()
-```
-
-Documented expected output:
-
-```text
-true false
-```
-
-### time.Timer.resume
-
-`func time.Timer.resume() -> bool`
-
-EN: Resume once; return false if already running.
-
-ES: Reanuda una vez; devuelve false si ya estaba activo.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-t=time.timer()
-t.pause()
-show t.resume(),t.resume()
-```
-
-Documented expected output:
-
-```text
-true false
-```
-
-### time.Timer.reset
-
-`func time.Timer.reset() -> bool`
-
-EN: Clear elapsed time and restart the stopwatch.
-
-ES: Borra el tiempo acumulado y reinicia el cronómetro.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-t=time.timer()
-t.pause()
-show t.reset(),t.running()
-```
-
-Documented expected output:
-
-```text
-true true
-```
-
-### time.Countdown.remaining
-
-`func time.Countdown.remaining() -> int`
-
-EN: Read milliseconds left, clamped to zero.
-
-ES: Lee milisegundos restantes, con mínimo cero.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-c=time.countdown(0)
-show c.remaining()
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### time.Countdown.finished
-
-`func time.Countdown.finished() -> bool`
-
-EN: Check whether the countdown has expired.
-
-ES: Comprueba si terminó la cuenta regresiva.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-c=time.countdown(0)
-show c.finished()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### time.Countdown.elapsed
-
-`func time.Countdown.elapsed() -> int`
-
-EN: Read elapsed milliseconds, capped at the original duration.
-
-ES: Lee milisegundos transcurridos, limitados a la duración original.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-c=time.countdown(0)
-show c.elapsed()
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-### time.Countdown.reset
-
-`func time.Countdown.reset() -> bool`
-
-EN: Restart with the original duration.
-
-ES: Reinicia con la duración original.
-
-Native example flag: false.
-
-```tripol
-import tripol.time
-
-c=time.countdown(0)
-show c.reset(),c.finished()
-```
-
-Documented expected output:
-
-```text
-true true
-```
-
----
-
-## tripol.utf8 — 5 functions
-
-Import: `import tripol.utf8`
-
-### utf8.continuation
-
-`func utf8.continuation(b:int) -> bool`
-
-EN: Check whether a byte is a UTF-8 continuation byte.
-
-ES: Comprueba si el valor corresponde a un byte de continuación UTF-8.
-
-Native example flag: false.
-
-```tripol
-import tripol.utf8
-
-show utf8.continuation(169)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### utf8.width_at
-
-`func utf8.width_at(s:string,i:int) -> int`
-
-EN: Return the byte width of the UTF-8 scalar at a byte offset, or zero for an invalid sequence.
-
-ES: Devuelve el ancho en bytes del carácter Unicode en la posición indicada o cero si la secuencia es inválida.
-
-Native example flag: false.
-
-```tripol
-import tripol.utf8
-
-show utf8.width_at("é",0)
-```
-
-Documented expected output:
-
-```text
-2
-```
-
-### utf8.valid
-
-`func utf8.valid(s:string) -> bool`
-
-EN: Validate all UTF-8 sequences in the text.
-
-ES: Valida todas las secuencias UTF-8 del texto.
-
-Native example flag: false.
-
-```tripol
-import tripol.utf8
-
-show utf8.valid("café")
-```
-
-Documented expected output:
-
-```text
+```output
 true
-```
-
-### utf8.count
-
-`func utf8.count(s:string) -> int`
-
-EN: Count the Unicode scalar values in valid UTF-8 text.
-
-ES: Cuenta los valores escalares Unicode de un texto UTF-8 válido.
-
-Native example flag: false.
-
-```tripol
-import tripol.utf8
-
-show utf8.count("café")
-```
-
-Documented expected output:
-
-```text
-4
-```
-
-### utf8.scalar_at
-
-`func utf8.scalar_at(s:string,i:int) -> int`
-
-EN: Decode the Unicode scalar beginning at the given byte offset.
-
-ES: Decodifica el carácter Unicode que comienza en la posición en bytes indicada.
-
-Native example flag: false.
-
-```tripol
-import tripol.utf8
-
-show utf8.scalar_at("é",0)
-```
-
-Documented expected output:
-
-```text
-233
-```
-
----
-
-## tripol.vector — 7 functions
-
-Import: `import tripol.vector`
-
-### vector.dot2
-
-`func vector.dot2(x:float,y:float,u:float,v:float) -> float`
-
-EN: Calculate the 2D dot product.
-
-ES: Calcula el producto escalar de dos vectores 2D.
-
-Native example flag: false.
-
-```tripol
-import tripol.vector
-
-show vector.dot2(1.0, 2.0, 3.0, 4.0)
-```
-
-Documented expected output:
-
-```text
-11.000000
-```
-
-### vector.cross2
-
-`func vector.cross2(x:float,y:float,u:float,v:float) -> float`
-
-EN: Calculate the signed scalar 2D cross product.
-
-ES: Calcula el producto cruzado escalar con signo de dos vectores 2D.
-
-Native example flag: false.
-
-```tripol
-import tripol.vector
-
-show vector.cross2(1.0, 0.0, 0.0, 1.0)
-```
-
-Documented expected output:
-
-```text
-1.000000
-```
-
-### vector.length2
-
-`func vector.length2(x:float,y:float) -> float`
-
-EN: Calculate the length of a 2D vector.
-
-ES: Calcula la longitud de un vector 2D.
-
-Native example flag: false.
-
-```tripol
-import tripol.vector
-
-show vector.length2(3.0, 4.0)
-```
-
-Documented expected output:
-
-```text
-5.000000
-```
-
-### vector.distance2
-
-`func vector.distance2(x:float,y:float,u:float,v:float) -> float`
-
-EN: Calculate the distance between two 2D points.
-
-ES: Calcula la distancia entre dos puntos 2D.
-
-Native example flag: false.
-
-```tripol
-import tripol.vector
-
-show vector.distance2(0.0, 0.0, 3.0, 4.0)
-```
-
-Documented expected output:
-
-```text
-5.000000
-```
-
-### vector.normalized_x
-
-`func vector.normalized_x(x:float,y:float) -> float`
-
-EN: Return the x component after normalizing a nonzero vector.
-
-ES: Devuelve la componente x después de normalizar un vector no nulo.
-
-Native example flag: false.
-
-```tripol
-import tripol.vector
-
-show vector.normalized_x(3.0, 4.0)
-```
-
-Documented expected output:
-
-```text
-0.600000
-```
-
-### vector.normalized_y
-
-`func vector.normalized_y(x:float,y:float) -> float`
-
-EN: Return the y component after normalizing a nonzero vector.
-
-ES: Devuelve la componente y después de normalizar un vector no nulo.
-
-Native example flag: false.
-
-```tripol
-import tripol.vector
-
-show vector.normalized_y(3.0, 4.0)
-```
-
-Documented expected output:
-
-```text
-0.800000
-```
-
-### vector.scale
-
-`func vector.scale(a:ints,k:int) -> ints`
-
-EN: Return a new integer array multiplied by a scalar.
-
-ES: Devuelve un arreglo nuevo de enteros multiplicados por un escalar.
-
-Native example flag: false.
-
-```tripol
-import tripol.vector
-
-a = [1, 2, 3]
-show vector.scale(a, 2)
 ```
-
-Documented expected output:
-
-```text
-[2, 4, 6]
-```
-
----
-
-## tripol.atomic — 4 functions
 
-Import: `import tripol.atomic`
+## tripol.atomic — 4 functions, 0 methods
 
 ### atomic.load
 
-`func atomic.load(data:ints,index:int) -> int`
+```tripol
+func atomic.load(data:ints,index:int) ->int
+```
 
-EN: Read the signed integer at an aligned array index.
-
-ES: Lee el entero con signo en un índice alineado del arreglo.
-
-Native example flag: false.
+EN · Read the signed integer at an aligned array index.
+ES · Lee el entero con signo en un índice alineado del arreglo.
 
 ```tripol
 import tripol.atomic
@@ -16644,21 +2827,18 @@ a[0]=7
 show atomic.load(a,0)
 ```
 
-Documented expected output:
-
-```text
+```output
 7
 ```
 
 ### atomic.exchange
 
-`func atomic.exchange(data:ints,index:int,value:int) -> int`
+```tripol
+func atomic.exchange(data:ints,index:int,value:int) ->int
+```
 
-EN: Replace the indexed value and return its previous value.
-
-ES: Reemplaza el valor del índice y devuelve el anterior.
-
-Native example flag: false.
+EN · Replace the indexed value and return its previous value.
+ES · Reemplaza el valor del índice y devuelve el anterior.
 
 ```tripol
 import tripol.atomic
@@ -16668,21 +2848,18 @@ a[0]=7
 show atomic.exchange(a,0,9),a[0]
 ```
 
-Documented expected output:
-
-```text
+```output
 7 9
 ```
 
 ### atomic.compare_exchange
 
-`func atomic.compare_exchange(data:ints,index:int,expected:int,value:int) -> bool`
+```tripol
+func atomic.compare_exchange(data:ints,index:int,expected:int,value:int) ->bool
+```
 
-EN: Replace the value only if it equals the expected value.
-
-ES: Reemplaza el valor solo si coincide con el esperado.
-
-Native example flag: false.
+EN · Replace the value only if it equals the expected value.
+ES · Reemplaza el valor solo si coincide con el esperado.
 
 ```tripol
 import tripol.atomic
@@ -16691,21 +2868,18 @@ a=ints(1)
 show atomic.compare_exchange(a,0,0,9),a[0]
 ```
 
-Documented expected output:
-
-```text
+```output
 true 9
 ```
 
 ### atomic.add
 
-`func atomic.add(data:ints,index:int,delta:int) -> int`
+```tripol
+func atomic.add(data:ints,index:int,delta:int) ->int
+```
 
-EN: Add a signed delta with overflow checking and return the new value.
-
-ES: Suma un incremento con comprobación de desbordamiento y devuelve el valor nuevo.
-
-Native example flag: false.
+EN · Add a signed delta with overflow checking and return the new value.
+ES · Suma un incremento con comprobación de desbordamiento y devuelve el valor nuevo.
 
 ```tripol
 import tripol.atomic
@@ -16714,27 +2888,20 @@ a=ints(1)
 show atomic.add(a,0,4)
 ```
 
-Documented expected output:
-
-```text
+```output
 4
 ```
 
----
-
-## tripol.audio — 6 functions
-
-Import: `import tripol.audio`
+## tripol.audio — 6 functions, 0 methods
 
 ### audio.wav_mono
 
-`func audio.wav_mono(samples:ints,rate=22050) -> ints`
+```tripol
+func audio.wav_mono(samples:ints,rate=22050) ->ints
+```
 
-EN: Encode signed 16-bit mono samples as a PCM WAV byte array at the specified sample rate.
-
-ES: Codifica muestras mono de 16 bits con signo en un arreglo PCM WAV a la frecuencia indicada.
-
-Native example flag: false.
+EN · Encode signed 16-bit mono samples as a PCM WAV byte array at the specified sample rate.
+ES · Codifica muestras mono de 16 bits con signo en un arreglo PCM WAV a la frecuencia indicada.
 
 ```tripol
 import tripol.audio
@@ -16743,21 +2910,18 @@ a=ints(1)
 show len(audio.wav_mono(a))
 ```
 
-Documented expected output:
-
-```text
+```output
 46
 ```
 
 ### audio.square_wave
 
-`func audio.square_wave(hz:int,milliseconds:int,rate=22050,amplitude=5000) -> ints`
+```tripol
+func audio.square_wave(hz:int,milliseconds:int,rate=22050,amplitude=5000) ->ints
+```
 
-EN: Generate samples for a square wave using frequency, duration, sample rate and amplitude.
-
-ES: Genera muestras de onda cuadrada con frecuencia, duración, frecuencia de muestreo y amplitud.
-
-Native example flag: false.
+EN · Generate samples for a square wave using frequency, duration, sample rate and amplitude.
+ES · Genera muestras de onda cuadrada con frecuencia, duración, frecuencia de muestreo y amplitud.
 
 ```tripol
 import tripol.audio
@@ -16765,21 +2929,18 @@ import tripol.audio
 show len(audio.square_wave(440,10,8000))
 ```
 
-Documented expected output:
-
-```text
+```output
 80
 ```
 
 ### audio.save_wav
 
-`func audio.save_wav(path:string,samples:ints,rate=22050) -> int`
+```tripol
+func audio.save_wav(path:string,samples:ints,rate=22050) ->int
+```
 
-EN: Write PCM samples to the given WAV path and return the byte count.
-
-ES: Escribe muestras PCM en la ruta WAV y devuelve el número de bytes.
-
-Native example flag: false.
+EN · Write PCM samples to the given WAV path and return the byte count.
+ES · Escribe muestras PCM en la ruta WAV y devuelve el número de bytes.
 
 ```tripol
 import tripol.audio
@@ -16788,21 +2949,18 @@ a=ints(1)
 show audio.save_wav("tone.wav",a)
 ```
 
-Documented expected output:
-
-```text
+```output
 46
 ```
 
 ### audio.playback_supported
 
-`func audio.playback_supported() -> bool`
+```tripol
+func audio.playback_supported() ->bool
+```
 
-EN: Check whether the current target provides native WAV playback.
-
-ES: Comprueba si el destino actual ofrece reproducción WAV nativa.
-
-Native example flag: false.
+EN · Check whether the current target provides native WAV playback.
+ES · Comprueba si el destino actual ofrece reproducción WAV nativa.
 
 ```tripol
 import tripol.audio
@@ -16810,27 +2968,18 @@ import tripol.audio
 show audio.playback_supported()
 ```
 
-Documented expected output:
-
-```text
+```output
 false
 ```
 
 ### audio.play_file
 
-`func audio.play_file(path:string) -> bool`
+```tripol
+func audio.play_file(path:string) ->bool
+```
 
-EN: Play a WAV file from its path on a supported Windows host.
-
-ES: Reproduce un archivo WAV por su ruta en Windows compatible.
-
-Native example flag: true.
-
-Target: "windows".
-
-Note: Requires native Windows.
-
-Nota: Requiere Windows nativo.
+EN · Play a WAV file from its path on a supported Windows host.
+ES · Reproduce un archivo WAV por su ruta en Windows compatible.
 
 ```tripol
 import tripol.audio
@@ -16842,19 +2991,12 @@ show audio.play_file("tone.wav")
 
 ### audio.beep
 
-`func audio.beep(hz:int,milliseconds:int) -> bool`
+```tripol
+func audio.beep(hz:int,milliseconds:int) ->bool
+```
 
-EN: Play a brief system tone with the specified frequency and duration.
-
-ES: Reproduce un tono breve con la frecuencia y duración indicadas.
-
-Native example flag: true.
-
-Target: "windows".
-
-Note: Requires native Windows.
-
-Nota: Requiere Windows nativo.
+EN · Play a brief system tone with the specified frequency and duration.
+ES · Reproduce un tono breve con la frecuencia y duración indicadas.
 
 ```tripol
 import tripol.audio
@@ -16862,21 +3004,16 @@ import tripol.audio
 show audio.beep(440,100)
 ```
 
----
-
-## tripol.binary — 8 functions
-
-Import: `import tripol.binary`
+## tripol.binary — 8 functions, 0 methods
 
 ### binary.is_byte
 
-`func binary.is_byte(value:int) -> bool`
+```tripol
+func binary.is_byte(value:int) ->bool
+```
 
-EN: Check if an integer fits in one byte.
-
-ES: Comprueba si un entero cabe en un byte.
-
-Native example flag: false.
+EN · Check if an integer fits in one byte.
+ES · Comprueba si un entero cabe en un byte.
 
 ```tripol
 import tripol.binary
@@ -16885,22 +3022,19 @@ show binary.is_byte(255)
 show binary.is_byte(256)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 false
 ```
 
 ### binary.valid
 
-`func binary.valid(data:ints) -> bool`
+```tripol
+func binary.valid(data:ints) ->bool
+```
 
-EN: Check whether all elements are bytes from 0 to 255.
-
-ES: Comprueba si todos los elementos son bytes de 0 a 255.
-
-Native example flag: false.
+EN · Check whether all elements are bytes from 0 to 255.
+ES · Comprueba si todos los elementos son bytes de 0 a 255.
 
 ```tripol
 import tripol.binary
@@ -16909,21 +3043,18 @@ a = [0, 128, 255]
 show binary.valid(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### binary.read_u16_le
 
-`func binary.read_u16_le(data:ints,offset:int) -> int`
+```tripol
+func binary.read_u16_le(data:ints,offset:int) ->int
+```
 
-EN: Read a 16-bit unsigned number in little-endian order.
-
-ES: Lee un entero sin signo de 16 bits en orden little-endian.
-
-Native example flag: false.
+EN · Read a 16-bit unsigned number in little-endian order.
+ES · Lee un entero sin signo de 16 bits en orden little-endian.
 
 ```tripol
 import tripol.binary
@@ -16932,21 +3063,18 @@ a = [1, 2]
 show binary.read_u16_le(a, 0)
 ```
 
-Documented expected output:
-
-```text
+```output
 513
 ```
 
 ### binary.read_u32_le
 
-`func binary.read_u32_le(data:ints,offset:int) -> int`
+```tripol
+func binary.read_u32_le(data:ints,offset:int) ->int
+```
 
-EN: Read four bytes as a little-endian unsigned integer.
-
-ES: Lee cuatro bytes como entero sin signo en orden little-endian.
-
-Native example flag: false.
+EN · Read four bytes as a little-endian unsigned integer.
+ES · Lee cuatro bytes como entero sin signo en orden little-endian.
 
 ```tripol
 import tripol.binary
@@ -16955,21 +3083,18 @@ a = [1, 2, 0, 0]
 show binary.read_u32_le(a, 0)
 ```
 
-Documented expected output:
-
-```text
+```output
 513
 ```
 
 ### binary.u16_le
 
-`func binary.u16_le(value:int) -> ints`
+```tripol
+func binary.u16_le(value:int) ->ints
+```
 
-EN: Encode an unsigned 16-bit value with the least significant byte first.
-
-ES: Codifica un entero sin signo de 16 bits con el byte menos significativo primero.
-
-Native example flag: false.
+EN · Encode an unsigned 16-bit value with the least significant byte first.
+ES · Codifica un entero sin signo de 16 bits con el byte menos significativo primero.
 
 ```tripol
 import tripol.binary
@@ -16977,21 +3102,18 @@ import tripol.binary
 show binary.u16_le(513)
 ```
 
-Documented expected output:
-
-```text
+```output
 [1, 2]
 ```
 
 ### binary.u32_le
 
-`func binary.u32_le(value:int) -> ints`
+```tripol
+func binary.u32_le(value:int) ->ints
+```
 
-EN: Encode an unsigned 32-bit value into four little-endian bytes.
-
-ES: Codifica un entero sin signo de 32 bits en cuatro bytes little-endian.
-
-Native example flag: false.
+EN · Encode an unsigned 32-bit value into four little-endian bytes.
+ES · Codifica un entero sin signo de 32 bits en cuatro bytes little-endian.
 
 ```tripol
 import tripol.binary
@@ -16999,21 +3121,18 @@ import tripol.binary
 show binary.u32_le(65536)
 ```
 
-Documented expected output:
-
-```text
+```output
 [0, 0, 1, 0]
 ```
 
 ### binary.read_u16_be
 
-`func binary.read_u16_be(data:ints,offset:int) -> int`
+```tripol
+func binary.read_u16_be(data:ints,offset:int) ->int
+```
 
-EN: Read two bytes with the most significant byte first.
-
-ES: Lee dos bytes con el byte más significativo primero.
-
-Native example flag: false.
+EN · Read two bytes with the most significant byte first.
+ES · Lee dos bytes con el byte más significativo primero.
 
 ```tripol
 import tripol.binary
@@ -17022,21 +3141,18 @@ a = [2, 1]
 show binary.read_u16_be(a, 0)
 ```
 
-Documented expected output:
-
-```text
+```output
 513
 ```
 
 ### binary.u16_be
 
-`func binary.u16_be(value:int) -> ints`
+```tripol
+func binary.u16_be(value:int) ->ints
+```
 
-EN: Encode an unsigned 16-bit value in big-endian order.
-
-ES: Codifica un entero sin signo de 16 bits en orden big-endian.
-
-Native example flag: false.
+EN · Encode an unsigned 16-bit value in big-endian order.
+ES · Codifica un entero sin signo de 16 bits en orden big-endian.
 
 ```tripol
 import tripol.binary
@@ -17044,27 +3160,20 @@ import tripol.binary
 show binary.u16_be(513)
 ```
 
-Documented expected output:
-
-```text
+```output
 [2, 1]
 ```
 
----
-
-## tripol.bits — 6 functions
-
-Import: `import tripol.bits`
+## tripol.bits — 6 functions, 0 methods
 
 ### bits.mask
 
-`func bits.mask(index:int) -> int`
+```tripol
+func bits.mask(index:int) ->int
+```
 
-EN: Create a number with only one bit set.
-
-ES: Crea un número con un único bit activado.
-
-Native example flag: false.
+EN · Create a number with only one bit set.
+ES · Crea un número con un único bit activado.
 
 ```tripol
 import tripol.bits
@@ -17072,21 +3181,18 @@ import tripol.bits
 show bits.mask(3)
 ```
 
-Documented expected output:
-
-```text
+```output
 8
 ```
 
 ### bits.test
 
-`func bits.test(n:int,index:int) -> bool`
+```tripol
+func bits.test(n:int,index:int) ->bool
+```
 
-EN: Check whether a bit is set.
-
-ES: Comprueba si un bit está activado.
-
-Native example flag: false.
+EN · Check whether a bit is set.
+ES · Comprueba si un bit está activado.
 
 ```tripol
 import tripol.bits
@@ -17094,21 +3200,18 @@ import tripol.bits
 show bits.test(8, 3)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### bits.set
 
-`func bits.set(n:int,index:int) -> int`
+```tripol
+func bits.set(n:int,index:int) ->int
+```
 
-EN: Turn on a bit without changing other bits.
-
-ES: Activa un bit sin modificar los demás.
-
-Native example flag: false.
+EN · Turn on a bit without changing other bits.
+ES · Activa un bit sin modificar los demás.
 
 ```tripol
 import tripol.bits
@@ -17116,21 +3219,18 @@ import tripol.bits
 show bits.set(1, 2)
 ```
 
-Documented expected output:
-
-```text
+```output
 5
 ```
 
 ### bits.clear
 
-`func bits.clear(n:int,index:int) -> int`
+```tripol
+func bits.clear(n:int,index:int) ->int
+```
 
-EN: Turn off a bit.
-
-ES: Desactiva un bit.
-
-Native example flag: false.
+EN · Turn off a bit.
+ES · Desactiva un bit.
 
 ```tripol
 import tripol.bits
@@ -17138,21 +3238,18 @@ import tripol.bits
 show bits.clear(7, 1)
 ```
 
-Documented expected output:
-
-```text
+```output
 5
 ```
 
 ### bits.toggle
 
-`func bits.toggle(n:int,index:int) -> int`
+```tripol
+func bits.toggle(n:int,index:int) ->int
+```
 
-EN: Reverse the state of a bit.
-
-ES: Invierte el estado de un bit.
-
-Native example flag: false.
+EN · Reverse the state of a bit.
+ES · Invierte el estado de un bit.
 
 ```tripol
 import tripol.bits
@@ -17160,21 +3257,18 @@ import tripol.bits
 show bits.toggle(5, 2)
 ```
 
-Documented expected output:
-
-```text
+```output
 1
 ```
 
 ### bits.count
 
-`func bits.count(n:int) -> int`
+```tripol
+func bits.count(n:int) ->int
+```
 
-EN: Count the number of set bits.
-
-ES: Cuenta los bits activados.
-
-Native example flag: false.
+EN · Count the number of set bits.
+ES · Cuenta los bits activados.
 
 ```tripol
 import tripol.bits
@@ -17182,27 +3276,20 @@ import tripol.bits
 show bits.count(7)
 ```
 
-Documented expected output:
-
-```text
+```output
 3
 ```
 
----
-
-## tripol.bitset — 6 functions
-
-Import: `import tripol.bitset`
+## tripol.bitset — 6 functions, 0 methods
 
 ### bitset.create
 
-`func bitset.create(count:int) -> ints`
+```tripol
+func bitset.create(count:int) ->ints
+```
 
-EN: Create an empty compact set with a fixed number of bit positions.
-
-ES: Crea un conjunto compacto vacío con una cantidad fija de posiciones.
-
-Native example flag: false.
+EN · Create an empty compact set with a fixed number of bit positions.
+ES · Crea un conjunto compacto vacío con una cantidad fija de posiciones.
 
 ```tripol
 import tripol.bitset
@@ -17211,21 +3298,18 @@ b = bitset.create(100)
 show bitset.count(b)
 ```
 
-Documented expected output:
-
-```text
+```output
 0
 ```
 
 ### bitset.capacity
 
-`func bitset.capacity(a:ints) -> int`
+```tripol
+func bitset.capacity(a:ints) ->int
+```
 
-EN: Return the number of addressable bit positions.
-
-ES: Devuelve la cantidad de posiciones de bits disponibles.
-
-Native example flag: false.
+EN · Return the number of addressable bit positions.
+ES · Devuelve la cantidad de posiciones de bits disponibles.
 
 ```tripol
 import tripol.bitset
@@ -17234,21 +3318,18 @@ b = bitset.create(100)
 show bitset.capacity(b)
 ```
 
-Documented expected output:
-
-```text
+```output
 100
 ```
 
 ### bitset.contains
 
-`func bitset.contains(a:ints,index:int) -> bool`
+```tripol
+func bitset.contains(a:ints,index:int) ->bool
+```
 
-EN: Check whether an indexed bit is set.
-
-ES: Comprueba si está activado un bit por su índice.
-
-Native example flag: false.
+EN · Check whether an indexed bit is set.
+ES · Comprueba si está activado un bit por su índice.
 
 ```tripol
 import tripol.bitset
@@ -17258,21 +3339,18 @@ bitset.add(b, 65)
 show bitset.contains(b, 65)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### bitset.add
 
-`func bitset.add(a:ints,index:int) -> bool`
+```tripol
+func bitset.add(a:ints,index:int) ->bool
+```
 
-EN: Set a bit and return true only if it was previously unset.
-
-ES: Activa un bit y devuelve true solo si antes estaba desactivado.
-
-Native example flag: false.
+EN · Set a bit and return true only if it was previously unset.
+ES · Activa un bit y devuelve true solo si antes estaba desactivado.
 
 ```tripol
 import tripol.bitset
@@ -17282,22 +3360,19 @@ show bitset.add(b, 65)
 show bitset.add(b, 65)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 false
 ```
 
 ### bitset.remove
 
-`func bitset.remove(a:ints,index:int) -> bool`
+```tripol
+func bitset.remove(a:ints,index:int) ->bool
+```
 
-EN: Clear a bit and return whether it was previously set.
-
-ES: Desactiva un bit y devuelve si antes estaba activado.
-
-Native example flag: false.
+EN · Clear a bit and return whether it was previously set.
+ES · Desactiva un bit y devuelve si antes estaba activado.
 
 ```tripol
 import tripol.bitset
@@ -17307,21 +3382,18 @@ bitset.add(b, 65)
 show bitset.remove(b, 65)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### bitset.count
 
-`func bitset.count(a:ints) -> int`
+```tripol
+func bitset.count(a:ints) ->int
+```
 
-EN: Count the active bits in the set.
-
-ES: Cuenta los bits activados en el conjunto.
-
-Native example flag: false.
+EN · Count the active bits in the set.
+ES · Cuenta los bits activados en el conjunto.
 
 ```tripol
 import tripol.bitset
@@ -17332,27 +3404,189 @@ bitset.add(b, 65)
 show bitset.count(b)
 ```
 
-Documented expected output:
-
-```text
+```output
 2
 ```
 
----
+## tripol.buffer — 8 functions, 0 methods
 
-## tripol.checksum — 3 functions
+### buffer.create
 
-Import: `import tripol.checksum`
+```tripol
+func buffer.create(initial=4) ->ints
+```
+
+EN · Create an empty growable integer buffer with an initial capacity.
+ES · Crea un búfer dinámico de enteros vacío con capacidad inicial.
+
+```tripol
+import tripol.buffer
+
+b = buffer.create(2)
+show buffer.size(b)
+```
+
+```output
+0
+```
+
+### buffer.capacity
+
+```tripol
+func buffer.capacity(b:ints) ->int
+```
+
+EN · Return the number of storage positions currently allocated.
+ES · Devuelve cuántas posiciones de almacenamiento están reservadas.
+
+```tripol
+import tripol.buffer
+
+b = buffer.create(4)
+show buffer.capacity(b)
+```
+
+```output
+4
+```
+
+### buffer.size
+
+```tripol
+func buffer.size(b:ints) ->int
+```
+
+EN · Return the number of stored values.
+ES · Devuelve cuántos valores contiene el búfer.
+
+```tripol
+import tripol.buffer
+
+b = buffer.create()
+b = buffer.push(b, 10)
+show buffer.size(b)
+```
+
+```output
+1
+```
+
+### buffer.push
+
+```tripol
+func buffer.push(b:ints,value:int) ->ints
+```
+
+EN · Append an integer and grow storage when necessary.
+ES · Añade un entero y amplía el almacenamiento si hace falta.
+
+```tripol
+import tripol.buffer
+
+b = buffer.create(1)
+b = buffer.push(b, 10)
+b = buffer.push(b, 20)
+show buffer.values(b)
+```
+
+```output
+[10, 20]
+```
+
+### buffer.get
+
+```tripol
+func buffer.get(b:ints,index:int) ->int
+```
+
+EN · Read an element at a zero-based index.
+ES · Lee un elemento por su índice, empezando en cero.
+
+```tripol
+import tripol.buffer
+
+b = buffer.create()
+b = buffer.push(b, 42)
+show buffer.get(b, 0)
+```
+
+```output
+42
+```
+
+### buffer.set
+
+```tripol
+func buffer.set(b:ints,index:int,value:int) ->int
+```
+
+EN · Replace an existing element and return the new value.
+ES · Reemplaza un elemento existente y devuelve el nuevo valor.
+
+```tripol
+import tripol.buffer
+
+b = buffer.create()
+b = buffer.push(b, 1)
+show buffer.set(b, 0, 9)
+```
+
+```output
+9
+```
+
+### buffer.pop
+
+```tripol
+func buffer.pop(b:ints) ->int
+```
+
+EN · Remove and return the last stored integer.
+ES · Elimina y devuelve el último entero guardado.
+
+```tripol
+import tripol.buffer
+
+b = buffer.create()
+b = buffer.push(b, 7)
+show buffer.pop(b)
+```
+
+```output
+7
+```
+
+### buffer.values
+
+```tripol
+func buffer.values(b:ints) ->ints
+```
+
+EN · Copy the logical contents into a new array.
+ES · Copia el contenido lógico a un arreglo nuevo.
+
+```tripol
+import tripol.buffer
+
+b = buffer.create()
+b = buffer.push(b, 5)
+show buffer.values(b)
+```
+
+```output
+[5]
+```
+
+## tripol.checksum — 3 functions, 0 methods
 
 ### checksum.adler32
 
-`func checksum.adler32(s:string) -> int`
+```tripol
+func checksum.adler32(s:string) ->int
+```
 
-EN: Calculate the Adler-32 checksum of the UTF-8 bytes.
-
-ES: Calcula la suma de comprobación Adler-32 de los bytes UTF-8.
-
-Native example flag: false.
+EN · Calculate the Adler-32 checksum of the UTF-8 bytes.
+ES · Calcula la suma de comprobación Adler-32 de los bytes UTF-8.
 
 ```tripol
 import tripol.checksum
@@ -17360,21 +3594,18 @@ import tripol.checksum
 show checksum.adler32("abc")
 ```
 
-Documented expected output:
-
-```text
+```output
 38600999
 ```
 
 ### checksum.sum8
 
-`func checksum.sum8(s:string) -> int`
+```tripol
+func checksum.sum8(s:string) ->int
+```
 
-EN: Sum bytes modulo 256.
-
-ES: Suma los bytes módulo 256.
-
-Native example flag: false.
+EN · Sum bytes modulo 256.
+ES · Suma los bytes módulo 256.
 
 ```tripol
 import tripol.checksum
@@ -17382,21 +3613,18 @@ import tripol.checksum
 show checksum.sum8("abc")
 ```
 
-Documented expected output:
-
-```text
+```output
 38
 ```
 
 ### checksum.sum16
 
-`func checksum.sum16(s:string) -> int`
+```tripol
+func checksum.sum16(s:string) ->int
+```
 
-EN: Sum bytes modulo 65536.
-
-ES: Suma los bytes módulo 65536.
-
-Native example flag: false.
+EN · Sum bytes modulo 65536.
+ES · Suma los bytes módulo 65536.
 
 ```tripol
 import tripol.checksum
@@ -17404,27 +3632,395 @@ import tripol.checksum
 show checksum.sum16("abc")
 ```
 
-Documented expected output:
-
-```text
+```output
 294
 ```
 
----
+## tripol.cli — 5 functions, 0 methods
 
-## tripol.compression — 3 functions
+### cli.option_name
 
-Import: `import tripol.compression`
+```tripol
+func cli.option_name(name:string) ->bool
+```
+
+EN · Validate an option name without the leading two dashes.
+ES · Valida un nombre de opción sin los dos guiones iniciales.
+
+```tripol
+import tripol.cli
+
+show cli.option_name("retries")
+```
+
+```output
+true
+```
+
+### cli.find_option
+
+```tripol
+func cli.find_option(line:string,name:string) ->int
+```
+
+EN · Find the byte offset of the last named option in the input text, or return -1.
+ES · Busca la posición en bytes de la última opción indicada o devuelve -1.
+
+```tripol
+import tripol.cli
+
+show cli.find_option("build --fast","fast")
+```
+
+```output
+6
+```
+
+### cli.has
+
+```tripol
+func cli.has(line:string,name:string) ->bool
+```
+
+EN · Check for a named option in whitespace-delimited input text.
+ES · Comprueba si aparece la opción indicada en texto separado por espacios.
+
+```tripol
+import tripol.cli
+
+show cli.has("--fast --count=3","fast")
+```
+
+```output
+true
+```
+
+### cli.value
+
+```tripol
+func cli.value(line:string,name:string,fallback="") ->string
+```
+
+EN · Read the last value assigned to the named option, using a fallback when absent.
+ES · Lee el último valor de la opción indicada o usa el valor por defecto si falta.
+
+```tripol
+import tripol.cli
+
+show cli.value("--mode=fast","mode","slow")
+```
+
+```output
+fast
+```
+
+### cli.integer
+
+```tripol
+func cli.integer(line:string,name:string,fallback=0) ->int
+```
+
+EN · Read an integer option or use the given fallback value.
+ES · Lee una opción entera o usa el valor por defecto indicado.
+
+```tripol
+import tripol.cli
+
+show cli.integer("--count=3","count",1)
+```
+
+```output
+3
+```
+
+## tripol.collections — 6 functions, 0 methods
+
+### collections.append
+
+```tripol
+func collections.append(a:ints,value:int) ->ints
+```
+
+EN · Return a new array with an extra element at the end.
+ES · Devuelve un arreglo nuevo con un elemento adicional al final.
+
+```tripol
+import tripol.collections
+
+a = [1, 2]
+show collections.append(a, 3)
+```
+
+```output
+[1, 2, 3]
+```
+
+### collections.concat
+
+```tripol
+func collections.concat(a:ints,b:ints) ->ints
+```
+
+EN · Join two arrays into a new one.
+ES · Une dos arreglos en uno nuevo.
+
+```tripol
+import tripol.collections
+
+a = [1, 2]
+b = [3, 4]
+show collections.concat(a, b)
+```
+
+```output
+[1, 2, 3, 4]
+```
+
+### collections.part
+
+```tripol
+func collections.part(a:ints,start:int,end:int) ->ints
+```
+
+EN · Copy a range, including start but excluding end.
+ES · Copia un intervalo, incluyendo start pero excluyendo end.
+
+```tripol
+import tripol.collections
+
+a = [10, 20, 30, 40]
+show collections.part(a, 1, 3)
+```
+
+```output
+[20, 30]
+```
+
+### collections.remove_at
+
+```tripol
+func collections.remove_at(a:ints,index:int) ->ints
+```
+
+EN · Copy an array without an indexed element.
+ES · Copia un arreglo sin el elemento indicado.
+
+```tripol
+import tripol.collections
+
+a = [10, 20, 30]
+show collections.remove_at(a, 1)
+```
+
+```output
+[10, 30]
+```
+
+### collections.insert
+
+```tripol
+func collections.insert(a:ints,index:int,value:int) ->ints
+```
+
+EN · Make a new array with a value inserted at an index.
+ES · Crea un arreglo nuevo insertando un valor en un índice.
+
+```tripol
+import tripol.collections
+
+a = [10, 30]
+show collections.insert(a, 1, 20)
+```
+
+```output
+[10, 20, 30]
+```
+
+### collections.equal
+
+```tripol
+func collections.equal(a:ints,b:ints) ->bool
+```
+
+EN · Check whether two arrays contain the same ordered values.
+ES · Comprueba si dos arreglos contienen los mismos valores en el mismo orden.
+
+```tripol
+import tripol.collections
+
+a = [1, 2]
+b = [1, 2]
+show collections.equal(a, b)
+```
+
+```output
+true
+```
+
+## tripol.colors — 8 functions, 0 methods
+
+### colors.rgb
+
+```tripol
+func colors.rgb(r:int,g:int,b:int) ->int
+```
+
+EN · Pack red, green and blue channels into one RGB24 integer.
+ES · Empaqueta los canales rojo, verde y azul en un entero RGB24.
+
+```tripol
+import tripol.colors
+
+show colors.rgb(255, 0, 0)
+```
+
+```output
+16711680
+```
+
+### colors.valid
+
+```tripol
+func colors.valid(c:int) ->bool
+```
+
+EN · Check whether a number is a valid RGB24 color.
+ES · Comprueba si un número representa un color RGB24 válido.
+
+```tripol
+import tripol.colors
+
+show colors.valid(16777215)
+```
+
+```output
+true
+```
+
+### colors.red
+
+```tripol
+func colors.red(c:int) ->int
+```
+
+EN · Extract the red channel.
+ES · Extrae el canal rojo.
+
+```tripol
+import tripol.colors
+
+show colors.red(colors.rgb(10, 20, 30))
+```
+
+```output
+10
+```
+
+### colors.green
+
+```tripol
+func colors.green(c:int) ->int
+```
+
+EN · Extract the green channel.
+ES · Extrae el canal verde.
+
+```tripol
+import tripol.colors
+
+show colors.green(colors.rgb(10, 20, 30))
+```
+
+```output
+20
+```
+
+### colors.blue
+
+```tripol
+func colors.blue(c:int) ->int
+```
+
+EN · Extract the blue channel.
+ES · Extrae el canal azul.
+
+```tripol
+import tripol.colors
+
+show colors.blue(colors.rgb(10, 20, 30))
+```
+
+```output
+30
+```
+
+### colors.invert
+
+```tripol
+func colors.invert(c:int) ->int
+```
+
+EN · Invert all three RGB channels.
+ES · Invierte los tres canales RGB.
+
+```tripol
+import tripol.colors
+
+show colors.invert(0)
+```
+
+```output
+16777215
+```
+
+### colors.gray
+
+```tripol
+func colors.gray(v:int) ->int
+```
+
+EN · Create a gray color with equal RGB channels.
+ES · Crea un color gris con los tres canales iguales.
+
+```tripol
+import tripol.colors
+
+show colors.gray(1)
+```
+
+```output
+65793
+```
+
+### colors.mix
+
+```tripol
+func colors.mix(a:int,b:int,percent:int) ->int
+```
+
+EN · Blend two colors using an integer percentage from 0 to 100.
+ES · Mezcla dos colores usando un porcentaje entero de 0 a 100.
+
+```tripol
+import tripol.colors
+
+show colors.mix(0, 255, 50)
+```
+
+```output
+127
+```
+
+## tripol.compression — 3 functions, 0 methods
 
 ### compression.rle_encode
 
-`func compression.rle_encode(a:ints) -> ints`
+```tripol
+func compression.rle_encode(a:ints) ->ints
+```
 
-EN: Replace runs of equal integers with value/count pairs.
-
-ES: Reemplaza secuencias de enteros iguales por parejas valor/cantidad.
-
-Native example flag: false.
+EN · Replace runs of equal integers with value/count pairs.
+ES · Reemplaza secuencias de enteros iguales por parejas valor/cantidad.
 
 ```tripol
 import tripol.compression
@@ -17433,21 +4029,18 @@ a = [7, 7, 7, 2]
 show compression.rle_encode(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 [7, 3, 2, 1]
 ```
 
 ### compression.rle_valid
 
-`func compression.rle_valid(a:ints) -> bool`
+```tripol
+func compression.rle_valid(a:ints) ->bool
+```
 
-EN: Check whether RLE pairs can be safely decoded.
-
-ES: Comprueba si las parejas RLE se pueden decodificar correctamente.
-
-Native example flag: false.
+EN · Check whether RLE pairs can be safely decoded.
+ES · Comprueba si las parejas RLE se pueden decodificar correctamente.
 
 ```tripol
 import tripol.compression
@@ -17456,25 +4049,18 @@ a = [7, 3, 2, 1]
 show compression.rle_valid(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### compression.rle_decode
 
-`func compression.rle_decode(a:ints) -> ints`
+```tripol
+func compression.rle_decode(a:ints) ->ints
+```
 
-EN: Expand RLE value/count pairs into the original array.
-
-ES: Expande las parejas RLE valor/cantidad al arreglo original.
-
-Native example flag: false.
-
-Note: Decoded length is limited to 65535 integers.
-
-Nota: La longitud decodificada se limita a 65535 enteros.
+EN · Expand RLE value/count pairs into the original array.
+ES · Expande las parejas RLE valor/cantidad al arreglo original.
 
 ```tripol
 import tripol.compression
@@ -17483,27 +4069,1252 @@ a = [7, 3, 2, 1]
 show compression.rle_decode(a)
 ```
 
-Documented expected output:
-
-```text
+```output
 [7, 7, 7, 2]
 ```
 
----
+## tripol.console — 3 functions, 0 methods
 
-## tripol.crypto — 3 functions
+### console.ask
 
-Import: `import tripol.crypto`
+```tripol
+func console.ask(prompt:string) -> string
+```
+
+EN · Display a prompt and read a line of text.
+ES · Muestra una pregunta y lee una línea de texto.
+
+```tripol
+import tripol.console
+
+name = console.ask("Name:")
+show name
+```
+
+### console.ask_int
+
+```tripol
+func console.ask_int(prompt:string) -> int
+```
+
+EN · Display a prompt and read an integer.
+ES · Muestra una pregunta y lee un entero.
+
+```tripol
+import tripol.console
+
+age = console.ask_int("Age:")
+show age + 1
+```
+
+### console.line
+
+```tripol
+func console.line(message:string) -> int
+```
+
+EN · Print a line and return zero.
+ES · Imprime una línea y devuelve cero.
+
+```tripol
+import tripol.console
+
+console.line("Hola TRIPOL")
+```
+
+```output
+Hola TRIPOL
+```
+
+## tripol.convert — 60 functions, 0 methods
+
+### convert.celsius_to_fahrenheit
+
+```tripol
+func convert.celsius_to_fahrenheit(c:float) -> float
+```
+
+EN · Convert Celsius to Fahrenheit.
+ES · Convierte grados Celsius a Fahrenheit.
+
+```tripol
+import tripol.convert
+
+show convert.celsius_to_fahrenheit(20.0)
+```
+
+```output
+68.000000
+```
+
+### convert.fahrenheit_to_celsius
+
+```tripol
+func convert.fahrenheit_to_celsius(f:float) -> float
+```
+
+EN · Convert Fahrenheit to Celsius.
+ES · Convierte grados Fahrenheit a Celsius.
+
+```tripol
+import tripol.convert
+
+show convert.fahrenheit_to_celsius(68.0)
+```
+
+```output
+20.000000
+```
+
+### convert.km_to_miles
+
+```tripol
+func convert.km_to_miles(k:float) -> float
+```
+
+EN · Convert kilometers to miles.
+ES · Convierte kilómetros a millas.
+
+```tripol
+import tripol.convert
+
+show convert.km_to_miles(1.609344)
+```
+
+```output
+1.000000
+```
+
+### convert.miles_to_km
+
+```tripol
+func convert.miles_to_km(m:float) -> float
+```
+
+EN · Convert miles to kilometers.
+ES · Convierte millas a kilómetros.
+
+```tripol
+import tripol.convert
+
+show convert.miles_to_km(1.0)
+```
+
+```output
+1.609344
+```
+
+### convert.kg_to_lb
+
+```tripol
+func convert.kg_to_lb(k:float) -> float
+```
+
+EN · Convert kilograms to pounds.
+ES · Convierte kilogramos a libras.
+
+```tripol
+import tripol.convert
+
+show convert.kg_to_lb(0.45359237)
+```
+
+```output
+1.000000
+```
+
+### convert.lb_to_kg
+
+```tripol
+func convert.lb_to_kg(l:float) -> float
+```
+
+EN · Convert pounds to kilograms.
+ES · Convierte libras a kilogramos.
+
+```tripol
+import tripol.convert
+
+show convert.lb_to_kg(1.0)
+```
+
+```output
+0.453592
+```
+
+### convert.celsius_to_kelvin
+
+```tripol
+func convert.celsius_to_kelvin(c:float) -> float
+```
+
+EN · Convert Celsius to kelvin.
+ES · Convierte grados Celsius a kelvin.
+
+```tripol
+import tripol.convert
+
+show convert.celsius_to_kelvin(0.0)
+```
+
+```output
+273.150000
+```
+
+### convert.kelvin_to_celsius
+
+```tripol
+func convert.kelvin_to_celsius(k:float) -> float
+```
+
+EN · Convert kelvin to Celsius.
+ES · Convierte kelvin a grados Celsius.
+
+```tripol
+import tripol.convert
+
+show convert.kelvin_to_celsius(273.15)
+```
+
+```output
+0.000000
+```
+
+### convert.try_int
+
+```tripol
+func convert.try_int(value:string) ->int?
+func convert.try_int(value:int) ->int?
+func convert.try_int(value:bool) ->int?
+func convert.try_int(value:float) ->int?
+```
+
+EN · Optional integer conversion; null on invalid input
+ES · Conversión entera opcional; null si falla
+
+```tripol
+import tripol.convert
+
+show convert.try_int("bad").or_else(7),convert.try_int("42").unwrap()
+```
+
+```output
+7 42
+```
+
+### convert.to_int
+
+```tripol
+func convert.to_int(value:string) ->int
+func convert.to_int(value:float) ->int
+func convert.to_int(value:int) ->int
+func convert.to_int(value:bool) ->int
+```
+
+EN · Convert to checked int64, truncating decimals
+ES · Convierte a int64 verificado, truncando decimales
+
+```tripol
+import tripol.convert
+
+show convert.to_int("150"),convert.to_int(-3.9),convert.to_int(true)
+```
+
+```output
+150 -3 1
+```
+
+### convert.try_float
+
+```tripol
+func convert.try_float(value:string) ->float?
+func convert.try_float(value:float) ->float?
+func convert.try_float(value:int) ->float?
+func convert.try_float(value:bool) ->float?
+```
+
+EN · Optional finite decimal conversion
+ES · Conversión decimal finita opcional
+
+```tripol
+import tripol.convert
+
+show convert.try_float("bad").has(),convert.try_float("0.5").unwrap()
+```
+
+```output
+false 0.500000
+```
+
+### convert.to_float
+
+```tripol
+func convert.to_float(value:string) ->float
+func convert.to_float(value:int) ->float
+func convert.to_float(value:float) ->float
+func convert.to_float(value:bool) ->float
+```
+
+EN · Convert to finite binary64
+ES · Convierte a decimal binary64 finito
+
+```tripol
+import tripol.convert
+
+show convert.to_float("3.14"),convert.to_float(2)
+```
+
+```output
+3.140000 2.000000
+```
+
+### convert.to_string
+
+```tripol
+func convert.to_string(value:string) ->string
+func convert.to_string(value:int) ->string
+func convert.to_string(value:bool) ->string
+func convert.to_string(value:float) ->string
+```
+
+EN · Convert to text; decimal output is exact
+ES · Convierte a texto; la expansión decimal es exacta
+
+```tripol
+import tripol.convert
+
+show convert.to_string(2026),convert.to_string(0.5),convert.to_string(true)
+```
+
+```output
+2026 0.5 true
+```
+
+### convert.try_bool
+
+```tripol
+func convert.try_bool(value:string) ->bool?
+func convert.try_bool(value:bool) ->bool?
+func convert.try_bool(value:int) ->bool?
+func convert.try_bool(value:float) ->bool?
+```
+
+EN · Optional boolean conversion
+ES · Conversión booleana opcional
+
+```tripol
+import tripol.convert
+
+show convert.try_bool("maybe").has(),convert.try_bool("yes").unwrap()
+```
+
+```output
+false true
+```
+
+### convert.to_bool
+
+```tripol
+func convert.to_bool(value:string) ->bool
+func convert.to_bool(value:bool) ->bool
+func convert.to_bool(value:int) ->bool
+func convert.to_bool(value:float) ->bool
+```
+
+EN · Convert recognized text or finite scalar to boolean
+ES · Convierte texto reconocido o escalar finito a booleano
+
+```tripol
+import tripol.convert
+
+show convert.to_bool("YES"),convert.to_bool(0)
+```
+
+```output
+true false
+```
+
+### convert.type_of
+
+```tripol
+func convert.type_of(value:int) ->string
+func convert.type_of(value:float) ->string
+func convert.type_of(value:bool) ->string
+func convert.type_of(value:string) ->string
+func convert.type_of(value:ints) ->string
+func convert.type_of(value:list) ->string
+func convert.type_of(value:string_list) ->string
+func convert.type_of(value:float_list) ->string
+func convert.type_of(value:bool_list) ->string
+```
+
+EN · Return the supported scalar or array/list type name
+ES · Devuelve el nombre del tipo escalar o de colección compatible
+
+```tripol
+import tripol.convert
+
+show convert.type_of(42),convert.type_of(0.5),convert.type_of(true)
+```
+
+```output
+int float bool
+```
+
+### convert.to_base
+
+```tripol
+func convert.to_base(value:int,base:int) ->string
+```
+
+EN · Format a signed integer in base 2..36
+ES · Formatea entero con signo en base 2..36
+
+```tripol
+import tripol.convert
+
+show convert.to_base(35,36)
+```
+
+```output
+Z
+```
+
+### convert.from_base
+
+```tripol
+func convert.from_base(value:string,base:int) ->int
+```
+
+EN · Parse a checked signed integer in base 2..36
+ES · Lee entero verificado con signo en base 2..36
+
+```tripol
+import tripol.convert
+
+show convert.from_base("Z",36)
+```
+
+```output
+35
+```
+
+### convert.to_binary
+
+```tripol
+func convert.to_binary(value:int) ->string
+```
+
+EN · Signed binary numeral
+ES · Numeral binario con signo
+
+```tripol
+import tripol.convert
+
+show convert.to_binary(255)
+```
+
+```output
+11111111
+```
+
+### convert.from_binary
+
+```tripol
+func convert.from_binary(value:string) ->int
+```
+
+EN · Read a signed binary numeral
+ES · Lee un numeral binario con signo
+
+```tripol
+import tripol.convert
+
+show convert.from_binary("11111111")
+```
+
+```output
+255
+```
+
+### convert.to_hex
+
+```tripol
+func convert.to_hex(value:int) ->string
+```
+
+EN · Uppercase signed hexadecimal numeral
+ES · Numeral hexadecimal con signo en mayúsculas
+
+```tripol
+import tripol.convert
+
+show convert.to_hex(255)
+```
+
+```output
+FF
+```
+
+### convert.from_hex
+
+```tripol
+func convert.from_hex(value:string) ->int
+```
+
+EN · Read case-insensitive hexadecimal
+ES · Lee hexadecimal sin distinguir mayúsculas
+
+```tripol
+import tripol.convert
+
+show convert.from_hex("ff")
+```
+
+```output
+255
+```
+
+### convert.to_octal
+
+```tripol
+func convert.to_octal(value:int) ->string
+```
+
+EN · Signed octal numeral
+ES · Numeral octal con signo
+
+```tripol
+import tripol.convert
+
+show convert.to_octal(255)
+```
+
+```output
+377
+```
+
+### convert.from_octal
+
+```tripol
+func convert.from_octal(value:string) ->int
+```
+
+EN · Read signed octal numeral
+ES · Lee un numeral octal con signo
+
+```tripol
+import tripol.convert
+
+show convert.from_octal("377")
+```
+
+```output
+255
+```
+
+### convert.meters_to_feet
+
+```tripol
+func convert.meters_to_feet(v:float) ->float
+```
+
+EN · Meters to feet
+ES · Metros a pies
+
+```tripol
+import tripol.convert
+
+show convert.meters_to_feet(0.3048)
+```
+
+```output
+1.000000
+```
+
+### convert.feet_to_meters
+
+```tripol
+func convert.feet_to_meters(v:float) ->float
+```
+
+EN · Feet to meters
+ES · Pies a metros
+
+```tripol
+import tripol.convert
+
+show convert.feet_to_meters(1.0)
+```
+
+```output
+0.304800
+```
+
+### convert.cm_to_inches
+
+```tripol
+func convert.cm_to_inches(v:float) ->float
+```
+
+EN · Centimeters to inches
+ES · Centímetros a pulgadas
+
+```tripol
+import tripol.convert
+
+show convert.cm_to_inches(2.54)
+```
+
+```output
+1.000000
+```
+
+### convert.inches_to_cm
+
+```tripol
+func convert.inches_to_cm(v:float) ->float
+```
+
+EN · Inches to centimeters
+ES · Pulgadas a centímetros
+
+```tripol
+import tripol.convert
+
+show convert.inches_to_cm(1.0)
+```
+
+```output
+2.540000
+```
+
+### convert.meters_to_km
+
+```tripol
+func convert.meters_to_km(v:float) ->float
+```
+
+EN · Meters to kilometers
+ES · Metros a kilómetros
+
+```tripol
+import tripol.convert
+
+show convert.meters_to_km(1000.0)
+```
+
+```output
+1.000000
+```
+
+### convert.km_to_meters
+
+```tripol
+func convert.km_to_meters(v:float) ->float
+```
+
+EN · Kilometers to meters
+ES · Kilómetros a metros
+
+```tripol
+import tripol.convert
+
+show convert.km_to_meters(1.0)
+```
+
+```output
+1000.000000
+```
+
+### convert.grams_to_kg
+
+```tripol
+func convert.grams_to_kg(v:float) ->float
+```
+
+EN · Grams to kilograms
+ES · Gramos a kilogramos
+
+```tripol
+import tripol.convert
+
+show convert.grams_to_kg(1000.0)
+```
+
+```output
+1.000000
+```
+
+### convert.kg_to_grams
+
+```tripol
+func convert.kg_to_grams(v:float) ->float
+```
+
+EN · Kilograms to grams
+ES · Kilogramos a gramos
+
+```tripol
+import tripol.convert
+
+show convert.kg_to_grams(1.0)
+```
+
+```output
+1000.000000
+```
+
+### convert.liters_to_gallons
+
+```tripol
+func convert.liters_to_gallons(v:float) ->float
+```
+
+EN · Liters to US liquid gallons
+ES · Litros a galones líquidos estadounidenses
+
+```tripol
+import tripol.convert
+
+show convert.liters_to_gallons(3.785411784)
+```
+
+```output
+1.000000
+```
+
+### convert.gallons_to_liters
+
+```tripol
+func convert.gallons_to_liters(v:float) ->float
+```
+
+EN · US liquid gallons to liters
+ES · Galones líquidos estadounidenses a litros
+
+```tripol
+import tripol.convert
+
+show convert.gallons_to_liters(1.0)
+```
+
+```output
+3.785412
+```
+
+### convert.bytes_to_kb
+
+```tripol
+func convert.bytes_to_kb(v:float) ->float
+```
+
+EN · Bytes to decimal KB
+ES · Bytes a KB decimal
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_kb(1000.0)
+```
+
+```output
+1.000000
+```
+
+### convert.kb_to_bytes
+
+```tripol
+func convert.kb_to_bytes(v:float) ->float
+```
+
+EN · Decimal KB to bytes
+ES · KB decimal a bytes
+
+```tripol
+import tripol.convert
+
+show convert.kb_to_bytes(1.0)
+```
+
+```output
+1000.000000
+```
+
+### convert.bytes_to_mb
+
+```tripol
+func convert.bytes_to_mb(v:float) ->float
+```
+
+EN · Bytes to decimal MB
+ES · Bytes a MB decimal
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_mb(1000000.0)
+```
+
+```output
+1.000000
+```
+
+### convert.mb_to_bytes
+
+```tripol
+func convert.mb_to_bytes(v:float) ->float
+```
+
+EN · Decimal MB to bytes
+ES · MB decimal a bytes
+
+```tripol
+import tripol.convert
+
+show convert.mb_to_bytes(1.0)
+```
+
+```output
+1000000.000000
+```
+
+### convert.bytes_to_gb
+
+```tripol
+func convert.bytes_to_gb(v:float) ->float
+```
+
+EN · Bytes to decimal GB
+ES · Bytes a GB decimal
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_gb(1000000000.0)
+```
+
+```output
+1.000000
+```
+
+### convert.gb_to_bytes
+
+```tripol
+func convert.gb_to_bytes(v:float) ->float
+```
+
+EN · Decimal GB to bytes
+ES · GB decimal a bytes
+
+```tripol
+import tripol.convert
+
+show convert.gb_to_bytes(1.0)
+```
+
+```output
+1000000000.000000
+```
+
+### convert.bytes_to_tb
+
+```tripol
+func convert.bytes_to_tb(v:float) ->float
+```
+
+EN · Bytes to decimal TB
+ES · Bytes a TB decimal
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_tb(1000000000000.0)
+```
+
+```output
+1.000000
+```
+
+### convert.tb_to_bytes
+
+```tripol
+func convert.tb_to_bytes(v:float) ->float
+```
+
+EN · Decimal TB to bytes
+ES · TB decimal a bytes
+
+```tripol
+import tripol.convert
+
+show convert.tb_to_bytes(1.0)
+```
+
+```output
+1000000000000.000000
+```
+
+### convert.bytes_to_bits
+
+```tripol
+func convert.bytes_to_bits(v:float) ->float
+```
+
+EN · Bytes to bits
+ES · Bytes a bits
+
+```tripol
+import tripol.convert
+
+show convert.bytes_to_bits(1.0)
+```
+
+```output
+8.000000
+```
+
+### convert.bits_to_bytes
+
+```tripol
+func convert.bits_to_bytes(v:float) ->float
+```
+
+EN · Bits to bytes
+ES · Bits a bytes
+
+```tripol
+import tripol.convert
+
+show convert.bits_to_bytes(8.0)
+```
+
+```output
+1.000000
+```
+
+### convert.kmh_to_mph
+
+```tripol
+func convert.kmh_to_mph(v:float) ->float
+```
+
+EN · Kilometers/hour to miles/hour
+ES · Kilómetros/hora a millas/hora
+
+```tripol
+import tripol.convert
+
+show convert.kmh_to_mph(1.609344)
+```
+
+```output
+1.000000
+```
+
+### convert.mph_to_kmh
+
+```tripol
+func convert.mph_to_kmh(v:float) ->float
+```
+
+EN · Miles/hour to kilometers/hour
+ES · Millas/hora a kilómetros/hora
+
+```tripol
+import tripol.convert
+
+show convert.mph_to_kmh(1.0)
+```
+
+```output
+1.609344
+```
+
+### convert.ms_to_kmh
+
+```tripol
+func convert.ms_to_kmh(v:float) ->float
+```
+
+EN · Meters/second to kilometers/hour
+ES · Metros/segundo a kilómetros/hora
+
+```tripol
+import tripol.convert
+
+show convert.ms_to_kmh(1.0)
+```
+
+```output
+3.600000
+```
+
+### convert.kmh_to_ms
+
+```tripol
+func convert.kmh_to_ms(v:float) ->float
+```
+
+EN · Kilometers/hour to meters/second
+ES · Kilómetros/hora a metros/segundo
+
+```tripol
+import tripol.convert
+
+show convert.kmh_to_ms(3.6)
+```
+
+```output
+1.000000
+```
+
+### convert.hours_to_seconds
+
+```tripol
+func convert.hours_to_seconds(v:float) ->float
+```
+
+EN · Hours to seconds
+ES · Horas a segundos
+
+```tripol
+import tripol.convert
+
+show convert.hours_to_seconds(1.0)
+```
+
+```output
+3600.000000
+```
+
+### convert.seconds_to_hours
+
+```tripol
+func convert.seconds_to_hours(v:float) ->float
+```
+
+EN · Seconds to hours
+ES · Segundos a horas
+
+```tripol
+import tripol.convert
+
+show convert.seconds_to_hours(3600.0)
+```
+
+```output
+1.000000
+```
+
+### convert.fahrenheit_to_kelvin
+
+```tripol
+func convert.fahrenheit_to_kelvin(v:float) ->float
+```
+
+EN · Fahrenheit to Kelvin
+ES · Fahrenheit a Kelvin
+
+```tripol
+import tripol.convert
+
+show convert.fahrenheit_to_kelvin(32.0)
+```
+
+```output
+273.150000
+```
+
+### convert.kelvin_to_fahrenheit
+
+```tripol
+func convert.kelvin_to_fahrenheit(v:float) ->float
+```
+
+EN · Kelvin to Fahrenheit
+ES · Kelvin a Fahrenheit
+
+```tripol
+import tripol.convert
+
+show convert.kelvin_to_fahrenheit(273.15)
+```
+
+```output
+32.000000
+```
+
+### convert.length
+
+```tripol
+func convert.length(value:float,from:string,to:string) ->float
+func convert.length(value:int,from:string,to:string) ->float
+```
+
+EN · Convert length using mm, cm, m, km, in, ft, yd, mi, nmi
+ES · Convierte longitud entre mm, cm, m, km, in, ft, yd, mi, nmi
+
+```tripol
+import tripol.convert
+
+show convert.length(5,"km","m")
+```
+
+```output
+5000.000000
+```
+
+### convert.mass
+
+```tripol
+func convert.mass(value:float,from:string,to:string) ->float
+func convert.mass(value:int,from:string,to:string) ->float
+```
+
+EN · Convert mass using mg, g, kg, t, oz, lb
+ES · Convierte masa entre mg, g, kg, t, oz, lb
+
+```tripol
+import tripol.convert
+
+show convert.mass(2,"kg","g")
+```
+
+```output
+2000.000000
+```
+
+### convert.volume
+
+```tripol
+func convert.volume(value:float,from:string,to:string) ->float
+func convert.volume(value:int,from:string,to:string) ->float
+```
+
+EN · Convert mL, L, m3 and US liquid measures gal, qt, pt, cup, floz
+ES · Convierte mL, L, m3 y medidas líquidas estadounidenses
+
+```tripol
+import tripol.convert
+
+show convert.volume(2,"L","mL")
+```
+
+```output
+2000.000000
+```
+
+### convert.speed
+
+```tripol
+func convert.speed(value:float,from:string,to:string) ->float
+func convert.speed(value:int,from:string,to:string) ->float
+```
+
+EN · Convert m/s, km/h, mph, ft/s or kn
+ES · Convierte m/s, km/h, mph, ft/s o kn
+
+```tripol
+import tripol.convert
+
+show convert.speed(36,"km/h","m/s")
+```
+
+```output
+10.000000
+```
+
+### convert.storage
+
+```tripol
+func convert.storage(value:float,from:string,to:string) ->float
+func convert.storage(value:int,from:string,to:string) ->float
+```
+
+EN · Convert decimal and binary storage units, bit and B
+ES · Convierte unidades digitales decimales y binarias, bit y B
+
+```tripol
+import tripol.convert
+
+show convert.storage(5,"GB","MB"),convert.storage(5,"GiB","MiB")
+```
+
+```output
+5000.000000 5120.000000
+```
+
+### convert.duration
+
+```tripol
+func convert.duration(value:float,from:string,to:string) ->float
+func convert.duration(value:int,from:string,to:string) ->float
+```
+
+EN · Convert ns, us, ms, s, min, h, d, wk
+ES · Convierte ns, us, ms, s, min, h, d, wk
+
+```tripol
+import tripol.convert
+
+show convert.duration(2,"h","s")
+```
+
+```output
+7200.000000
+```
+
+### convert.angle
+
+```tripol
+func convert.angle(value:float,from:string,to:string) ->float
+func convert.angle(value:int,from:string,to:string) ->float
+```
+
+EN · Convert rad, deg, turn and grad
+ES · Convierte rad, deg, turn y grad
+
+```tripol
+import tripol.convert
+
+show convert.angle(180,"deg","rad")
+```
+
+```output
+3.141593
+```
+
+### convert.temperature
+
+```tripol
+func convert.temperature(value:float,from:string,to:string) ->float
+func convert.temperature(value:int,from:string,to:string) ->float
+```
+
+EN · Convert C, F or K
+ES · Convierte C, F o K
+
+```tripol
+import tripol.convert
+
+show convert.temperature(30,"C","F")
+```
+
+```output
+86.000000
+```
+
+## tripol.crypto — 3 functions, 0 methods
 
 ### crypto.sha256_bytes
 
-`func crypto.sha256_bytes(data:ints) -> ints`
+```tripol
+func crypto.sha256_bytes(data:ints) ->ints
+```
 
-EN: Hash byte values with SHA-256 and return the 32 digest bytes.
-
-ES: Calcula SHA-256 sobre los bytes y devuelve los 32 bytes del resumen.
-
-Native example flag: false.
+EN · Hash byte values with SHA-256 and return the 32 digest bytes.
+ES · Calcula SHA-256 sobre los bytes y devuelve los 32 bytes del resumen.
 
 ```tripol
 import tripol.crypto
@@ -17513,21 +5324,18 @@ data[0]=97
 show len(crypto.sha256_bytes(data))
 ```
 
-Documented expected output:
-
-```text
+```output
 32
 ```
 
 ### crypto.sha256
 
-`func crypto.sha256(data:ints) -> string`
+```tripol
+func crypto.sha256(data:ints) ->string
+```
 
-EN: Hash a byte array with SHA-256 and return its hexadecimal digest.
-
-ES: Calcula SHA-256 sobre el arreglo de bytes y devuelve el resumen hexadecimal.
-
-Native example flag: false.
+EN · Hash a byte array with SHA-256 and return its hexadecimal digest.
+ES · Calcula SHA-256 sobre el arreglo de bytes y devuelve el resumen hexadecimal.
 
 ```tripol
 import tripol.crypto
@@ -17537,21 +5345,18 @@ data[0]=97
 show crypto.sha256(data)
 ```
 
-Documented expected output:
-
-```text
+```output
 ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb
 ```
 
 ### crypto.sha256_text
 
-`func crypto.sha256_text(value:string) -> string`
+```tripol
+func crypto.sha256_text(value:string) ->string
+```
 
-EN: Hash the UTF-8 bytes of a string and return the hexadecimal SHA-256 digest.
-
-ES: Calcula SHA-256 sobre los bytes UTF-8 del texto y devuelve el resumen hexadecimal.
-
-Native example flag: false.
+EN · Hash the UTF-8 bytes of a string and return the hexadecimal SHA-256 digest.
+ES · Calcula SHA-256 sobre los bytes UTF-8 del texto y devuelve el resumen hexadecimal.
 
 ```tripol
 import tripol.crypto
@@ -17559,67 +5364,1004 @@ import tripol.crypto
 show crypto.sha256_text("abc")
 ```
 
-Documented expected output:
-
-```text
+```output
 ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 ```
 
----
+## tripol.csv — 3 functions, 0 methods
 
-## tripol.discord — 99 functions + 206 methods
-
-Import: `import tripol.discord`
-
-[Categorized web reference](https://tripollang.github.io/Tripol/docs/libraries/discord.html#functions). The current catalog and native guide take precedence over historical Discord R5 descriptions. Live networking remains experimental.
-
-### Getting started & connection / Primeros pasos y conexión (19)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-start)
-
-#### discord.bot
-
-`func discord.bot() -> Bot`
-
-EN: Create a bot with its own command table and presence settings.
-
-ES: Crea un bot con su propia tabla de comandos y configuración de presencia.
-
-Native example flag: false.
-
-Note: Runs offline on native TRIPOL and web.
-
-Nota: Funciona sin conexión en TRIPOL nativo y web.
+### csv.escape
 
 ```tripol
-import tripol.discord
-
-bot = discord.bot()
-bot.command("hola", "¡Hola!")
-show bot.preview("hola")
+func csv.escape(field:string) ->string
 ```
 
-Documented expected output:
+EN · Quote one CSV field and double any embedded double quote.
+ES · Entrecomilla un campo CSV y duplica las comillas dobles internas.
 
-```text
-¡Hola!
+```tripol
+import tripol.csv
+
+show csv.escape("a,b")
 ```
 
-#### discord.gateway
+```output
+"a,b"
+```
 
-`func discord.gateway() -> string`
+### csv.fields
 
-EN: Discover the public Discord Gateway address without a bot token.
+```tripol
+func csv.fields(record:string) ->int
+```
 
-ES: Consulta la dirección pública del Gateway de Discord sin utilizar un token.
+EN · Count fields in one comma-separated record, returning -1 for invalid quoting.
+ES · Cuenta los campos de un registro separado por comas y devuelve -1 si las comillas son inválidas.
 
-Native example flag: true.
+```tripol
+import tripol.csv
 
-Note: Requires an Internet connection and native HTTPS support. The response is JSON.
+show csv.fields("\"a,b\",c")
+```
 
-Nota: Requiere conexión a Internet y HTTPS nativo. La respuesta es JSON.
+```output
+2
+```
 
-Return metadata: ["JSON returned by Discord.","JSON devuelto por Discord."]
+### csv.valid
+
+```tripol
+func csv.valid(record:string) ->bool
+```
+
+EN · Validate a single CSV record, including quoted fields.
+ES · Valida un registro CSV, incluidos los campos entrecomillados.
+
+```tripol
+import tripol.csv
+
+show csv.valid("a,b,c")
+```
+
+```output
+true
+```
+
+## tripol.datetime — 18 functions, 20 methods
+
+### datetime.leap
+
+```tripol
+func datetime.leap(y:int) ->bool
+```
+
+EN · Check whether a year has 366 days.
+ES · Comprueba si un año es bisiesto y tiene 366 días.
+
+```tripol
+import tripol.datetime
+
+show datetime.leap(2024)
+```
+
+```output
+true
+```
+
+### datetime.days_in_month
+
+```tripol
+func datetime.days_in_month(y:int,m:int) ->int
+```
+
+EN · Count the days in a month and year.
+ES · Devuelve cuántos días tiene un mes de un año concreto.
+
+```tripol
+import tripol.datetime
+
+show datetime.days_in_month(2024, 2)
+```
+
+```output
+29
+```
+
+### datetime.valid
+
+```tripol
+func datetime.valid(y:int,m:int,d:int) ->bool
+```
+
+EN · Check whether a date exists.
+ES · Comprueba si una fecha es válida.
+
+```tripol
+import tripol.datetime
+
+show datetime.valid(2024, 2, 29)
+```
+
+```output
+true
+```
+
+### datetime.day_of_year
+
+```tripol
+func datetime.day_of_year(y:int,m:int,d:int) ->int
+```
+
+EN · Find the position of a day within its year.
+ES · Devuelve la posición de un día dentro de su año.
+
+```tripol
+import tripol.datetime
+
+show datetime.day_of_year(2024, 2, 1)
+```
+
+```output
+32
+```
+
+### datetime.ordinal
+
+```tripol
+func datetime.ordinal(y:int,m:int,d:int) ->int
+```
+
+EN · Return the day number counted from year 1.
+ES · Devuelve el número de día contado desde el año 1.
+
+```tripol
+import tripol.datetime
+
+show datetime.ordinal(1, 1, 1)
+show datetime.ordinal(1, 1, 2)
+```
+
+```output
+1
+2
+```
+
+### datetime.weekday
+
+```tripol
+func datetime.weekday(y:int,m:int,d:int) ->int
+```
+
+EN · Return a weekday number, with Monday = 1.
+ES · Devuelve el número del día de la semana, con lunes = 1.
+
+```tripol
+import tripol.datetime
+
+show datetime.weekday(2024, 1, 1)
+```
+
+```output
+1
+```
+
+### datetime.days_between
+
+```tripol
+func datetime.days_between(y1:int,m1:int,d1:int,y2:int,m2:int,d2:int) ->int
+```
+
+EN · Calculate the signed difference in days between dates.
+ES · Calcula la diferencia con signo en días entre fechas.
+
+```tripol
+import tripol.datetime
+
+show datetime.days_between(2024, 1, 1, 2024, 1, 3)
+```
+
+```output
+2
+```
+
+### datetime.valid_time
+
+```tripol
+func datetime.valid_time(hour:int,minute:int,second:int) ->bool
+```
+
+EN · Validate time fields
+ES · Valida campos horarios
+
+```tripol
+import tripol.datetime
+
+show datetime.valid_time(23,59,59)
+```
+
+```output
+true
+```
+
+### datetime.valid_offset
+
+```tripol
+func datetime.valid_offset(offset_minutes:int) ->bool
+```
+
+EN · Validate UTC offset in minutes
+ES · Valida desplazamiento UTC en minutos
+
+```tripol
+import tripol.datetime
+
+show datetime.valid_offset(-300)
+```
+
+```output
+true
+```
+
+### datetime.create
+
+```tripol
+func datetime.create(year:int,month:int,day:int,hour=0,minute=0,second=0,offset_minutes=0) ->DateTime
+```
+
+EN · Create a date/time object
+ES · Crea un objeto de fecha y hora
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29)
+show d.iso()
+```
+
+```output
+2024-02-29T00:00:00Z
+```
+
+### datetime.from_ordinal
+
+```tripol
+func datetime.from_ordinal(value:int) ->DateTime
+```
+
+EN · Convert a Gregorian ordinal
+ES · Convierte un ordinal gregoriano
+
+```tripol
+import tripol.datetime
+
+d=datetime.from_ordinal(1)
+show d.iso()
+```
+
+```output
+0001-01-01T00:00:00Z
+```
+
+### datetime.from_unix
+
+```tripol
+func datetime.from_unix(value:int,offset_minutes=0) ->DateTime
+func datetime.from_unix(value:int,zone:string) ->DateTime
+```
+
+EN · Convert Unix seconds
+ES · Convierte segundos Unix
+
+```tripol
+import tripol.datetime
+
+d=datetime.from_unix(0,-300)
+show d.iso()
+```
+
+```output
+1969-12-31T19:00:00-05:00
+```
+
+### datetime.parse
+
+```tripol
+func datetime.parse(value:string) ->DateTime
+```
+
+EN · Parse an ISO date/time
+ES · Interpreta fecha y hora ISO
+
+```tripol
+import tripol.datetime
+
+d=datetime.parse("2024-02-29")
+show d.iso()
+```
+
+```output
+2024-02-29T00:00:00Z
+```
+
+### datetime.timezone_offset
+
+```tripol
+func datetime.timezone_offset(value:int,zone:string) ->int
+```
+
+EN · Get named zone offset at an instant
+ES · Obtiene desplazamiento de zona en un instante
+
+```tripol
+import tripol.datetime
+
+show datetime.timezone_offset(1704067200,"America/Bogota")
+```
+
+```output
+-300
+```
+
+### datetime.now
+
+```tripol
+func datetime.now(zone="UTC") ->DateTime
+func datetime.now(offset_minutes:int) ->DateTime
+```
+
+EN · Read the wall clock
+ES · Lee el reloj civil
+
+```tripol
+import tripol.datetime
+
+d=datetime.now("America/Bogota")
+show d.offset_minutes
+```
+
+```output
+-300
+```
+
+### datetime.today
+
+```tripol
+func datetime.today(zone="UTC") ->DateTime
+func datetime.today(offset_minutes:int) ->DateTime
+```
+
+EN · Read the current calendar date at midnight
+ES · Lee fecha actual a medianoche
+
+```tripol
+import tripol.datetime
+
+d=datetime.today()
+show d.hour,d.minute,d.second
+```
+
+```output
+0 0 0
+```
+
+### datetime.utc
+
+```tripol
+func datetime.utc() ->DateTime
+```
+
+EN · Read the UTC wall clock
+ES · Lee el reloj UTC
+
+```tripol
+import tripol.datetime
+
+d=datetime.utc()
+show d.offset_minutes
+```
+
+```output
+0
+```
+
+### datetime.unix
+
+```tripol
+func datetime.unix() ->int
+```
+
+EN · Read current Unix seconds
+ES · Lee segundos Unix actuales
+
+```tripol
+import tripol.datetime
+
+show datetime.unix()>0
+```
+
+```output
+true
+```
+
+### datetime.DateTime.to_unix
+
+```tripol
+func datetime.DateTime.to_unix() ->int
+```
+
+EN · Convert to Unix seconds
+ES · Convierte a segundos Unix
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show datetime.parse("1970-01-01").to_unix()
+```
+
+```output
+0
+```
+
+### datetime.DateTime.format
+
+```tripol
+func datetime.DateTime.format(pattern="YYYY-MM-DD HH:mm:ss") ->string
+```
+
+EN · Format date and time
+ES · Formatea fecha y hora
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.format("DD/MM/YYYY")
+```
+
+```output
+29/02/2024
+```
+
+### datetime.DateTime.iso
+
+```tripol
+func datetime.DateTime.iso() ->string
+```
+
+EN · Format an ISO date/time
+ES · Formatea fecha y hora ISO
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.iso()
+```
+
+```output
+2024-02-29T12:00:00Z
+```
+
+### datetime.DateTime.weekday
+
+```tripol
+func datetime.DateTime.weekday() ->int
+```
+
+EN · Weekday, Monday=1
+ES · Día de la semana, lunes=1
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.weekday()
+```
+
+```output
+4
+```
+
+### datetime.DateTime.day_of_year
+
+```tripol
+func datetime.DateTime.day_of_year() ->int
+```
+
+EN · Day of year
+ES · Día del año
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.day_of_year()
+```
+
+```output
+60
+```
+
+### datetime.DateTime.is_weekend
+
+```tripol
+func datetime.DateTime.is_weekend() ->bool
+```
+
+EN · Check weekend
+ES · Comprueba fin de semana
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.is_weekend()
+```
+
+```output
+false
+```
+
+### datetime.DateTime.is_leap_year
+
+```tripol
+func datetime.DateTime.is_leap_year() ->bool
+```
+
+EN · Check leap year
+ES · Comprueba año bisiesto
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.is_leap_year()
+```
+
+```output
+true
+```
+
+### datetime.DateTime.add_days
+
+```tripol
+func datetime.DateTime.add_days(days:int) ->DateTime
+```
+
+EN · Add calendar days
+ES · Suma días de calendario
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_days(1).iso()
+```
+
+```output
+2024-03-01T12:00:00Z
+```
+
+### datetime.DateTime.add_months
+
+```tripol
+func datetime.DateTime.add_months(months:int) ->DateTime
+```
+
+EN · Add calendar months
+ES · Suma meses de calendario
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_months(1).iso()
+```
+
+```output
+2024-03-29T12:00:00Z
+```
+
+### datetime.DateTime.add_years
+
+```tripol
+func datetime.DateTime.add_years(years:int) ->DateTime
+```
+
+EN · Add calendar years
+ES · Suma años de calendario
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_years(1).iso()
+```
+
+```output
+2025-02-28T12:00:00Z
+```
+
+### datetime.DateTime.add_seconds
+
+```tripol
+func datetime.DateTime.add_seconds(seconds:int) ->DateTime
+```
+
+EN · Add seconds
+ES · Suma segundos
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_seconds(1).iso()
+```
+
+```output
+2024-02-29T12:00:01Z
+```
+
+### datetime.DateTime.add_minutes
+
+```tripol
+func datetime.DateTime.add_minutes(minutes:int) ->DateTime
+```
+
+EN · Add minutes
+ES · Suma minutos
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_minutes(1).iso()
+```
+
+```output
+2024-02-29T12:01:00Z
+```
+
+### datetime.DateTime.add_hours
+
+```tripol
+func datetime.DateTime.add_hours(hours:int) ->DateTime
+```
+
+EN · Add hours
+ES · Suma horas
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.add_hours(1).iso()
+```
+
+```output
+2024-02-29T13:00:00Z
+```
+
+### datetime.DateTime.diff_days
+
+```tripol
+func datetime.DateTime.diff_days(other:DateTime) ->int
+```
+
+EN · Signed local calendar day difference
+ES · Diferencia de días locales con signo
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.diff_days(d.add_days(2))
+```
+
+```output
+2
+```
+
+### datetime.DateTime.diff_seconds
+
+```tripol
+func datetime.DateTime.diff_seconds(other:DateTime) ->int
+```
+
+EN · Signed elapsed second difference
+ES · Diferencia de segundos con signo
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.diff_seconds(d.add_seconds(2))
+```
+
+```output
+2
+```
+
+### datetime.DateTime.compare
+
+```tripol
+func datetime.DateTime.compare(other:DateTime) ->int
+```
+
+EN · Compare two instants
+ES · Compara dos instantes
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.compare(d.add_days(1))
+```
+
+```output
+-1
+```
+
+### datetime.DateTime.start_of_month
+
+```tripol
+func datetime.DateTime.start_of_month() ->DateTime
+```
+
+EN · First day of month at midnight
+ES · Primer día del mes a medianoche
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.start_of_month().iso()
+```
+
+```output
+2024-02-01T00:00:00Z
+```
+
+### datetime.DateTime.end_of_month
+
+```tripol
+func datetime.DateTime.end_of_month() ->DateTime
+```
+
+EN · Last day of month at 23:59:59
+ES · Último día del mes a las 23:59:59
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.end_of_month().iso()
+```
+
+```output
+2024-02-29T23:59:59Z
+```
+
+### datetime.DateTime.with_offset
+
+```tripol
+func datetime.DateTime.with_offset(offset_minutes:int) ->DateTime
+```
+
+EN · Convert to another fixed UTC offset
+ES · Convierte a otro desplazamiento UTC fijo
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.with_offset(-300).iso()
+```
+
+```output
+2024-02-29T07:00:00-05:00
+```
+
+### datetime.DateTime.in_zone
+
+```tripol
+func datetime.DateTime.in_zone(zone:string) ->DateTime
+```
+
+EN · Convert to a supported named zone
+ES · Convierte a una zona horaria compatible
+
+```tripol
+import tripol.datetime
+
+d=datetime.create(2024,2,29,hour:12)
+show d.in_zone("America/New_York").iso()
+```
+
+```output
+2024-02-29T07:00:00-05:00
+```
+
+## tripol.dictionary — 8 functions, 0 methods
+
+### dictionary.create
+
+```tripol
+func dictionary.create(capacity=32) ->ints
+```
+
+EN · Create a fixed-capacity map from text keys to integers.
+ES · Crea un mapa de capacidad fija con claves de texto y valores enteros.
+
+```tripol
+import tripol.dictionary
+
+d = dictionary.create(2)
+show dictionary.size(d)
+```
+
+```output
+0
+```
+
+### dictionary.capacity
+
+```tripol
+func dictionary.capacity(d:ints) ->int
+```
+
+EN · Return the maximum number of entries.
+ES · Devuelve la cantidad máxima de entradas.
+
+```tripol
+import tripol.dictionary
+
+d = dictionary.create(4)
+show dictionary.capacity(d)
+```
+
+```output
+4
+```
+
+### dictionary.locate
+
+```tripol
+func dictionary.locate(d:ints,key:string) ->int
+```
+
+EN · Find the internal slot offset of a key, or -1.
+ES · Busca el desplazamiento interno de una clave, o -1.
+
+```tripol
+import tripol.dictionary
+
+d = dictionary.create(2)
+show dictionary.locate(d, "score")
+```
+
+```output
+-1
+```
+
+### dictionary.contains
+
+```tripol
+func dictionary.contains(d:ints,key:string) ->bool
+```
+
+EN · Check if a key exists.
+ES · Comprueba si existe una clave.
+
+```tripol
+import tripol.dictionary
+
+d = dictionary.create(2)
+dictionary.set(d, "score", 42)
+show dictionary.contains(d, "score")
+```
+
+```output
+true
+```
+
+### dictionary.get
+
+```tripol
+func dictionary.get(d:ints,key:string,fallback=0) ->int
+```
+
+EN · Read an integer by key, returning a fallback if missing.
+ES · Lee un entero por su clave, devolviendo un valor alternativo si falta.
+
+```tripol
+import tripol.dictionary
+
+d = dictionary.create(2)
+show dictionary.get(d, "score", -1)
+```
+
+```output
+-1
+```
+
+### dictionary.size
+
+```tripol
+func dictionary.size(d:ints) ->int
+```
+
+EN · Count occupied entries.
+ES · Cuenta las entradas ocupadas.
+
+```tripol
+import tripol.dictionary
+
+d = dictionary.create(2)
+dictionary.set(d, "score", 42)
+show dictionary.size(d)
+```
+
+```output
+1
+```
+
+### dictionary.set
+
+```tripol
+func dictionary.set(d:ints,key:string,value:int) ->bool
+```
+
+EN · Insert or update an integer; return false if full and the key is new.
+ES · Inserta o actualiza un entero; devuelve false si está lleno y la clave es nueva.
+
+```tripol
+import tripol.dictionary
+
+d = dictionary.create(2)
+show dictionary.set(d, "score", 42)
+show dictionary.get(d, "score")
+```
+
+```output
+true
+42
+```
+
+### dictionary.remove
+
+```tripol
+func dictionary.remove(d:ints,key:string) ->bool
+```
+
+EN · Remove an existing key; return false if absent.
+ES · Elimina una clave existente; devuelve false si no existe.
+
+```tripol
+import tripol.dictionary
+
+d = dictionary.create(2)
+dictionary.set(d, "score", 42)
+show dictionary.remove(d, "score")
+show dictionary.size(d)
+```
+
+```output
+true
+0
+```
+
+## tripol.discord — 99 functions, 206 methods
+
+### discord.gateway
+
+```tripol
+func discord.gateway() ->string
+```
+
+EN · Discover the public Discord Gateway address without a bot token.
+ES · Consulta la dirección pública del Gateway de Discord sin utilizar un token.
 
 ```tripol
 import tripol.discord
@@ -17627,15 +6369,14 @@ import tripol.discord
 show discord.gateway()
 ```
 
-#### discord.api_host
+### discord.api_host
 
-`func discord.api_host() -> string`
+```tripol
+func discord.api_host() ->string
+```
 
-EN: Get the hostname used by the Discord API.
-
-ES: Obtiene el nombre del servidor de la API de Discord.
-
-Native example flag: true.
+EN · Get the hostname used by the Discord API.
+ES · Obtiene el nombre del servidor de la API de Discord.
 
 ```tripol
 import tripol.discord
@@ -17643,27 +6384,18 @@ import tripol.discord
 show discord.api_host()
 ```
 
-Documented expected output:
-
-```text
+```output
 discord.com
 ```
 
-#### discord.token
+### discord.token
 
-`func discord.token() -> string`
+```tripol
+func discord.token() ->string
+```
 
-EN: Read DISCORD_TOKEN from the local environment.
-
-ES: Lee DISCORD_TOKEN desde el entorno local.
-
-Native example flag: true.
-
-Note: Set DISCORD_TOKEN locally. This example checks that a token exists without revealing it. Never print the token itself.
-
-Nota: Configura DISCORD_TOKEN localmente. El ejemplo comprueba que existe sin revelarlo. Nunca imprimas el token.
-
-Return metadata: ["Secret token; do not display it.","Token secreto; no lo muestres."]
+EN · Read DISCORD_TOKEN from the local environment.
+ES · Lee DISCORD_TOKEN desde el entorno local.
 
 ```tripol
 import tripol.discord
@@ -17672,25 +6404,125 @@ secret = discord.token()
 show len(secret) > 0
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.login
+### discord.channel_path
 
-`func discord.login(secret:string) -> bool`
+```tripol
+func discord.channel_path(channel:string) ->string
+```
 
-EN: Configure the bot using a token supplied to the function.
+EN · Build the API path used to access messages in a channel.
+ES · Construye la ruta de la API que permite acceder a los mensajes de un canal.
 
-ES: Configura el bot utilizando un token recibido por la función.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+show discord.channel_path("123")
+```
 
-Note: Set DISCORD_TOKEN locally. Prefer login_env() for everyday use; never hardcode secrets. Configuration does not validate the token with Discord.
+```output
+/api/v10/channels/123/messages
+```
 
-Nota: Configura DISCORD_TOKEN localmente. Prefiere login_env() para uso habitual; nunca escribas secretos en el código. Configurar no valida el token con Discord.
+### discord.send
+
+```tripol
+func discord.send(channel:string,message:string) ->bool
+```
+
+EN · Send a message using the token stored in the local environment.
+ES · Envía un mensaje usando el token configurado en el entorno local.
+
+```tripol
+import tripol.discord
+
+show discord.send("YOUR_CHANNEL_ID", "Hola!")
+```
+
+### discord.latest
+
+```tripol
+func discord.latest(channel:string) ->string
+```
+
+EN · Fetch the newest message in a channel as JSON.
+ES · Obtiene el mensaje más reciente de un canal como JSON.
+
+```tripol
+import tripol.discord
+
+message = discord.latest("YOUR_CHANNEL_ID")
+show len(message) > 0
+```
+
+### discord.message_id
+
+```tripol
+func discord.message_id(message:string) ->int
+```
+
+EN · Extract a numeric ID from a message JSON object.
+ES · Extrae el ID numérico de un mensaje JSON.
+
+```tripol
+import tripol.discord
+
+message = "{\"id\":\"123\"}"
+show discord.message_id(message)
+```
+
+```output
+123
+```
+
+### discord.matches
+
+```tripol
+func discord.matches(message:string,command:string) ->bool
+```
+
+EN · Check whether a message is an exact command from a non-bot, non-webhook author.
+ES · Comprueba si un mensaje coincide exactamente con un comando y no procede de un bot ni webhook.
+
+```tripol
+import tripol.discord
+
+message = "{\"content\":\"!caf\\u00e9\",\"author\":{\"bot\":false}}"
+show discord.matches(message, "!café")
+show discord.matches(message, "!adios")
+```
+
+```output
+true
+false
+```
+
+### discord.listen
+
+```tripol
+func discord.listen(channel:string,command:string,response:string) ->int
+```
+
+EN · Start a legacy bot loop for one command in one channel.
+ES · Inicia un bot antiguo que escucha un único comando en un canal.
+
+```tripol
+import tripol.discord
+
+discord.listen("YOUR_CHANNEL_ID", "!hola", "Hola!")
+```
+
+### discord.login
+
+```tripol
+func discord.login(secret:string) ->bool
+```
+
+EN · Configure the bot using a token supplied to the function.
+ES · Configura el bot utilizando un token recibido por la función.
 
 ```tripol
 import tripol.discord
@@ -17699,25 +6531,18 @@ secret = discord.token()
 show discord.login(secret)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.login_env
+### discord.login_env
 
-`func discord.login_env() -> bool`
+```tripol
+func discord.login_env() ->bool
+```
 
-EN: Load the bot token from DISCORD_TOKEN into private local configuration.
-
-ES: Carga el token de DISCORD_TOKEN en la configuración privada local.
-
-Native example flag: true.
-
-Note: Set a valid-format token locally before running. This does not open a network connection.
-
-Nota: Configura localmente un token con formato válido. Esto no abre una conexión de red.
+EN · Load the bot token from DISCORD_TOKEN into private local configuration.
+ES · Carga el token de DISCORD_TOKEN en la configuración privada local.
 
 ```tripol
 import tripol.discord
@@ -17725,25 +6550,59 @@ import tripol.discord
 show discord.login_env()
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.reset
+### discord.channel
 
-`func discord.reset() -> bool`
+```tripol
+func discord.channel(id:string) ->bool
+```
 
-EN: Clear the local bot configuration, including token, commands and channel.
+EN · Select the channel filter for incoming Gateway commands and the destination for say().
+ES · Selecciona el filtro de canal para comandos Gateway y el destino de say().
 
-ES: Borra la configuración local del bot, incluidos token, comandos y canal.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+show discord.channel("123")
+show discord.has_channel()
+```
 
-Note: Does not delete anything on Discord.
+```output
+true
+true
+```
 
-Nota: No elimina nada en Discord.
+### discord.reply
+
+```tripol
+func discord.reply(command:string,response:string) ->bool
+```
+
+EN · Register or replace the response to an exact command.
+ES · Registra o reemplaza la respuesta de un comando exacto.
+
+```tripol
+import tripol.discord
+
+discord.reply("!hola", "Hola!")
+show discord.preview("!hola")
+```
+
+```output
+Hola!
+```
+
+### discord.reset
+
+```tripol
+func discord.reset() ->bool
+```
+
+EN · Clear the local bot configuration, including token, commands and channel.
+ES · Borra la configuración local del bot, incluidos token, comandos y canal.
 
 ```tripol
 import tripol.discord
@@ -17753,26 +6612,19 @@ show discord.reset()
 show discord.preview("!hola") == ""
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 true
 ```
 
-#### discord.configured
+### discord.configured
 
-`func discord.configured() -> bool`
+```tripol
+func discord.configured() ->bool
+```
 
-EN: Check whether a token has been stored in the local bot configuration.
-
-ES: Comprueba si hay un token guardado en la configuración local.
-
-Native example flag: true.
-
-Note: A true result does not guarantee the token is accepted by Discord.
-
-Nota: Un resultado true no garantiza que Discord acepte el token.
+EN · Check whether a token has been stored in the local bot configuration.
+ES · Comprueba si hay un token guardado en la configuración local.
 
 ```tripol
 import tripol.discord
@@ -17781,25 +6633,172 @@ discord.reset()
 show discord.configured()
 ```
 
-Documented expected output:
-
-```text
+```output
 false
 ```
 
-#### discord.setup
+### discord.preview
 
-`func discord.setup(secret:string,id:string) -> bool`
+```tripol
+func discord.preview(command:string) ->string
+```
 
-EN: Configure the token and channel in one call.
+EN · Look up a registered command response without sending a message.
+ES · Consulta una respuesta registrada sin enviar un mensaje.
 
-ES: Configura el token y el canal en una sola llamada.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+discord.reply("!hola", "Hola!")
+show discord.preview("!hola")
+```
 
-Note: Configure DISCORD_TOKEN locally; replace 123 with the real ID for live use. No network connection is opened.
+```output
+Hola!
+```
 
-Nota: Configura DISCORD_TOKEN localmente; sustituye 123 por el ID real para conectarte. No abre una conexión.
+### discord.dispatch
+
+```tripol
+func discord.dispatch(message:string) ->string
+```
+
+EN · Find the registered response to a raw message JSON without making a network request.
+ES · Busca la respuesta registrada para un mensaje JSON sin realizar peticiones de red.
+
+```tripol
+import tripol.discord
+
+discord.reply("!hola", "Hola!")
+message = "{\"id\":\"123\",\"content\":\"!hola\",\"author\":{\"bot\":false}}"
+show discord.dispatch(message)
+```
+
+```output
+Hola!
+```
+
+### discord.send_to
+
+```tripol
+func discord.send_to(id:string,message:string) ->bool
+```
+
+EN · Send a message to a specific channel using the configured token.
+ES · Envía un mensaje a un canal concreto utilizando el token configurado.
+
+```tripol
+import tripol.discord
+
+discord.login_env()
+show discord.send_to("YOUR_CHANNEL_ID", "Hola!")
+```
+
+### discord.has_channel
+
+```tripol
+func discord.has_channel() ->bool
+```
+
+EN · Check whether a channel has been selected.
+ES · Comprueba si hay un canal seleccionado.
+
+```tripol
+import tripol.discord
+
+discord.channel("123")
+show discord.has_channel()
+```
+
+```output
+true
+```
+
+### discord.all_channels
+
+```tripol
+func discord.all_channels() ->bool
+```
+
+EN · Remove the channel filter so Gateway replies can work in permitted channels.
+ES · Elimina el filtro para responder en canales permitidos mediante Gateway.
+
+```tripol
+import tripol.discord
+
+discord.channel("123")
+show discord.all_channels()
+show discord.has_channel()
+```
+
+```output
+true
+false
+```
+
+### discord.say
+
+```tripol
+func discord.say(message:string) ->bool
+```
+
+EN · Send a message to the currently selected channel.
+ES · Envía un mensaje al canal seleccionado.
+
+```tripol
+import tripol.discord
+
+discord.login_env()
+discord.channel("YOUR_CHANNEL_ID")
+show discord.say("Hola!")
+```
+
+### discord.parse_latest
+
+```tripol
+func discord.parse_latest(result:string) ->string
+```
+
+EN · Extract the first message object from a JSON array returned by REST.
+ES · Extrae el primer objeto de mensaje de un arreglo JSON devuelto por REST.
+
+```tripol
+import tripol.discord
+
+result = "[{\"id\":\"123\"},{\"id\":\"456\"}]"
+show discord.parse_latest(result)
+```
+
+```output
+{"id":"123"}
+```
+
+### discord.run_rest
+
+```tripol
+func discord.run_rest() ->int
+```
+
+EN · Start the legacy REST polling loop using the configured channel and commands.
+ES · Inicia el bucle antiguo de sondeo REST con el canal y comandos configurados.
+
+```tripol
+import tripol.discord
+
+discord.login_env()
+discord.channel("YOUR_CHANNEL_ID")
+discord.reply("!hola", "Hola!")
+discord.run_rest()
+```
+
+### discord.setup
+
+```tripol
+func discord.setup(secret:string,id:string) ->bool
+```
+
+EN · Configure the token and channel in one call.
+ES · Configura el token y el canal en una sola llamada.
 
 ```tripol
 import tripol.discord
@@ -17808,25 +6807,18 @@ secret = discord.token()
 show discord.setup(secret, "123")
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.status
+### discord.status
 
-`func discord.status(value:string) -> bool`
+```tripol
+func discord.status(value:string) ->bool
+```
 
-EN: Choose the presence status sent when the bot identifies itself to Discord.
-
-ES: Elige el estado de presencia que se envía al identificarse el bot.
-
-Native example flag: true.
-
-Note: Allowed: online, idle, dnd, invisible. Configure before run().
-
-Nota: Permitidos: online, idle, dnd, invisible. Configura antes de run().
+EN · Choose the presence status sent when the bot identifies itself to Discord.
+ES · Elige el estado de presencia que se envía al identificarse el bot.
 
 ```tripol
 import tripol.discord
@@ -17834,25 +6826,18 @@ import tripol.discord
 show discord.status("idle")
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.activity
+### discord.activity
 
-`func discord.activity(value:string) -> bool`
+```tripol
+func discord.activity(value:string) ->bool
+```
 
-EN: Choose the activity text displayed by the bot when connecting.
-
-ES: Elige el texto de actividad que muestra el bot al conectarse.
-
-Native example flag: true.
-
-Note: Maximum 128 UTF-8 bytes; empty text clears the activity.
-
-Nota: Máximo 128 bytes UTF-8; el texto vacío elimina la actividad.
+EN · Choose the activity text displayed by the bot when connecting.
+ES · Elige el texto de actividad que muestra el bot al conectarse.
 
 ```tripol
 import tripol.discord
@@ -17860,25 +6845,38 @@ import tripol.discord
 show discord.activity("Programando con TRIPOL")
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.connected
+### discord.welcome
 
-`func discord.connected() -> bool`
+```tripol
+func discord.welcome(value:string) ->bool
+```
 
-EN: Check the local Gateway ready state.
+EN · Set a message to send once the Gateway is ready.
+ES · Configura un mensaje que se envía cuando el Gateway está listo.
 
-ES: Comprueba si el Gateway está listo según su estado local.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+discord.channel("123")
+show discord.welcome("Bot listo!")
+```
 
-Note: This is a local state check, not a fresh network test.
+```output
+true
+```
 
-Nota: Comprueba el estado local, no realiza una prueba de red nueva.
+### discord.connected
+
+```tripol
+func discord.connected() ->bool
+```
+
+EN · Check the local Gateway ready state.
+ES · Comprueba si el Gateway está listo según su estado local.
 
 ```tripol
 import tripol.discord
@@ -17887,25 +6885,18 @@ discord.reset()
 show discord.connected()
 ```
 
-Documented expected output:
-
-```text
+```output
 false
 ```
 
-#### discord.ping
+### discord.ping
 
-`func discord.ping() -> int`
+```tripol
+func discord.ping() ->int
+```
 
-EN: Get the most recent Gateway heartbeat round-trip time in milliseconds.
-
-ES: Obtiene la última latencia de heartbeat del Gateway en milisegundos.
-
-Native example flag: true.
-
-Note: Returns -1 until a heartbeat acknowledgement is recorded.
-
-Nota: Devuelve -1 hasta que se registra una confirmación de heartbeat.
+EN · Get the most recent Gateway heartbeat round-trip time in milliseconds.
+ES · Obtiene la última latencia de heartbeat del Gateway en milisegundos.
 
 ```tripol
 import tripol.discord
@@ -17914,27 +6905,163 @@ discord.reset()
 show discord.ping()
 ```
 
-Documented expected output:
-
-```text
+```output
 -1
 ```
 
-#### discord.run
+### discord.identify_payload
 
-`func discord.run(intents=33281) -> int`
+```tripol
+func discord.identify_payload(intents=33281) ->string
+```
 
-EN: Start the bot and keep it connected to Discord to answer registered commands.
+EN · Build the Gateway identification JSON, including the private token.
+ES · Construye el JSON de identificación del Gateway, que incluye el token privado.
 
-ES: Inicia el bot y lo mantiene conectado a Discord para responder comandos registrados.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+discord.login_env()
+payload = discord.identify_payload()
+show len(payload) > 0
+```
 
-Note: Windows and Linux x86-64. Set DISCORD_TOKEN and enable Message Content Intent for text commands. Linux supports bounded reconnect and Resume.
+```output
+true
+```
 
-Nota: Windows y Linux x86-64. Configura DISCORD_TOKEN y activa Message Content Intent para comandos de texto. Linux admite reconexión acotada y Resume.
+### discord.heartbeat_payload
 
-Return metadata: ["Returns 1 after the Gateway loop closes normally; failures may stop execution.","Devuelve 1 cuando el bucle Gateway termina normalmente; los fallos pueden detener la ejecución."]
+```tripol
+func discord.heartbeat_payload(sequence:int) ->string
+```
+
+EN · Build the JSON heartbeat for a Gateway sequence number.
+ES · Construye el JSON de heartbeat para un número de secuencia.
+
+```tripol
+import tripol.discord
+
+show discord.heartbeat_payload(7)
+show discord.heartbeat_payload(-1)
+```
+
+```output
+{"op":1,"d":7}
+{"op":1,"d":null}
+```
+
+### discord.event_channel
+
+```tripol
+func discord.event_channel(event:string) ->string
+```
+
+EN · Extract the channel ID of a MESSAGE_CREATE Gateway event and apply the channel filter.
+ES · Extrae el ID de canal de un evento Gateway MESSAGE_CREATE y aplica el filtro de canal.
+
+```tripol
+import tripol.discord
+
+event = "{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"!hola\",\"author\":{\"bot\":false}}}"
+show discord.event_channel(event)
+```
+
+```output
+123
+```
+
+### discord.gateway_reply
+
+```tripol
+func discord.gateway_reply(event:string) ->string
+```
+
+EN · Resolve a registered reply from a Gateway event without opening a connection.
+ES · Busca la respuesta registrada para un evento Gateway sin abrir una conexión.
+
+```tripol
+import tripol.discord
+
+discord.reply("!hola", "Hola!")
+event = "{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"!hola\",\"author\":{\"bot\":false}}}"
+show discord.gateway_reply(event)
+```
+
+```output
+Hola!
+```
+
+### discord.ignore_message
+
+```tripol
+func discord.ignore_message(message:Message) ->string
+```
+
+EN · Return an empty response for the default message handler.
+ES · Devuelve texto vacío para el manejador predeterminado.
+
+```tripol
+import tripol.discord
+
+m = discord.Message("","","123","456")
+show discord.ignore_message(m) == ""
+```
+
+```output
+true
+```
+
+### discord.event_id
+
+```tripol
+func discord.event_id(raw:string) ->string
+```
+
+EN · Extract a numeric Discord ID from a quoted JSON value.
+ES · Extrae un ID numérico de Discord a partir de un valor JSON entre comillas.
+
+```tripol
+import tripol.discord
+
+show discord.event_id("\"123\"")
+```
+
+```output
+123
+```
+
+### discord.dispatch_message
+
+```tripol
+func discord.dispatch_message(event:string,handler:func(Message)->string) ->string
+```
+
+EN · Validate a MESSAGE_CREATE event and invoke a typed message callback.
+ES · Valida un evento MESSAGE_CREATE y ejecuta un callback tipado.
+
+```tripol
+import tripol.discord
+
+func answer(m:discord.Message)->string {
+    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
+    return ""
+}
+show discord.dispatch_message("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}", &answer)
+```
+
+```output
+¡Hola, 456!
+```
+
+### discord.run
+
+```tripol
+func discord.run(intents=33281) ->int
+```
+
+EN · Start the bot and keep it connected to Discord to answer registered commands.
+ES · Inicia el bot y lo mantiene conectado a Discord para responder comandos registrados.
 
 ```tripol
 import tripol.discord
@@ -17946,19 +7073,34 @@ discord.reply("!hola", "Hola!")
 discord.run()
 ```
 
-#### discord.run_session
+### discord.run_handler
 
-`func discord.run_session(handler:func(Message)->string,intents:int,keys:string_list,handlers:list[func(Interaction)->string]) -> int`
+```tripol
+func discord.run_handler(handler:func(Message)->string,intents=33281) ->int
+```
 
-EN: Run a configured Gateway with a message and interaction registry.
+EN · Run the configured Gateway with a typed message handler.
+ES · Ejecuta el Gateway configurado con un manejador de mensajes tipado.
 
-ES: Ejecuta un Gateway con sus manejadores de mensajes e interacciones.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+func answer(m:discord.Message)->string {
+    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
+    return ""
+}
+discord.login_env()
+discord.run_handler(&answer)
+```
 
-Note: Requires an authorized Discord bot and a native run on Linux or Windows.
+### discord.run_session
 
-Nota: Requiere un bot autorizado de Discord y ejecución nativa en Linux o Windows.
+```tripol
+func discord.run_session(handler:func(Message)->string,intents:int,keys:string_list,handlers:list[func(Interaction)->string]) ->int
+```
+
+EN · Run a configured Gateway with a message and interaction registry.
+ES · Ejecuta un Gateway con sus manejadores de mensajes e interacciones.
 
 ```tripol
 import tripol.discord
@@ -17967,19 +7109,1216 @@ discord.login_env()
 discord.run_session(&discord.ignore_message,1,string_list(),discord.empty_interactions())
 ```
 
-#### discord.Bot.prefix
+### discord.bot
 
-`func discord.Bot.prefix(value:string) -> bool`
+```tripol
+func discord.bot() ->Bot
+```
 
-EN: Set the command prefix. The initial prefix is empty.
+EN · Create a bot with its own command table and presence settings.
+ES · Crea un bot con su propia tabla de comandos y configuración de presencia.
 
-ES: Define el prefijo del comando. El prefijo inicial está vacío.
+```tripol
+import tripol.discord
 
-Native example flag: false.
+bot = discord.bot()
+bot.command("hola", "¡Hola!")
+show bot.preview("hola")
+```
 
-Note: Up to 32 UTF-8 bytes.
+```output
+¡Hola!
+```
 
-Nota: Hasta 32 bytes UTF-8.
+### discord.ignore_gateway_event
+
+```tripol
+func discord.ignore_gateway_event(event:GatewayEvent) ->bool
+```
+
+EN · Return false for an event without an active handler.
+ES · Devuelve false si un evento carece de manejador activo.
+
+```tripol
+import tripol.discord
+
+event=discord.GatewayEvent("MESSAGE_DELETE",8,"321","123","","{\"id\":\"999\"}")
+show discord.ignore_gateway_event(event)
+```
+
+```output
+false
+```
+
+### discord.events
+
+```tripol
+func discord.events() ->GatewayEvents
+```
+
+EN · Create an independent registry for Gateway events and intents.
+ES · Crea un registro independiente para eventos e intents del Gateway.
+
+```tripol
+import tripol.discord
+
+registry=discord.events()
+show registry.intent_mask()
+```
+
+```output
+1
+```
+
+### discord.gateway_intent
+
+```tripol
+func discord.gateway_intent(name:string) ->int
+```
+
+EN · Look up the bit index of an official Gateway intent.
+ES · Consulta la posición del bit de un intent oficial del Gateway.
+
+```tripol
+import tripol.discord
+
+show discord.gateway_intent("GUILD_MEMBERS")
+```
+
+```output
+1
+```
+
+### discord.gateway_event_name
+
+```tripol
+func discord.gateway_event_name(name:string) ->string
+```
+
+EN · Translate a member alias or validate an uppercase dispatch name.
+ES · Traduce un alias de miembros o valida un nombre de evento en mayúsculas.
+
+```tripol
+import tripol.discord
+
+show discord.gateway_event_name("member_join")
+```
+
+```output
+GUILD_MEMBER_ADD
+```
+
+### discord.deliver_gateway_event
+
+```tripol
+func discord.deliver_gateway_event(event:string,name:string,handler:func(GatewayEvent)->bool) ->bool
+```
+
+EN · Invoke a typed handler for a matching Gateway dispatch.
+ES · Ejecuta un callback tipado para un evento del Gateway que coincide.
+
+```tripol
+import tripol.discord
+
+func ready(event:discord.GatewayEvent)->bool {return event.name=="READY"}
+show discord.deliver_gateway_event("{\"op\":0,\"t\":\"READY\",\"s\":1,\"d\":{}}","READY",&ready)
+```
+
+```output
+true
+```
+
+### discord.embed
+
+```tripol
+func discord.embed() ->Embed
+```
+
+EN · Create an empty Discord embed builder.
+ES · Crea un constructor de embeds de Discord vacío.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+embed.title("Bienvenido")
+show embed.payload()
+```
+
+```output
+{"embeds":[{"title":"Bienvenido"}],"allowed_mentions":{"parse":[]}}
+```
+
+### discord.rgb_color
+
+```tripol
+func discord.rgb_color(value:string) ->int
+```
+
+EN · Convert a #RRGGBB color into its RGB integer.
+ES · Convierte un color #RRGGBB a su entero RGB.
+
+```tripol
+import tripol.discord
+
+show discord.rgb_color("#FFFFFF")
+```
+
+```output
+16777215
+```
+
+### discord.attachment_name_valid
+
+```tripol
+func discord.attachment_name_valid(filename:string) ->bool
+```
+
+EN · Check the filename used by a Discord attachment reference.
+ES · Valida el nombre utilizado en una referencia a un adjunto de Discord.
+
+```tripol
+import tripol.discord
+
+show discord.attachment_name_valid("report.txt")
+```
+
+```output
+true
+```
+
+### discord.attachment_url
+
+```tripol
+func discord.attachment_url(filename:string) ->string
+```
+
+EN · Build a reference to a file uploaded in the same message.
+ES · Crea una referencia a un archivo adjunto al mismo mensaje.
+
+```tripol
+import tripol.discord
+
+show discord.attachment_url("report.txt")
+```
+
+```output
+attachment://report.txt
+```
+
+### discord.attachment_media_url
+
+```tripol
+func discord.attachment_media_url(value:string) ->bool
+```
+
+EN · Accept an HTTP URL or a valid message attachment reference.
+ES · Valida una URL HTTP o una referencia a un archivo adjunto.
+
+```tripol
+import tripol.discord
+
+show discord.attachment_media_url("attachment://report.txt")
+```
+
+```output
+true
+```
+
+### discord.upload_envelope
+
+```tripol
+func discord.upload_envelope(payload:string,paths:string_list) ->string
+```
+
+EN · Serialize a payload and a list of paths for the launcher.
+ES · Serializa un payload y una lista de rutas para el lanzador.
+
+```tripol
+import tripol.discord
+
+show discord.upload_envelope("{}",list(["report.txt"]))
+```
+
+```output
+{"payload":{},"files":["report.txt"]}
+```
+
+### discord.send_attachments
+
+```tripol
+func discord.send_attachments(channel_id:string,payload:string,paths:string_list) ->string
+```
+
+EN · Stream files and a Discord message payload to a channel.
+ES · Envía archivos y el payload de un mensaje a un canal.
+
+```tripol
+import tripol.discord
+
+show discord.send_attachments("123",discord.interaction_message("Informe"),list(["report.txt"]))
+```
+
+### discord.media_url
+
+```tripol
+func discord.media_url(value:string) ->bool
+```
+
+EN · Validate the HTTP and HTTPS URL format supported by Discord builders.
+ES · Valida el formato HTTP y HTTPS admitido por los constructores de Discord.
+
+```tripol
+import tripol.discord
+
+show discord.media_url("https://example.org/image.png")
+```
+
+```output
+true
+```
+
+### discord.components
+
+```tripol
+func discord.components() ->Components
+```
+
+EN · Create a Components V2 message builder.
+ES · Crea un constructor de mensajes Components V2.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+layout.text("Hola")
+show layout.payload()
+```
+
+```output
+{"flags":32768,"components":[{"type":10,"content":"Hola"}],"allowed_mentions":{"parse":[]}}
+```
+
+### discord.container
+
+```tripol
+func discord.container(color="#FFFFFF") ->Components
+```
+
+EN · Create a Components V2 panel with an accent color.
+ES · Crea un panel Components V2 con color de acento.
+
+```tripol
+import tripol.discord
+
+panel=discord.container("#FFFFFF")
+show panel.text("Hola")
+```
+
+```output
+true
+```
+
+### discord.interaction_message
+
+```tripol
+func discord.interaction_message(content:string,ephemeral=false) ->string
+```
+
+EN · Build a text message for edits or follow-ups, with mentions disabled.
+ES · Prepara un mensaje de texto para edición o seguimiento con las menciones desactivadas.
+
+```tripol
+import tripol.discord
+
+show discord.interaction_message("Hola", true)
+```
+
+```output
+{"content":"Hola","flags":64,"allowed_mentions":{"parse":[]}}
+```
+
+### discord.cancel_http
+
+```tripol
+func discord.cancel_http(receipt:int) ->bool
+```
+
+EN · Cancel an upstream request owned by a deferred Discord reply.
+ES · Cancela la petición de una respuesta diferida de Discord.
+
+```tripol
+import tripol.discord
+
+show discord.cancel_http(0)
+```
+
+```output
+false
+```
+
+### discord.interaction_option
+
+```tripol
+func discord.interaction_option(data:string,name:string,focused=false) ->string
+```
+
+EN · Read the JSON object for a named or focused option, including within a subcommand.
+ES · Lee el objeto JSON de una opción o del campo activo, incluso dentro de un subcomando.
+
+```tripol
+import tripol.discord
+
+show discord.interaction_option("{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}","",true)
+```
+
+```output
+{"name":"query","type":3,"value":"ca","focused":true}
+```
+
+### discord.first_command_option
+
+```tripol
+func discord.first_command_option(data:string) ->string
+```
+
+EN · Read the first option object in interaction or subcommand data.
+ES · Lee el primer objeto de opción en los datos de una interacción o subcomando.
+
+```tripol
+import tripol.discord
+
+show discord.first_command_option("{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}")
+```
+
+```output
+{"type":2,"name":"drinks","options":[{"type":1,"name":"find","options":[{"name":"query","type":3,"value":"ca","focused":true}]}]}
+```
+
+### discord.ignore_interaction
+
+```tripol
+func discord.ignore_interaction(context:Interaction) ->string
+```
+
+EN · Return an empty response for an unused callback.
+ES · Devuelve texto vacío para un callback sin respuesta.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
+show discord.ignore_interaction(ctx)==""
+```
+
+```output
+true
+```
+
+### discord.empty_interactions
+
+```tripol
+func discord.empty_interactions() ->list[func(Interaction)->string]
+```
+
+EN · Create an empty typed list for interaction handlers.
+ES · Crea una lista tipada vacía para callbacks de interacción.
+
+```tripol
+import tripol.discord
+
+handlers=discord.empty_interactions()
+show handlers.size()
+```
+
+```output
+0
+```
+
+### discord.interaction_selector
+
+```tripol
+func discord.interaction_selector(event:string) ->string
+```
+
+EN · Read the dispatch key from an interaction event.
+ES · Lee la clave de despacho de un evento de interacción.
+
+```tripol
+import tripol.discord
+
+show discord.interaction_selector("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}")
+```
+
+```output
+s"hola"/
+```
+
+### discord.interaction_key_end
+
+```tripol
+func discord.interaction_key_end(key:string) ->int
+```
+
+EN · Locate the start of a command route’s guild suffix.
+ES · Localiza dónde comienza el sufijo de servidor en una ruta de comando.
+
+```tripol
+import tripol.discord
+
+show discord.interaction_key_end("ushow/321")
+```
+
+```output
+5
+```
+
+### discord.interaction_matches
+
+```tripol
+func discord.interaction_matches(key:string,selector:string) ->bool
+```
+
+EN · Compare a registered key with a Discord interaction selector.
+ES · Compara una clave registrada con el selector de un evento.
+
+```tripol
+import tripol.discord
+
+show discord.interaction_matches("shola", "s\"hola\"")
+```
+
+```output
+true
+```
+
+### discord.interaction_context
+
+```tripol
+func discord.interaction_context(payload:string,key:string) ->Interaction
+```
+
+EN · Build an offline interaction context from the event data and a dispatch key.
+ES · Crea un contexto de interacción sin conexión a partir de los datos del evento y una clave de despacho.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":2,\"id\":\"123\"}","shola")
+show ctx.id,ctx.name
+```
+
+```output
+123 hola
+```
+
+### discord.dispatch_interaction
+
+```tripol
+func discord.dispatch_interaction(event:string,key:string,handler:func(Interaction)->string) ->string
+```
+
+EN · Invoke a typed callback and build its initial response.
+ES · Ejecuta el callback tipado y construye su respuesta inicial.
+
+```tripol
+import tripol.discord
+
+func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
+show discord.dispatch_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}","shola",&answer)
+```
+
+```output
+{"type":4,"data":{"content":"Hola, Ana","flags":64,"allowed_mentions":{"parse":[]}}}
+```
+
+### discord.deliver_interaction
+
+```tripol
+func discord.deliver_interaction(event:string,key:string,handler:func(Interaction)->string,policy="") ->bool
+```
+
+EN · Send the returned response to the interaction callback endpoint.
+ES · Envía la respuesta devuelta al endpoint de la interacción.
+
+```tripol
+import tripol.discord
+
+func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
+discord.deliver_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}","shola",&answer)
+```
+
+### discord.slash_name
+
+```tripol
+func discord.slash_name(name:string) ->bool
+```
+
+EN · Validate the supported slash name syntax.
+ES · Valida la sintaxis admitida para un nombre slash.
+
+```tripol
+import tripol.discord
+
+show discord.slash_name("hola-2")
+```
+
+```output
+true
+```
+
+### discord.permissions_bitset_valid
+
+```tripol
+func discord.permissions_bitset_valid(value:string) ->bool
+```
+
+EN · Check the canonical decimal format of a permission bitset.
+ES · Comprueba el formato decimal canónico de una máscara de permisos.
+
+```tripol
+import tripol.discord
+
+show discord.permissions_bitset_valid("8192")
+```
+
+```output
+true
+```
+
+### discord.permission_index
+
+```tripol
+func discord.permission_index(name:string) ->int
+```
+
+EN · Find the bit index of a named Discord permission.
+ES · Obtén el índice del bit de un permiso de Discord.
+
+```tripol
+import tripol.discord
+
+show discord.permission_index("manage_messages")
+```
+
+```output
+13
+```
+
+### discord.command_permission_payload
+
+```tripol
+func discord.command_permission_payload(default_permissions:string) ->string
+```
+
+EN · Serialize default application command permissions.
+ES · Serializa los permisos predeterminados de un comando de aplicación.
+
+```tripol
+import tripol.discord
+
+show discord.command_permission_payload("8192")
+```
+
+```output
+,"default_member_permissions":"8192"
+```
+
+### discord.cooldown_bucket
+
+```tripol
+func discord.cooldown_bucket(command:string,scope:string,subject="",guild_id="") ->CooldownBucket
+```
+
+EN · Select a cooldown record by command, scope and subject.
+ES · Selecciona un cooldown por comando, ámbito y sujeto.
+
+```tripol
+import tripol.discord
+
+bucket=discord.cooldown_bucket("work","user","456")
+show bucket.remaining()
+```
+
+### discord.slash_is_current
+
+```tripol
+func discord.slash_is_current(remote:string,definition:string) ->bool
+```
+
+EN · Compare a local slash definition with the remote command array.
+ES · Compara una definición slash local con el arreglo remoto.
+
+```tripol
+import tripol.discord
+
+show discord.slash_is_current("[{\"name\":\"hola\",\"description\":\"Saluda\",\"type\":1}]","{\"name\":\"hola\",\"description\":\"Saluda\",\"type\":1}")
+```
+
+```output
+true
+```
+
+### discord.sync_slash_commands
+
+```tripol
+func discord.sync_slash_commands(specs:string_list,guilds:string_list) ->bool
+```
+
+EN · Synchronize application commands in the specified scopes.
+ES · Sincroniza comandos de aplicación en los ámbitos indicados.
+
+```tripol
+import tripol.discord
+
+discord.login_env()
+specs=string_list(["{\"name\":\"hola\",\"description\":\"Saluda\",\"type\":1}"])
+show discord.sync_slash_commands(specs,string_list([""]))
+```
+
+### discord.interaction_values
+
+```tripol
+func discord.interaction_values(values:string) ->string_list
+```
+
+EN · Decode a list of selected string values.
+ES · Decodifica una lista de valores de texto seleccionados.
+
+```tripol
+import tripol.discord
+
+values=discord.interaction_values("[\"Ada\"]")
+show values[0]
+```
+
+```output
+Ada
+```
+
+### discord.modal_field_value
+
+```tripol
+func discord.modal_field_value(node:string,id:string,property:string,depth:int) ->string
+```
+
+EN · Find a property in a submitted modal component by custom ID.
+ES · Busca una propiedad de un campo entregado por su ID.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(5,"hola","123","456","789","123","567","{\"components\":[{\"type\":18,\"component\":{\"custom_id\":\"topic\",\"value\":\"Hola\"}},{\"type\":18,\"component\":{\"custom_id\":\"file\",\"values\":[\"42\"]}}]}",false)
+show discord.modal_field_value(ctx.data_json,"topic","value",0)
+```
+
+```output
+"Hola"
+```
+
+### discord.modal
+
+```tripol
+func discord.modal(id:string,title:string) ->Modal
+```
+
+EN · Create a modal with a custom ID and a title.
+ES · Crea un formulario con ID y título.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("sample","Cuéntanos")
+form.text("topic","Tema")
+show len(form.payload())>0
+```
+
+```output
+true
+```
+
+### discord.select
+
+```tripol
+func discord.select(id:string,kind="string",minimum=1,maximum=1) ->Select
+```
+
+EN · Create a String, User, Role, Mentionable or Channel Select.
+ES · Crea un selector de texto, usuario, rol, mencionable o canal.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("choice","string",0,1)
+menu.option("Azul","b")
+show len(menu.payload())>0
+```
+
+```output
+true
+```
+
+### discord.timestamp_valid
+
+```tripol
+func discord.timestamp_valid(value:string) ->bool
+```
+
+EN · Validate a calendar date and time with an RFC 3339 offset.
+ES · Valida una fecha con zona horaria RFC 3339.
+
+```tripol
+import tripol.discord
+
+show discord.timestamp_valid("2028-02-29T10:15:30Z")
+```
+
+```output
+true
+```
+
+### discord.embeds
+
+```tripol
+func discord.embeds() ->Embeds
+```
+
+EN · Create a batch of up to ten traditional embeds.
+ES · Crea un lote de hasta diez embeds tradicionales.
+
+```tripol
+import tripol.discord
+
+e=discord.embed()
+e.title("Hola")
+batch=discord.embeds()
+batch.add(e)
+show len(batch.payload())>0
+```
+
+```output
+true
+```
+
+### discord.slash_options
+
+```tripol
+func discord.slash_options() ->SlashOptions
+```
+
+EN · Create a builder for flat application command options.
+ES · Crea un constructor de opciones planas para comandos.
+
+```tripol
+import tripol.discord
+
+opts=discord.slash_options()
+show opts.payload()
+```
+
+```output
+[]
+```
+
+### discord.command_choices
+
+```tripol
+func discord.command_choices() ->CommandChoices
+```
+
+EN · Create a typed choice list for a command or autocomplete callback.
+ES · Crea una lista tipada de elecciones para un comando o autocompletado.
+
+```tripol
+import tripol.discord
+
+choices=discord.command_choices()
+show choices.payload()
+```
+
+```output
+[]
+```
+
+### discord.slash_number_signature
+
+```tripol
+func discord.slash_number_signature(value:string) ->string
+```
+
+EN · Normalize equivalent Discord number spellings for command sync.
+ES · Normaliza representaciones equivalentes de números para sincronizar comandos.
+
+```tripol
+import tripol.discord
+
+show discord.slash_number_signature("1.250")==discord.slash_number_signature("125e-2")
+```
+
+```output
+true
+```
+
+### discord.slash_choice_signature
+
+```tripol
+func discord.slash_choice_signature(choices:string) ->string
+```
+
+EN · Normalize a Discord choice list for comparison when syncing commands.
+ES · Normaliza una lista de elecciones para compararla al sincronizar comandos.
+
+```tripol
+import tripol.discord
+
+show discord.slash_choice_signature("[{\"value\":10,\"name\":\"D\\u00edez\"}]")
+```
+
+```output
+"Díez":1e1;
+```
+
+### discord.slash_option_signature
+
+```tripol
+func discord.slash_option_signature(options:string,depth=0) ->string
+```
+
+EN · Normalize supported slash option fields for comparison.
+ES · Normaliza los campos de opciones slash para compararlos.
+
+```tripol
+import tripol.discord
+
+opts=discord.slash_options()
+opts.add("text","Nombre","string",true)
+show len(discord.slash_option_signature(opts.payload()))>0
+```
+
+```output
+true
+```
+
+### discord.file_types_payload
+
+```tripol
+func discord.file_types_payload(types:string_list) ->string
+```
+
+EN · Serialize attachment extension filters.
+ES · Serializa filtros por extensión de adjuntos.
+
+```tripol
+import tripol.discord
+
+show discord.file_types_payload(list(["image",".pdf"]))
+```
+
+```output
+["image",".pdf"]
+```
+
+### discord.emoji_payload
+
+```tripol
+func discord.emoji_payload(emoji:string) ->string
+```
+
+EN · Serialize a Unicode, custom or animated Discord emoji.
+ES · Serializa un emoji Unicode, personalizado o animado.
+
+```tripol
+import tripol.discord
+
+show discord.emoji_payload("✅")
+```
+
+```output
+{"name":"✅"}
+```
+
+### discord.button_row
+
+```tripol
+func discord.button_row() ->Buttons
+```
+
+EN · Create a row of up to five buttons.
+ES · Crea una fila de hasta cinco botones.
+
+```tripol
+import tripol.discord
+
+buttons=discord.button_row()
+buttons.button("Aceptar","confirm",1)
+layout=discord.components()
+show layout.row(buttons)
+```
+
+```output
+true
+```
+
+### discord.button_style
+
+```tripol
+func discord.button_style(name:string) ->int
+```
+
+EN · Look up a custom button style by name.
+ES · Consulta un estilo de botón por nombre.
+
+```tripol
+import tripol.discord
+
+show discord.button_style("primary")
+```
+
+```output
+1
+```
+
+### discord.guild
+
+```tripol
+func discord.guild(id:string) ->Guild
+```
+
+EN · Build a typed server reference from its ID.
+ES · Crea una referencia tipada a un servidor por su ID.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+show server.id
+```
+
+```output
+123
+```
+
+### discord.role_payload
+
+```tripol
+func discord.role_payload(name:string,permissions:string,color:string) ->string
+```
+
+EN · Build a role update with only the supplied fields.
+ES · Genera una actualización de rol con los campos indicados.
+
+```tripol
+import tripol.discord
+
+show discord.role_payload("Reviewer","0","#FFFFFF")
+```
+
+```output
+{"name":"Reviewer","permissions":"0","colors":{"primary_color":16777215}}
+```
+
+### discord.post_message
+
+```tripol
+func discord.post_message(channel_id:string,content:string) ->string
+```
+
+EN · Post a text message with mentions disabled and return its ID.
+ES · Envía un mensaje con las menciones desactivadas y devuelve su ID.
+
+```tripol
+import tripol.discord
+
+show discord.post_message("123","Hola")
+```
+
+### discord.channel_ref
+
+```tripol
+func discord.channel_ref(id:string) ->Channel
+```
+
+EN · Create a typed reference to a Discord channel by ID.
+ES · Crea una referencia tipada a un canal de Discord por ID.
+
+```tripol
+import tripol.discord
+
+room=discord.channel_ref("123")
+show room.id()
+```
+
+```output
+123
+```
+
+### discord.webhook_ref
+
+```tripol
+func discord.webhook_ref(id:string,credential="") ->Webhook
+```
+
+EN · Create a typed webhook reference without contacting Discord.
+ES · Crea una referencia tipada de webhook sin contactar con Discord.
+
+```tripol
+import tripol.discord
+
+hook=discord.webhook_ref("901")
+show hook.id()
+```
+
+```output
+901
+```
+
+### discord.invite_path
+
+```tripol
+func discord.invite_path(code:string) ->string
+```
+
+EN · Build a Discord API path from a validated invitation code.
+ES · Construye una ruta de Discord a partir de un código de invitación válido.
+
+```tripol
+import tripol.discord
+
+show discord.invite_path("sample")
+```
+
+```output
+/api/v10/invites/sample
+```
+
+### discord.invite_info
+
+```tripol
+func discord.invite_info(code:string,counts=false) ->string
+```
+
+EN · Read information and expiration for an invitation.
+ES · Consulta los datos y la caducidad de una invitación.
+
+```tripol
+import tripol.discord
+
+show discord.invite_info("sample",true)
+```
+
+### discord.revoke_invite
+
+```tripol
+func discord.revoke_invite(code:string) ->bool
+```
+
+EN · Delete a Discord invitation code.
+ES · Elimina un código de invitación de Discord.
+
+```tripol
+import tripol.discord
+
+show discord.revoke_invite("sample")
+```
+
+### discord.archive_minutes
+
+```tripol
+func discord.archive_minutes(duration:string) ->int
+```
+
+EN · Convert a named Discord thread archive period to minutes.
+ES · Convierte en minutos un periodo de archivado con nombre.
+
+```tripol
+import tripol.discord
+
+show discord.archive_minutes("day")
+```
+
+```output
+1440
+```
+
+### discord.forum_tags
+
+```tripol
+func discord.forum_tags() ->ForumTags
+```
+
+EN · Construct the replacement set for available forum labels.
+ES · Construye el conjunto de sustitución de las etiquetas disponibles.
+
+```tripol
+import tripol.discord
+
+tags=discord.forum_tags()
+tags.tag("Ideas","",false,"✅")
+show tags.payload()
+```
+
+```output
+[{"name":"Ideas","moderated":false,"emoji_name":"✅"}]
+```
+
+### discord.Message.matches
+
+```tripol
+func discord.Message.matches(content:string) ->bool
+```
+
+EN · Compare the decoded message content with exact UTF-8 text.
+ES · Compara el contenido decodificado del mensaje con texto UTF-8 exacto.
+
+```tripol
+import tripol.discord
+
+func answer(m:discord.Message)->string {
+    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
+    return ""
+}
+bot = discord.bot()
+bot.on_message(&answer)
+show bot.preview_event("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}")
+```
+
+```output
+¡Hola, 456!
+```
+
+### discord.Message.reply
+
+```tripol
+func discord.Message.reply(content:string) ->string
+```
+
+EN · Validate and return the message a handler wants to send.
+ES · Valida y devuelve el mensaje que quiere enviar el manejador.
+
+```tripol
+import tripol.discord
+
+func answer(m:discord.Message)->string {
+    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
+    return ""
+}
+bot = discord.bot()
+bot.on_message(&answer)
+show bot.preview_event("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}")
+```
+
+```output
+¡Hola, 456!
+```
+
+### discord.Bot.prefix
+
+```tripol
+func discord.Bot.prefix(value:string) ->bool
+```
+
+EN · Set the command prefix. The initial prefix is empty.
+ES · Define el prefijo del comando. El prefijo inicial está vacío.
 
 ```tripol
 import tripol.discord
@@ -17990,21 +8329,18 @@ bot.prefix("!")
 show bot.preview("!hola")
 ```
 
-Documented expected output:
-
-```text
+```output
 ¡Hola!
 ```
 
-#### discord.Bot.status
+### discord.Bot.status
 
-`func discord.Bot.status(value:string) -> bool`
+```tripol
+func discord.Bot.status(value:string) ->bool
+```
 
-EN: Set the initial presence to online, idle, dnd or invisible.
-
-ES: Define la presencia inicial como online, idle, dnd o invisible.
-
-Native example flag: false.
+EN · Set the initial presence to online, idle, dnd or invisible.
+ES · Define la presencia inicial como online, idle, dnd o invisible.
 
 ```tripol
 import tripol.discord
@@ -18013,25 +8349,18 @@ bot = discord.bot()
 show bot.status("idle")
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.Bot.activity
+### discord.Bot.activity
 
-`func discord.Bot.activity(value:string) -> bool`
+```tripol
+func discord.Bot.activity(value:string) ->bool
+```
 
-EN: Set the activity text shown in the initial presence.
-
-ES: Define el texto de actividad de la presencia inicial.
-
-Native example flag: false.
-
-Note: Up to 128 UTF-8 bytes.
-
-Nota: Hasta 128 bytes UTF-8.
+EN · Set the activity text shown in the initial presence.
+ES · Define el texto de actividad de la presencia inicial.
 
 ```tripol
 import tripol.discord
@@ -18040,431 +8369,18 @@ bot = discord.bot()
 show bot.activity("Programando en TRIPOL")
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.Bot.start
-
-`func discord.Bot.start() -> int`
-
-EN: Start a blocking Gateway session. Set Message Content Intent when using text commands.
-
-ES: Inicia una sesión Gateway bloqueante. Activa Message Content Intent al usar comandos de texto.
-
-Native example flag: true.
-
-Note: Run on Windows or Linux x86-64 with DISCORD_TOKEN configured.
-
-Nota: Ejecuta en Windows o Linux x86-64 con DISCORD_TOKEN configurado.
+### discord.Bot.command
 
 ```tripol
-import tripol.discord
-
-bot = discord.bot()
-bot.command("hola", "¡Hola!")
-bot.start()
+func discord.Bot.command(name:string,response:string) ->bool
 ```
 
-### Commands & context menus / Comandos y menús contextuales (55)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-commands)
-
-#### discord.empty_interactions
-
-`func discord.empty_interactions() -> list[func(Interaction)->string]`
-
-EN: Create an empty typed list for interaction handlers.
-
-ES: Crea una lista tipada vacía para callbacks de interacción.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-handlers=discord.empty_interactions()
-show handlers.size()
-```
-
-Documented expected output:
-
-```text
-0
-```
-
-#### discord.interaction_selector
-
-`func discord.interaction_selector(event:string) -> string`
-
-EN: Read the dispatch key from an interaction event.
-
-ES: Lee la clave de despacho de un evento de interacción.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.interaction_selector("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}")
-```
-
-Documented expected output:
-
-```text
-s"hola"/
-```
-
-#### discord.interaction_matches
-
-`func discord.interaction_matches(key:string,selector:string) -> bool`
-
-EN: Compare a registered key with a Discord interaction selector.
-
-ES: Compara una clave registrada con el selector de un evento.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.interaction_matches("shola", "s\"hola\"")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.dispatch_interaction
-
-`func discord.dispatch_interaction(event:string,key:string,handler:func(Interaction)->string) -> string`
-
-EN: Invoke a typed callback and build its initial response.
-
-ES: Ejecuta el callback tipado y construye su respuesta inicial.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
-show discord.dispatch_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}","shola",&answer)
-```
-
-Documented expected output:
-
-```text
-{"type":4,"data":{"content":"Hola, Ana","flags":64,"allowed_mentions":{"parse":[]}}}
-```
-
-#### discord.deliver_interaction
-
-`func discord.deliver_interaction(event:string,key:string,handler:func(Interaction)->string,policy="") ->bool`
-
-EN: Send the returned response to the interaction callback endpoint.
-
-ES: Envía la respuesta devuelta al endpoint de la interacción.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord bot and a native run on Linux or Windows.
-
-Nota: Requiere un bot autorizado de Discord y ejecución nativa en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
-discord.deliver_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}","shola",&answer)
-```
-
-#### discord.slash_name
-
-`func discord.slash_name(name:string) -> bool`
-
-EN: Validate the supported slash name syntax.
-
-ES: Valida la sintaxis admitida para un nombre slash.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.slash_name("hola-2")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.slash_is_current
-
-`func discord.slash_is_current(remote:string,definition:string) -> bool`
-
-EN: Compare a local slash definition with the remote command array.
-
-ES: Compara una definición slash local con el arreglo remoto.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.slash_is_current("[{\"name\":\"hola\",\"description\":\"Saluda\",\"type\":1}]","{\"name\":\"hola\",\"description\":\"Saluda\",\"type\":1}")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.sync_slash_commands
-
-`func discord.sync_slash_commands(specs:string_list,guilds:string_list) -> bool`
-
-EN: Synchronize application commands in the specified scopes.
-
-ES: Sincroniza comandos de aplicación en los ámbitos indicados.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord bot and a native run on Linux or Windows.
-
-Nota: Requiere un bot autorizado de Discord y ejecución nativa en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-discord.login_env()
-specs=string_list(["{\"name\":\"hola\",\"description\":\"Saluda\",\"type\":1}"])
-show discord.sync_slash_commands(specs,string_list([""]))
-```
-
-#### discord.slash_options
-
-`func discord.slash_options() -> SlashOptions`
-
-EN: Create a builder for flat application command options.
-
-ES: Crea un constructor de opciones planas para comandos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-opts=discord.slash_options()
-show opts.payload()
-```
-
-Documented expected output:
-
-```text
-[]
-```
-
-#### discord.slash_option_signature
-
-`func discord.slash_option_signature(options:string,depth=0) -> string`
-
-EN: Normalize supported slash option fields for comparison.
-
-ES: Normaliza los campos de opciones slash para compararlos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-opts=discord.slash_options()
-opts.add("text","Nombre","string",true)
-show len(discord.slash_option_signature(opts.payload()))>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.interaction_message
-
-`func discord.interaction_message(content:string,ephemeral=false) -> string`
-
-EN: Build a text message for edits or follow-ups, with mentions disabled.
-
-ES: Prepara un mensaje de texto para edición o seguimiento con las menciones desactivadas.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.interaction_message("Hola", true)
-```
-
-Documented expected output:
-
-```text
-{"content":"Hola","flags":64,"allowed_mentions":{"parse":[]}}
-```
-
-#### discord.interaction_context
-
-`func discord.interaction_context(payload:string,key:string) -> Interaction`
-
-EN: Build an offline interaction context from the event data and a dispatch key.
-
-ES: Crea un contexto de interacción sin conexión a partir de los datos del evento y una clave de despacho.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":2,\"id\":\"123\"}","shola")
-show ctx.id,ctx.name
-```
-
-Documented expected output:
-
-```text
-123 hola
-```
-
-#### discord.interaction_option
-
-`func discord.interaction_option(data:string,name:string,focused=false) -> string`
-
-EN: Read the JSON object for a named or focused option, including within a subcommand.
-
-ES: Lee el objeto JSON de una opción o del campo activo, incluso dentro de un subcomando.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.interaction_option("{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}","",true)
-```
-
-Documented expected output:
-
-```text
-{"name":"query","type":3,"value":"ca","focused":true}
-```
-
-#### discord.first_command_option
-
-`func discord.first_command_option(data:string) -> string`
-
-EN: Read the first option object in interaction or subcommand data.
-
-ES: Lee el primer objeto de opción en los datos de una interacción o subcomando.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.first_command_option("{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}")
-```
-
-Documented expected output:
-
-```text
-{"type":2,"name":"drinks","options":[{"type":1,"name":"find","options":[{"name":"query","type":3,"value":"ca","focused":true}]}]}
-```
-
-#### discord.command_choices
-
-`func discord.command_choices() -> CommandChoices`
-
-EN: Create a typed choice list for a command or autocomplete callback.
-
-ES: Crea una lista tipada de elecciones para un comando o autocompletado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-choices=discord.command_choices()
-show choices.payload()
-```
-
-Documented expected output:
-
-```text
-[]
-```
-
-#### discord.slash_choice_signature
-
-`func discord.slash_choice_signature(choices:string) -> string`
-
-EN: Normalize a Discord choice list for comparison when syncing commands.
-
-ES: Normaliza una lista de elecciones para compararla al sincronizar comandos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.slash_choice_signature("[{\"value\":10,\"name\":\"D\\u00edez\"}]")
-```
-
-Documented expected output:
-
-```text
-"Díez":1e1;
-```
-
-#### discord.slash_number_signature
-
-`func discord.slash_number_signature(value:string) -> string`
-
-EN: Normalize equivalent Discord number spellings for command sync.
-
-ES: Normaliza representaciones equivalentes de números para sincronizar comandos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.slash_number_signature("1.250")==discord.slash_number_signature("125e-2")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Bot.command
-
-`func discord.Bot.command(name:string, response:string) -> bool`
-
-EN: Register an exact text command or replace its reply.
-
-ES: Registra un comando de texto exacto o sustituye su respuesta.
-
-Native example flag: false.
-
-Note: Up to 16 names. Names and replies accept 1–96 and 1–512 UTF-8 bytes, respectively.
-
-Nota: Hasta 16 nombres. Los nombres y las respuestas aceptan 1–96 y 1–512 bytes UTF-8, respectivamente.
+EN · Register an exact text command or replace its reply.
+ES · Registra un comando de texto exacto o sustituye su respuesta.
 
 ```tripol
 import tripol.discord
@@ -18474,25 +8390,18 @@ bot.command("ping", "Pong!")
 show bot.preview("ping")
 ```
 
-Documented expected output:
-
-```text
+```output
 Pong!
 ```
 
-#### discord.Bot.preview
+### discord.Bot.preview
 
-`func discord.Bot.preview(content:string) -> string`
+```tripol
+func discord.Bot.preview(content:string) ->string
+```
 
-EN: Look up an exact reply locally, with the configured prefix.
-
-ES: Busca la respuesta exacta localmente con el prefijo configurado.
-
-Native example flag: false.
-
-Note: Runs offline on native TRIPOL and web.
-
-Nota: Funciona sin conexión en TRIPOL nativo y web.
+EN · Look up an exact reply locally, with the configured prefix.
+ES · Busca la respuesta exacta localmente con el prefijo configurado.
 
 ```tripol
 import tripol.discord
@@ -18502,45 +8411,818 @@ bot.command("ping", "Pong!")
 show bot.preview("ping"), bot.preview("other") == ""
 ```
 
-Documented expected output:
-
-```text
+```output
 Pong! true
 ```
 
-#### discord.Bot.bind_interaction
+### discord.Bot.on_message
 
-`func discord.Bot.bind_interaction(key:string,handler:func(Interaction)->string,definition="",guild_id="") -> bool`
+```tripol
+func discord.Bot.on_message(handler:func(Message)->string) ->bool
+```
 
-EN: Bind a callback to a protocol-prefixed route key.
-
-ES: Asocia un callback a una clave con prefijo de protocolo.
-
-Native example flag: false.
+EN · Register a typed callback for messages that do not match fixed commands.
+ES · Registra un callback tipado para mensajes que no coinciden con comandos fijos.
 
 ```tripol
 import tripol.discord
 
-func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
-b=discord.bot()
-show b.bind_interaction("shola",&answer)
+func answer(m:discord.Message)->string {
+    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
+    return ""
+}
+bot = discord.bot()
+bot.on_message(&answer)
+show bot.preview_event("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}")
 ```
 
-Documented expected output:
+```output
+¡Hola, 456!
+```
 
-```text
+### discord.Bot.preview_event
+
+```tripol
+func discord.Bot.preview_event(event:string) ->string
+```
+
+EN · Dispatch an example Gateway event offline.
+ES · Procesa sin conexión un evento de ejemplo del Gateway.
+
+```tripol
+import tripol.discord
+
+func answer(m:discord.Message)->string {
+    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
+    return ""
+}
+bot = discord.bot()
+bot.on_message(&answer)
+show bot.preview_event("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}")
+```
+
+```output
+¡Hola, 456!
+```
+
+### discord.Bot.start
+
+```tripol
+func discord.Bot.start() ->int
+```
+
+EN · Start a blocking Gateway session. Set Message Content Intent when using text commands.
+ES · Inicia una sesión Gateway bloqueante. Activa Message Content Intent al usar comandos de texto.
+
+```tripol
+import tripol.discord
+
+bot = discord.bot()
+bot.command("hola", "¡Hola!")
+bot.start()
+```
+
+### discord.Bot.start_with_events
+
+```tripol
+func discord.Bot.start_with_events(registry:GatewayEvents) ->int
+```
+
+EN · Start a native bot and its Gateway event registry.
+ES · Inicia un bot nativo y su registro de eventos del Gateway.
+
+```tripol
+import tripol.discord
+
+func ready(event:discord.GatewayEvent)->bool {return event.name=="READY"}
+registry=discord.events()
+registry.on("READY",&ready)
+bot=discord.bot()
+bot.start_with_events(registry)
+```
+
+### discord.GatewayEvent.field
+
+```tripol
+func discord.GatewayEvent.field(name:string) ->string
+```
+
+EN · Read a property of the event body as raw JSON.
+ES · Lee una propiedad del cuerpo del evento como JSON.
+
+```tripol
+import tripol.discord
+
+event=discord.GatewayEvent("MESSAGE_DELETE",8,"321","123","","{\"id\":\"999\"}")
+show event.field("id")
+```
+
+```output
+"999"
+```
+
+### discord.GatewayEvents.intent
+
+```tripol
+func discord.GatewayEvents.intent(name:string) ->bool
+```
+
+EN · Enable a named Gateway intent in the registry.
+ES · Activa un intent del Gateway por nombre.
+
+```tripol
+import tripol.discord
+
+registry=discord.events()
+show registry.intent("GUILD_MESSAGE_REACTIONS")
+```
+
+```output
 true
 ```
 
-#### discord.Bot.slash
+### discord.GatewayEvents.intent_mask
 
-`func discord.Bot.slash(name:string,description:string,handler:func(Interaction)->string,guild_id="",default_permissions="") -> bool`
+```tripol
+func discord.GatewayEvents.intent_mask() ->int
+```
 
-EN: Register a typed slash command in a global or guild scope.
+EN · Read the bit mask to identify with the registry intents.
+ES · Lee la máscara de bits configurada en el registro.
 
-ES: Registra un comando slash tipado global o por servidor.
+```tripol
+import tripol.discord
 
-Native example flag: false.
+registry=discord.events()
+registry.intent("GUILD_MEMBERS")
+show registry.intent_mask()
+```
+
+```output
+3
+```
+
+### discord.GatewayEvents.on
+
+```tripol
+func discord.GatewayEvents.on(name:string,handler:func(GatewayEvent)->bool) ->bool
+```
+
+EN · Register or replace the typed callback for a Gateway event.
+ES · Registra o reemplaza el callback tipado de un evento del Gateway.
+
+```tripol
+import tripol.discord
+
+func ready(event:discord.GatewayEvent)->bool {return event.name=="READY"}
+registry=discord.events()
+show registry.on("READY",&ready)
+```
+
+```output
+true
+```
+
+### discord.GatewayEvents.on_http
+
+```tripol
+func discord.GatewayEvents.on_http(name:string,handler:func(GatewayEvent)->bool) ->bool
+```
+
+EN · Register a callback for a background HTTP response.
+ES · Registra un callback para una respuesta HTTP en segundo plano.
+
+```tripol
+import tripol.discord
+
+import tripol.web
+
+func fetch(ctx) {
+    request=web.request("GET","http://127.0.0.1:8765/health")
+    ctx.defer_http(request,"health")
+    ""
+}
+func completed(event) {
+    response=event.http_response()
+    event.complete_http(response.text)
+}
+events=discord.events()
+events.on_http("health",completed)
+bot=discord.bot()
+bot.slash("health","Read the local status",fetch)
+bot.start_with_events(events)
+```
+
+### discord.GatewayEvents.on_http_delivery
+
+```tripol
+func discord.GatewayEvents.on_http_delivery(name:string,handler:func(GatewayEvent)->bool) ->bool
+```
+
+EN · Register a status callback for a queued edit.
+ES · Registra un callback para el estado de una edición encolada.
+
+```tripol
+import tripol.discord
+
+func delivered(event) {event.http_delivered()}
+events=discord.events()
+show events.on_http_delivery("status",delivered)
+```
+
+```output
+true
+```
+
+### discord.GatewayEvents.preview
+
+```tripol
+func discord.GatewayEvents.preview(event:string) ->bool
+```
+
+EN · Dispatch a fixture through the registry without live credentials.
+ES · Despacha un evento de prueba en el registro sin credenciales.
+
+```tripol
+import tripol.discord
+
+func ready(event:discord.GatewayEvent)->bool {return event.name=="READY"}
+registry=discord.events()
+registry.on("READY",&ready)
+show registry.preview("{\"op\":0,\"t\":\"READY\",\"s\":1,\"d\":{}}")
+```
+
+```output
+true
+```
+
+### discord.Embed.title
+
+```tripol
+func discord.Embed.title(value:string) ->bool
+```
+
+EN · Set an embed title of up to 256 UTF-8 bytes.
+ES · Define un título de hasta 256 bytes UTF-8.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+show embed.title("Ayuda")
+```
+
+```output
+true
+```
+
+### discord.Embed.description
+
+```tripol
+func discord.Embed.description(value:string) ->bool
+```
+
+EN · Set an embed description of up to 512 UTF-8 bytes.
+ES · Define una descripción de hasta 512 bytes UTF-8.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+show embed.description("Escribe !hola")
+```
+
+```output
+true
+```
+
+### discord.Embed.footer
+
+```tripol
+func discord.Embed.footer(value:string,icon_url="") ->bool
+```
+
+EN · Set a footer of up to 512 UTF-8 bytes.
+ES · Define un pie de hasta 512 bytes UTF-8.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+show embed.footer("DISCORD REVOLUTION")
+```
+
+```output
+true
+```
+
+### discord.Embed.color
+
+```tripol
+func discord.Embed.color(value:string) ->bool
+```
+
+EN · Set the RGB accent as six hex digits preceded by #.
+ES · Define el color RGB con seis dígitos hexadecimales precedidos por #.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+show embed.color("#00A0FF")
+```
+
+```output
+true
+```
+
+### discord.Embed.url
+
+```tripol
+func discord.Embed.url(value:string) ->bool
+```
+
+EN · Set the link associated with the title.
+ES · Define el enlace del título.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+show embed.url("https://example.org/")
+```
+
+```output
+true
+```
+
+### discord.Embed.image
+
+```tripol
+func discord.Embed.image(value:string) ->bool
+```
+
+EN · Set the main image.
+ES · Define la imagen principal.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+show embed.image("https://example.org/main.png")
+```
+
+```output
+true
+```
+
+### discord.Embed.thumbnail
+
+```tripol
+func discord.Embed.thumbnail(value:string) ->bool
+```
+
+EN · Set the thumbnail image.
+ES · Define la miniatura.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+show embed.thumbnail("https://example.org/thumb.png")
+```
+
+```output
+true
+```
+
+### discord.Embed.field
+
+```tripol
+func discord.Embed.field(label:string,value:string,inline=false) ->bool
+```
+
+EN · Add one of up to 25 fields. Set inline to true for a compact field.
+ES · Añade uno de hasta 25 campos. Usa inline en true para un campo compacto.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+show embed.field("Versión", "0.28.0", true)
+```
+
+```output
+true
+```
+
+### discord.Embed.text_size
+
+```tripol
+func discord.Embed.text_size() ->int
+```
+
+EN · Count characters subject to the combined embed limit.
+ES · Cuenta los caracteres sujetos al límite combinado.
+
+```tripol
+import tripol.discord
+
+e=discord.embed()
+e.title("Hola")
+show e.text_size()
+```
+
+```output
+4
+```
+
+### discord.Embed.entry
+
+```tripol
+func discord.Embed.entry() ->string
+```
+
+EN · Build a single embed object for a message.
+ES · Genera la estructura de un embed para un mensaje.
+
+```tripol
+import tripol.discord
+
+e=discord.embed()
+e.title("Hola")
+show len(e.entry())>0
+```
+
+```output
+true
+```
+
+### discord.Embed.payload
+
+```tripol
+func discord.Embed.payload() ->string
+```
+
+EN · Generate Discord create-message JSON with mentions disabled.
+ES · Genera el JSON de creación de mensajes de Discord con menciones desactivadas.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+embed.title("Hola")
+show embed.payload()
+```
+
+```output
+{"embeds":[{"title":"Hola"}],"allowed_mentions":{"parse":[]}}
+```
+
+### discord.Embed.send
+
+```tripol
+func discord.Embed.send(channel_id:string) ->bool
+```
+
+EN · Send the embed to a Discord channel over REST.
+ES · Envía el embed a un canal de Discord por REST.
+
+```tripol
+import tripol.discord
+
+embed = discord.embed()
+embed.title("Hola")
+embed.send("123")
+```
+
+### discord.Embed.send_files
+
+```tripol
+func discord.Embed.send_files(channel_id:string,paths:string_list) ->string
+```
+
+EN · Publish an embed with its referenced files.
+ES · Publica un embed con los archivos a los que hace referencia.
+
+```tripol
+import tripol.discord
+
+embed=discord.embed()
+embed.image(discord.attachment_url("photo.png"))
+show embed.send_files("123",list(["photo.png"]))
+```
+
+### discord.Components.append_entry
+
+```tripol
+func discord.Components.append_entry(entry:string,weight:int) ->bool
+```
+
+EN · Append a pre-serialized entry with a component count.
+ES · Añade un componente serializado y su recuento.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+show layout.append_entry("{\"type\":10,\"content\":\"Hola\"}",1)
+```
+
+```output
+true
+```
+
+### discord.Components.entries_json
+
+```tripol
+func discord.Components.entries_json() ->string
+```
+
+EN · Encode the component array for a message or container.
+ES · Serializa el arreglo de componentes para un mensaje o contenedor.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+layout.text("Hola")
+show layout.entries_json()
+```
+
+```output
+[{"type":10,"content":"Hola"}]
+```
+
+### discord.Components.append_text
+
+```tripol
+func discord.Components.append_text(entry:string,weight:int,characters:int) ->bool
+```
+
+EN · Append a serialized entry and account for its Text Display characters.
+ES · Inserta un componente serializado y contabiliza su texto.
+
+```tripol
+import tripol.discord
+
+layout=discord.components()
+show layout.append_text("{\"type\":10,\"content\":\"Hola\"}",1,4)
+```
+
+```output
+true
+```
+
+### discord.Components.text
+
+```tripol
+func discord.Components.text(content:string) ->bool
+```
+
+EN · Add a Text Display within the aggregate 4,000-character budget.
+ES · Añade texto dentro del límite total de 4.000 caracteres.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+show layout.text("Bienvenido")
+```
+
+```output
+true
+```
+
+### discord.Components.separator
+
+```tripol
+func discord.Components.separator(spacing=1,divider=true) ->bool
+```
+
+EN · Add a separator with small or large spacing.
+ES · Añade un separador con espacio pequeño o grande.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+show layout.separator(2,false)
+```
+
+```output
+true
+```
+
+### discord.Components.link
+
+```tripol
+func discord.Components.link(label:string,url:string,emoji="",disabled=false) ->bool
+```
+
+EN · Add a link button inside an action row.
+ES · Añade un botón de enlace dentro de una fila.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+show layout.link("Docs", "https://example.org/docs")
+```
+
+```output
+true
+```
+
+### discord.Components.premium
+
+```tripol
+func discord.Components.premium(sku_id:string,disabled=false) ->bool
+```
+
+EN · Add a purchase button for an application SKU.
+ES · Añade un botón de compra para un SKU de la aplicación.
+
+```tripol
+import tripol.discord
+
+panel=discord.container()
+show panel.premium("123456")
+```
+
+```output
+true
+```
+
+### discord.Components.button
+
+```tripol
+func discord.Components.button(label:string,custom_id:string,style=1,emoji="",disabled=false) ->bool
+func discord.Components.button(label:string,custom_id:string,style:string,emoji="",disabled=false) ->bool
+```
+
+EN · Add a button with a unique custom ID inside an action row.
+ES · Añade un botón con un ID único dentro de una fila.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+show layout.button("OK","accept",3)
+```
+
+```output
+true
+```
+
+### discord.Components.section
+
+```tripol
+func discord.Components.section(content:string,thumbnail_url:string,description="") ->bool
+```
+
+EN · Add a section with a text display and thumbnail accessory.
+ES · Añade una sección con texto y una miniatura.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+show layout.section("Bienvenido","https://example.org/image.png","Foto")
+```
+
+```output
+true
+```
+
+### discord.Components.gallery
+
+```tripol
+func discord.Components.gallery(urls:string_list) ->bool
+```
+
+EN · Add a Media Gallery with 1 to 10 public URLs.
+ES · Añade una galería multimedia con 1 a 10 URLs públicas.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+show layout.gallery(string_list(["https://example.org/image.png"]))
+```
+
+```output
+true
+```
+
+### discord.Components.container
+
+```tripol
+func discord.Components.container(children:Components,accent=-1,spoiler=false) ->bool
+```
+
+EN · Wrap a component array in a container with an optional RGB accent.
+ES · Agrupa componentes en un contenedor con color RGB opcional.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+layout.text("Hola")
+message=discord.components()
+show message.container(layout,41215)
+```
+
+```output
+true
+```
+
+### discord.Components.payload
+
+```tripol
+func discord.Components.payload() ->string
+```
+
+EN · Build a message body with the Components V2 flag and mentions disabled.
+ES · Genera el mensaje con la bandera Components V2 y menciones desactivadas.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+layout.text("Hola")
+show layout.payload()
+```
+
+```output
+{"flags":32768,"components":[{"type":10,"content":"Hola"}],"allowed_mentions":{"parse":[]}}
+```
+
+### discord.Components.send
+
+```tripol
+func discord.Components.send(channel_id:string) ->bool
+```
+
+EN · Send a Components V2 message to a channel.
+ES · Envía un mensaje Components V2 a un canal.
+
+```tripol
+import tripol.discord
+
+layout = discord.components()
+layout.text("Hola")
+layout.send("123")
+```
+
+### discord.Components.file
+
+```tripol
+func discord.Components.file(filename:string,spoiler=false) ->bool
+```
+
+EN · Display a file attached to the same V2 message.
+ES · Muestra un archivo adjunto al mismo mensaje V2.
+
+```tripol
+import tripol.discord
+
+panel=discord.container()
+show panel.file("report.txt",true)
+```
+
+```output
+true
+```
+
+### discord.Components.send_files
+
+```tripol
+func discord.Components.send_files(channel_id:string,paths:string_list) ->string
+```
+
+EN · Publish a V2 layout with files and return the new message ID.
+ES · Publica un panel V2 con archivos y devuelve el ID del mensaje.
+
+```tripol
+import tripol.discord
+
+panel=discord.container()
+panel.file("report.txt")
+show panel.send_files("123",list(["report.txt"]))
+```
+
+### discord.Interaction.reply
+
+```tripol
+func discord.Interaction.reply(content:string,ephemeral=false) ->string
+func discord.Interaction.reply(embed:Embed,ephemeral=false) ->string
+func discord.Interaction.reply(batch:Embeds,ephemeral=false) ->string
+func discord.Interaction.reply(layout:Components,ephemeral=false) ->string
+```
+
+EN · Build an initial text, embed, embed batch or Components V2 reply.
+ES · Construye una respuesta inicial de texto, embed, lote de embeds o Components V2.
 
 ```tripol
 import tripol.discord
@@ -18551,21 +9233,662 @@ b.slash("hola","Saluda",&answer)
 show b.preview_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}")
 ```
 
-Documented expected output:
-
-```text
+```output
 {"type":4,"data":{"content":"Hola, Ana","flags":64,"allowed_mentions":{"parse":[]}}}
 ```
 
-#### discord.Bot.slash_with_options
+### discord.Interaction.reply_files
 
-`func discord.Bot.slash_with_options(name:string,description:string,handler:func(Interaction)->string,options:SlashOptions,guild_id="",default_permissions="") -> bool`
+```tripol
+func discord.Interaction.reply_files(content:string,paths:string_list,ephemeral=false) ->bool
+func discord.Interaction.reply_files(embed:Embed,paths:string_list,ephemeral=false) ->bool
+func discord.Interaction.reply_files(batch:Embeds,paths:string_list,ephemeral=false) ->bool
+func discord.Interaction.reply_files(layout:Components,paths:string_list,ephemeral=false) ->bool
+```
 
-EN: Register a slash command with a typed option schema.
+EN · Send the initial interaction response immediately with local files.
+ES · Envía de inmediato la respuesta inicial a la interacción con archivos locales.
 
-ES: Registra un comando slash con opciones tipadas.
+```tripol
+import tripol.discord
 
-Native example flag: false.
+func report(ctx) {
+ panel=discord.components()
+ panel.file("report.txt")
+ show ctx.reply_files(panel,list(["report.txt"]),true)
+ ""
+}
+bot=discord.bot()
+bot.slash("report","Send a test file",report)
+bot.start()
+```
+
+### discord.Interaction.defer_http
+
+```tripol
+func discord.Interaction.defer_http(request:web.Request,event:string,ephemeral=true) ->bool
+```
+
+EN · Defer an interaction and start a background HTTP request.
+ES · Difiere una interacción e inicia una petición HTTP en segundo plano.
+
+```tripol
+import tripol.discord
+
+import tripol.web
+
+func fetch(ctx) {
+    request=web.request("GET","http://127.0.0.1:8765/health")
+    ctx.defer_http(request,"health")
+    ""
+}
+func completed(event) {
+    response=event.http_response()
+    event.complete_http(response.text)
+}
+events=discord.events()
+events.on_http("health",completed)
+bot=discord.bot()
+bot.slash("health","Read the local status",fetch)
+bot.start_with_events(events)
+```
+
+### discord.Interaction.defer_http_task
+
+```tripol
+func discord.Interaction.defer_http_task(request:web.Request,event:string,ephemeral=true) ->int
+```
+
+EN · Start a cancelable request after deferring a reply.
+ES · Inicia una petición cancelable tras diferir la respuesta.
+
+```tripol
+import tripol.discord
+
+import tripol.web
+func load(ctx:discord.Interaction)->int {
+ r=web.request("GET","https://example.com/")
+ return ctx.defer_http_task(r,"status")
+}
+```
+
+### discord.Interaction.defer_http_update
+
+```tripol
+func discord.Interaction.defer_http_update(request:web.Request,event:string) ->int
+```
+
+EN · Start a cancelable request to update the original component message.
+ES · Inicia una petición cancelable para editar el mensaje original del componente.
+
+```tripol
+import tripol.discord
+
+import tripol.web
+func load(ctx:discord.Interaction)->int {
+ r=web.request("GET","https://example.com/")
+ return ctx.defer_http_update(r,"status")
+}
+```
+
+### discord.GatewayEvent.http_response
+
+```tripol
+func discord.GatewayEvent.http_response() ->web.Response
+```
+
+EN · Read a completed HTTP response through a typed result.
+ES · Lee una respuesta HTTP terminada mediante un resultado tipado.
+
+```tripol
+import tripol.discord
+
+import tripol.web
+
+func fetch(ctx) {
+    request=web.request("GET","http://127.0.0.1:8765/health")
+    ctx.defer_http(request,"health")
+    ""
+}
+func completed(event) {
+    response=event.http_response()
+    event.complete_http(response.text)
+}
+events=discord.events()
+events.on_http("health",completed)
+bot=discord.bot()
+bot.slash("health","Read the local status",fetch)
+bot.start_with_events(events)
+```
+
+### discord.GatewayEvent.http_receipt
+
+```tripol
+func discord.GatewayEvent.http_receipt() ->int
+```
+
+EN · Read the receipt for an HTTP result or delivery status.
+ES · Lee el recibo del resultado HTTP o de su entrega.
+
+```tripol
+import tripol.discord
+
+ev=discord.GatewayEvent("TRIPOL_HTTP:status",0,"","","","{\"receipt\":7}")
+show ev.http_receipt()
+```
+
+```output
+7
+```
+
+### discord.GatewayEvent.complete_http
+
+```tripol
+func discord.GatewayEvent.complete_http(message:string) ->bool
+func discord.GatewayEvent.complete_http(embed:Embed) ->bool
+func discord.GatewayEvent.complete_http(batch:Embeds) ->bool
+func discord.GatewayEvent.complete_http(layout:Components) ->bool
+```
+
+EN · Wait for the one allowed edit of the deferred reply. Supports text, embeds and Components V2.
+ES · Espera la edición de la respuesta diferida. Admite texto, embeds y Components V2.
+
+```tripol
+import tripol.discord
+
+func result(event:discord.GatewayEvent)->bool {
+ panel=discord.components()
+ panel.text("# Status")
+ return event.complete_http(panel)
+}
+```
+
+### discord.GatewayEvent.queue_http
+
+```tripol
+func discord.GatewayEvent.queue_http(message:string) ->bool
+func discord.GatewayEvent.queue_http(embed:Embed) ->bool
+func discord.GatewayEvent.queue_http(layout:Components) ->bool
+```
+
+EN · Queue a single edit with text, an embed or Components V2.
+ES · Encola una sola edición con texto, un embed o Components V2.
+
+```tripol
+import tripol.discord
+
+func result(event:discord.GatewayEvent)->bool {
+ panel=discord.components()
+ panel.text("# Status")
+ return event.queue_http(panel)
+}
+```
+
+### discord.GatewayEvent.http_delivered
+
+```tripol
+func discord.GatewayEvent.http_delivered() ->bool
+```
+
+EN · Check whether a queued Discord edit succeeded.
+ES · Comprueba si se completó una edición de Discord.
+
+```tripol
+import tripol.discord
+
+ev=discord.GatewayEvent("TRIPOL_HTTP_DELIVERY:status",0,"","","","{\"receipt\":7,\"ok\":true}")
+show ev.http_delivered()
+```
+
+```output
+true
+```
+
+### discord.Interaction.defer
+
+```tripol
+func discord.Interaction.defer(ephemeral=false) ->string
+```
+
+EN · Acknowledge an interaction for a later response.
+ES · Confirma una interacción para responder más tarde.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
+show ctx.defer(true)
+```
+
+```output
+{"type":5,"data":{"flags":64}}
+```
+
+### discord.Interaction.ack
+
+```tripol
+func discord.Interaction.ack() ->string
+```
+
+EN · Acknowledge a component interaction on its existing message.
+ES · Confirma la interacción de un componente sobre su mensaje.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
+show ctx.ack()
+```
+
+```output
+{"type":6}
+```
+
+### discord.Interaction.reply_components
+
+```tripol
+func discord.Interaction.reply_components(layout:Components,ephemeral=false) ->string
+```
+
+EN · Build an initial reply containing a V2 layout.
+ES · Construye una respuesta inicial con componentes V2.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
+layout=discord.components()
+layout.text("Hola")
+show len(ctx.reply_components(layout,true))>0
+```
+
+```output
+true
+```
+
+### discord.Interaction.update_components
+
+```tripol
+func discord.Interaction.update_components(layout:Components) ->string
+```
+
+EN · Update the source message with a V2 layout.
+ES · Actualiza el mensaje de origen con componentes V2.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
+layout=discord.components()
+layout.text("Hola")
+show len(ctx.update_components(layout))>0
+```
+
+```output
+true
+```
+
+### discord.Interaction.option
+
+```tripol
+func discord.Interaction.option(name:string) ->string
+```
+
+EN · Read a raw JSON command option, including inside a selected subcommand.
+ES · Lee una opción como JSON, incluso dentro del subcomando seleccionado.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(2,"hola","123","456","789","123","567","{\"options\":[{\"name\":\"text\",\"value\":\"Ana\"}]}",false)
+show ctx.option("text")
+```
+
+```output
+"Ana"
+```
+
+### discord.Interaction.command_group
+
+```tripol
+func discord.Interaction.command_group() ->string
+```
+
+EN · Read the selected slash subcommand group name.
+ES · Lee el nombre del grupo de subcomandos seleccionado.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}","aorder")
+show ctx.command_group()
+```
+
+```output
+drinks
+```
+
+### discord.Interaction.subcommand
+
+```tripol
+func discord.Interaction.subcommand() ->string
+```
+
+EN · Read a selected slash subcommand, including a grouped subcommand.
+ES · Lee el subcomando slash seleccionado, incluso dentro de un grupo.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}","aorder")
+show ctx.subcommand()
+```
+
+```output
+find
+```
+
+### discord.Interaction.focused
+
+```tripol
+func discord.Interaction.focused() ->string
+```
+
+EN · Read the option name currently being filled during autocomplete.
+ES · Lee el nombre de la opción que se está rellenando.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}","aorder")
+show ctx.focused()
+```
+
+```output
+query
+```
+
+### discord.Bot.bind_interaction
+
+```tripol
+func discord.Bot.bind_interaction(key:string,handler:func(Interaction)->string,definition="",guild_id="") ->bool
+```
+
+EN · Bind a callback to a protocol-prefixed route key.
+ES · Asocia un callback a una clave con prefijo de protocolo.
+
+```tripol
+import tripol.discord
+
+func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
+b=discord.bot()
+show b.bind_interaction("shola",&answer)
+```
+
+```output
+true
+```
+
+### discord.Interaction.can
+
+```tripol
+func discord.Interaction.can(permission:string) ->bool
+```
+
+EN · Check the effective member permissions supplied by Discord.
+ES · Comprueba los permisos efectivos del miembro informados por Discord.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":2,\"guild_id\":\"123\",\"member\":{\"permissions\":\"8192\"},\"data\":{\"type\":2,\"target_id\":\"42\",\"resolved\":{\"users\":{\"42\":{\"id\":\"42\",\"username\":\"Ada\"}}}}}","uProfile")
+show ctx.can("manage_messages"),ctx.can("kick_members")
+```
+
+```output
+true false
+```
+
+### discord.Interaction.bot_can
+
+```tripol
+func discord.Interaction.bot_can(permission:string) ->bool
+```
+
+EN · Check the bot’s effective permission in the interaction’s channel.
+ES · Comprueba el permiso efectivo del bot en el canal de la interacción.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":2,\"guild_id\":\"321\",\"app_permissions\":\"8192\"}","swork/")
+show ctx.bot_can("MANAGE_MESSAGES")
+```
+
+```output
+true
+```
+
+### discord.Bot.permission
+
+```tripol
+func discord.Bot.permission(name:string,permission:string,target_option="",guild_id="") ->bool
+```
+
+EN · Require effective permissions and check a moderation target when applicable.
+ES · Exige permisos efectivos y comprueba el objetivo cuando corresponde.
+
+```tripol
+import tripol.discord
+
+bot=discord.bot()
+bot.slash("work","Earn points",func(ctx) {ctx.reply("Done",true)})
+show bot.permission("work","MANAGE_MESSAGES")
+```
+
+```output
+true
+```
+
+### discord.Bot.cooldown
+
+```tripol
+func discord.Bot.cooldown(name:string,seconds:int,scope="user",message="",guild_id="") ->bool
+```
+
+EN · Require a minimum interval between executions of a registered slash command.
+ES · Exige un intervalo mínimo entre ejecuciones de un comando slash registrado.
+
+```tripol
+import tripol.discord
+
+bot=discord.bot()
+bot.slash("work","Earn points",func(ctx) {ctx.reply("Done",true)})
+show bot.cooldown("work",60,"user","Try again in")
+```
+
+```output
+true
+```
+
+### discord.Bot.restrict
+
+```tripol
+func discord.Bot.restrict(name:string,scope:string,id:string,guild_id="") ->bool
+```
+
+EN · Allow specific users, roles, channels or guilds to invoke a registered slash command.
+ES · Permite que ciertos usuarios, roles, canales o servidores invoquen un comando slash registrado.
+
+```tripol
+import tripol.discord
+
+bot=discord.bot()
+bot.slash("work","Earn points",func(ctx) {ctx.reply("Done")})
+show bot.restrict("work","channel","456")
+```
+
+```output
+true
+```
+
+### discord.Interaction.has_role
+
+```tripol
+func discord.Interaction.has_role(id:string) ->bool
+```
+
+EN · Check whether the invoking member has a specified role.
+ES · Comprueba si el miembro que invoca tiene un rol determinado.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":2,\"guild_id\":\"321\",\"member\":{\"roles\":[\"456\"]}}","swork/")
+show ctx.has_role("456")
+```
+
+```output
+true
+```
+
+### discord.Bot.persist_cooldowns
+
+```tripol
+func discord.Bot.persist_cooldowns(path:string) ->bool
+```
+
+EN · Save active cooldown reservations across restarts.
+ES · Guarda las reservas de cooldown activas al reiniciar.
+
+```tripol
+import tripol.discord
+
+bot=discord.bot()
+bot.slash("work","Earn points",func(ctx) {ctx.reply("Done",true)})
+show bot.persist_cooldowns("cooldowns.json")
+```
+
+```output
+true
+```
+
+### discord.Interaction.can_moderate
+
+```tripol
+func discord.Interaction.can_moderate(target:string,permission:string) ->bool
+```
+
+EN · Check effective permissions, the owner and member role hierarchy against a target.
+ES · Comprueba permisos efectivos, propietario y jerarquía frente a un objetivo.
+
+```tripol
+import tripol.discord
+
+bot=discord.bot()
+bot.slash("check","Verify role order",func(ctx) {ctx.reply(text_status(ctx.can_moderate("456","BAN_MEMBERS")),true)})
+func text_status(allowed:bool)->string {if allowed {return "Allowed"};return "Denied"}
+bot.start()
+```
+
+### discord.CooldownBucket.remaining
+
+```tripol
+func discord.CooldownBucket.remaining() ->int
+```
+
+EN · Query the seconds remaining for a specific cooldown bucket.
+ES · Consulta los segundos restantes para un cooldown específico.
+
+```tripol
+import tripol.discord
+
+bucket=discord.cooldown_bucket("work","user","456")
+show bucket.remaining()
+```
+
+### discord.CooldownBucket.reset
+
+```tripol
+func discord.CooldownBucket.reset() ->bool
+```
+
+EN · Reset a cooldown for a specific scope and subject.
+ES · Restablece un cooldown para un ámbito y sujeto específicos.
+
+```tripol
+import tripol.discord
+
+bucket=discord.cooldown_bucket("work","user","456")
+show bucket.reset()
+```
+
+### discord.Interaction.cooldown_remaining
+
+```tripol
+func discord.Interaction.cooldown_remaining() ->int
+```
+
+EN · Return the remaining time for the reserved bucket in seconds.
+ES · Devuelve los segundos restantes de la reserva actual.
+
+```tripol
+import tripol.discord
+
+bot=discord.bot()
+bot.slash("work","Earn points",func(ctx) {ctx.reply(text(ctx.cooldown_remaining()))})
+bot.cooldown("work",60)
+bot.start()
+```
+
+### discord.Interaction.reset_cooldown
+
+```tripol
+func discord.Interaction.reset_cooldown() ->bool
+```
+
+EN · Reset the current interaction’s cooldown bucket.
+ES · Restablece el cooldown de la interacción actual.
+
+```tripol
+import tripol.discord
+
+bot=discord.bot()
+bot.slash("work","Earn points",func(ctx) {show ctx.reset_cooldown();ctx.reply("Done")})
+bot.cooldown("work",60)
+bot.start()
+```
+
+### discord.Bot.slash
+
+```tripol
+func discord.Bot.slash(name:string,description:string,handler:func(Interaction)->string,guild_id="",default_permissions="") ->bool
+```
+
+EN · Register a typed slash command in a global or guild scope.
+ES · Registra un comando slash tipado global o por servidor.
+
+```tripol
+import tripol.discord
+
+func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
+b=discord.bot()
+b.slash("hola","Saluda",&answer)
+show b.preview_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}")
+```
+
+```output
+{"type":4,"data":{"content":"Hola, Ana","flags":64,"allowed_mentions":{"parse":[]}}}
+```
+
+### discord.Bot.slash_with_options
+
+```tripol
+func discord.Bot.slash_with_options(name:string,description:string,handler:func(Interaction)->string,options:SlashOptions,guild_id="",default_permissions="") ->bool
+```
+
+EN · Register a slash command with a typed option schema.
+ES · Registra un comando slash con opciones tipadas.
 
 ```tripol
 import tripol.discord
@@ -18578,21 +9901,229 @@ b.slash_with_options("hola","Saluda",&answer,opts,"123")
 show b.preview_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"guild_id\":\"123\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}")
 ```
 
-Documented expected output:
-
-```text
+```output
 {"type":4,"data":{"content":"Hola, Ana","flags":64,"allowed_mentions":{"parse":[]}}}
 ```
 
-#### discord.Bot.preview_interaction
+### discord.Bot.user_menu
 
-`func discord.Bot.preview_interaction(event:string) -> string`
+```tripol
+func discord.Bot.user_menu(name:string,handler:func(Interaction)->string,guild_id="",default_permissions="") ->bool
+```
 
-EN: Execute a typed interaction callback without connecting.
+EN · Register a typed user context menu.
+ES · Registra un menú contextual de usuario tipado.
 
-ES: Ejecuta un callback tipado de interacción sin conexión.
+```tripol
+import tripol.discord
 
-Native example flag: false.
+func selected(ctx) { ctx.reply("ID: "+ctx.target_id(),true) }
+bot=discord.bot()
+show bot.user_menu("Ver perfil",selected,"123","8192")
+```
+
+```output
+true
+```
+
+### discord.Bot.message_menu
+
+```tripol
+func discord.Bot.message_menu(name:string,handler:func(Interaction)->string,guild_id="",default_permissions="") ->bool
+```
+
+EN · Register a typed message context menu.
+ES · Registra un menú contextual de mensaje tipado.
+
+```tripol
+import tripol.discord
+
+func selected(ctx) { ctx.reply("ID: "+ctx.target_id(),true) }
+bot=discord.bot()
+show bot.message_menu("Ver mensaje",selected)
+```
+
+```output
+true
+```
+
+### discord.Interaction.target_id
+
+```tripol
+func discord.Interaction.target_id() ->string
+```
+
+EN · Return the selected Discord user or message ID.
+ES · Devuelve el ID del usuario o mensaje seleccionado.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":2,\"data\":{\"type\":2,\"target_id\":\"42\",\"resolved\":{\"users\":{\"42\":{\"id\":\"42\",\"username\":\"Ada\"}}}}}","uPerfil/")
+show ctx.target_id()
+```
+
+```output
+42
+```
+
+### discord.Interaction.target
+
+```tripol
+func discord.Interaction.target() ->string
+```
+
+EN · Read the selected user or message from the resolved interaction data.
+ES · Lee el usuario o mensaje seleccionado de los datos resueltos.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":2,\"data\":{\"type\":2,\"target_id\":\"42\",\"resolved\":{\"users\":{\"42\":{\"id\":\"42\",\"username\":\"Ada\"}}}}}","uPerfil/")
+show ctx.target()
+```
+
+```output
+{"id":"42","username":"Ada"}
+```
+
+### discord.Interaction.target_username
+
+```tripol
+func discord.Interaction.target_username() ->string
+```
+
+EN · Read the username selected by a user context menu.
+ES · Lee el nombre de usuario seleccionado en un menú de usuario.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":2,\"guild_id\":\"123\",\"member\":{\"permissions\":\"8192\"},\"data\":{\"type\":2,\"target_id\":\"42\",\"resolved\":{\"users\":{\"42\":{\"id\":\"42\",\"username\":\"Ada\"}}}}}","uProfile")
+show ctx.target_username()
+```
+
+```output
+Ada
+```
+
+### discord.Interaction.target_content
+
+```tripol
+func discord.Interaction.target_content() ->string
+```
+
+EN · Read the text selected by a message context menu.
+ES · Lee el texto seleccionado en un menú de mensaje.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":2,\"data\":{\"type\":3,\"target_id\":\"42\",\"resolved\":{\"messages\":{\"42\":{\"id\":\"42\",\"content\":\"Hola\"}}}}}","pQuote")
+show ctx.target_content()
+```
+
+```output
+Hola
+```
+
+### discord.Bot.on_button
+
+```tripol
+func discord.Bot.on_button(id:string,handler:func(Interaction)->string) ->bool
+```
+
+EN · Register a handler for a custom button ID.
+ES · Registra un manejador para el ID de un botón.
+
+```tripol
+import tripol.discord
+
+func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
+b=discord.bot()
+show b.on_button("confirm",&answer)
+```
+
+```output
+true
+```
+
+### discord.Bot.on_select
+
+```tripol
+func discord.Bot.on_select(id:string,handler:func(Interaction)->string) ->bool
+```
+
+EN · Register a handler for a custom select ID.
+ES · Registra un manejador para el ID de un selector.
+
+```tripol
+import tripol.discord
+
+func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
+b=discord.bot()
+show b.on_select("choice",&answer)
+```
+
+```output
+true
+```
+
+### discord.Bot.on_modal
+
+```tripol
+func discord.Bot.on_modal(id:string,handler:func(Interaction)->string) ->bool
+```
+
+EN · Register a handler for a submitted modal ID.
+ES · Registra un manejador para el ID de un formulario enviado.
+
+```tripol
+import tripol.discord
+
+func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
+b=discord.bot()
+show b.on_modal("sample",&answer)
+```
+
+```output
+true
+```
+
+### discord.Bot.on_autocomplete
+
+```tripol
+func discord.Bot.on_autocomplete(name:string,handler:func(Interaction)->string,guild_id="") ->bool
+```
+
+EN · Register an autocomplete handler for a global or server command.
+ES · Registra un callback de autocompletado global o por servidor.
+
+```tripol
+import tripol.discord
+
+func suggest(ctx:discord.Interaction)->string {
+    choices=discord.command_choices()
+    choices.add("Café","cafe")
+    return ctx.autocomplete(choices)
+}
+b=discord.bot()
+b.on_autocomplete("order",&suggest)
+show b.preview_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}}")
+```
+
+```output
+{"type":8,"data":{"choices":[{"name":"Café","value":"cafe"}]}}
+```
+
+### discord.Bot.preview_interaction
+
+```tripol
+func discord.Bot.preview_interaction(event:string) ->string
+```
+
+EN · Execute a typed interaction callback without connecting.
+ES · Ejecuta un callback tipado de interacción sin conexión.
 
 ```tripol
 import tripol.discord
@@ -18603,118 +10134,18 @@ b.slash("hola","Saluda",&answer)
 show b.preview_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}")
 ```
 
-Documented expected output:
-
-```text
+```output
 {"type":4,"data":{"content":"Hola, Ana","flags":64,"allowed_mentions":{"parse":[]}}}
 ```
 
-#### discord.Interaction.reply
-
-`func discord.Interaction.reply(content:string,ephemeral=false) -> string
-func discord.Interaction.reply(embed:Embed,ephemeral=false) -> string
-func discord.Interaction.reply(batch:Embeds,ephemeral=false) -> string
-func discord.Interaction.reply(layout:Components,ephemeral=false) -> string`
-
-EN: Build an initial text, embed, embed batch or Components V2 reply.
-
-ES: Construye una respuesta inicial de texto, embed, lote de embeds o Components V2.
-
-Native example flag: false.
+### discord.Interaction.option_text
 
 ```tripol
-import tripol.discord
-
-func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
-b=discord.bot()
-b.slash("hola","Saluda",&answer)
-show b.preview_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"id\":\"123\",\"token\":\"fixture-token\",\"type\":2,\"data\":{\"type\":1,\"name\":\"hola\",\"options\":[{\"type\":3,\"name\":\"text\",\"value\":\"Ana\"}]}}}")
+func discord.Interaction.option_text(name:string) ->string
 ```
 
-Documented expected output:
-
-```text
-{"type":4,"data":{"content":"Hola, Ana","flags":64,"allowed_mentions":{"parse":[]}}}
-```
-
-#### discord.Interaction.defer
-
-`func discord.Interaction.defer(ephemeral=false) -> string`
-
-EN: Acknowledge an interaction for a later response.
-
-ES: Confirma una interacción para responder más tarde.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
-show ctx.defer(true)
-```
-
-Documented expected output:
-
-```text
-{"type":5,"data":{"flags":64}}
-```
-
-#### discord.Interaction.ack
-
-`func discord.Interaction.ack() -> string`
-
-EN: Acknowledge a component interaction on its existing message.
-
-ES: Confirma la interacción de un componente sobre su mensaje.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
-show ctx.ack()
-```
-
-Documented expected output:
-
-```text
-{"type":6}
-```
-
-#### discord.Interaction.option
-
-`func discord.Interaction.option(name:string) -> string`
-
-EN: Read a raw JSON command option, including inside a selected subcommand.
-
-ES: Lee una opción como JSON, incluso dentro del subcomando seleccionado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(2,"hola","123","456","789","123","567","{\"options\":[{\"name\":\"text\",\"value\":\"Ana\"}]}",false)
-show ctx.option("text")
-```
-
-Documented expected output:
-
-```text
-"Ana"
-```
-
-#### discord.Interaction.option_text
-
-`func discord.Interaction.option_text(name:string) -> string`
-
-EN: Decode a string option from the interaction.
-
-ES: Decodifica una opción de texto de la interacción.
-
-Native example flag: false.
+EN · Decode a string option from the interaction.
+ES · Decodifica una opción de texto de la interacción.
 
 ```tripol
 import tripol.discord
@@ -18723,21 +10154,479 @@ ctx=discord.Interaction(2,"hola","123","456","789","123","567","{\"options\":[{\
 show ctx.option_text("text")
 ```
 
-Documented expected output:
-
-```text
+```output
 Ana
 ```
 
-#### discord.SlashOptions.add
+### discord.Interaction.values
 
-`func discord.SlashOptions.add(name:string,description:string,kind="string",required=false,autocomplete=false) -> bool`
+```tripol
+func discord.Interaction.values() ->string_list
+```
 
-EN: Add a typed flat slash option with optional requiredness.
+EN · Return submitted select values or entity IDs.
+ES · Devuelve los valores o IDs seleccionados.
 
-ES: Añade una opción slash tipada y permite marcarla requerida.
+```tripol
+import tripol.discord
 
-Native example flag: false.
+ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
+values=ctx.values()
+show values[0],values[1]
+```
+
+```output
+42 43
+```
+
+### discord.Interaction.field
+
+```tripol
+func discord.Interaction.field(id:string) ->string
+```
+
+EN · Read the decoded text of a submitted input.
+ES · Lee el texto decodificado de un campo enviado.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(5,"hola","123","456","789","123","567","{\"components\":[{\"type\":18,\"component\":{\"custom_id\":\"topic\",\"value\":\"Hola\"}},{\"type\":18,\"component\":{\"custom_id\":\"file\",\"values\":[\"42\"]}}]}",false)
+show ctx.field("topic")
+```
+
+```output
+Hola
+```
+
+### discord.Modal.add_label
+
+```tripol
+func discord.Modal.add_label(id:string,label:string,component:string,description="") ->bool
+```
+
+EN · Wrap a serialized form field in a Label component.
+ES · Envuelve un campo serializado en un componente Label.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("sample","Cuéntanos")
+show form.add_label("topic","Tema","{\"type\":4,\"custom_id\":\"topic\",\"style\":1}")
+```
+
+```output
+true
+```
+
+### discord.Modal.text
+
+```tripol
+func discord.Modal.text(id:string,label:string,style=1,required=true,min_length=0,max_length=4000,placeholder="",value="",description="") ->bool
+```
+
+EN · Add a single-line or paragraph text input.
+ES · Añade un campo de texto de una línea o de párrafo.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("sample","Cuéntanos")
+show form.text("topic","Tema",2,true,2,4000)
+```
+
+```output
+true
+```
+
+### discord.Modal.payload
+
+```tripol
+func discord.Modal.payload() ->string
+```
+
+EN · Build the modal JSON payload.
+ES · Genera el JSON del formulario.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("sample","Cuéntanos")
+form.text("topic","Tema")
+show len(form.payload())>0
+```
+
+```output
+true
+```
+
+### discord.Interaction.open_modal
+
+```tripol
+func discord.Interaction.open_modal(form:Modal) ->string
+```
+
+EN · Build the response that displays a modal.
+ES · Construye la respuesta que abre un formulario.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
+form=discord.modal("sample","Cuéntanos")
+form.text("topic","Tema")
+show len(ctx.open_modal(form))>0
+```
+
+```output
+true
+```
+
+### discord.Select.placeholder
+
+```tripol
+func discord.Select.placeholder(value:string) ->bool
+```
+
+EN · Set the empty-state text of a select menu.
+ES · Define el texto inicial de un selector.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("choice","string",0,1)
+show menu.placeholder("Elige un color")
+```
+
+```output
+true
+```
+
+### discord.Select.option
+
+```tripol
+func discord.Select.option(label:string,value:string,description="",selected=false,emoji="") ->bool
+```
+
+EN · Add a label and value to a String Select.
+ES · Añade una etiqueta y un valor a un selector de texto.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("choice","string",0,1)
+show menu.option("Azul","b","Un color")
+```
+
+```output
+true
+```
+
+### discord.Select.disable
+
+```tripol
+func discord.Select.disable(disabled=true) ->bool
+```
+
+EN · Disable or enable a select menu in a message.
+ES · Deshabilita o habilita un selector en un mensaje.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("status")
+menu.option("Ready","ready","",false,"✅")
+show menu.disable()
+```
+
+```output
+true
+```
+
+### discord.Select.default_id
+
+```tripol
+func discord.Select.default_id(id:string,kind:string) ->bool
+```
+
+EN · Add a default entity to an auto-populated select.
+ES · Añade una entidad predeterminada a un selector automático.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("people","user")
+show menu.default_id("123","user")
+```
+
+```output
+true
+```
+
+### discord.Select.channels
+
+```tripol
+func discord.Select.channels(kinds:ints) ->bool
+```
+
+EN · Limit the channel types shown in a Channel Select.
+ES · Limita los tipos de canal de un selector de canales.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("room","channel")
+allowed=ints(1)
+allowed[0]=2
+show menu.channels(allowed)
+```
+
+```output
+true
+```
+
+### discord.Select.payload
+
+```tripol
+func discord.Select.payload() ->string
+```
+
+EN · Build the complete JSON for a select component.
+ES · Genera el JSON completo de un selector.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("choice","string",0,1)
+menu.option("Azul","b")
+show len(menu.payload())>0
+```
+
+```output
+true
+```
+
+### discord.Components.select
+
+```tripol
+func discord.Components.select(menu:Select) ->bool
+```
+
+EN · Add a select menu as one action row.
+ES · Añade un selector en una fila.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("choice","string",0,1)
+menu.option("Azul","b")
+layout=discord.components()
+show layout.select(menu)
+```
+
+```output
+true
+```
+
+### discord.Modal.select
+
+```tripol
+func discord.Modal.select(label:string,menu:Select,required=true,description="") ->bool
+```
+
+EN · Add a select menu to a form label.
+ES · Añade un selector a una etiqueta de formulario.
+
+```tripol
+import tripol.discord
+
+menu=discord.select("choice","string",0,1)
+menu.option("Azul","b")
+form=discord.modal("sample","Cuéntanos")
+show form.select("Color",menu,false)
+```
+
+```output
+true
+```
+
+### discord.Modal.help_text
+
+```tripol
+func discord.Modal.help_text(content:string) ->bool
+```
+
+EN · Add explanatory Text Display content to a form.
+ES · Añade texto de ayuda a un formulario.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("sample","Cuéntanos")
+show form.help_text("Cuéntanos más")
+```
+
+```output
+true
+```
+
+### discord.Embed.author
+
+```tripol
+func discord.Embed.author(name:string,url="",icon_url="") ->bool
+```
+
+EN · Set an author name, link and icon.
+ES · Define el nombre, el enlace y el icono del autor.
+
+```tripol
+import tripol.discord
+
+e=discord.embed()
+e.title("Hola")
+show e.author("Ada","https://example.org","https://example.org/icon.png")
+```
+
+```output
+true
+```
+
+### discord.Embed.timestamp
+
+```tripol
+func discord.Embed.timestamp(value:string) ->bool
+```
+
+EN · Set an RFC 3339 embed timestamp.
+ES · Define la fecha del embed mediante RFC 3339.
+
+```tripol
+import tripol.discord
+
+e=discord.embed()
+e.title("Hola")
+show e.timestamp("2028-02-29T10:15:30Z")
+```
+
+```output
+true
+```
+
+### discord.Embeds.add
+
+```tripol
+func discord.Embeds.add(embed:Embed) ->bool
+```
+
+EN · Append an embed and enforce the combined text budget.
+ES · Añade un embed y valida el límite de texto combinado.
+
+```tripol
+import tripol.discord
+
+e=discord.embed()
+e.title("Hola")
+batch=discord.embeds()
+show batch.add(e)
+```
+
+```output
+true
+```
+
+### discord.Embeds.payload
+
+```tripol
+func discord.Embeds.payload() ->string
+```
+
+EN · Build the message payload for multiple traditional embeds.
+ES · Genera el JSON de un mensaje con varios embeds.
+
+```tripol
+import tripol.discord
+
+e=discord.embed()
+e.title("Hola")
+batch=discord.embeds()
+batch.add(e)
+show len(batch.payload())>0
+```
+
+```output
+true
+```
+
+### discord.Embeds.send
+
+```tripol
+func discord.Embeds.send(channel_id:string) ->bool
+```
+
+EN · Send a batch of embeds to a channel.
+ES · Envía un lote de embeds a un canal.
+
+```tripol
+import tripol.discord
+
+e=discord.embed()
+e.title("Hola")
+batch=discord.embeds()
+batch.add(e)
+batch.send("123")
+```
+
+### discord.Embeds.send_files
+
+```tripol
+func discord.Embeds.send_files(channel_id:string,paths:string_list) ->string
+```
+
+EN · Publish an embed batch and attached files.
+ES · Publica un lote de embeds y sus archivos adjuntos.
+
+```tripol
+import tripol.discord
+
+embed=discord.embed()
+embed.image(discord.attachment_url("photo.png"))
+batch=discord.embeds()
+batch.add(embed)
+show batch.send_files("123",list(["photo.png"]))
+```
+
+### discord.Interaction.reply_embeds
+
+```tripol
+func discord.Interaction.reply_embeds(batch:Embeds,ephemeral=false) ->string
+```
+
+EN · Build an initial reply containing a traditional embed batch.
+ES · Construye una respuesta inicial con un lote de embeds tradicionales.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
+e=discord.embed()
+e.title("Hola")
+batch=discord.embeds()
+batch.add(e)
+show len(ctx.reply_embeds(batch,true))>0
+```
+
+```output
+true
+```
+
+### discord.SlashOptions.add
+
+```tripol
+func discord.SlashOptions.add(name:string,description:string,kind="string",required=false,autocomplete=false) ->bool
+```
+
+EN · Add a typed flat slash option with optional requiredness.
+ES · Añade una opción slash tipada y permite marcarla requerida.
 
 ```tripol
 import tripol.discord
@@ -18746,21 +10635,86 @@ opts=discord.slash_options()
 show opts.add("text","Nombre","string",true)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.SlashOptions.payload
+### discord.SlashOptions.subcommand
 
-`func discord.SlashOptions.payload() -> string`
+```tripol
+func discord.SlashOptions.subcommand(name:string,description:string,options:SlashOptions) ->bool
+```
 
-EN: Serialize the declared command options.
+EN · Add a subcommand with its argument schema.
+ES · Añade un subcomando con su esquema de argumentos.
 
-ES: Serializa las opciones declaradas del comando.
+```tripol
+import tripol.discord
 
-Native example flag: false.
+arguments=discord.slash_options()
+arguments.add("query","Qué buscar","string",true,true)
+commands=discord.slash_options()
+show commands.subcommand("find","Busca",arguments)
+```
+
+```output
+true
+```
+
+### discord.SlashOptions.group
+
+```tripol
+func discord.SlashOptions.group(name:string,description:string,subcommands:SlashOptions) ->bool
+```
+
+EN · Add a group containing one or more subcommands.
+ES · Añade un grupo con uno o más subcomandos.
+
+```tripol
+import tripol.discord
+
+arguments=discord.slash_options()
+arguments.add("query","Qué buscar","string",true,true)
+commands=discord.slash_options()
+commands.subcommand("find","Busca",arguments)
+root=discord.slash_options()
+show root.group("drinks","Bebidas",commands)
+```
+
+```output
+true
+```
+
+### discord.SlashOptions.choose
+
+```tripol
+func discord.SlashOptions.choose(name:string,description:string,choices:CommandChoices,required=false) ->bool
+```
+
+EN · Add a fixed text or integer choice option.
+ES · Añade una opción con elecciones fijas de texto o de entero.
+
+```tripol
+import tripol.discord
+
+choices=discord.command_choices()
+choices.integer("Diez",10)
+arguments=discord.slash_options()
+show arguments.choose("limit","Límite",choices)
+```
+
+```output
+true
+```
+
+### discord.SlashOptions.payload
+
+```tripol
+func discord.SlashOptions.payload() ->string
+```
+
+EN · Serialize the declared command options.
+ES · Serializa las opciones declaradas del comando.
 
 ```tripol
 import tripol.discord
@@ -18770,25 +10724,438 @@ opts.add("text","Nombre","string",true)
 show len(opts.payload())>2
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.Interaction.respond
+### discord.CommandChoices.add
 
-`func discord.Interaction.respond(body:string) -> bool`
+```tripol
+func discord.CommandChoices.add(label:string,value:string) ->bool
+```
 
-EN: Send the initial response once before continuing in a connected handler.
+EN · Add a text value and its displayed label.
+ES · Añade un valor de texto con su etiqueta visible.
 
-ES: Envía la respuesta inicial una sola vez antes de continuar en un callback conectado.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+choices=discord.command_choices()
+show choices.add("Café","cafe")
+```
 
-Note: Run with an authorized Discord application on Linux or Windows.
+```output
+true
+```
 
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
+### discord.CommandChoices.integer
+
+```tripol
+func discord.CommandChoices.integer(label:string,value:int) ->bool
+```
+
+EN · Add an integer value and its displayed label.
+ES · Añade un valor entero con su etiqueta visible.
+
+```tripol
+import tripol.discord
+
+choices=discord.command_choices()
+show choices.integer("Diez",10)
+```
+
+```output
+true
+```
+
+### discord.CommandChoices.number
+
+```tripol
+func discord.CommandChoices.number(label:string,value:string) ->bool
+```
+
+EN · Add a fractional choice from decimal text.
+ES · Añade una elección fraccionaria a partir de texto decimal.
+
+```tripol
+import tripol.discord
+
+choices=discord.command_choices()
+choices.number("Half","0.5")
+show choices.payload()
+```
+
+```output
+[{"name":"Half","value":0.5}]
+```
+
+### discord.CommandChoices.payload
+
+```tripol
+func discord.CommandChoices.payload() ->string
+```
+
+EN · Serialize a list of choices as Discord JSON.
+ES · Serializa una lista de elecciones en el JSON de Discord.
+
+```tripol
+import tripol.discord
+
+choices=discord.command_choices()
+choices.integer("Diez",10)
+show choices.payload()
+```
+
+```output
+[{"name":"Diez","value":10}]
+```
+
+### discord.Interaction.autocomplete
+
+```tripol
+func discord.Interaction.autocomplete(choices:CommandChoices) ->string
+```
+
+EN · Build the type-8 callback response from matching choices.
+ES · Genera una respuesta de autocompletado tipo 8 con elecciones compatibles.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}","aorder")
+choices=discord.command_choices()
+choices.add("Café","cafe")
+show ctx.autocomplete(choices)
+```
+
+```output
+{"type":8,"data":{"choices":[{"name":"Café","value":"cafe"}]}}
+```
+
+### discord.Interaction.field_data
+
+```tripol
+func discord.Interaction.field_data(id:string) ->string
+```
+
+EN · Read the submitted value array of a select or file upload.
+ES · Lee el arreglo enviado por un selector o un campo de archivos.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(5,"hola","123","456","789","123","567","{\"components\":[{\"type\":18,\"component\":{\"custom_id\":\"topic\",\"value\":\"Hola\"}},{\"type\":18,\"component\":{\"custom_id\":\"file\",\"values\":[\"42\"]}}]}",false)
+show ctx.field_data("file")
+```
+
+```output
+["42"]
+```
+
+### discord.Interaction.has_field
+
+```tripol
+func discord.Interaction.has_field(id:string) ->bool
+```
+
+EN · Check whether a field was submitted, including when empty.
+ES · Comprueba si se envió un campo, incluso vacío.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":5,\"data\":{\"components\":[{\"type\":18,\"component\":{\"type\":4,\"custom_id\":\"name\",\"value\":\"\"}},{\"type\":18,\"component\":{\"type\":6,\"custom_id\":\"roles\",\"values\":[\"100\",\"200\"]}},{\"type\":18,\"component\":{\"type\":19,\"custom_id\":\"file\",\"values\":[\"42\"]}}],\"resolved\":{\"attachments\":{\"42\":{\"id\":\"42\",\"filename\":\"report.pdf\",\"url\":\"https://example.com/report.pdf\",\"size\":42,\"content_type\":\"application/pdf\"}}}}}","mFeedback")
+show ctx.has_field("name"),ctx.has_field("missing")
+```
+
+```output
+true false
+```
+
+### discord.Interaction.field_values
+
+```tripol
+func discord.Interaction.field_values(id:string) ->string_list
+```
+
+EN · Read the selected values as a string list.
+ES · Lee los valores seleccionados como una lista de cadenas.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":5,\"data\":{\"components\":[{\"type\":18,\"component\":{\"type\":4,\"custom_id\":\"name\",\"value\":\"\"}},{\"type\":18,\"component\":{\"type\":6,\"custom_id\":\"roles\",\"values\":[\"100\",\"200\"]}},{\"type\":18,\"component\":{\"type\":19,\"custom_id\":\"file\",\"values\":[\"42\"]}}],\"resolved\":{\"attachments\":{\"42\":{\"id\":\"42\",\"filename\":\"report.pdf\",\"url\":\"https://example.com/report.pdf\",\"size\":42,\"content_type\":\"application/pdf\"}}}}}","mFeedback")
+roles=ctx.field_values("roles")
+show roles[0],roles[1]
+```
+
+```output
+100 200
+```
+
+### discord.Interaction.field_attachment
+
+```tripol
+func discord.Interaction.field_attachment(id:string,index=0) ->UploadedFile
+```
+
+EN · Read the metadata of an uploaded file by field and index.
+ES · Lee los metadatos de un archivo subido por campo e índice.
+
+```tripol
+import tripol.discord
+
+ctx=discord.interaction_context("{\"type\":5,\"data\":{\"components\":[{\"type\":18,\"component\":{\"type\":4,\"custom_id\":\"name\",\"value\":\"\"}},{\"type\":18,\"component\":{\"type\":6,\"custom_id\":\"roles\",\"values\":[\"100\",\"200\"]}},{\"type\":18,\"component\":{\"type\":19,\"custom_id\":\"file\",\"values\":[\"42\"]}}],\"resolved\":{\"attachments\":{\"42\":{\"id\":\"42\",\"filename\":\"report.pdf\",\"url\":\"https://example.com/report.pdf\",\"size\":42,\"content_type\":\"application/pdf\"}}}}}","mFeedback")
+file=ctx.field_attachment("file")
+show file.filename,file.size
+```
+
+```output
+report.pdf 42
+```
+
+### discord.Modal.file
+
+```tripol
+func discord.Modal.file(id:string,label:string,minimum=1,maximum=1,required=true,description="") ->bool
+func discord.Modal.file(id:string,label:string,types:string_list,minimum=1,maximum=1,required=true,description="") ->bool
+```
+
+EN · Add an input for files submitted by the user.
+ES · Añade un campo para archivos enviados por el usuario.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("sample","Cuéntanos")
+show form.file("file","Adjunto",0,2,false)
+```
+
+```output
+true
+```
+
+### discord.Buttons.button
+
+```tripol
+func discord.Buttons.button(label:string,id:string,style=1,disabled=false,emoji="") ->bool
+func discord.Buttons.button(label:string,id:string,style:string,disabled=false,emoji="") ->bool
+```
+
+EN · Add a custom button to a multi-button row.
+ES · Añade un botón personalizado a una fila.
+
+```tripol
+import tripol.discord
+
+buttons=discord.button_row()
+show buttons.button("Aceptar","confirm",3)
+```
+
+```output
+true
+```
+
+### discord.Buttons.link
+
+```tripol
+func discord.Buttons.link(label:string,url:string,disabled=false,emoji="") ->bool
+```
+
+EN · Add a link button to a multi-button row.
+ES · Añade un botón de enlace a una fila.
+
+```tripol
+import tripol.discord
+
+buttons=discord.button_row()
+show buttons.link("Docs","https://example.org/docs")
+```
+
+```output
+true
+```
+
+### discord.Buttons.premium
+
+```tripol
+func discord.Buttons.premium(sku_id:string,disabled=false) ->bool
+```
+
+EN · Add an SKU button to a row without a custom ID.
+ES · Añade a una fila un botón de SKU sin ID personalizado.
+
+```tripol
+import tripol.discord
+
+row=discord.button_row()
+show row.premium("123456")
+```
+
+```output
+true
+```
+
+### discord.Buttons.disable
+
+```tripol
+func discord.Buttons.disable(id:string,disabled=true) ->bool
+```
+
+EN · Disable or enable a button in a row by its custom ID.
+ES · Deshabilita o habilita un botón de la fila por su ID.
+
+```tripol
+import tripol.discord
+
+row=discord.button_row()
+row.button("Done","done","success",false,"✅")
+show row.disable("done")
+```
+
+```output
+true
+```
+
+### discord.Components.row
+
+```tripol
+func discord.Components.row(buttons:Buttons) ->bool
+```
+
+EN · Add a group of buttons and validate its custom IDs.
+ES · Añade un grupo de botones y valida sus IDs.
+
+```tripol
+import tripol.discord
+
+buttons=discord.button_row()
+buttons.button("Aceptar","confirm",1)
+layout=discord.components()
+show layout.row(buttons)
+```
+
+```output
+true
+```
+
+### discord.Modal.choice_group
+
+```tripol
+func discord.Modal.choice_group(label:string,menu:Select,radio:bool,required:bool,description="") ->bool
+```
+
+EN · Build a radio or checkbox group from manually specified options.
+ES · Construye un grupo de opción única o de casillas con opciones definidas.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("colors","Colores")
+menu=discord.select("color")
+menu.option("Azul","blue")
+menu.option("Rojo","red")
+show form.choice_group("Color",menu,true,true)
+```
+
+```output
+true
+```
+
+### discord.Modal.radio
+
+```tripol
+func discord.Modal.radio(label:string,menu:Select,required=true,description="") ->bool
+```
+
+EN · Add a Radio Group with one selected option.
+ES · Añade un grupo de opción única.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("colors","Colores")
+menu=discord.select("color")
+menu.option("Azul","blue")
+menu.option("Rojo","red")
+show form.radio("Color",menu)
+```
+
+```output
+true
+```
+
+### discord.Modal.checkbox_group
+
+```tripol
+func discord.Modal.checkbox_group(label:string,menu:Select,required=true,description="") ->bool
+```
+
+EN · Add a Checkbox Group with multiple options.
+ES · Añade un grupo de casillas con varias opciones.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("colors","Colores")
+menu=discord.select("color")
+menu.option("Azul","blue")
+menu.option("Rojo","red")
+show form.checkbox_group("Colores",menu)
+```
+
+```output
+true
+```
+
+### discord.Modal.checkbox
+
+```tripol
+func discord.Modal.checkbox(id:string,label:string,checked=false,description="") ->bool
+```
+
+EN · Add a single checkbox with an optional default.
+ES · Añade una casilla individual con un valor predeterminado opcional.
+
+```tripol
+import tripol.discord
+
+form=discord.modal("colors","Colores")
+show form.checkbox("agree","Acepto",true)
+```
+
+```output
+true
+```
+
+### discord.Interaction.checked
+
+```tripol
+func discord.Interaction.checked(id:string) ->bool
+```
+
+EN · Read the submitted value of a checkbox.
+ES · Lee el valor enviado de una casilla.
+
+```tripol
+import tripol.discord
+
+ctx=discord.Interaction(5,"form","","","","","","{\"components\":[{\"type\":18,\"component\":{\"type\":23,\"custom_id\":\"agree\",\"value\":true}}]}",false)
+show ctx.checked("agree")
+```
+
+```output
+true
+```
+
+### discord.Interaction.respond
+
+```tripol
+func discord.Interaction.respond(body:string) ->bool
+```
+
+EN · Send the initial response once before continuing in a connected handler.
+ES · Envía la respuesta inicial una sola vez antes de continuar en un callback conectado.
 
 ```tripol
 import tripol.discord
@@ -18804,19 +11171,14 @@ bot.slash("informe","Prepara un informe",&report)
 bot.start()
 ```
 
-#### discord.Interaction.edit_response
+### discord.Interaction.edit_response
 
-`func discord.Interaction.edit_response(body:string) -> bool`
+```tripol
+func discord.Interaction.edit_response(body:string) ->bool
+```
 
-EN: Edit the original interaction reply with a Discord message payload.
-
-ES: Edita la respuesta original de la interacción con un payload de mensaje de Discord.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
+EN · Edit the original interaction reply with a Discord message payload.
+ES · Edita la respuesta original de la interacción con un payload de mensaje de Discord.
 
 ```tripol
 import tripol.discord
@@ -18832,19 +11194,14 @@ bot.slash("informe","Prepara un informe",&report)
 bot.start()
 ```
 
-#### discord.Interaction.edit_reply
+### discord.Interaction.edit_reply
 
-`func discord.Interaction.edit_reply(content:string) -> bool`
+```tripol
+func discord.Interaction.edit_reply(content:string) ->bool
+```
 
-EN: Fill a deferred response or update the text of the original reply.
-
-ES: Completa una respuesta diferida o actualiza el texto de la respuesta original.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
+EN · Fill a deferred response or update the text of the original reply.
+ES · Completa una respuesta diferida o actualiza el texto de la respuesta original.
 
 ```tripol
 import tripol.discord
@@ -18860,19 +11217,14 @@ bot.slash("informe","Prepara un informe",&report)
 bot.start()
 ```
 
-#### discord.Interaction.followup
+### discord.Interaction.followup
 
-`func discord.Interaction.followup(content:string,ephemeral=false) -> string`
+```tripol
+func discord.Interaction.followup(content:string,ephemeral=false) ->string
+```
 
-EN: Send a text follow-up and return its message ID, or empty text on failure.
-
-ES: Envía un seguimiento de texto y devuelve el ID del mensaje, o una cadena vacía si falla.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
+EN · Send a text follow-up and return its message ID, or empty text on failure.
+ES · Envía un seguimiento de texto y devuelve el ID del mensaje, o una cadena vacía si falla.
 
 ```tripol
 import tripol.discord
@@ -18888,320 +11240,14 @@ bot.slash("informe","Prepara un informe",&report)
 bot.start()
 ```
 
-#### discord.Interaction.command_group
-
-`func discord.Interaction.command_group() -> string`
-
-EN: Read the selected slash subcommand group name.
-
-ES: Lee el nombre del grupo de subcomandos seleccionado.
-
-Native example flag: false.
+### discord.Interaction.edit_followup_payload
 
 ```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}","aorder")
-show ctx.command_group()
+func discord.Interaction.edit_followup_payload(message_id:string,body:string) ->bool
 ```
 
-Documented expected output:
-
-```text
-drinks
-```
-
-#### discord.Interaction.subcommand
-
-`func discord.Interaction.subcommand() -> string`
-
-EN: Read a selected slash subcommand, including a grouped subcommand.
-
-ES: Lee el subcomando slash seleccionado, incluso dentro de un grupo.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}","aorder")
-show ctx.subcommand()
-```
-
-Documented expected output:
-
-```text
-find
-```
-
-#### discord.Interaction.focused
-
-`func discord.Interaction.focused() -> string`
-
-EN: Read the option name currently being filled during autocomplete.
-
-ES: Lee el nombre de la opción que se está rellenando.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}","aorder")
-show ctx.focused()
-```
-
-Documented expected output:
-
-```text
-query
-```
-
-#### discord.Bot.on_autocomplete
-
-`func discord.Bot.on_autocomplete(name:string,handler:func(Interaction)->string,guild_id="") -> bool`
-
-EN: Register an autocomplete handler for a global or server command.
-
-ES: Registra un callback de autocompletado global o por servidor.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func suggest(ctx:discord.Interaction)->string {
-    choices=discord.command_choices()
-    choices.add("Café","cafe")
-    return ctx.autocomplete(choices)
-}
-b=discord.bot()
-b.on_autocomplete("order",&suggest)
-show b.preview_interaction("{\"op\":0,\"t\":\"INTERACTION_CREATE\",\"d\":{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}}")
-```
-
-Documented expected output:
-
-```text
-{"type":8,"data":{"choices":[{"name":"Café","value":"cafe"}]}}
-```
-
-#### discord.SlashOptions.subcommand
-
-`func discord.SlashOptions.subcommand(name:string,description:string,options:SlashOptions) -> bool`
-
-EN: Add a subcommand with its argument schema.
-
-ES: Añade un subcomando con su esquema de argumentos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-arguments=discord.slash_options()
-arguments.add("query","Qué buscar","string",true,true)
-commands=discord.slash_options()
-show commands.subcommand("find","Busca",arguments)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.SlashOptions.group
-
-`func discord.SlashOptions.group(name:string,description:string,subcommands:SlashOptions) -> bool`
-
-EN: Add a group containing one or more subcommands.
-
-ES: Añade un grupo con uno o más subcomandos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-arguments=discord.slash_options()
-arguments.add("query","Qué buscar","string",true,true)
-commands=discord.slash_options()
-commands.subcommand("find","Busca",arguments)
-root=discord.slash_options()
-show root.group("drinks","Bebidas",commands)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.SlashOptions.choose
-
-`func discord.SlashOptions.choose(name:string,description:string,choices:CommandChoices,required=false) -> bool`
-
-EN: Add a fixed text or integer choice option.
-
-ES: Añade una opción con elecciones fijas de texto o de entero.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-choices=discord.command_choices()
-choices.integer("Diez",10)
-arguments=discord.slash_options()
-show arguments.choose("limit","Límite",choices)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.CommandChoices.add
-
-`func discord.CommandChoices.add(label:string,value:string) -> bool`
-
-EN: Add a text value and its displayed label.
-
-ES: Añade un valor de texto con su etiqueta visible.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-choices=discord.command_choices()
-show choices.add("Café","cafe")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.CommandChoices.integer
-
-`func discord.CommandChoices.integer(label:string,value:int) -> bool`
-
-EN: Add an integer value and its displayed label.
-
-ES: Añade un valor entero con su etiqueta visible.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-choices=discord.command_choices()
-show choices.integer("Diez",10)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.CommandChoices.payload
-
-`func discord.CommandChoices.payload() -> string`
-
-EN: Serialize a list of choices as Discord JSON.
-
-ES: Serializa una lista de elecciones en el JSON de Discord.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-choices=discord.command_choices()
-choices.integer("Diez",10)
-show choices.payload()
-```
-
-Documented expected output:
-
-```text
-[{"name":"Diez","value":10}]
-```
-
-#### discord.Interaction.autocomplete
-
-`func discord.Interaction.autocomplete(choices:CommandChoices) -> string`
-
-EN: Build the type-8 callback response from matching choices.
-
-ES: Genera una respuesta de autocompletado tipo 8 con elecciones compatibles.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":4,\"data\":{\"type\":1,\"name\":\"order\",\"options\":[{\"type\":2,\"name\":\"drinks\",\"options\":[{\"type\":1,\"name\":\"find\",\"options\":[{\"name\":\"query\",\"type\":3,\"value\":\"ca\",\"focused\":true}]}]}]}}","aorder")
-choices=discord.command_choices()
-choices.add("Café","cafe")
-show ctx.autocomplete(choices)
-```
-
-Documented expected output:
-
-```text
-{"type":8,"data":{"choices":[{"name":"Café","value":"cafe"}]}}
-```
-
-#### discord.Interaction.edit_followup
-
-`func discord.Interaction.edit_followup(message_id:string,content:string) -> bool`
-
-EN: Edit the text of an interaction follow-up.
-
-ES: Edita el texto de un seguimiento de interacción.
-
-Native example flag: true.
-
-Note: Run in a native callback with an authorized Discord app.
-
-Nota: Ejecuta en un callback nativo con una aplicación Discord autorizada.
-
-```tripol
-import tripol.discord
-
-func reply(ctx) {
-    if ctx.respond(ctx.reply("Hola", true)) {
-        id=ctx.followup("Mensaje")
-        if id!="" {
-            ctx.edit_followup(id,"Actualizado")
-        }
-    }
-    return ""
-}
-bot=discord.bot()
-bot.slash("hola","Saluda",reply)
-bot.start()
-```
-
-#### discord.Interaction.edit_followup_payload
-
-`func discord.Interaction.edit_followup_payload(message_id:string,body:string) -> bool`
-
-EN: Edit a follow-up with a message payload.
-
-ES: Edita un seguimiento con un payload de mensaje.
-
-Native example flag: true.
-
-Note: Run in a native callback with an authorized Discord app.
-
-Nota: Ejecuta en un callback nativo con una aplicación Discord autorizada.
+EN · Edit a follow-up with a message payload.
+ES · Edita un seguimiento con un payload de mensaje.
 
 ```tripol
 import tripol.discord
@@ -19220,19 +11266,40 @@ bot.slash("hola","Saluda",reply)
 bot.start()
 ```
 
-#### discord.Interaction.delete_followup
+### discord.Interaction.edit_followup
 
-`func discord.Interaction.delete_followup(message_id:string) -> bool`
+```tripol
+func discord.Interaction.edit_followup(message_id:string,content:string) ->bool
+```
 
-EN: Delete a follow-up by its message ID.
+EN · Edit the text of an interaction follow-up.
+ES · Edita el texto de un seguimiento de interacción.
 
-ES: Borra un seguimiento por ID de mensaje.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+func reply(ctx) {
+    if ctx.respond(ctx.reply("Hola", true)) {
+        id=ctx.followup("Mensaje")
+        if id!="" {
+            ctx.edit_followup(id,"Actualizado")
+        }
+    }
+    return ""
+}
+bot=discord.bot()
+bot.slash("hola","Saluda",reply)
+bot.start()
+```
 
-Note: Run in a native callback with an authorized Discord app.
+### discord.Interaction.delete_followup
 
-Nota: Ejecuta en un callback nativo con una aplicación Discord autorizada.
+```tripol
+func discord.Interaction.delete_followup(message_id:string) ->bool
+```
+
+EN · Delete a follow-up by its message ID.
+ES · Borra un seguimiento por ID de mensaje.
 
 ```tripol
 import tripol.discord
@@ -19251,3758 +11318,14 @@ bot.slash("hola","Saluda",reply)
 bot.start()
 ```
 
-#### discord.Bot.user_menu
+### discord.Guild.member
 
-`func discord.Bot.user_menu(name:string,handler:func(Interaction)->string,guild_id="",default_permissions="") -> bool`
-
-EN: Register a typed user context menu.
-
-ES: Registra un menú contextual de usuario tipado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func selected(ctx) { ctx.reply("ID: "+ctx.target_id(),true) }
-bot=discord.bot()
-show bot.user_menu("Ver perfil",selected,"123","8192")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Bot.message_menu
-
-`func discord.Bot.message_menu(name:string,handler:func(Interaction)->string,guild_id="",default_permissions="") -> bool`
-
-EN: Register a typed message context menu.
-
-ES: Registra un menú contextual de mensaje tipado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func selected(ctx) { ctx.reply("ID: "+ctx.target_id(),true) }
-bot=discord.bot()
-show bot.message_menu("Ver mensaje",selected)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.target_id
-
-`func discord.Interaction.target_id() -> string`
-
-EN: Return the selected Discord user or message ID.
-
-ES: Devuelve el ID del usuario o mensaje seleccionado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":2,\"data\":{\"type\":2,\"target_id\":\"42\",\"resolved\":{\"users\":{\"42\":{\"id\":\"42\",\"username\":\"Ada\"}}}}}","uPerfil/")
-show ctx.target_id()
-```
-
-Documented expected output:
-
-```text
-42
-```
-
-#### discord.Interaction.target
-
-`func discord.Interaction.target() -> string`
-
-EN: Read the selected user or message from the resolved interaction data.
-
-ES: Lee el usuario o mensaje seleccionado de los datos resueltos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":2,\"data\":{\"type\":2,\"target_id\":\"42\",\"resolved\":{\"users\":{\"42\":{\"id\":\"42\",\"username\":\"Ada\"}}}}}","uPerfil/")
-show ctx.target()
-```
-
-Documented expected output:
-
-```text
-{"id":"42","username":"Ada"}
-```
-
-#### discord.Interaction.target_username
-
-`func discord.Interaction.target_username() -> string`
-
-EN: Read the username selected by a user context menu.
-
-ES: Lee el nombre de usuario seleccionado en un menú de usuario.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":2,\"guild_id\":\"123\",\"member\":{\"permissions\":\"8192\"},\"data\":{\"type\":2,\"target_id\":\"42\",\"resolved\":{\"users\":{\"42\":{\"id\":\"42\",\"username\":\"Ada\"}}}}}","uProfile")
-show ctx.target_username()
-```
-
-Documented expected output:
-
-```text
-Ada
-```
-
-#### discord.Interaction.target_content
-
-`func discord.Interaction.target_content() -> string`
-
-EN: Read the text selected by a message context menu.
-
-ES: Lee el texto seleccionado en un menú de mensaje.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":2,\"data\":{\"type\":3,\"target_id\":\"42\",\"resolved\":{\"messages\":{\"42\":{\"id\":\"42\",\"content\":\"Hola\"}}}}}","pQuote")
-show ctx.target_content()
-```
-
-Documented expected output:
-
-```text
-Hola
-```
-
-#### discord.CommandChoices.number
-
-`func discord.CommandChoices.number(label:string,value:string) -> bool`
-
-EN: Add a fractional choice from decimal text.
-
-ES: Añade una elección fraccionaria a partir de texto decimal.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-choices=discord.command_choices()
-choices.number("Half","0.5")
-show choices.payload()
-```
-
-Documented expected output:
-
-```text
-[{"name":"Half","value":0.5}]
-```
-
-### Events & messages / Eventos y mensajes (22)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-events)
-
-#### discord.event_channel
-
-`func discord.event_channel(event:string) -> string`
-
-EN: Extract the channel ID of a MESSAGE_CREATE Gateway event and apply the channel filter.
-
-ES: Extrae el ID de canal de un evento Gateway MESSAGE_CREATE y aplica el filtro de canal.
-
-Native example flag: true.
-
-Return metadata: ["Channel ID text or empty text if the event is rejected.","ID de canal como texto o texto vacío si el evento se rechaza."]
-
-```tripol
-import tripol.discord
-
-event = "{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"!hola\",\"author\":{\"bot\":false}}}"
-show discord.event_channel(event)
-```
-
-Documented expected output:
-
-```text
-123
-```
-
-#### discord.gateway_reply
-
-`func discord.gateway_reply(event:string) -> string`
-
-EN: Resolve a registered reply from a Gateway event without opening a connection.
-
-ES: Busca la respuesta registrada para un evento Gateway sin abrir una conexión.
-
-Native example flag: true.
-
-Note: Ignores bots, webhooks and events outside the configured channel filter.
-
-Nota: Ignora bots, webhooks y eventos fuera del filtro de canal.
-
-```tripol
-import tripol.discord
-
-discord.reply("!hola", "Hola!")
-event = "{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"!hola\",\"author\":{\"bot\":false}}}"
-show discord.gateway_reply(event)
-```
-
-Documented expected output:
-
-```text
-Hola!
-```
-
-#### discord.ignore_message
-
-`func discord.ignore_message(message:Message) -> string`
-
-EN: Return an empty response for the default message handler.
-
-ES: Devuelve texto vacío para el manejador predeterminado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-m = discord.Message("","","123","456")
-show discord.ignore_message(m) == ""
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.event_id
-
-`func discord.event_id(raw:string) -> string`
-
-EN: Extract a numeric Discord ID from a quoted JSON value.
-
-ES: Extrae un ID numérico de Discord a partir de un valor JSON entre comillas.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.event_id("\"123\"")
-```
-
-Documented expected output:
-
-```text
-123
-```
-
-#### discord.dispatch_message
-
-`func discord.dispatch_message(event:string,handler:func(Message)->string) -> string`
-
-EN: Validate a MESSAGE_CREATE event and invoke a typed message callback.
-
-ES: Valida un evento MESSAGE_CREATE y ejecuta un callback tipado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(m:discord.Message)->string {
-    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
-    return ""
-}
-show discord.dispatch_message("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}", &answer)
-```
-
-Documented expected output:
-
-```text
-¡Hola, 456!
-```
-
-#### discord.run_handler
-
-`func discord.run_handler(handler:func(Message)->string,intents=33281) -> int`
-
-EN: Run the configured Gateway with a typed message handler.
-
-ES: Ejecuta el Gateway configurado con un manejador de mensajes tipado.
-
-Native example flag: true.
-
-Note: Run on Windows or Linux x86-64 with DISCORD_TOKEN configured.
-
-Nota: Ejecuta en Windows o Linux x86-64 con DISCORD_TOKEN configurado.
-
-```tripol
-import tripol.discord
-
-func answer(m:discord.Message)->string {
-    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
-    return ""
-}
-discord.login_env()
-discord.run_handler(&answer)
-```
-
-#### discord.ignore_gateway_event
-
-`func discord.ignore_gateway_event(event:GatewayEvent) -> bool`
-
-EN: Return false for an event without an active handler.
-
-ES: Devuelve false si un evento carece de manejador activo.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-event=discord.GatewayEvent("MESSAGE_DELETE",8,"321","123","","{\"id\":\"999\"}")
-show discord.ignore_gateway_event(event)
-```
-
-Documented expected output:
-
-```text
-false
-```
-
-#### discord.events
-
-`func discord.events() -> GatewayEvents`
-
-EN: Create an independent registry for Gateway events and intents.
-
-ES: Crea un registro independiente para eventos e intents del Gateway.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-registry=discord.events()
-show registry.intent_mask()
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-#### discord.gateway_intent
-
-`func discord.gateway_intent(name:string) -> int`
-
-EN: Look up the bit index of an official Gateway intent.
-
-ES: Consulta la posición del bit de un intent oficial del Gateway.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.gateway_intent("GUILD_MEMBERS")
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-#### discord.gateway_event_name
-
-`func discord.gateway_event_name(name:string) -> string`
-
-EN: Translate a member alias or validate an uppercase dispatch name.
-
-ES: Traduce un alias de miembros o valida un nombre de evento en mayúsculas.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.gateway_event_name("member_join")
-```
-
-Documented expected output:
-
-```text
-GUILD_MEMBER_ADD
-```
-
-#### discord.deliver_gateway_event
-
-`func discord.deliver_gateway_event(event:string,name:string,handler:func(GatewayEvent)->bool) -> bool`
-
-EN: Invoke a typed handler for a matching Gateway dispatch.
-
-ES: Ejecuta un callback tipado para un evento del Gateway que coincide.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func ready(event:discord.GatewayEvent)->bool {return event.name=="READY"}
-show discord.deliver_gateway_event("{\"op\":0,\"t\":\"READY\",\"s\":1,\"d\":{}}","READY",&ready)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.post_message
-
-`func discord.post_message(channel_id:string,content:string) -> string`
-
-EN: Post a text message with mentions disabled and return its ID.
-
-ES: Envía un mensaje con las menciones desactivadas y devuelve su ID.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-show discord.post_message("123","Hola")
-```
-
-#### discord.Message.matches
-
-`func discord.Message.matches(content:string) -> bool`
-
-EN: Compare the decoded message content with exact UTF-8 text.
-
-ES: Compara el contenido decodificado del mensaje con texto UTF-8 exacto.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(m:discord.Message)->string {
-    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
-    return ""
-}
-bot = discord.bot()
-bot.on_message(&answer)
-show bot.preview_event("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}")
-```
-
-Documented expected output:
-
-```text
-¡Hola, 456!
-```
-
-#### discord.Message.reply
-
-`func discord.Message.reply(content:string) -> string`
-
-EN: Validate and return the message a handler wants to send.
-
-ES: Valida y devuelve el mensaje que quiere enviar el manejador.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(m:discord.Message)->string {
-    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
-    return ""
-}
-bot = discord.bot()
-bot.on_message(&answer)
-show bot.preview_event("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}")
-```
-
-Documented expected output:
-
-```text
-¡Hola, 456!
-```
-
-#### discord.Bot.on_message
-
-`func discord.Bot.on_message(handler:func(Message)->string) -> bool`
-
-EN: Register a typed callback for messages that do not match fixed commands.
-
-ES: Registra un callback tipado para mensajes que no coinciden con comandos fijos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(m:discord.Message)->string {
-    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
-    return ""
-}
-bot = discord.bot()
-bot.on_message(&answer)
-show bot.preview_event("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}")
-```
-
-Documented expected output:
-
-```text
-¡Hola, 456!
-```
-
-#### discord.Bot.preview_event
-
-`func discord.Bot.preview_event(event:string) -> string`
-
-EN: Dispatch an example Gateway event offline.
-
-ES: Procesa sin conexión un evento de ejemplo del Gateway.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(m:discord.Message)->string {
-    if m.matches("hola") {return m.reply("¡Hola, " + m.author_id + "!")}
-    return ""
-}
-bot = discord.bot()
-bot.on_message(&answer)
-show bot.preview_event("{\"op\":0,\"t\":\"MESSAGE_CREATE\",\"d\":{\"channel_id\":\"123\",\"content\":\"hola\",\"author\":{\"id\":\"456\"}}}")
-```
-
-Documented expected output:
-
-```text
-¡Hola, 456!
-```
-
-#### discord.GatewayEvent.field
-
-`func discord.GatewayEvent.field(name:string) -> string`
-
-EN: Read a property of the event body as raw JSON.
-
-ES: Lee una propiedad del cuerpo del evento como JSON.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-event=discord.GatewayEvent("MESSAGE_DELETE",8,"321","123","","{\"id\":\"999\"}")
-show event.field("id")
-```
-
-Documented expected output:
-
-```text
-"999"
-```
-
-#### discord.GatewayEvents.intent
-
-`func discord.GatewayEvents.intent(name:string) -> bool`
-
-EN: Enable a named Gateway intent in the registry.
-
-ES: Activa un intent del Gateway por nombre.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-registry=discord.events()
-show registry.intent("GUILD_MESSAGE_REACTIONS")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.GatewayEvents.intent_mask
-
-`func discord.GatewayEvents.intent_mask() -> int`
-
-EN: Read the bit mask to identify with the registry intents.
-
-ES: Lee la máscara de bits configurada en el registro.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-registry=discord.events()
-registry.intent("GUILD_MEMBERS")
-show registry.intent_mask()
-```
-
-Documented expected output:
-
-```text
-3
-```
-
-#### discord.GatewayEvents.on
-
-`func discord.GatewayEvents.on(name:string,handler:func(GatewayEvent)->bool) -> bool`
-
-EN: Register or replace the typed callback for a Gateway event.
-
-ES: Registra o reemplaza el callback tipado de un evento del Gateway.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func ready(event:discord.GatewayEvent)->bool {return event.name=="READY"}
-registry=discord.events()
-show registry.on("READY",&ready)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.GatewayEvents.preview
-
-`func discord.GatewayEvents.preview(event:string) -> bool`
-
-EN: Dispatch a fixture through the registry without live credentials.
-
-ES: Despacha un evento de prueba en el registro sin credenciales.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func ready(event:discord.GatewayEvent)->bool {return event.name=="READY"}
-registry=discord.events()
-registry.on("READY",&ready)
-show registry.preview("{\"op\":0,\"t\":\"READY\",\"s\":1,\"d\":{}}")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Bot.start_with_events
-
-`func discord.Bot.start_with_events(registry:GatewayEvents) -> int`
-
-EN: Start a native bot and its Gateway event registry.
-
-ES: Inicia un bot nativo y su registro de eventos del Gateway.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-func ready(event:discord.GatewayEvent)->bool {return event.name=="READY"}
-registry=discord.events()
-registry.on("READY",&ready)
-bot=discord.bot()
-bot.start_with_events(registry)
-```
-
-### Embeds / Embeds (23)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-embeds)
-
-#### discord.embed
-
-`func discord.embed() -> Embed`
-
-EN: Create an empty Discord embed builder.
-
-ES: Crea un constructor de embeds de Discord vacío.
-
-Native example flag: false.
-
-Note: Runs offline on native TRIPOL and web.
-
-Nota: Funciona sin conexión en TRIPOL nativo y web.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-embed.title("Bienvenido")
-show embed.payload()
-```
-
-Documented expected output:
-
-```text
-{"embeds":[{"title":"Bienvenido"}],"allowed_mentions":{"parse":[]}}
-```
-
-#### discord.media_url
-
-`func discord.media_url(value:string) -> bool`
-
-EN: Validate the HTTP and HTTPS URL format supported by Discord builders.
-
-ES: Valida el formato HTTP y HTTPS admitido por los constructores de Discord.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.media_url("https://example.org/image.png")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.timestamp_valid
-
-`func discord.timestamp_valid(value:string) -> bool`
-
-EN: Validate a calendar date and time with an RFC 3339 offset.
-
-ES: Valida una fecha con zona horaria RFC 3339.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.timestamp_valid("2028-02-29T10:15:30Z")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.embeds
-
-`func discord.embeds() -> Embeds`
-
-EN: Create a batch of up to ten traditional embeds.
-
-ES: Crea un lote de hasta diez embeds tradicionales.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-e=discord.embed()
-e.title("Hola")
-batch=discord.embeds()
-batch.add(e)
-show len(batch.payload())>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.rgb_color
-
-`func discord.rgb_color(value:string) -> int`
-
-EN: Convert a #RRGGBB color into its RGB integer.
-
-ES: Convierte un color #RRGGBB a su entero RGB.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.rgb_color("#FFFFFF")
-```
-
-Documented expected output:
-
-```text
-16777215
-```
-
-#### discord.Embed.title
-
-`func discord.Embed.title(value:string) -> bool`
-
-EN: Set an embed title of up to 256 UTF-8 bytes.
-
-ES: Define un título de hasta 256 bytes UTF-8.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-show embed.title("Ayuda")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.description
-
-`func discord.Embed.description(value:string) -> bool`
-
-EN: Set an embed description of up to 512 UTF-8 bytes.
-
-ES: Define una descripción de hasta 512 bytes UTF-8.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-show embed.description("Escribe !hola")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.footer
-
-`func discord.Embed.footer(value:string,icon_url="") -> bool`
-
-EN: Set a footer of up to 512 UTF-8 bytes.
-
-ES: Define un pie de hasta 512 bytes UTF-8.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-show embed.footer("Discord")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.color
-
-`func discord.Embed.color(value:string) -> bool`
-
-EN: Set the RGB accent as six hex digits preceded by #.
-
-ES: Define el color RGB con seis dígitos hexadecimales precedidos por #.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-show embed.color("#00A0FF")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.field
-
-`func discord.Embed.field(label:string, value:string, inline=false) -> bool`
-
-EN: Add one of up to 25 fields. Set inline to true for a compact field.
-
-ES: Añade uno de hasta 25 campos. Usa inline en true para un campo compacto.
-
-Native example flag: false.
-
-Note: Labels accept 1–256 UTF-8 bytes. Values accept 1–512.
-
-Nota: Las etiquetas aceptan 1–256 bytes UTF-8. Los valores aceptan 1–512.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-show embed.field("Versión", "0.28.0", true)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.payload
-
-`func discord.Embed.payload() -> string`
-
-EN: Generate Discord create-message JSON with mentions disabled.
-
-ES: Genera el JSON de creación de mensajes de Discord con menciones desactivadas.
-
-Native example flag: false.
-
-Note: Requires text or media. A message can include up to 6,000 text characters across embeds.
-
-Nota: Requiere texto o medios. Un mensaje admite hasta 6.000 caracteres de texto entre todos sus embeds.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-embed.title("Hola")
-show embed.payload()
-```
-
-Documented expected output:
-
-```text
-{"embeds":[{"title":"Hola"}],"allowed_mentions":{"parse":[]}}
-```
-
-#### discord.Embed.send
-
-`func discord.Embed.send(channel_id:string) -> bool`
-
-EN: Send the embed to a Discord channel over REST.
-
-ES: Envía el embed a un canal de Discord por REST.
-
-Native example flag: true.
-
-Note: Replace 123 with a channel ID. Windows or Linux x86-64, DISCORD_TOKEN and Embed Links permission required.
-
-Nota: Sustituye 123 por el ID. Requiere Windows o Linux x86-64, DISCORD_TOKEN y permiso para insertar enlaces.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-embed.title("Hola")
-embed.send("123")
-```
-
-#### discord.Embed.url
-
-`func discord.Embed.url(value:string) -> bool`
-
-EN: Set the link associated with the title.
-
-ES: Define el enlace del título.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-show embed.url("https://example.org/")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.image
-
-`func discord.Embed.image(value:string) -> bool`
-
-EN: Set the main image.
-
-ES: Define la imagen principal.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-show embed.image("https://example.org/main.png")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.thumbnail
-
-`func discord.Embed.thumbnail(value:string) -> bool`
-
-EN: Set the thumbnail image.
-
-ES: Define la miniatura.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-embed = discord.embed()
-show embed.thumbnail("https://example.org/thumb.png")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.reply_embeds
-
-`func discord.Interaction.reply_embeds(batch:Embeds,ephemeral=false) -> string`
-
-EN: Build an initial reply containing a traditional embed batch.
-
-ES: Construye una respuesta inicial con un lote de embeds tradicionales.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
-e=discord.embed()
-e.title("Hola")
-batch=discord.embeds()
-batch.add(e)
-show len(ctx.reply_embeds(batch,true))>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.text_size
-
-`func discord.Embed.text_size() -> int`
-
-EN: Count characters subject to the combined embed limit.
-
-ES: Cuenta los caracteres sujetos al límite combinado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-e=discord.embed()
-e.title("Hola")
-show e.text_size()
-```
-
-Documented expected output:
-
-```text
-4
-```
-
-#### discord.Embed.entry
-
-`func discord.Embed.entry() -> string`
-
-EN: Build a single embed object for a message.
-
-ES: Genera la estructura de un embed para un mensaje.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-e=discord.embed()
-e.title("Hola")
-show len(e.entry())>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.author
-
-`func discord.Embed.author(name:string,url="",icon_url="") -> bool`
-
-EN: Set an author name, link and icon.
-
-ES: Define el nombre, el enlace y el icono del autor.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-e=discord.embed()
-e.title("Hola")
-show e.author("Ada","https://example.org","https://example.org/icon.png")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embed.timestamp
-
-`func discord.Embed.timestamp(value:string) -> bool`
-
-EN: Set an RFC 3339 embed timestamp.
-
-ES: Define la fecha del embed mediante RFC 3339.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-e=discord.embed()
-e.title("Hola")
-show e.timestamp("2028-02-29T10:15:30Z")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embeds.add
-
-`func discord.Embeds.add(embed:Embed) -> bool`
-
-EN: Append an embed and enforce the combined text budget.
-
-ES: Añade un embed y valida el límite de texto combinado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-e=discord.embed()
-e.title("Hola")
-batch=discord.embeds()
-show batch.add(e)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embeds.payload
-
-`func discord.Embeds.payload() -> string`
-
-EN: Build the message payload for multiple traditional embeds.
-
-ES: Genera el JSON de un mensaje con varios embeds.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-e=discord.embed()
-e.title("Hola")
-batch=discord.embeds()
-batch.add(e)
-show len(batch.payload())>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Embeds.send
-
-`func discord.Embeds.send(channel_id:string) -> bool`
-
-EN: Send a batch of embeds to a channel.
-
-ES: Envía un lote de embeds a un canal.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord bot and a native run on Linux or Windows.
-
-Nota: Requiere un bot autorizado de Discord y ejecución nativa en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-e=discord.embed()
-e.title("Hola")
-batch=discord.embeds()
-batch.add(e)
-batch.send("123")
-```
-
-### Components V2 / Components V2 (16)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-components)
-
-#### discord.components
-
-`func discord.components() -> Components`
-
-EN: Create a Components V2 message builder.
-
-ES: Crea un constructor de mensajes Components V2.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-layout.text("Hola")
-show layout.payload()
-```
-
-Documented expected output:
-
-```text
-{"flags":32768,"components":[{"type":10,"content":"Hola"}],"allowed_mentions":{"parse":[]}}
-```
-
-#### discord.container
-
-`func discord.container(color="#FFFFFF") -> Components`
-
-EN: Create a Components V2 panel with an accent color.
-
-ES: Crea un panel Components V2 con color de acento.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-panel=discord.container("#FFFFFF")
-show panel.text("Hola")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.append_entry
-
-`func discord.Components.append_entry(entry:string,weight:int) -> bool`
-
-EN: Append a pre-serialized entry with a component count.
-
-ES: Añade un componente serializado y su recuento.
-
-Native example flag: false.
-
-Note: Low-level method. Prefer the typed builders for shape validation.
-
-Nota: Método de bajo nivel. Usa los constructores tipados para validar la estructura.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-show layout.append_entry("{\"type\":10,\"content\":\"Hola\"}",1)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.entries_json
-
-`func discord.Components.entries_json() -> string`
-
-EN: Encode the component array for a message or container.
-
-ES: Serializa el arreglo de componentes para un mensaje o contenedor.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-layout.text("Hola")
-show layout.entries_json()
-```
-
-Documented expected output:
-
-```text
-[{"type":10,"content":"Hola"}]
-```
-
-#### discord.Components.text
-
-`func discord.Components.text(content:string) -> bool`
-
-EN: Add a Text Display within the aggregate 4,000-character budget.
-
-ES: Añade texto dentro del límite total de 4.000 caracteres.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-show layout.text("Bienvenido")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.separator
-
-`func discord.Components.separator(spacing=1,divider=true) -> bool`
-
-EN: Add a separator with small or large spacing.
-
-ES: Añade un separador con espacio pequeño o grande.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-show layout.separator(2,false)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.section
-
-`func discord.Components.section(content:string,thumbnail_url:string,description="") -> bool`
-
-EN: Add a section with a text display and thumbnail accessory.
-
-ES: Añade una sección con texto y una miniatura.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-show layout.section("Bienvenido","https://example.org/image.png","Foto")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.gallery
-
-`func discord.Components.gallery(urls:string_list) -> bool`
-
-EN: Add a Media Gallery with 1 to 10 public URLs.
-
-ES: Añade una galería multimedia con 1 a 10 URLs públicas.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-show layout.gallery(string_list(["https://example.org/image.png"]))
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.container
-
-`func discord.Components.container(children:Components,accent=-1,spoiler=false) -> bool`
-
-EN: Wrap a component array in a container with an optional RGB accent.
-
-ES: Agrupa componentes en un contenedor con color RGB opcional.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-layout.text("Hola")
-message=discord.components()
-show message.container(layout,41215)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.payload
-
-`func discord.Components.payload() -> string`
-
-EN: Build a message body with the Components V2 flag and mentions disabled.
-
-ES: Genera el mensaje con la bandera Components V2 y menciones desactivadas.
-
-Native example flag: false.
-
-Note: Encoded text must fit in the TRIPOL string capacity of 65,535 bytes.
-
-Nota: El JSON debe caber en la capacidad de cadena de TRIPOL de 65.535 bytes.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-layout.text("Hola")
-show layout.payload()
-```
-
-Documented expected output:
-
-```text
-{"flags":32768,"components":[{"type":10,"content":"Hola"}],"allowed_mentions":{"parse":[]}}
-```
-
-#### discord.Components.send
-
-`func discord.Components.send(channel_id:string) -> bool`
-
-EN: Send a Components V2 message to a channel.
-
-ES: Envía un mensaje Components V2 a un canal.
-
-Native example flag: true.
-
-Note: Run on Windows or Linux x86-64 with DISCORD_TOKEN configured.
-
-Nota: Ejecuta en Windows o Linux x86-64 con DISCORD_TOKEN configurado.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-layout.text("Hola")
-layout.send("123")
-```
-
-#### discord.Components.append_text
-
-`func discord.Components.append_text(entry:string,weight:int,characters:int) -> bool`
-
-EN: Append a serialized entry and account for its Text Display characters.
-
-ES: Inserta un componente serializado y contabiliza su texto.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout=discord.components()
-show layout.append_text("{\"type\":10,\"content\":\"Hola\"}",1,4)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.row
-
-`func discord.Components.row(buttons:Buttons) -> bool`
-
-EN: Add a group of buttons and validate its custom IDs.
-
-ES: Añade un grupo de botones y valida sus IDs.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-buttons=discord.button_row()
-buttons.button("Aceptar","confirm",1)
-layout=discord.components()
-show layout.row(buttons)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.reply_components
-
-`func discord.Interaction.reply_components(layout:Components,ephemeral=false) -> string`
-
-EN: Build an initial reply containing a V2 layout.
-
-ES: Construye una respuesta inicial con componentes V2.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
-layout=discord.components()
-layout.text("Hola")
-show len(ctx.reply_components(layout,true))>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.update_components
-
-`func discord.Interaction.update_components(layout:Components) -> string`
-
-EN: Update the source message with a V2 layout.
-
-ES: Actualiza el mensaje de origen con componentes V2.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
-layout=discord.components()
-layout.text("Hola")
-show len(ctx.update_components(layout))>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Channel.edit_components
-
-`func discord.Channel.edit_components(message_id:string,layout:Components) -> bool`
-
-EN: Replace the layout of a Components V2 message owned by the bot.
-
-ES: Sustituye el panel de un mensaje Components V2 del propio bot.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-panel=discord.container()
-panel.button("Done","done","success","✅",true)
-show room.edit_components("456",panel)
-```
-
-### Buttons & emojis / Botones y emojis (11)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-buttons)
-
-#### discord.button_row
-
-`func discord.button_row() -> Buttons`
-
-EN: Create a row of up to five buttons.
-
-ES: Crea una fila de hasta cinco botones.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-buttons=discord.button_row()
-buttons.button("Aceptar","confirm",1)
-layout=discord.components()
-show layout.row(buttons)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.button_style
-
-`func discord.button_style(name:string) -> int`
-
-EN: Look up a custom button style by name.
-
-ES: Consulta un estilo de botón por nombre.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.button_style("primary")
-```
-
-Documented expected output:
-
-```text
-1
-```
-
-#### discord.emoji_payload
-
-`func discord.emoji_payload(emoji:string) -> string`
-
-EN: Serialize a Unicode, custom or animated Discord emoji.
-
-ES: Serializa un emoji Unicode, personalizado o animado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.emoji_payload("✅")
-```
-
-Documented expected output:
-
-```text
-{"name":"✅"}
-```
-
-#### discord.Components.link
-
-`func discord.Components.link(label:string,url:string,emoji="",disabled=false) -> bool`
-
-EN: Add a link button inside an action row.
-
-ES: Añade un botón de enlace dentro de una fila.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-show layout.link("Docs", "https://example.org/docs")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.button
-
-`func discord.Components.button(label:string,custom_id:string,style=1,emoji="",disabled=false) -> bool
-func discord.Components.button(label:string,custom_id:string,style:string,emoji="",disabled=false) -> bool`
-
-EN: Add a button with a unique custom ID inside an action row.
-
-ES: Añade un botón con un ID único dentro de una fila.
-
-Native example flag: false.
-
-Note: Register a callback for the same custom ID with bot.on_button.
-
-Nota: Registra un callback para el mismo ID con bot.on_button.
-
-```tripol
-import tripol.discord
-
-layout = discord.components()
-show layout.button("OK","accept",3)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Bot.on_button
-
-`func discord.Bot.on_button(id:string,handler:func(Interaction)->string) -> bool`
-
-EN: Register a handler for a custom button ID.
-
-ES: Registra un manejador para el ID de un botón.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
-b=discord.bot()
-show b.on_button("confirm",&answer)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Buttons.button
-
-`func discord.Buttons.button(label:string,id:string,style=1,disabled=false,emoji="") -> bool
-func discord.Buttons.button(label:string,id:string,style:string,disabled=false,emoji="") -> bool`
-
-EN: Add a custom button to a multi-button row.
-
-ES: Añade un botón personalizado a una fila.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-buttons=discord.button_row()
-show buttons.button("Aceptar","confirm",3)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Buttons.link
-
-`func discord.Buttons.link(label:string,url:string,disabled=false,emoji="") -> bool`
-
-EN: Add a link button to a multi-button row.
-
-ES: Añade un botón de enlace a una fila.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-buttons=discord.button_row()
-show buttons.link("Docs","https://example.org/docs")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Components.premium
-
-`func discord.Components.premium(sku_id:string,disabled=false) -> bool`
-
-EN: Add a purchase button for an application SKU.
-
-ES: Añade un botón de compra para un SKU de la aplicación.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-panel=discord.container()
-show panel.premium("123456")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Buttons.premium
-
-`func discord.Buttons.premium(sku_id:string,disabled=false) -> bool`
-
-EN: Add an SKU button to a row without a custom ID.
-
-ES: Añade a una fila un botón de SKU sin ID personalizado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-row=discord.button_row()
-show row.premium("123456")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Buttons.disable
-
-`func discord.Buttons.disable(id:string,disabled=true) -> bool`
-
-EN: Disable or enable a button in a row by its custom ID.
-
-ES: Deshabilita o habilita un botón de la fila por su ID.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-row=discord.button_row()
-row.button("Done","done","success",false,"✅")
-show row.disable("done")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### Select menus / Selectores (11)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-selects)
-
-#### discord.select
-
-`func discord.select(id:string,kind="string",minimum=1,maximum=1) -> Select`
-
-EN: Create a String, User, Role, Mentionable or Channel Select.
-
-ES: Crea un selector de texto, usuario, rol, mencionable o canal.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("choice","string",0,1)
-menu.option("Azul","b")
-show len(menu.payload())>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.interaction_values
-
-`func discord.interaction_values(values:string) -> string_list`
-
-EN: Decode a list of selected string values.
-
-ES: Decodifica una lista de valores de texto seleccionados.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-values=discord.interaction_values("[\"Ada\"]")
-show values[0]
-```
-
-Documented expected output:
-
-```text
-Ada
-```
-
-#### discord.Components.select
-
-`func discord.Components.select(menu:Select) -> bool`
-
-EN: Add a select menu as one action row.
-
-ES: Añade un selector en una fila.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("choice","string",0,1)
-menu.option("Azul","b")
-layout=discord.components()
-show layout.select(menu)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Bot.on_select
-
-`func discord.Bot.on_select(id:string,handler:func(Interaction)->string) -> bool`
-
-EN: Register a handler for a custom select ID.
-
-ES: Registra un manejador para el ID de un selector.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
-b=discord.bot()
-show b.on_select("choice",&answer)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.values
-
-`func discord.Interaction.values() -> string_list`
-
-EN: Return submitted select values or entity IDs.
-
-ES: Devuelve los valores o IDs seleccionados.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
-values=ctx.values()
-show values[0],values[1]
-```
-
-Documented expected output:
-
-```text
-42 43
-```
-
-#### discord.Select.placeholder
-
-`func discord.Select.placeholder(value:string) -> bool`
-
-EN: Set the empty-state text of a select menu.
-
-ES: Define el texto inicial de un selector.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("choice","string",0,1)
-show menu.placeholder("Elige un color")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Select.option
-
-`func discord.Select.option(label:string,value:string,description="",selected=false,emoji="") -> bool`
-
-EN: Add a label and value to a String Select.
-
-ES: Añade una etiqueta y un valor a un selector de texto.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("choice","string",0,1)
-show menu.option("Azul","b","Un color")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Select.default_id
-
-`func discord.Select.default_id(id:string,kind:string) -> bool`
-
-EN: Add a default entity to an auto-populated select.
-
-ES: Añade una entidad predeterminada a un selector automático.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("people","user")
-show menu.default_id("123","user")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Select.channels
-
-`func discord.Select.channels(kinds:ints) -> bool`
-
-EN: Limit the channel types shown in a Channel Select.
-
-ES: Limita los tipos de canal de un selector de canales.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("room","channel")
-allowed=ints(1)
-allowed[0]=2
-show menu.channels(allowed)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Select.payload
-
-`func discord.Select.payload() -> string`
-
-EN: Build the complete JSON for a select component.
-
-ES: Genera el JSON completo de un selector.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("choice","string",0,1)
-menu.option("Azul","b")
-show len(menu.payload())>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Select.disable
-
-`func discord.Select.disable(disabled=true) -> bool`
-
-EN: Disable or enable a select menu in a message.
-
-ES: Deshabilita o habilita un selector en un mensaje.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("status")
-menu.option("Ready","ready","",false,"✅")
-show menu.disable()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### Forms & modals / Formularios (21)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-forms)
-
-#### discord.modal_field_value
-
-`func discord.modal_field_value(node:string,id:string,property:string,depth:int) -> string`
-
-EN: Find a property in a submitted modal component by custom ID.
-
-ES: Busca una propiedad de un campo entregado por su ID.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(5,"hola","123","456","789","123","567","{\"components\":[{\"type\":18,\"component\":{\"custom_id\":\"topic\",\"value\":\"Hola\"}},{\"type\":18,\"component\":{\"custom_id\":\"file\",\"values\":[\"42\"]}}]}",false)
-show discord.modal_field_value(ctx.data_json,"topic","value",0)
-```
-
-Documented expected output:
-
-```text
-"Hola"
-```
-
-#### discord.modal
-
-`func discord.modal(id:string,title:string) -> Modal`
-
-EN: Create a modal with a custom ID and a title.
-
-ES: Crea un formulario con ID y título.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("sample","Cuéntanos")
-form.text("topic","Tema")
-show len(form.payload())>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.file_types_payload
-
-`func discord.file_types_payload(types:string_list) -> string`
-
-EN: Serialize attachment extension filters.
-
-ES: Serializa filtros por extensión de adjuntos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.file_types_payload(list(["image",".pdf"]))
-```
-
-Documented expected output:
-
-```text
-["image",".pdf"]
-```
-
-#### discord.Bot.on_modal
-
-`func discord.Bot.on_modal(id:string,handler:func(Interaction)->string) -> bool`
-
-EN: Register a handler for a submitted modal ID.
-
-ES: Registra un manejador para el ID de un formulario enviado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-func answer(ctx:discord.Interaction)->string {return ctx.reply("Hola, "+ctx.option_text("text"),true)}
-b=discord.bot()
-show b.on_modal("sample",&answer)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.field
-
-`func discord.Interaction.field(id:string) -> string`
-
-EN: Read the decoded text of a submitted input.
-
-ES: Lee el texto decodificado de un campo enviado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(5,"hola","123","456","789","123","567","{\"components\":[{\"type\":18,\"component\":{\"custom_id\":\"topic\",\"value\":\"Hola\"}},{\"type\":18,\"component\":{\"custom_id\":\"file\",\"values\":[\"42\"]}}]}",false)
-show ctx.field("topic")
-```
-
-Documented expected output:
-
-```text
-Hola
-```
-
-#### discord.Interaction.field_data
-
-`func discord.Interaction.field_data(id:string) -> string`
-
-EN: Read the submitted value array of a select or file upload.
-
-ES: Lee el arreglo enviado por un selector o un campo de archivos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(5,"hola","123","456","789","123","567","{\"components\":[{\"type\":18,\"component\":{\"custom_id\":\"topic\",\"value\":\"Hola\"}},{\"type\":18,\"component\":{\"custom_id\":\"file\",\"values\":[\"42\"]}}]}",false)
-show ctx.field_data("file")
-```
-
-Documented expected output:
-
-```text
-["42"]
-```
-
-#### discord.Interaction.open_modal
-
-`func discord.Interaction.open_modal(form:Modal) -> string`
-
-EN: Build the response that displays a modal.
-
-ES: Construye la respuesta que abre un formulario.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
-form=discord.modal("sample","Cuéntanos")
-form.text("topic","Tema")
-show len(ctx.open_modal(form))>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.add_label
-
-`func discord.Modal.add_label(id:string,label:string,component:string,description="") -> bool`
-
-EN: Wrap a serialized form field in a Label component.
-
-ES: Envuelve un campo serializado en un componente Label.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("sample","Cuéntanos")
-show form.add_label("topic","Tema","{\"type\":4,\"custom_id\":\"topic\",\"style\":1}")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.text
-
-`func discord.Modal.text(id:string,label:string,style=1,required=true,min_length=0,max_length=4000,placeholder="",value="",description="") -> bool`
-
-EN: Add a single-line or paragraph text input.
-
-ES: Añade un campo de texto de una línea o de párrafo.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("sample","Cuéntanos")
-show form.text("topic","Tema",2,true,2,4000)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.payload
-
-`func discord.Modal.payload() -> string`
-
-EN: Build the modal JSON payload.
-
-ES: Genera el JSON del formulario.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("sample","Cuéntanos")
-form.text("topic","Tema")
-show len(form.payload())>0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.select
-
-`func discord.Modal.select(label:string,menu:Select,required=true,description="") -> bool`
-
-EN: Add a select menu to a form label.
-
-ES: Añade un selector a una etiqueta de formulario.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-menu=discord.select("choice","string",0,1)
-menu.option("Azul","b")
-form=discord.modal("sample","Cuéntanos")
-show form.select("Color",menu,false)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.help_text
-
-`func discord.Modal.help_text(content:string) -> bool`
-
-EN: Add explanatory Text Display content to a form.
-
-ES: Añade texto de ayuda a un formulario.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("sample","Cuéntanos")
-show form.help_text("Cuéntanos más")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.file
-
-`func discord.Modal.file(id:string,label:string,minimum=1,maximum=1,required=true,description="") -> bool
-func discord.Modal.file(id:string,label:string,types:string_list,minimum=1,maximum=1,required=true,description="") -> bool`
-
-EN: Add an input for files submitted by the user.
-
-ES: Añade un campo para archivos enviados por el usuario.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("sample","Cuéntanos")
-show form.file("file","Adjunto",0,2,false)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.choice_group
-
-`func discord.Modal.choice_group(label:string,menu:Select,radio:bool,required:bool,description="") -> bool`
-
-EN: Build a radio or checkbox group from manually specified options.
-
-ES: Construye un grupo de opción única o de casillas con opciones definidas.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("colors","Colores")
-menu=discord.select("color")
-menu.option("Azul","blue")
-menu.option("Rojo","red")
-show form.choice_group("Color",menu,true,true)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.radio
-
-`func discord.Modal.radio(label:string,menu:Select,required=true,description="") -> bool`
-
-EN: Add a Radio Group with one selected option.
-
-ES: Añade un grupo de opción única.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("colors","Colores")
-menu=discord.select("color")
-menu.option("Azul","blue")
-menu.option("Rojo","red")
-show form.radio("Color",menu)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.checkbox_group
-
-`func discord.Modal.checkbox_group(label:string,menu:Select,required=true,description="") -> bool`
-
-EN: Add a Checkbox Group with multiple options.
-
-ES: Añade un grupo de casillas con varias opciones.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("colors","Colores")
-menu=discord.select("color")
-menu.option("Azul","blue")
-menu.option("Rojo","red")
-show form.checkbox_group("Colores",menu)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Modal.checkbox
-
-`func discord.Modal.checkbox(id:string,label:string,checked=false,description="") -> bool`
-
-EN: Add a single checkbox with an optional default.
-
-ES: Añade una casilla individual con un valor predeterminado opcional.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-form=discord.modal("colors","Colores")
-show form.checkbox("agree","Acepto",true)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.checked
-
-`func discord.Interaction.checked(id:string) -> bool`
-
-EN: Read the submitted value of a checkbox.
-
-ES: Lee el valor enviado de una casilla.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(5,"form","","","","","","{\"components\":[{\"type\":18,\"component\":{\"type\":23,\"custom_id\":\"agree\",\"value\":true}}]}",false)
-show ctx.checked("agree")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.has_field
-
-`func discord.Interaction.has_field(id:string) -> bool`
-
-EN: Check whether a field was submitted, including when empty.
-
-ES: Comprueba si se envió un campo, incluso vacío.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":5,\"data\":{\"components\":[{\"type\":18,\"component\":{\"type\":4,\"custom_id\":\"name\",\"value\":\"\"}},{\"type\":18,\"component\":{\"type\":6,\"custom_id\":\"roles\",\"values\":[\"100\",\"200\"]}},{\"type\":18,\"component\":{\"type\":19,\"custom_id\":\"file\",\"values\":[\"42\"]}}],\"resolved\":{\"attachments\":{\"42\":{\"id\":\"42\",\"filename\":\"report.pdf\",\"url\":\"https://example.com/report.pdf\",\"size\":42,\"content_type\":\"application/pdf\"}}}}}","mFeedback")
-show ctx.has_field("name"),ctx.has_field("missing")
-```
-
-Documented expected output:
-
-```text
-true false
-```
-
-#### discord.Interaction.field_values
-
-`func discord.Interaction.field_values(id:string) -> string_list`
-
-EN: Read the selected values as a string list.
-
-ES: Lee los valores seleccionados como una lista de cadenas.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":5,\"data\":{\"components\":[{\"type\":18,\"component\":{\"type\":4,\"custom_id\":\"name\",\"value\":\"\"}},{\"type\":18,\"component\":{\"type\":6,\"custom_id\":\"roles\",\"values\":[\"100\",\"200\"]}},{\"type\":18,\"component\":{\"type\":19,\"custom_id\":\"file\",\"values\":[\"42\"]}}],\"resolved\":{\"attachments\":{\"42\":{\"id\":\"42\",\"filename\":\"report.pdf\",\"url\":\"https://example.com/report.pdf\",\"size\":42,\"content_type\":\"application/pdf\"}}}}}","mFeedback")
-roles=ctx.field_values("roles")
-show roles[0],roles[1]
-```
-
-Documented expected output:
-
-```text
-100 200
-```
-
-#### discord.Interaction.field_attachment
-
-`func discord.Interaction.field_attachment(id:string,index=0) -> UploadedFile`
-
-EN: Read the metadata of an uploaded file by field and index.
-
-ES: Lee los metadatos de un archivo subido por campo e índice.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":5,\"data\":{\"components\":[{\"type\":18,\"component\":{\"type\":4,\"custom_id\":\"name\",\"value\":\"\"}},{\"type\":18,\"component\":{\"type\":6,\"custom_id\":\"roles\",\"values\":[\"100\",\"200\"]}},{\"type\":18,\"component\":{\"type\":19,\"custom_id\":\"file\",\"values\":[\"42\"]}}],\"resolved\":{\"attachments\":{\"42\":{\"id\":\"42\",\"filename\":\"report.pdf\",\"url\":\"https://example.com/report.pdf\",\"size\":42,\"content_type\":\"application/pdf\"}}}}}","mFeedback")
-file=ctx.field_attachment("file")
-show file.filename,file.size
-```
-
-Documented expected output:
-
-```text
-report.pdf 42
-```
-
-### Files & attachments / Archivos y adjuntos (10)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-files)
-
-#### discord.attachment_name_valid
-
-`func discord.attachment_name_valid(filename:string) -> bool`
-
-EN: Check the filename used by a Discord attachment reference.
-
-ES: Valida el nombre utilizado en una referencia a un adjunto de Discord.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.attachment_name_valid("report.txt")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.attachment_url
-
-`func discord.attachment_url(filename:string) -> string`
-
-EN: Build a reference to a file uploaded in the same message.
-
-ES: Crea una referencia a un archivo adjunto al mismo mensaje.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.attachment_url("report.txt")
-```
-
-Documented expected output:
-
-```text
-attachment://report.txt
-```
-
-#### discord.attachment_media_url
-
-`func discord.attachment_media_url(value:string) -> bool`
-
-EN: Accept an HTTP URL or a valid message attachment reference.
-
-ES: Valida una URL HTTP o una referencia a un archivo adjunto.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.attachment_media_url("attachment://report.txt")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.send_attachments
-
-`func discord.send_attachments(channel_id:string,payload:string,paths:string_list) -> string`
-
-EN: Stream files and a Discord message payload to a channel.
-
-ES: Envía archivos y el payload de un mensaje a un canal.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Multipart uploads use the native Windows or Linux launcher.
-
-Nota: Los envíos multipart usan el lanzador nativo de Windows o Linux.
-
-```tripol
-import tripol.discord
-
-show discord.send_attachments("123",discord.interaction_message("Informe"),list(["report.txt"]))
-```
-
-#### discord.upload_envelope
-
-`func discord.upload_envelope(payload:string,paths:string_list) -> string`
-
-EN: Serialize a payload and a list of paths for the launcher.
-
-ES: Serializa un payload y una lista de rutas para el lanzador.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.upload_envelope("{}",list(["report.txt"]))
-```
-
-Documented expected output:
-
-```text
-{"payload":{},"files":["report.txt"]}
-```
-
-#### discord.Components.send_files
-
-`func discord.Components.send_files(channel_id:string,paths:string_list) -> string`
-
-EN: Publish a V2 layout with files and return the new message ID.
-
-ES: Publica un panel V2 con archivos y devuelve el ID del mensaje.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Multipart uploads use the native Windows or Linux launcher.
-
-Nota: Los envíos multipart usan el lanzador nativo de Windows o Linux.
-
-```tripol
-import tripol.discord
-
-panel=discord.container()
-panel.file("report.txt")
-show panel.send_files("123",list(["report.txt"]))
-```
-
-#### discord.Embed.send_files
-
-`func discord.Embed.send_files(channel_id:string,paths:string_list) -> string`
-
-EN: Publish an embed with its referenced files.
-
-ES: Publica un embed con los archivos a los que hace referencia.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Multipart uploads use the native Windows or Linux launcher.
-
-Nota: Los envíos multipart usan el lanzador nativo de Windows o Linux.
-
-```tripol
-import tripol.discord
-
-embed=discord.embed()
-embed.image(discord.attachment_url("photo.png"))
-show embed.send_files("123",list(["photo.png"]))
-```
-
-#### discord.Embeds.send_files
-
-`func discord.Embeds.send_files(channel_id:string,paths:string_list) -> string`
-
-EN: Publish an embed batch and attached files.
-
-ES: Publica un lote de embeds y sus archivos adjuntos.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Multipart uploads use the native Windows or Linux launcher.
-
-Nota: Los envíos multipart usan el lanzador nativo de Windows o Linux.
-
-```tripol
-import tripol.discord
-
-embed=discord.embed()
-embed.image(discord.attachment_url("photo.png"))
-batch=discord.embeds()
-batch.add(embed)
-show batch.send_files("123",list(["photo.png"]))
-```
-
-#### discord.Components.file
-
-`func discord.Components.file(filename:string,spoiler=false) -> bool`
-
-EN: Display a file attached to the same V2 message.
-
-ES: Muestra un archivo adjunto al mismo mensaje V2.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-panel=discord.container()
-show panel.file("report.txt",true)
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.reply_files
-
-`func discord.Interaction.reply_files(content:string,paths:string_list,ephemeral=false) -> bool
-func discord.Interaction.reply_files(embed:Embed,paths:string_list,ephemeral=false) -> bool
-func discord.Interaction.reply_files(batch:Embeds,paths:string_list,ephemeral=false) -> bool
-func discord.Interaction.reply_files(layout:Components,paths:string_list,ephemeral=false) -> bool`
-
-EN: Send the initial interaction response immediately with local files.
-
-ES: Envía de inmediato la respuesta inicial a la interacción con archivos locales.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Run through the Windows or Linux launcher with an authorized Discord application.
-
-Nota: Ejecuta mediante el lanzador de Windows o Linux con una aplicación de Discord autorizada.
-
-```tripol
-import tripol.discord
-
-func report(ctx) {
- panel=discord.components()
- panel.file("report.txt")
- show ctx.reply_files(panel,list(["report.txt"]),true)
- ""
-}
-bot=discord.bot()
-bot.slash("report","Send a test file",report)
-bot.start()
-```
-
-### Moderation & permissions / Moderación y permisos (25)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-moderation)
-
-#### discord.permissions_bitset_valid
-
-`func discord.permissions_bitset_valid(value:string) -> bool`
-
-EN: Check the canonical decimal format of a permission bitset.
-
-ES: Comprueba el formato decimal canónico de una máscara de permisos.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.permissions_bitset_valid("8192")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.command_permission_payload
-
-`func discord.command_permission_payload(default_permissions:string) -> string`
-
-EN: Serialize default application command permissions.
-
-ES: Serializa los permisos predeterminados de un comando de aplicación.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.command_permission_payload("8192")
-```
-
-Documented expected output:
-
-```text
-,"default_member_permissions":"8192"
-```
-
-#### discord.permission_index
-
-`func discord.permission_index(name:string) -> int`
-
-EN: Find the bit index of a named Discord permission.
-
-ES: Obtén el índice del bit de un permiso de Discord.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.permission_index("manage_messages")
-```
-
-Documented expected output:
-
-```text
-13
-```
-
-#### discord.Member.kick
-
-`func discord.Member.kick() -> bool`
-
-EN: Remove the member from the guild.
-
-ES: Expulsa al miembro del servidor.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.kick()
-```
-
-#### discord.Member.ban
-
-`func discord.Member.ban(delete_message_seconds=0) -> bool`
-
-EN: Ban the member with optional deletion of recent messages.
-
-ES: Banea al miembro con borrado opcional de mensajes recientes.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.ban(3600)
-```
-
-#### discord.Member.unban
-
-`func discord.Member.unban() -> bool`
-
-EN: Revoke a ban for the stored user ID.
-
-ES: Revoca un baneo para el ID de usuario asociado.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.unban()
-```
-
-#### discord.Member.nickname
-
-`func discord.Member.nickname(value:string) -> bool`
-
-EN: Set or clear the member’s nickname.
-
-ES: Cambia o limpia el apodo del miembro.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.nickname("Ada")
-```
-
-#### discord.Member.timeout
-
-`func discord.Member.timeout(until="") -> bool`
-
-EN: Set an ISO 8601 timeout deadline or clear the existing timeout.
-
-ES: Establece una fecha ISO 8601 para el aislamiento o retíralo.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.timeout()
-```
-
-#### discord.Member.role
-
-`func discord.Member.role(role_id:string,enabled=true) -> bool`
-
-EN: Add or remove an existing server role for the member.
-
-ES: Añade o retira al miembro un rol existente en el servidor.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.role("789",false)
-```
-
-#### discord.Channel.slowmode
-
-`func discord.Channel.slowmode(seconds:int) -> bool`
-
-EN: Set the channel delay in seconds.
-
-ES: Fija la espera entre mensajes en segundos.
-
-Native example flag: true.
-
-Note: Requires a native run and an authorized bot in the target channel.
-
-Nota: Requiere ejecución nativa y un bot autorizado en el canal.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.slowmode(15)
-```
-
-#### discord.Channel.pin
-
-`func discord.Channel.pin(message_id:string,pinned=true) -> bool`
-
-EN: Pin or unpin a message in the channel.
-
-ES: Fija o desfija un mensaje del canal.
-
-Native example flag: true.
-
-Note: Requires a native run and an authorized bot in the target channel.
-
-Nota: Requiere ejecución nativa y un bot autorizado en el canal.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.pin("456",true)
-```
-
-#### discord.Channel.delete_message
-
-`func discord.Channel.delete_message(message_id:string) -> bool`
-
-EN: Delete a single message by ID.
-
-ES: Borra un mensaje por ID.
-
-Native example flag: true.
-
-Note: Requires a native run and an authorized bot in the target channel.
-
-Nota: Requiere ejecución nativa y un bot autorizado en el canal.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.delete_message("456")
-```
-
-#### discord.Channel.purge
-
-`func discord.Channel.purge(message_ids:string_list) -> bool`
-
-EN: Bulk-delete 2–100 distinct message IDs.
-
-ES: Borra en bloque entre 2 y 100 IDs distintos.
-
-Native example flag: true.
-
-Note: Requires a native run and an authorized bot in the target channel.
-
-Nota: Requiere ejecución nativa y un bot autorizado en el canal.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.purge(list(["456","789"]))
-```
-
-#### discord.Channel.react
-
-`func discord.Channel.react(message_id:string,emoji:string,enabled=true) -> bool`
-
-EN: Add or remove the bot’s own reaction on a message.
-
-ES: Añade o retira la reacción del bot a un mensaje.
-
-Native example flag: true.
-
-Note: Requires a native run and an authorized bot in the target channel.
-
-Nota: Requiere ejecución nativa y un bot autorizado en el canal.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.react("456","🔥")
-```
-
-#### discord.Role.permissions
-
-`func discord.Role.permissions() -> string`
-
-EN: Fetch the role and @everyone combined guild permissions.
-
-ES: Consulta los permisos combinados del rol y @everyone en el servidor.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("321")
-role=server.role_ref("42")
-show role.permissions()
-```
-
-#### discord.Interaction.can
-
-`func discord.Interaction.can(permission:string) -> bool`
-
-EN: Check the effective member permissions supplied by Discord.
-
-ES: Comprueba los permisos efectivos del miembro informados por Discord.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":2,\"guild_id\":\"123\",\"member\":{\"permissions\":\"8192\"},\"data\":{\"type\":2,\"target_id\":\"42\",\"resolved\":{\"users\":{\"42\":{\"id\":\"42\",\"username\":\"Ada\"}}}}}","uProfile")
-show ctx.can("manage_messages"),ctx.can("kick_members")
-```
-
-Documented expected output:
-
-```text
-true false
-```
-
-#### discord.Bot.permission
-
-`func discord.Bot.permission(name:string,permission:string,target_option="",guild_id="") -> bool`
-
-EN: Require effective permissions and check a moderation target when applicable.
-
-ES: Exige permisos efectivos y comprueba el objetivo cuando corresponde.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-bot=discord.bot()
-bot.slash("work","Earn points",func(ctx) {ctx.reply("Done",true)})
-show bot.permission("work","MANAGE_MESSAGES")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.bot_can
-
-`func discord.Interaction.bot_can(permission:string) -> bool`
-
-EN: Check the bot’s effective permission in the interaction’s channel.
-
-ES: Comprueba el permiso efectivo del bot en el canal de la interacción.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":2,\"guild_id\":\"321\",\"app_permissions\":\"8192\"}","swork/")
-show ctx.bot_can("MANAGE_MESSAGES")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.can_moderate
-
-`func discord.Interaction.can_moderate(target:string,permission:string) -> bool`
-
-EN: Check effective permissions, the owner and member role hierarchy against a target.
-
-ES: Comprueba permisos efectivos, propietario y jerarquía frente a un objetivo.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-bot=discord.bot()
-bot.slash("check","Verify role order",func(ctx) {ctx.reply(text_status(ctx.can_moderate("456","BAN_MEMBERS")),true)})
-func text_status(allowed:bool)->string {if allowed {return "Allowed"};return "Denied"}
-bot.start()
-```
-
-#### discord.Channel.lock
-
-`func discord.Channel.lock() -> bool`
-
-EN: Save the @everyone overwrite and deny Send Messages.
-
-ES: Guarda el permiso de @everyone y deniega Enviar mensajes.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.lock()
-show room.unlock()
-```
-
-#### discord.Channel.unlock
-
-`func discord.Channel.unlock() -> bool`
-
-EN: Restore the saved overwrite in the same launcher.
-
-ES: Restaura el permiso guardado en el mismo lanzador.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.lock()
-show room.unlock()
-```
-
-#### discord.Channel.overwrite
-
-`func discord.Channel.overwrite(id:string,allow="0",deny="0",kind="role") -> bool`
-
-EN: Set allow and deny permission masks for a user or role.
-
-ES: Establece las máscaras de permisos permitidos y denegados para un usuario o rol.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.overwrite("456","1024","0","user")
-```
-
-#### discord.Channel.clear_overwrite
-
-`func discord.Channel.clear_overwrite(id:string) -> bool`
-
-EN: Remove a user or role permission overwrite.
-
-ES: Elimina el permiso explícito de un usuario o rol.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.clear_overwrite("456")
-```
-
-#### discord.Bot.restrict
-
-`func discord.Bot.restrict(name:string,scope:string,id:string,guild_id="") -> bool`
-
-EN: Allow specific users, roles, channels or guilds to invoke a registered slash command.
-
-ES: Permite que ciertos usuarios, roles, canales o servidores invoquen un comando slash registrado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-bot=discord.bot()
-bot.slash("work","Earn points",func(ctx) {ctx.reply("Done")})
-show bot.restrict("work","channel","456")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.has_role
-
-`func discord.Interaction.has_role(id:string) -> bool`
-
-EN: Check whether the invoking member has a specified role.
-
-ES: Comprueba si el miembro que invoca tiene un rol determinado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.interaction_context("{\"type\":2,\"guild_id\":\"321\",\"member\":{\"roles\":[\"456\"]}}","swork/")
-show ctx.has_role("456")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-### Cooldowns & economy / Cooldowns y economía (7)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-economy)
-
-#### discord.cooldown_bucket
-
-`func discord.cooldown_bucket(command:string,scope:string,subject="",guild_id="") -> CooldownBucket`
-
-EN: Select a cooldown record by command, scope and subject.
-
-ES: Selecciona un cooldown por comando, ámbito y sujeto.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-bucket=discord.cooldown_bucket("work","user","456")
-show bucket.remaining()
-```
-
-#### discord.Bot.cooldown
-
-`func discord.Bot.cooldown(name:string,seconds:int,scope="user",message="",guild_id="") -> bool`
-
-EN: Require a minimum interval between executions of a registered slash command.
-
-ES: Exige un intervalo mínimo entre ejecuciones de un comando slash registrado.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-bot=discord.bot()
-bot.slash("work","Earn points",func(ctx) {ctx.reply("Done",true)})
-show bot.cooldown("work",60,"user","Try again in")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Bot.persist_cooldowns
-
-`func discord.Bot.persist_cooldowns(path:string) -> bool`
-
-EN: Save active cooldown reservations across restarts.
-
-ES: Guarda las reservas de cooldown activas al reiniciar.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-bot=discord.bot()
-bot.slash("work","Earn points",func(ctx) {ctx.reply("Done",true)})
-show bot.persist_cooldowns("cooldowns.json")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.Interaction.cooldown_remaining
-
-`func discord.Interaction.cooldown_remaining() -> int`
-
-EN: Return the remaining time for the reserved bucket in seconds.
-
-ES: Devuelve los segundos restantes de la reserva actual.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-bot=discord.bot()
-bot.slash("work","Earn points",func(ctx) {ctx.reply(text(ctx.cooldown_remaining()))})
-bot.cooldown("work",60)
-bot.start()
-```
-
-#### discord.Interaction.reset_cooldown
-
-`func discord.Interaction.reset_cooldown() -> bool`
-
-EN: Reset the current interaction’s cooldown bucket.
-
-ES: Restablece el cooldown de la interacción actual.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-bot=discord.bot()
-bot.slash("work","Earn points",func(ctx) {show ctx.reset_cooldown();ctx.reply("Done")})
-bot.cooldown("work",60)
-bot.start()
-```
-
-#### discord.CooldownBucket.remaining
-
-`func discord.CooldownBucket.remaining() -> int`
-
-EN: Query the seconds remaining for a specific cooldown bucket.
-
-ES: Consulta los segundos restantes para un cooldown específico.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-bucket=discord.cooldown_bucket("work","user","456")
-show bucket.remaining()
-```
-
-#### discord.CooldownBucket.reset
-
-`func discord.CooldownBucket.reset() -> bool`
-
-EN: Reset a cooldown for a specific scope and subject.
-
-ES: Restablece un cooldown para un ámbito y sujeto específicos.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-bucket=discord.cooldown_bucket("work","user","456")
-show bucket.reset()
-```
-
-### Servers, channels & roles / Servidores, canales y roles (27)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-servers)
-
-#### discord.guild
-
-`func discord.guild(id:string) -> Guild`
-
-EN: Build a typed server reference from its ID.
-
-ES: Crea una referencia tipada a un servidor por su ID.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-show server.id
-```
-
-Documented expected output:
-
-```text
-123
-```
-
-#### discord.channel_ref
-
-`func discord.channel_ref(id:string) -> Channel`
-
-EN: Create a typed reference to a Discord channel by ID.
-
-ES: Crea una referencia tipada a un canal de Discord por ID.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.id()
-```
-
-Documented expected output:
-
-```text
-123
-```
-
-#### discord.role_payload
-
-`func discord.role_payload(name:string,permissions:string,color:string) -> string`
-
-EN: Build a role update with only the supplied fields.
-
-ES: Genera una actualización de rol con los campos indicados.
-
-Native example flag: false.
-
 ```tripol
-import tripol.discord
-
-show discord.role_payload("Reviewer","0","#FFFFFF")
-```
-
-Documented expected output:
-
-```text
-{"name":"Reviewer","permissions":"0","colors":{"primary_color":16777215}}
+func discord.Guild.member(id:string) ->Member
 ```
-
-#### discord.Guild.member
-
-`func discord.Guild.member(id:string) -> Member`
-
-EN: Build a typed member reference from a user ID within the server.
-
-ES: Crea una referencia tipada a un miembro a partir de su ID de usuario.
 
-Native example flag: false.
+EN · Build a typed member reference from a user ID within the server.
+ES · Crea una referencia tipada a un miembro a partir de su ID de usuario.
 
 ```tripol
 import tripol.discord
@@ -23012,137 +11335,18 @@ member=server.member("456")
 show member.id()
 ```
 
-Documented expected output:
-
-```text
+```output
 456
 ```
 
-#### discord.Member.id
-
-`func discord.Member.id() -> string`
-
-EN: Return a member’s user ID as text.
-
-ES: Devuelve como texto el ID de usuario del miembro.
-
-Native example flag: false.
+### discord.Guild.channels
 
 ```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.id()
+func discord.Guild.channels() ->string
 ```
 
-Documented expected output:
-
-```text
-456
-```
-
-#### discord.Member.read
-
-`func discord.Member.read() -> string`
-
-EN: Fetch the member’s Discord JSON data.
-
-ES: Consulta los datos JSON del miembro en Discord.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.read()
-```
-
-#### discord.Member.dm
-
-`func discord.Member.dm(content:string) -> string`
-
-EN: Send a direct message and return its message ID.
-
-ES: Envía un mensaje directo y devuelve su ID.
-
-Native example flag: true.
-
-Note: Run with an authorized Discord application on Linux or Windows.
-
-Nota: Ejecuta con una aplicación de Discord autorizada en Linux o Windows.
-
-```tripol
-import tripol.discord
-
-server=discord.guild("123")
-member=server.member("456")
-show member.dm("Hola")
-```
-
-#### discord.Channel.id
-
-`func discord.Channel.id() -> string`
-
-EN: Return the channel ID as text.
-
-ES: Devuelve el ID del canal como texto.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.id()
-```
-
-Documented expected output:
-
-```text
-123
-```
-
-#### discord.Channel.read
-
-`func discord.Channel.read() -> string`
-
-EN: Fetch the channel JSON from Discord.
-
-ES: Consulta el JSON del canal en Discord.
-
-Native example flag: true.
-
-Note: Requires a native run and an authorized bot in the target channel.
-
-Nota: Requiere ejecución nativa y un bot autorizado en el canal.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.read()
-```
-
-#### discord.Guild.channels
-
-`func discord.Guild.channels() -> string`
-
-EN: Fetch the guild’s channel list as JSON.
-
-ES: Consulta la lista de canales del servidor como JSON.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Fetch the guild’s channel list as JSON.
+ES · Consulta la lista de canales del servidor como JSON.
 
 ```tripol
 import tripol.discord
@@ -23151,19 +11355,14 @@ server=discord.guild("321")
 show server.channels()
 ```
 
-#### discord.Guild.create_channel
+### discord.Guild.create_channel
 
-`func discord.Guild.create_channel(name:string,kind="text",parent_id="",topic="") -> string`
+```tripol
+func discord.Guild.create_channel(name:string,kind="text",parent_id="",topic="") ->string
+```
 
-EN: Create a text, voice, category or announcement channel.
-
-ES: Crea un canal de texto, voz, categoría o anuncios.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Create a text, voice, category or announcement channel.
+ES · Crea un canal de texto, voz, categoría o anuncios.
 
 ```tripol
 import tripol.discord
@@ -23172,19 +11371,14 @@ server=discord.guild("321")
 show server.create_channel("help","text","456","Support")
 ```
 
-#### discord.Guild.audit
+### discord.Guild.audit
 
-`func discord.Guild.audit(limit=25,before="",action=0) -> string`
+```tripol
+func discord.Guild.audit(limit=25,before="",action=0) ->string
+```
 
-EN: Fetch a page of audit logs with optional filters.
-
-ES: Consulta una página del registro de auditoría con filtros opcionales.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Fetch a page of audit logs with optional filters.
+ES · Consulta una página del registro de auditoría con filtros opcionales.
 
 ```tripol
 import tripol.discord
@@ -23193,19 +11387,14 @@ server=discord.guild("321")
 show server.audit(25,"",10)
 ```
 
-#### discord.Guild.roles
+### discord.Guild.roles
 
-`func discord.Guild.roles() -> string`
+```tripol
+func discord.Guild.roles() ->string
+```
 
-EN: Fetch the server’s roles as JSON.
-
-ES: Consulta los roles del servidor como JSON.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Fetch the server’s roles as JSON.
+ES · Consulta los roles del servidor como JSON.
 
 ```tripol
 import tripol.discord
@@ -23214,19 +11403,51 @@ server=discord.guild("321")
 show server.roles()
 ```
 
-#### discord.Guild.create_role
+### discord.Guild.move_role
 
-`func discord.Guild.create_role(name:string,permissions="0",color="") -> string`
+```tripol
+func discord.Guild.move_role(role_id:string,position:int) ->bool
+```
 
-EN: Create a role with decimal permissions and an optional hex color.
+EN · Move a role to a position above @everyone.
+ES · Mueve un rol a una posición por encima de @everyone.
 
-ES: Crea un rol con permisos decimales y un color HEX opcional.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+server=discord.guild("123")
+show server.move_role("456",2)
+```
 
-Note: Requires an authorized Discord application and native runtime.
+### discord.Guild.role_ref
 
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+```tripol
+func discord.Guild.role_ref(id:string) ->Role
+```
+
+EN · Create a typed role reference within a server.
+ES · Crea una referencia tipada a un rol de un servidor.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("321")
+role=server.role_ref("42")
+show role.id()
+```
+
+```output
+42
+```
+
+### discord.Guild.create_role
+
+```tripol
+func discord.Guild.create_role(name:string,permissions="0",color="") ->string
+```
+
+EN · Create a role with decimal permissions and an optional hex color.
+ES · Crea un rol con permisos decimales y un color HEX opcional.
 
 ```tripol
 import tripol.discord
@@ -23235,15 +11456,14 @@ server=discord.guild("321")
 show server.create_role("Reviewer","0","#FFFFFF")
 ```
 
-#### discord.Guild.role_ref
+### discord.Role.id
 
-`func discord.Guild.role_ref(id:string) -> Role`
+```tripol
+func discord.Role.id() ->string
+```
 
-EN: Create a typed role reference within a server.
-
-ES: Crea una referencia tipada a un rol de un servidor.
-
-Native example flag: false.
+EN · Return the role ID as text.
+ES · Devuelve el ID del rol como texto.
 
 ```tripol
 import tripol.discord
@@ -23253,49 +11473,18 @@ role=server.role_ref("42")
 show role.id()
 ```
 
-Documented expected output:
-
-```text
+```output
 42
 ```
 
-#### discord.Role.id
-
-`func discord.Role.id() -> string`
-
-EN: Return the role ID as text.
-
-ES: Devuelve el ID del rol como texto.
-
-Native example flag: false.
+### discord.Role.read
 
 ```tripol
-import tripol.discord
-
-server=discord.guild("321")
-role=server.role_ref("42")
-show role.id()
+func discord.Role.read() ->string
 ```
 
-Documented expected output:
-
-```text
-42
-```
-
-#### discord.Role.read
-
-`func discord.Role.read() -> string`
-
-EN: Fetch the Discord JSON for the role.
-
-ES: Consulta los datos JSON del rol en Discord.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Fetch the Discord JSON for the role.
+ES · Consulta los datos JSON del rol en Discord.
 
 ```tripol
 import tripol.discord
@@ -23305,19 +11494,31 @@ role=server.role_ref("42")
 show role.read()
 ```
 
-#### discord.Role.edit
+### discord.Role.permissions
 
-`func discord.Role.edit(name="",permissions="",color="") -> bool`
+```tripol
+func discord.Role.permissions() ->string
+```
 
-EN: Update the supplied role name, permissions or primary color.
+EN · Fetch the role and @everyone combined guild permissions.
+ES · Consulta los permisos combinados del rol y @everyone en el servidor.
 
-ES: Actualiza el nombre, los permisos o el color principal indicados.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+server=discord.guild("321")
+role=server.role_ref("42")
+show role.permissions()
+```
 
-Note: Requires an authorized Discord application and native runtime.
+### discord.Role.edit
 
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+```tripol
+func discord.Role.edit(name="",permissions="",color="") ->bool
+```
+
+EN · Update the supplied role name, permissions or primary color.
+ES · Actualiza el nombre, los permisos o el color principal indicados.
 
 ```tripol
 import tripol.discord
@@ -23327,19 +11528,14 @@ role=server.role_ref("42")
 show role.edit("Review","8192")
 ```
 
-#### discord.Role.delete
+### discord.Role.delete
 
-`func discord.Role.delete() -> bool`
+```tripol
+func discord.Role.delete() ->bool
+```
 
-EN: Delete the selected role.
-
-ES: Elimina el rol seleccionado.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Delete the selected role.
+ES · Elimina el rol seleccionado.
 
 ```tripol
 import tripol.discord
@@ -23349,19 +11545,207 @@ role=server.role_ref("42")
 show role.delete()
 ```
 
-#### discord.Channel.rename
+### discord.Member.id
 
-`func discord.Channel.rename(name:string) -> bool`
+```tripol
+func discord.Member.id() ->string
+```
 
-EN: Rename a Discord channel.
+EN · Return a member’s user ID as text.
+ES · Devuelve como texto el ID de usuario del miembro.
 
-ES: Cambia el nombre de un canal de Discord.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+server=discord.guild("123")
+member=server.member("456")
+show member.id()
+```
 
-Note: Requires an authorized Discord application and native runtime.
+```output
+456
+```
 
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+### discord.Member.read
+
+```tripol
+func discord.Member.read() ->string
+```
+
+EN · Fetch the member’s Discord JSON data.
+ES · Consulta los datos JSON del miembro en Discord.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+member=server.member("456")
+show member.read()
+```
+
+### discord.Member.kick
+
+```tripol
+func discord.Member.kick() ->bool
+```
+
+EN · Remove the member from the guild.
+ES · Expulsa al miembro del servidor.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+member=server.member("456")
+show member.kick()
+```
+
+### discord.Member.ban
+
+```tripol
+func discord.Member.ban(delete_message_seconds=0) ->bool
+```
+
+EN · Ban the member with optional deletion of recent messages.
+ES · Banea al miembro con borrado opcional de mensajes recientes.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+member=server.member("456")
+show member.ban(3600)
+```
+
+### discord.Member.unban
+
+```tripol
+func discord.Member.unban() ->bool
+```
+
+EN · Revoke a ban for the stored user ID.
+ES · Revoca un baneo para el ID de usuario asociado.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+member=server.member("456")
+show member.unban()
+```
+
+### discord.Member.nickname
+
+```tripol
+func discord.Member.nickname(value:string) ->bool
+```
+
+EN · Set or clear the member’s nickname.
+ES · Cambia o limpia el apodo del miembro.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+member=server.member("456")
+show member.nickname("Ada")
+```
+
+### discord.Member.timeout
+
+```tripol
+func discord.Member.timeout(until="") ->bool
+```
+
+EN · Set an ISO 8601 timeout deadline or clear the existing timeout.
+ES · Establece una fecha ISO 8601 para el aislamiento o retíralo.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+member=server.member("456")
+show member.timeout()
+```
+
+### discord.Member.role
+
+```tripol
+func discord.Member.role(role_id:string,enabled=true) ->bool
+```
+
+EN · Add or remove an existing server role for the member.
+ES · Añade o retira al miembro un rol existente en el servidor.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+member=server.member("456")
+show member.role("789",false)
+```
+
+### discord.Member.dm
+
+```tripol
+func discord.Member.dm(content:string) ->string
+```
+
+EN · Send a direct message and return its message ID.
+ES · Envía un mensaje directo y devuelve su ID.
+
+```tripol
+import tripol.discord
+
+server=discord.guild("123")
+member=server.member("456")
+show member.dm("Hola")
+```
+
+### discord.Channel.id
+
+```tripol
+func discord.Channel.id() ->string
+```
+
+EN · Return the channel ID as text.
+ES · Devuelve el ID del canal como texto.
+
+```tripol
+import tripol.discord
+
+room=discord.channel_ref("123")
+show room.id()
+```
+
+```output
+123
+```
+
+### discord.Channel.read
+
+```tripol
+func discord.Channel.read() ->string
+```
+
+EN · Fetch the channel JSON from Discord.
+ES · Consulta el JSON del canal en Discord.
+
+```tripol
+import tripol.discord
+
+room=discord.channel_ref("123")
+show room.read()
+```
+
+### discord.Channel.rename
+
+```tripol
+func discord.Channel.rename(name:string) ->bool
+```
+
+EN · Rename a Discord channel.
+ES · Cambia el nombre de un canal de Discord.
 
 ```tripol
 import tripol.discord
@@ -23370,19 +11754,14 @@ room=discord.channel_ref("123")
 show room.rename("support")
 ```
 
-#### discord.Channel.topic
+### discord.Channel.topic
 
-`func discord.Channel.topic(topic:string) -> bool`
+```tripol
+func discord.Channel.topic(topic:string) ->bool
+```
 
-EN: Change the topic of a channel that supports it.
-
-ES: Cambia el tema de un canal compatible.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Change the topic of a channel that supports it.
+ES · Cambia el tema de un canal compatible.
 
 ```tripol
 import tripol.discord
@@ -23391,19 +11770,14 @@ room=discord.channel_ref("123")
 show room.topic("Updates")
 ```
 
-#### discord.Channel.move
+### discord.Channel.move
 
-`func discord.Channel.move(parent_id="") -> bool`
+```tripol
+func discord.Channel.move(parent_id="") ->bool
+```
 
-EN: Move a channel to a category or unset its parent.
-
-ES: Mueve un canal a una categoría o retira la categoría actual.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Move a channel to a category or unset its parent.
+ES · Mueve un canal a una categoría o retira la categoría actual.
 
 ```tripol
 import tripol.discord
@@ -23412,19 +11786,14 @@ room=discord.channel_ref("123")
 show room.move("456")
 ```
 
-#### discord.Channel.delete
+### discord.Channel.delete
 
-`func discord.Channel.delete() -> bool`
+```tripol
+func discord.Channel.delete() ->bool
+```
 
-EN: Delete the selected Discord channel.
-
-ES: Elimina el canal de Discord seleccionado.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Delete the selected Discord channel.
+ES · Elimina el canal de Discord seleccionado.
 
 ```tripol
 import tripol.discord
@@ -23433,65 +11802,80 @@ room=discord.channel_ref("123")
 show room.delete()
 ```
 
-#### discord.Channel.edit_message
+### discord.Channel.lock
 
-`func discord.Channel.edit_message(message_id:string,content:string) -> bool`
+```tripol
+func discord.Channel.lock() ->bool
+```
 
-EN: Edit the text of a message owned by the bot.
-
-ES: Edita el texto de un mensaje del propio bot.
-
-Native example flag: true.
-
-Note: Requires an authorized Discord application and native runtime.
-
-Nota: Requiere una aplicación de Discord autorizada y ejecución nativa.
+EN · Save the @everyone overwrite and deny Send Messages.
+ES · Guarda el permiso de @everyone y deniega Enviar mensajes.
 
 ```tripol
 import tripol.discord
 
 room=discord.channel_ref("123")
-show room.edit_message("456","Listo")
+show room.lock()
+show room.unlock()
 ```
 
-#### discord.Guild.move_role
+### discord.Channel.unlock
 
-`func discord.Guild.move_role(role_id:string,position:int) -> bool`
+```tripol
+func discord.Channel.unlock() ->bool
+```
 
-EN: Move a role to a position above @everyone.
-
-ES: Mueve un rol a una posición por encima de @everyone.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Run through the Windows or Linux launcher with an authorized Discord application.
-
-Nota: Ejecuta mediante el lanzador de Windows o Linux con una aplicación de Discord autorizada.
+EN · Restore the saved overwrite in the same launcher.
+ES · Restaura el permiso guardado en el mismo lanzador.
 
 ```tripol
 import tripol.discord
 
-server=discord.guild("123")
-show server.move_role("456",2)
+room=discord.channel_ref("123")
+show room.lock()
+show room.unlock()
 ```
 
-#### discord.Guild.move_channel
+### discord.Channel.overwrite
 
-`func discord.Guild.move_channel(channel_id:string,position:int) -> bool`
+```tripol
+func discord.Channel.overwrite(id:string,allow="0",deny="0",kind="role") ->bool
+```
 
-EN: Move a channel to a numeric position in the server.
+EN · Set allow and deny permission masks for a user or role.
+ES · Establece las máscaras de permisos permitidos y denegados para un usuario o rol.
 
-ES: Mueve un canal a una posición numérica del servidor.
+```tripol
+import tripol.discord
 
-Native example flag: true.
+room=discord.channel_ref("123")
+show room.overwrite("456","1024","0","user")
+```
 
-Target: "native".
+### discord.Channel.clear_overwrite
 
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
+```tripol
+func discord.Channel.clear_overwrite(id:string) ->bool
+```
 
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Remove a user or role permission overwrite.
+ES · Elimina el permiso explícito de un usuario o rol.
+
+```tripol
+import tripol.discord
+
+room=discord.channel_ref("123")
+show room.clear_overwrite("456")
+```
+
+### discord.Guild.move_channel
+
+```tripol
+func discord.Guild.move_channel(channel_id:string,position:int) ->bool
+```
+
+EN · Move a channel to a numeric position in the server.
+ES · Mueve un canal a una posición numérica del servidor.
 
 ```tripol
 import tripol.discord
@@ -23500,21 +11884,14 @@ server=discord.guild("321")
 show server.move_channel("123",2)
 ```
 
-#### discord.Guild.private_channel
+### discord.Guild.private_channel
 
-`func discord.Guild.private_channel(name:string,user_id:string,parent_id="") -> string`
+```tripol
+func discord.Guild.private_channel(name:string,user_id:string,parent_id="") ->string
+```
 
-EN: Create a text channel for a member with @everyone denied view access.
-
-ES: Crea un canal de texto para un miembro y deniega la vista a @everyone.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Create a text channel for a member with @everyone denied view access.
+ES · Crea un canal de texto para un miembro y deniega la vista a @everyone.
 
 ```tripol
 import tripol.discord
@@ -23523,85 +11900,14 @@ server=discord.guild("321")
 show server.private_channel("support","456")
 ```
 
-### Webhooks & invitations / Webhooks e invitaciones (14)
-
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-webhooks)
-
-#### discord.invite_path
-
-`func discord.invite_path(code:string) -> string`
-
-EN: Build a Discord API path from a validated invitation code.
-
-ES: Construye una ruta de Discord a partir de un código de invitación válido.
-
-Native example flag: false.
+### discord.Webhook.id
 
 ```tripol
-import tripol.discord
-
-show discord.invite_path("sample")
+func discord.Webhook.id() ->string
 ```
 
-Documented expected output:
-
-```text
-/api/v10/invites/sample
-```
-
-#### discord.invite_info
-
-`func discord.invite_info(code:string,counts=false) -> string`
-
-EN: Read information and expiration for an invitation.
-
-ES: Consulta los datos y la caducidad de una invitación.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-show discord.invite_info("sample",true)
-```
-
-#### discord.revoke_invite
-
-`func discord.revoke_invite(code:string) -> bool`
-
-EN: Delete a Discord invitation code.
-
-ES: Elimina un código de invitación de Discord.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-show discord.revoke_invite("sample")
-```
-
-#### discord.webhook_ref
-
-`func discord.webhook_ref(id:string,credential="") -> Webhook`
-
-EN: Create a typed webhook reference without contacting Discord.
-
-ES: Crea una referencia tipada de webhook sin contactar con Discord.
-
-Native example flag: false.
+EN · Return the webhook identifier without exposing its credentials.
+ES · Devuelve el ID del webhook sin exponer sus credenciales.
 
 ```tripol
 import tripol.discord
@@ -23610,50 +11916,18 @@ hook=discord.webhook_ref("901")
 show hook.id()
 ```
 
-Documented expected output:
-
-```text
+```output
 901
 ```
 
-#### discord.Guild.invites
-
-`func discord.Guild.invites() -> string`
-
-EN: List the invitations in a server.
-
-ES: Enumera las invitaciones de un servidor.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+### discord.Channel.create_webhook
 
 ```tripol
-import tripol.discord
-
-server=discord.guild("321")
-show server.invites()
+func discord.Channel.create_webhook(name:string) ->Webhook
 ```
 
-#### discord.Channel.create_webhook
-
-`func discord.Channel.create_webhook(name:string) -> Webhook`
-
-EN: Create a typed incoming webhook in a channel.
-
-ES: Crea un acceso webhook entrante tipado en un canal.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Create a typed incoming webhook in a channel.
+ES · Crea un acceso webhook entrante tipado en un canal.
 
 ```tripol
 import tripol.discord
@@ -23663,90 +11937,14 @@ hook=room.create_webhook("Updates")
 show hook.id()
 ```
 
-#### discord.Channel.invite
-
-`func discord.Channel.invite(max_age=86400,max_uses=0,temporary=false,unique=true) -> string`
-
-EN: Create an invitation with an expiration and optional use limit.
-
-ES: Crea una invitación con caducidad y límite de usos opcional.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+### discord.Webhook.read
 
 ```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.invite(600,1)
+func discord.Webhook.read() ->WebhookInfo
 ```
 
-#### discord.Channel.invites
-
-`func discord.Channel.invites() -> string`
-
-EN: List the invitations in a channel.
-
-ES: Enumera las invitaciones de un canal.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
-
-```tripol
-import tripol.discord
-
-room=discord.channel_ref("123")
-show room.invites()
-```
-
-#### discord.Webhook.id
-
-`func discord.Webhook.id() -> string`
-
-EN: Return the webhook identifier without exposing its credentials.
-
-ES: Devuelve el ID del webhook sin exponer sus credenciales.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-hook=discord.webhook_ref("901")
-show hook.id()
-```
-
-Documented expected output:
-
-```text
-901
-```
-
-#### discord.Webhook.read
-
-`func discord.Webhook.read() -> WebhookInfo`
-
-EN: Fetch webhook metadata while omitting the credential.
-
-ES: Consulta los metadatos del webhook y omite sus credenciales.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Fetch webhook metadata while omitting the credential.
+ES · Consulta los metadatos del webhook y omite sus credenciales.
 
 ```tripol
 import tripol.discord
@@ -23756,21 +11954,14 @@ info=hook.read()
 show info.name
 ```
 
-#### discord.Webhook.edit
+### discord.Webhook.edit
 
-`func discord.Webhook.edit(name:string,channel_id="") -> bool`
+```tripol
+func discord.Webhook.edit(name:string,channel_id="") ->bool
+```
 
-EN: Update the name of a webhook and optionally its channel.
-
-ES: Actualiza el nombre de un webhook y, opcionalmente, su canal.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Update the name of a webhook and optionally its channel.
+ES · Actualiza el nombre de un webhook y, opcionalmente, su canal.
 
 ```tripol
 import tripol.discord
@@ -23779,21 +11970,14 @@ hook=discord.webhook_ref("901")
 show hook.edit("News")
 ```
 
-#### discord.Webhook.delete
+### discord.Webhook.delete
 
-`func discord.Webhook.delete() -> bool`
+```tripol
+func discord.Webhook.delete() ->bool
+```
 
-EN: Delete an incoming webhook with bot authorization.
-
-ES: Elimina un webhook entrante con autorización del bot.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Delete an incoming webhook with bot authorization.
+ES · Elimina un webhook entrante con autorización del bot.
 
 ```tripol
 import tripol.discord
@@ -23802,24 +11986,17 @@ hook=discord.webhook_ref("901")
 show hook.delete()
 ```
 
-#### discord.Webhook.send
+### discord.Webhook.send
 
-`func discord.Webhook.send(content:string) -> string
-func discord.Webhook.send(embed:Embed) -> string
-func discord.Webhook.send(batch:Embeds) -> string
-func discord.Webhook.send(layout:Components) -> string`
+```tripol
+func discord.Webhook.send(content:string) ->string
+func discord.Webhook.send(embed:Embed) ->string
+func discord.Webhook.send(batch:Embeds) ->string
+func discord.Webhook.send(layout:Components) ->string
+```
 
-EN: Send text, an embed, an embed batch or a supported Components V2 layout.
-
-ES: Envía texto, un embed, un lote de embeds o un diseño compatible de Components V2.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Send text, an embed, an embed batch or a supported Components V2 layout.
+ES · Envía texto, un embed, un lote de embeds o un diseño compatible de Components V2.
 
 ```tripol
 import tripol.discord
@@ -23828,23 +12005,16 @@ hook=discord.channel_ref("123").create_webhook("Updates")
 show hook.send("Release notes")
 ```
 
-#### discord.Webhook.send_files
+### discord.Webhook.send_files
 
-`func discord.Webhook.send_files(layout:Components,paths:string_list) -> string
-func discord.Webhook.send_files(embed:Embed,paths:string_list) -> string
-func discord.Webhook.send_files(content:string,paths:string_list) -> string`
+```tripol
+func discord.Webhook.send_files(layout:Components,paths:string_list) ->string
+func discord.Webhook.send_files(embed:Embed,paths:string_list) ->string
+func discord.Webhook.send_files(content:string,paths:string_list) ->string
+```
 
-EN: Send a message with local attachments through the native launcher.
-
-ES: Envía un mensaje con archivos locales mediante el lanzador nativo.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Send a message with local attachments through the native launcher.
+ES · Envía un mensaje con archivos locales mediante el lanzador nativo.
 
 ```tripol
 import tripol.discord
@@ -23853,71 +12023,62 @@ hook=discord.channel_ref("123").create_webhook("Updates")
 show hook.send_files("Report",list(["report.txt"]))
 ```
 
-### Threads & forums / Hilos y foros (12)
+### discord.Channel.invite
 
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-threads)
+```tripol
+func discord.Channel.invite(max_age=86400,max_uses=0,temporary=false,unique=true) ->string
+```
 
-#### discord.archive_minutes
-
-`func discord.archive_minutes(duration:string) -> int`
-
-EN: Convert a named Discord thread archive period to minutes.
-
-ES: Convierte en minutos un periodo de archivado con nombre.
-
-Native example flag: false.
+EN · Create an invitation with an expiration and optional use limit.
+ES · Crea una invitación con caducidad y límite de usos opcional.
 
 ```tripol
 import tripol.discord
 
-show discord.archive_minutes("day")
+room=discord.channel_ref("123")
+show room.invite(600,1)
 ```
 
-Documented expected output:
+### discord.Channel.invites
 
-```text
-1440
+```tripol
+func discord.Channel.invites() ->string
 ```
 
-#### discord.forum_tags
-
-`func discord.forum_tags() -> ForumTags`
-
-EN: Construct the replacement set for available forum labels.
-
-ES: Construye el conjunto de sustitución de las etiquetas disponibles.
-
-Native example flag: false.
+EN · List the invitations in a channel.
+ES · Enumera las invitaciones de un canal.
 
 ```tripol
 import tripol.discord
 
-tags=discord.forum_tags()
-tags.tag("Ideas","",false,"✅")
-show tags.payload()
+room=discord.channel_ref("123")
+show room.invites()
 ```
 
-Documented expected output:
+### discord.Guild.invites
 
-```text
-[{"name":"Ideas","moderated":false,"emoji_name":"✅"}]
+```tripol
+func discord.Guild.invites() ->string
 ```
 
-#### discord.Channel.thread
+EN · List the invitations in a server.
+ES · Enumera las invitaciones de un servidor.
 
-`func discord.Channel.thread(name:string,archive="day",private=false) -> string`
+```tripol
+import tripol.discord
 
-EN: Start a public or private thread with a named archive period.
+server=discord.guild("321")
+show server.invites()
+```
 
-ES: Inicia un hilo público o privado con un periodo de archivado por nombre.
+### discord.Channel.thread
 
-Native example flag: true.
+```tripol
+func discord.Channel.thread(name:string,archive="day",private=false) ->string
+```
 
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Start a public or private thread with a named archive period.
+ES · Inicia un hilo público o privado con un periodo de archivado por nombre.
 
 ```tripol
 import tripol.discord
@@ -23926,21 +12087,14 @@ room=discord.channel_ref("123")
 show room.thread("Planning","hour",true)
 ```
 
-#### discord.Channel.thread_from
+### discord.Channel.thread_from
 
-`func discord.Channel.thread_from(message_id:string,name:string,archive="day") -> string`
+```tripol
+func discord.Channel.thread_from(message_id:string,name:string,archive="day") ->string
+```
 
-EN: Start a thread under an existing message.
-
-ES: Inicia un hilo a partir de un mensaje existente.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Start a thread under an existing message.
+ES · Inicia un hilo a partir de un mensaje existente.
 
 ```tripol
 import tripol.discord
@@ -23949,21 +12103,14 @@ room=discord.channel_ref("123")
 show room.thread_from("456","Planning")
 ```
 
-#### discord.Channel.archive
+### discord.Channel.archive
 
-`func discord.Channel.archive(enabled=true) -> bool`
+```tripol
+func discord.Channel.archive(enabled=true) ->bool
+```
 
-EN: Archive or unarchive a thread or forum publication.
-
-ES: Archiva o desarchiva un hilo o publicación de foro.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Archive or unarchive a thread or forum publication.
+ES · Archiva o desarchiva un hilo o publicación de foro.
 
 ```tripol
 import tripol.discord
@@ -23972,21 +12119,14 @@ room=discord.channel_ref("123")
 show room.archive()
 ```
 
-#### discord.Channel.lock_thread
+### discord.Channel.lock_thread
 
-`func discord.Channel.lock_thread(enabled=true) -> bool`
+```tripol
+func discord.Channel.lock_thread(enabled=true) ->bool
+```
 
-EN: Change the locked state of a thread or forum publication.
-
-ES: Cambia el estado de bloqueo de un hilo o publicación de foro.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Change the locked state of a thread or forum publication.
+ES · Cambia el estado de bloqueo de un hilo o publicación de foro.
 
 ```tripol
 import tripol.discord
@@ -23995,21 +12135,14 @@ room=discord.channel_ref("123")
 show room.lock_thread()
 ```
 
-#### discord.Channel.thread_member
+### discord.Channel.thread_member
 
-`func discord.Channel.thread_member(user_id="@me",enabled=true) -> bool`
+```tripol
+func discord.Channel.thread_member(user_id="@me",enabled=true) ->bool
+```
 
-EN: Add or remove a member, or join or leave as the bot.
-
-ES: Añade o retira un miembro o entra y sal como bot.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Add or remove a member, or join or leave as the bot.
+ES · Añade o retira un miembro o entra y sal como bot.
 
 ```tripol
 import tripol.discord
@@ -24018,22 +12151,15 @@ room=discord.channel_ref("123")
 show room.thread_member()
 ```
 
-#### discord.Channel.post
+### discord.Channel.post
 
-`func discord.Channel.post(title:string,content:string,archive="day") -> string
-func discord.Channel.post(title:string,content:string,tags:string_list,archive="day") -> string`
+```tripol
+func discord.Channel.post(title:string,content:string,archive="day") ->string
+func discord.Channel.post(title:string,content:string,tags:string_list,archive="day") ->string
+```
 
-EN: Create a forum post with optional tag IDs and archive period.
-
-ES: Crea una publicación de foro con IDs de etiquetas y archivado opcionales.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Create a forum post with optional tag IDs and archive period.
+ES · Crea una publicación de foro con IDs de etiquetas y archivado opcionales.
 
 ```tripol
 import tripol.discord
@@ -24042,21 +12168,14 @@ room=discord.channel_ref("123")
 show room.post("Planning","First post",list(["456"]))
 ```
 
-#### discord.Channel.apply_tags
+### discord.Channel.apply_tags
 
-`func discord.Channel.apply_tags(tags:string_list) -> bool`
+```tripol
+func discord.Channel.apply_tags(tags:string_list) ->bool
+```
 
-EN: Set up to five tag IDs on a forum publication.
-
-ES: Aplica hasta cinco IDs de etiquetas a una publicación de foro.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Set up to five tag IDs on a forum publication.
+ES · Aplica hasta cinco IDs de etiquetas a una publicación de foro.
 
 ```tripol
 import tripol.discord
@@ -24065,15 +12184,14 @@ room=discord.channel_ref("123")
 show room.apply_tags(list(["456"]))
 ```
 
-#### discord.ForumTags.tag
+### discord.ForumTags.tag
 
-`func discord.ForumTags.tag(name:string,id="",moderated=false,emoji="") -> bool`
+```tripol
+func discord.ForumTags.tag(name:string,id="",moderated=false,emoji="") ->bool
+```
 
-EN: Add a new or existing label and optional emoji to the set.
-
-ES: Añade una etiqueta nueva o existente y un emoji opcional al conjunto.
-
-Native example flag: false.
+EN · Add a new or existing label and optional emoji to the set.
+ES · Añade una etiqueta nueva o existente y un emoji opcional al conjunto.
 
 ```tripol
 import tripol.discord
@@ -24082,21 +12200,18 @@ tags=discord.forum_tags()
 show tags.tag("Ideas","",false,"✅")
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
-#### discord.ForumTags.payload
+### discord.ForumTags.payload
 
-`func discord.ForumTags.payload() -> string`
+```tripol
+func discord.ForumTags.payload() ->string
+```
 
-EN: Serialize the configured set of forum tags.
-
-ES: Serializa el conjunto configurado de etiquetas del foro.
-
-Native example flag: false.
+EN · Serialize the configured set of forum tags.
+ES · Serializa el conjunto configurado de etiquetas del foro.
 
 ```tripol
 import tripol.discord
@@ -24106,27 +12221,18 @@ tags.tag("Ideas","",false,"✅")
 show tags.payload()
 ```
 
-Documented expected output:
-
-```text
+```output
 [{"name":"Ideas","moderated":false,"emoji_name":"✅"}]
 ```
 
-#### discord.Channel.set_forum_tags
+### discord.Channel.set_forum_tags
 
-`func discord.Channel.set_forum_tags(tags:ForumTags) -> bool`
+```tripol
+func discord.Channel.set_forum_tags(tags:ForumTags) ->bool
+```
 
-EN: Replace the full set of available forum labels.
-
-ES: Sustituye el conjunto completo de etiquetas disponibles en el foro.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Use the Windows or Linux launcher and an authorized Discord app for network operations.
-
-Nota: Usa el lanzador de Windows o Linux y una aplicación de Discord autorizada para las operaciones de red.
+EN · Replace the full set of available forum labels.
+ES · Sustituye el conjunto completo de etiquetas disponibles en el foro.
 
 ```tripol
 import tripol.discord
@@ -24137,822 +12243,130 @@ tags.tag("Ideas","",false,"✅")
 show room.set_forum_tags(tags)
 ```
 
-### Low-level helpers & legacy API / Utilidades de bajo nivel y API clásica (21)
+### discord.Channel.slowmode
 
-[Web category](https://tripollang.github.io/Tripol/docs/libraries/discord.html#api-helpers)
+```tripol
+func discord.Channel.slowmode(seconds:int) ->bool
+```
 
-#### discord.channel_path
-
-`func discord.channel_path(channel:string) -> string`
-
-EN: Build the API path used to access messages in a channel.
-
-ES: Construye la ruta de la API que permite acceder a los mensajes de un canal.
-
-Native example flag: true.
-
-Note: The channel ID must contain 1–20 digits. This example does not contact Discord.
-
-Nota: El ID debe contener entre 1 y 20 dígitos. Este ejemplo no contacta con Discord.
+EN · Set the channel delay in seconds.
+ES · Fija la espera entre mensajes en segundos.
 
 ```tripol
 import tripol.discord
 
-show discord.channel_path("123")
+room=discord.channel_ref("123")
+show room.slowmode(15)
 ```
 
-Documented expected output:
+### discord.Channel.delete_message
 
-```text
-/api/v10/channels/123/messages
+```tripol
+func discord.Channel.delete_message(message_id:string) ->bool
 ```
 
-#### discord.send
-
-`func discord.send(channel:string,message:string) -> bool`
-
-EN: Send a message using the token stored in the local environment.
-
-ES: Envía un mensaje usando el token configurado en el entorno local.
-
-Native example flag: true.
-
-Note: Replace the channel ID and set DISCORD_TOKEN. Requires permission to send messages. Message: 1–512 UTF-8 bytes.
-
-Nota: Sustituye el ID y configura DISCORD_TOKEN. Requiere permiso para enviar mensajes. Mensaje: 1–512 bytes UTF-8.
-
-Return metadata: ["True if the request returns a nonempty response; network errors may stop execution.","true si la petición devuelve una respuesta no vacía; los fallos de red pueden detener el programa."]
+EN · Delete a single message by ID.
+ES · Borra un mensaje por ID.
 
 ```tripol
 import tripol.discord
 
-show discord.send("YOUR_CHANNEL_ID", "Hola!")
+room=discord.channel_ref("123")
+show room.delete_message("456")
 ```
 
-#### discord.latest
+### discord.Channel.edit_message
 
-`func discord.latest(channel:string) -> string`
+```tripol
+func discord.Channel.edit_message(message_id:string,content:string) ->bool
+```
 
-EN: Fetch the newest message in a channel as JSON.
-
-ES: Obtiene el mensaje más reciente de un canal como JSON.
-
-Native example flag: true.
-
-Note: Set DISCORD_TOKEN and replace the ID. The bot needs access to the channel and message history.
-
-Nota: Configura DISCORD_TOKEN y sustituye el ID. El bot necesita acceso al canal y al historial.
-
-Return metadata: ["Message JSON or empty text if no usable message is found.","JSON del mensaje o texto vacío si no se encuentra un mensaje utilizable."]
+EN · Edit the text of a message owned by the bot.
+ES · Edita el texto de un mensaje del propio bot.
 
 ```tripol
 import tripol.discord
 
-message = discord.latest("YOUR_CHANNEL_ID")
-show len(message) > 0
+room=discord.channel_ref("123")
+show room.edit_message("456","Listo")
 ```
 
-#### discord.message_id
+### discord.Channel.edit_components
 
-`func discord.message_id(message:string) -> int`
+```tripol
+func discord.Channel.edit_components(message_id:string,layout:Components) ->bool
+```
 
-EN: Extract a numeric ID from a message JSON object.
-
-ES: Extrae el ID numérico de un mensaje JSON.
-
-Native example flag: true.
-
-Note: Returns zero if the ID is absent, invalid or outside the integer range.
-
-Nota: Devuelve cero si el ID falta, no es válido o está fuera del rango entero.
+EN · Replace the layout of a Components V2 message owned by the bot.
+ES · Sustituye el panel de un mensaje Components V2 del propio bot.
 
 ```tripol
 import tripol.discord
 
-message = "{\"id\":\"123\"}"
-show discord.message_id(message)
+room=discord.channel_ref("123")
+panel=discord.container()
+panel.button("Done","done","success","✅",true)
+show room.edit_components("456",panel)
 ```
 
-Documented expected output:
+### discord.Channel.purge
 
-```text
-123
+```tripol
+func discord.Channel.purge(message_ids:string_list) ->bool
 ```
 
-#### discord.matches
-
-`func discord.matches(message:string,command:string) -> bool`
-
-EN: Check whether a message is an exact command from a non-bot, non-webhook author.
-
-ES: Comprueba si un mensaje coincide exactamente con un comando y no procede de un bot ni webhook.
-
-Native example flag: false.
-
-Note: Compares the decoded message text.
-
-Nota: Compara el texto del mensaje después de interpretar los escapes JSON.
+EN · Bulk-delete 2–100 distinct message IDs.
+ES · Borra en bloque entre 2 y 100 IDs distintos.
 
 ```tripol
 import tripol.discord
 
-message = "{\"content\":\"!caf\\u00e9\",\"author\":{\"bot\":false}}"
-show discord.matches(message, "!café")
-show discord.matches(message, "!adios")
+room=discord.channel_ref("123")
+show room.purge(list(["456","789"]))
 ```
 
-Documented expected output:
+### discord.Channel.pin
 
-```text
-true
-false
+```tripol
+func discord.Channel.pin(message_id:string,pinned=true) ->bool
 ```
 
-#### discord.listen
-
-`func discord.listen(channel:string,command:string,response:string) -> int`
-
-EN: Start a legacy bot loop for one command in one channel.
-
-ES: Inicia un bot antiguo que escucha un único comando en un canal.
-
-Native example flag: true.
-
-Note: Native Windows REST polling; needs DISCORD_TOKEN and channel permissions. Polls the latest message every 2500 ms; use run() for Gateway bots. Stop with Ctrl+C.
-
-Nota: Sondeo REST en Windows nativo; requiere DISCORD_TOKEN y permisos. Consulta el último mensaje cada 2500 ms; usa run() para bots Gateway. Detén con Ctrl+C.
+EN · Pin or unpin a message in the channel.
+ES · Fija o desfija un mensaje del canal.
 
 ```tripol
 import tripol.discord
 
-discord.listen("YOUR_CHANNEL_ID", "!hola", "Hola!")
+room=discord.channel_ref("123")
+show room.pin("456",true)
 ```
 
-#### discord.channel
+### discord.Channel.react
 
-`func discord.channel(id:string) -> bool`
+```tripol
+func discord.Channel.react(message_id:string,emoji:string,enabled=true) ->bool
+```
 
-EN: Select the channel filter for incoming Gateway commands and the destination for say().
-
-ES: Selecciona el filtro de canal para comandos Gateway y el destino de say().
-
-Native example flag: true.
-
-Note: The example only configures a numeric ID; use a real channel ID when connecting.
-
-Nota: El ejemplo solo configura un ID numérico; usa un ID real al conectarte.
+EN · Add or remove the bot’s own reaction on a message.
+ES · Añade o retira la reacción del bot a un mensaje.
 
 ```tripol
 import tripol.discord
 
-show discord.channel("123")
-show discord.has_channel()
+room=discord.channel_ref("123")
+show room.react("456","🔥")
 ```
 
-Documented expected output:
-
-```text
-true
-true
-```
-
-#### discord.reply
-
-`func discord.reply(command:string,response:string) -> bool`
-
-EN: Register or replace the response to an exact command.
-
-ES: Registra o reemplaza la respuesta de un comando exacto.
-
-Native example flag: true.
-
-Note: Maximum 16 commands; command 1–128 bytes, response 1–512 bytes.
-
-Nota: Máximo 16 comandos; comando de 1–128 bytes, respuesta de 1–512 bytes.
-
-```tripol
-import tripol.discord
-
-discord.reply("!hola", "Hola!")
-show discord.preview("!hola")
-```
-
-Documented expected output:
-
-```text
-Hola!
-```
-
-#### discord.preview
-
-`func discord.preview(command:string) -> string`
-
-EN: Look up a registered command response without sending a message.
-
-ES: Consulta una respuesta registrada sin enviar un mensaje.
-
-Native example flag: true.
-
-Return metadata: ["Response text or empty text if no command matches.","Texto de respuesta o texto vacío si ningún comando coincide."]
-
-```tripol
-import tripol.discord
-
-discord.reply("!hola", "Hola!")
-show discord.preview("!hola")
-```
-
-Documented expected output:
-
-```text
-Hola!
-```
-
-#### discord.dispatch
-
-`func discord.dispatch(message:string) -> string`
-
-EN: Find the registered response to a raw message JSON without making a network request.
-
-ES: Busca la respuesta registrada para un mensaje JSON sin realizar peticiones de red.
-
-Native example flag: true.
-
-Note: Bot and webhook messages are ignored.
-
-Nota: Se ignoran mensajes de bots y webhooks.
-
-```tripol
-import tripol.discord
-
-discord.reply("!hola", "Hola!")
-message = "{\"id\":\"123\",\"content\":\"!hola\",\"author\":{\"bot\":false}}"
-show discord.dispatch(message)
-```
-
-Documented expected output:
-
-```text
-Hola!
-```
-
-#### discord.send_to
-
-`func discord.send_to(id:string,message:string) -> bool`
-
-EN: Send a message to a specific channel using the configured token.
-
-ES: Envía un mensaje a un canal concreto utilizando el token configurado.
-
-Native example flag: true.
-
-Note: Replace the ID, configure DISCORD_TOKEN and grant the bot channel permissions.
-
-Nota: Sustituye el ID, configura DISCORD_TOKEN y concede permisos al bot.
-
-```tripol
-import tripol.discord
-
-discord.login_env()
-show discord.send_to("YOUR_CHANNEL_ID", "Hola!")
-```
-
-#### discord.has_channel
-
-`func discord.has_channel() -> bool`
-
-EN: Check whether a channel has been selected.
-
-ES: Comprueba si hay un canal seleccionado.
-
-Native example flag: true.
-
-```tripol
-import tripol.discord
-
-discord.channel("123")
-show discord.has_channel()
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.all_channels
-
-`func discord.all_channels() -> bool`
-
-EN: Remove the channel filter so Gateway replies can work in permitted channels.
-
-ES: Elimina el filtro para responder en canales permitidos mediante Gateway.
-
-Native example flag: true.
-
-Note: say() and welcome messages still require a selected channel.
-
-Nota: say() y los mensajes de bienvenida siguen necesitando un canal seleccionado.
-
-```tripol
-import tripol.discord
-
-discord.channel("123")
-show discord.all_channels()
-show discord.has_channel()
-```
-
-Documented expected output:
-
-```text
-true
-false
-```
-
-#### discord.say
-
-`func discord.say(message:string) -> bool`
-
-EN: Send a message to the currently selected channel.
-
-ES: Envía un mensaje al canal seleccionado.
-
-Native example flag: true.
-
-Note: Requires login, a real channel ID and permission to send messages.
-
-Nota: Requiere iniciar sesión, un ID real y permiso para enviar mensajes.
-
-```tripol
-import tripol.discord
-
-discord.login_env()
-discord.channel("YOUR_CHANNEL_ID")
-show discord.say("Hola!")
-```
-
-#### discord.parse_latest
-
-`func discord.parse_latest(result:string) -> string`
-
-EN: Extract the first message object from a JSON array returned by REST.
-
-ES: Extrae el primer objeto de mensaje de un arreglo JSON devuelto por REST.
-
-Native example flag: true.
-
-Return metadata: ["First object as JSON or empty text on invalid input.","Primer objeto como JSON o texto vacío si la entrada no es válida."]
-
-```tripol
-import tripol.discord
-
-result = "[{\"id\":\"123\"},{\"id\":\"456\"}]"
-show discord.parse_latest(result)
-```
-
-Documented expected output:
-
-```text
-{"id":"123"}
-```
-
-#### discord.run_rest
-
-`func discord.run_rest() -> int`
-
-EN: Start the legacy REST polling loop using the configured channel and commands.
-
-ES: Inicia el bucle antiguo de sondeo REST con el canal y comandos configurados.
-
-Native example flag: true.
-
-Note: Native Windows. Requires a selected channel, token and permissions. Polls the newest message; stop with Ctrl+C.
-
-Nota: Windows nativo. Requiere canal, token y permisos. Consulta el último mensaje; detén con Ctrl+C.
-
-```tripol
-import tripol.discord
-
-discord.login_env()
-discord.channel("YOUR_CHANNEL_ID")
-discord.reply("!hola", "Hola!")
-discord.run_rest()
-```
-
-#### discord.welcome
-
-`func discord.welcome(value:string) -> bool`
-
-EN: Set a message to send once the Gateway is ready.
-
-ES: Configura un mensaje que se envía cuando el Gateway está listo.
-
-Native example flag: true.
-
-Note: Maximum 512 bytes. Select a real channel before run(); empty text disables the greeting.
-
-Nota: Máximo 512 bytes. Selecciona un canal real antes de run(); el texto vacío desactiva el saludo.
-
-```tripol
-import tripol.discord
-
-discord.channel("123")
-show discord.welcome("Bot listo!")
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.identify_payload
-
-`func discord.identify_payload(intents=33281) -> string`
-
-EN: Build the Gateway identification JSON, including the private token.
-
-ES: Construye el JSON de identificación del Gateway, que incluye el token privado.
-
-Native example flag: true.
-
-Note: Advanced helper. The payload contains the token: never print, log or share it. run() calls this internally. Supported intent sets are 33281 for guild text commands and 1 for GUILDS only.
-
-Nota: Función avanzada. El resultado contiene el token: nunca lo imprimas, registres ni compartas. run() lo utiliza internamente. Admite 33281 para comandos de texto y 1 para solo GUILDS.
-
-```tripol
-import tripol.discord
-
-discord.login_env()
-payload = discord.identify_payload()
-show len(payload) > 0
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.heartbeat_payload
-
-`func discord.heartbeat_payload(sequence:int) -> string`
-
-EN: Build the JSON heartbeat for a Gateway sequence number.
-
-ES: Construye el JSON de heartbeat para un número de secuencia.
-
-Native example flag: true.
-
-Note: Advanced protocol helper; run() sends heartbeats automatically.
-
-Nota: Función avanzada del protocolo; run() envía heartbeats automáticamente.
-
-```tripol
-import tripol.discord
-
-show discord.heartbeat_payload(7)
-show discord.heartbeat_payload(-1)
-```
-
-Documented expected output:
-
-```text
-{"op":1,"d":7}
-{"op":1,"d":null}
-```
-
-#### discord.ignore_interaction
-
-`func discord.ignore_interaction(context:Interaction) -> string`
-
-EN: Return an empty response for an unused callback.
-
-ES: Devuelve texto vacío para un callback sin respuesta.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-ctx=discord.Interaction(3,"hola","123","456","789","123","567","{\"values\":[\"42\",\"43\"]}",true)
-show discord.ignore_interaction(ctx)==""
-```
-
-Documented expected output:
-
-```text
-true
-```
-
-#### discord.interaction_key_end
-
-`func discord.interaction_key_end(key:string) -> int`
-
-EN: Locate the start of a command route’s guild suffix.
-
-ES: Localiza dónde comienza el sufijo de servidor en una ruta de comando.
-
-Native example flag: false.
-
-```tripol
-import tripol.discord
-
-show discord.interaction_key_end("ushow/321")
-```
-
-Documented expected output:
-
-```text
-5
-```
-
----
-
-### discord.GatewayEvents.on_http
-
-Register a callback for a background HTTP response. / Registra un callback para una respuesta HTTP en segundo plano.
-
-```tripol
-func discord.GatewayEvents.on_http(name:string,handler:func(GatewayEvent)->bool) -> bool
-```
-
-```tripol
-import tripol.discord
-
-import tripol.http
-
-func fetch(ctx) {
-    request=http.request("GET","http://127.0.0.1:8765/health")
-    ctx.defer_http(request,"health")
-    ""
-}
-func completed(event) {
-    response=event.http_response()
-    event.complete_http(response.text)
-}
-events=discord.events()
-events.on_http("health",completed)
-bot=discord.bot()
-bot.slash("health","Read the local status",fetch)
-bot.start_with_events(events)
-```
-
-Requires an authorized private Discord server and the native launcher. / Requiere un servidor privado autorizado y el lanzador nativo.
-
-### discord.Interaction.defer_http
-
-Defer an interaction and start a background HTTP request. / Difiere una interacción e inicia una petición HTTP en segundo plano.
-
-```tripol
-func discord.Interaction.defer_http(request:http.Request,event:string,ephemeral=true) -> bool
-```
-
-```tripol
-import tripol.discord
-
-import tripol.http
-
-func fetch(ctx) {
-    request=http.request("GET","http://127.0.0.1:8765/health")
-    ctx.defer_http(request,"health")
-    ""
-}
-func completed(event) {
-    response=event.http_response()
-    event.complete_http(response.text)
-}
-events=discord.events()
-events.on_http("health",completed)
-bot=discord.bot()
-bot.slash("health","Read the local status",fetch)
-bot.start_with_events(events)
-```
-
-Requires an authorized private Discord server and the native launcher. / Requiere un servidor privado autorizado y el lanzador nativo.
-
-### discord.GatewayEvent.http_response
-
-Read a completed HTTP response through a typed result. / Lee una respuesta HTTP terminada mediante un resultado tipado.
-
-```tripol
-func discord.GatewayEvent.http_response() -> http.Response
-```
-
-```tripol
-import tripol.discord
-
-import tripol.http
-
-func fetch(ctx) {
-    request=http.request("GET","http://127.0.0.1:8765/health")
-    ctx.defer_http(request,"health")
-    ""
-}
-func completed(event) {
-    response=event.http_response()
-    event.complete_http(response.text)
-}
-events=discord.events()
-events.on_http("health",completed)
-bot=discord.bot()
-bot.slash("health","Read the local status",fetch)
-bot.start_with_events(events)
-```
-
-Requires an authorized private Discord server and the native launcher. / Requiere un servidor privado autorizado y el lanzador nativo.
-
-### discord.GatewayEvent.complete_http
-
-Edit the deferred reply once with the result. / Edita una vez la respuesta diferida con el resultado.
-
-```tripol
-func discord.GatewayEvent.complete_http(message:string) -> bool
-func discord.GatewayEvent.complete_http(embed:Embed) -> bool
-func discord.GatewayEvent.complete_http(batch:Embeds) -> bool
-func discord.GatewayEvent.complete_http(layout:Components) -> bool
-```
-
-```tripol
-import tripol.discord
-
-import tripol.http
-
-func fetch(ctx) {
-    request=http.request("GET","http://127.0.0.1:8765/health")
-    ctx.defer_http(request,"health")
-    ""
-}
-func completed(event) {
-    response=event.http_response()
-    event.complete_http(response.text)
-}
-events=discord.events()
-events.on_http("health",completed)
-bot=discord.bot()
-bot.slash("health","Read the local status",fetch)
-bot.start_with_events(events)
-```
-
-Requires an authorized private Discord server and the native launcher. / Requiere un servidor privado autorizado y el lanzador nativo.
-
-### discord.cancel_http
-
-Cancel an upstream request owned by a deferred Discord reply. / Cancela la petición de una respuesta diferida de Discord.
-
-```text
-func discord.cancel_http(receipt:int) -> bool
-```
-
-```tripol
-import tripol.discord
-
-show discord.cancel_http(0)
-```
-
-Use the native launcher for a real receipt. Calling with 0 returns false.
-
-Usa el lanzador nativo para un recibo real. Con 0 devuelve false.
-
-### discord.GatewayEvent.http_receipt
-
-Read the receipt for an HTTP result or delivery status. / Lee el recibo del resultado HTTP o de su entrega.
-
-```text
-func discord.GatewayEvent.http_receipt() -> int
-```
-
-```tripol
-import tripol.discord
-
-ev=discord.GatewayEvent("TRIPOL_HTTP:status",0,"","","","{\"receipt\":7}")
-show ev.http_receipt()
-```
-
-Run offline.
-
-Funciona sin conexión.
-
-### discord.GatewayEvent.http_delivered
-
-Check whether a queued Discord edit succeeded. / Comprueba si se completó una edición de Discord.
-
-```text
-func discord.GatewayEvent.http_delivered() -> bool
-```
-
-```tripol
-import tripol.discord
-
-ev=discord.GatewayEvent("TRIPOL_HTTP_DELIVERY:status",0,"","","","{\"receipt\":7,\"ok\":true}")
-show ev.http_delivered()
-```
-
-Run offline.
-
-Funciona sin conexión.
-
-### discord.GatewayEvent.queue_http
-
-Queue a single edit with text, an embed or Components V2. / Encola una sola edición con texto, un embed o Components V2.
-
-```text
-func discord.GatewayEvent.queue_http(message:string) -> bool
-func discord.GatewayEvent.queue_http(embed:Embed) -> bool
-func discord.GatewayEvent.queue_http(layout:Components) -> bool
-```
-
-```tripol
-import tripol.discord
-
-func result(event:discord.GatewayEvent)->bool {
- panel=discord.components()
- panel.text("# Status")
- return event.queue_http(panel)
-}
-```
-
-Requires the Windows or Linux launcher. Follow the authorized Discord validation guide or use the local HTTP fixture.
-
-Requiere el lanzador de Windows o Linux. Usa la guía de validación autorizada de Discord o el servidor HTTP local.
-
-### discord.GatewayEvents.on_http_delivery
-
-Register a status callback for a queued edit. / Registra un callback para el estado de una edición encolada.
-
-```text
-func discord.GatewayEvents.on_http_delivery(name:string,handler:func(GatewayEvent)->bool) -> bool
-```
-
-```tripol
-import tripol.discord
-
-func delivered(event) {event.http_delivered()}
-events=discord.events()
-show events.on_http_delivery("status",delivered)
-```
-
-Run offline.
-
-Funciona sin conexión.
-
-### discord.Interaction.defer_http_task
-
-Start a cancelable request after deferring a reply. / Inicia una petición cancelable tras diferir la respuesta.
-
-```text
-func discord.Interaction.defer_http_task(request:http.Request,event:string,ephemeral=true) -> int
-```
-
-```tripol
-import tripol.discord
-
-import tripol.http
-func load(ctx:discord.Interaction)->int {
- r=http.request("GET","https://example.com/")
- return ctx.defer_http_task(r,"status")
-}
-```
-
-Requires the Windows or Linux launcher. Follow the authorized Discord validation guide or use the local HTTP fixture.
-
-Requiere el lanzador de Windows o Linux. Usa la guía de validación autorizada de Discord o el servidor HTTP local.
-
-### discord.Interaction.defer_http_update
-
-Start a cancelable request to update the original component message. / Inicia una petición cancelable para editar el mensaje original del componente.
-
-```text
-func discord.Interaction.defer_http_update(request:http.Request,event:string) -> int
-```
-
-```tripol
-import tripol.discord
-
-import tripol.http
-func load(ctx:discord.Interaction)->int {
- r=http.request("GET","https://example.com/")
- return ctx.defer_http_update(r,"status")
-}
-```
-
-Requires the Windows or Linux launcher. Follow the authorized Discord validation guide or use the local HTTP fixture.
-
-Requiere el lanzador de Windows o Linux. Usa la guía de validación autorizada de Discord o el servidor HTTP local.
-
-## tripol.encoding — 4 functions
-
-Import: `import tripol.encoding`
+## tripol.encoding — 4 functions, 0 methods
 
 ### encoding.hex_digit
 
-`func encoding.hex_digit(n:int) -> string`
+```tripol
+func encoding.hex_digit(n:int) -> string
+```
 
-EN: Convert 0–15 to one hexadecimal digit.
-
-ES: Convierte un entero entre 0 y 15 en un dígito hexadecimal.
-
-Native example flag: false.
+EN · Convert 0–15 to one hexadecimal digit.
+ES · Convierte un entero entre 0 y 15 en un dígito hexadecimal.
 
 ```tripol
 import tripol.encoding
@@ -24960,21 +12374,18 @@ import tripol.encoding
 show encoding.hex_digit(15)
 ```
 
-Documented expected output:
-
-```text
+```output
 f
 ```
 
 ### encoding.hex_byte
 
-`func encoding.hex_byte(n:int) -> string`
+```tripol
+func encoding.hex_byte(n:int) -> string
+```
 
-EN: Convert a byte to two hexadecimal digits.
-
-ES: Convierte un byte en dos dígitos hexadecimales.
-
-Native example flag: false.
+EN · Convert a byte to two hexadecimal digits.
+ES · Convierte un byte en dos dígitos hexadecimales.
 
 ```tripol
 import tripol.encoding
@@ -24982,21 +12393,18 @@ import tripol.encoding
 show encoding.hex_byte(255)
 ```
 
-Documented expected output:
-
-```text
+```output
 ff
 ```
 
 ### encoding.hex_int
 
-`func encoding.hex_int(n:int) -> string`
+```tripol
+func encoding.hex_int(n:int) -> string
+```
 
-EN: Convert a nonnegative integer into hexadecimal text.
-
-ES: Convierte un entero no negativo en texto hexadecimal.
-
-Native example flag: false.
+EN · Convert a nonnegative integer into hexadecimal text.
+ES · Convierte un entero no negativo en texto hexadecimal.
 
 ```tripol
 import tripol.encoding
@@ -25004,25 +12412,18 @@ import tripol.encoding
 show encoding.hex_int(256)
 ```
 
-Documented expected output:
-
-```text
+```output
 100
 ```
 
 ### encoding.hex_text
 
-`func encoding.hex_text(s:string) -> string`
+```tripol
+func encoding.hex_text(s:string) -> string
+```
 
-EN: Encode UTF-8 bytes as hexadecimal text.
-
-ES: Codifica los bytes UTF-8 en texto hexadecimal.
-
-Native example flag: false.
-
-Note: Maximum 1024 input bytes.
-
-Nota: Máximo 1024 bytes de entrada.
+EN · Encode UTF-8 bytes as hexadecimal text.
+ES · Codifica los bytes UTF-8 en texto hexadecimal.
 
 ```tripol
 import tripol.encoding
@@ -25030,31 +12431,20 @@ import tripol.encoding
 show encoding.hex_text("Hi")
 ```
 
-Documented expected output:
-
-```text
+```output
 4869
 ```
 
----
-
-## tripol.env — 1 functions
-
-Import: `import tripol.env`
+## tripol.env — 1 functions, 0 methods
 
 ### env.get
 
-`func env.get(name:string) -> string`
+```tripol
+func env.get(name:string) ->string
+```
 
-EN: Read a local process environment variable.
-
-ES: Lee una variable del entorno del proceso local.
-
-Native example flag: true.
-
-Note: Native Windows or Linux x86-64. Set TRIPOL_DEMO locally. Missing or oversized values return empty text.
-
-Nota: Windows o Linux x86-64 nativos. Configura TRIPOL_DEMO localmente. Si falta o supera el límite, devuelve texto vacío.
+EN · Read a local process environment variable.
+ES · Lee una variable del entorno del proceso local.
 
 ```tripol
 import tripol.env
@@ -25062,45 +12452,171 @@ import tripol.env
 show len(env.get("TRIPOL_DEMO")) > 0
 ```
 
----
+## tripol.errors — 7 functions, 0 methods
 
-## tripol.events — 14 functions
+### errors.is_int
 
-Import: `import tripol.events`
+```tripol
+func errors.is_int(s:string) ->bool
+```
+
+EN · Check whether text represents a valid signed 64-bit integer.
+ES · Comprueba si el texto representa un entero válido de 64 bits con signo.
+
+```tripol
+import tripol.errors
+
+show errors.is_int("-42")
+show errors.is_int("abc")
+```
+
+```output
+true
+false
+```
+
+### errors.int_or
+
+```tripol
+func errors.int_or(s:string,fallback:int) ->int
+```
+
+EN · Convert text to an integer or return a fallback.
+ES · Convierte texto a entero o devuelve un valor alternativo.
+
+```tripol
+import tripol.errors
+
+show errors.int_or("abc", 7)
+```
+
+```output
+7
+```
+
+### errors.can_divide
+
+```tripol
+func errors.can_divide(a:int,b:int) ->bool
+```
+
+EN · Check whether integer division avoids zero and overflow.
+ES · Comprueba si una división entera evita el cero y el desbordamiento.
+
+```tripol
+import tripol.errors
+
+show errors.can_divide(10, 0)
+```
+
+```output
+false
+```
+
+### errors.div_or
+
+```tripol
+func errors.div_or(a:int,b:int,fallback:int) ->int
+```
+
+EN · Divide safely or return a fallback.
+ES · Divide de forma segura o devuelve un valor alternativo.
+
+```tripol
+import tripol.errors
+
+show errors.div_or(10, 0, -1)
+```
+
+```output
+-1
+```
+
+### errors.get_or
+
+```tripol
+func errors.get_or(a:ints,index:int,fallback:int) ->int
+```
+
+EN · Read an array element or return a fallback for an invalid index.
+ES · Lee un elemento o devuelve un valor alternativo si el índice no es válido.
+
+```tripol
+import tripol.errors
+
+a = [10, 20]
+show errors.get_or(a, 5, -1)
+```
+
+```output
+-1
+```
+
+### errors.message
+
+```tripol
+func errors.message(code:int) ->string
+```
+
+EN · Get the English description of an exception code.
+ES · Obtiene la descripción en inglés de un código de excepción.
+
+```tripol
+import tripol.errors
+
+show errors.message(11)
+```
+
+```output
+Index out of bounds
+```
+
+### errors.message_es
+
+```tripol
+func errors.message_es(code:int) ->string
+```
+
+EN · Get the Spanish description of an exception code.
+ES · Obtiene la descripción en español de un código de excepción.
+
+```tripol
+import tripol.errors
+
+show errors.message_es(11)
+```
+
+```output
+Indice fuera de rango
+```
+
+## tripol.events — 14 functions, 0 methods
 
 ### events.pressed
 
-`func events.pressed(key:int) -> bool`
+```tripol
+func events.pressed(key:int) ->bool
+```
 
-EN: Check whether a key is held in the focused game window.
-
-ES: Comprueba si se mantiene pulsada una tecla en la ventana del juego.
-
-Native example flag: true.
-
-Note: Native Windows; the result depends on keyboard state.
-
-Nota: Windows nativo; el resultado depende del teclado.
+EN · Check whether a key is held in the focused game window.
+ES · Comprueba si se mantiene pulsada una tecla en la ventana del juego.
 
 ```tripol
 import tripol.events
 
-import tripol.game
 
-game.window("Keys", 320, 240)
+
 show events.pressed(events.space())
-game.close()
 ```
 
 ### events.left
 
-`func events.left() -> int`
+```tripol
+func events.left() ->int
+```
 
-EN: Return the key code for left arrow.
-
-ES: Devuelve el código de la tecla flecha izquierda.
-
-Native example flag: false.
+EN · Return the key code for left arrow.
+ES · Devuelve el código de la tecla flecha izquierda.
 
 ```tripol
 import tripol.events
@@ -25108,21 +12624,18 @@ import tripol.events
 show events.left()
 ```
 
-Documented expected output:
-
-```text
+```output
 37
 ```
 
 ### events.right
 
-`func events.right() -> int`
+```tripol
+func events.right() ->int
+```
 
-EN: Return the key code for right arrow.
-
-ES: Devuelve el código de la tecla flecha derecha.
-
-Native example flag: false.
+EN · Return the key code for right arrow.
+ES · Devuelve el código de la tecla flecha derecha.
 
 ```tripol
 import tripol.events
@@ -25130,21 +12643,18 @@ import tripol.events
 show events.right()
 ```
 
-Documented expected output:
-
-```text
+```output
 39
 ```
 
 ### events.up
 
-`func events.up() -> int`
+```tripol
+func events.up() ->int
+```
 
-EN: Return the key code for up arrow.
-
-ES: Devuelve el código de la tecla flecha arriba.
-
-Native example flag: false.
+EN · Return the key code for up arrow.
+ES · Devuelve el código de la tecla flecha arriba.
 
 ```tripol
 import tripol.events
@@ -25152,21 +12662,18 @@ import tripol.events
 show events.up()
 ```
 
-Documented expected output:
-
-```text
+```output
 38
 ```
 
 ### events.down
 
-`func events.down() -> int`
+```tripol
+func events.down() ->int
+```
 
-EN: Return the key code for down arrow.
-
-ES: Devuelve el código de la tecla flecha abajo.
-
-Native example flag: false.
+EN · Return the key code for down arrow.
+ES · Devuelve el código de la tecla flecha abajo.
 
 ```tripol
 import tripol.events
@@ -25174,21 +12681,18 @@ import tripol.events
 show events.down()
 ```
 
-Documented expected output:
-
-```text
+```output
 40
 ```
 
 ### events.escape
 
-`func events.escape() -> int`
+```tripol
+func events.escape() ->int
+```
 
-EN: Return the key code for Escape.
-
-ES: Devuelve el código de la tecla Escape.
-
-Native example flag: false.
+EN · Return the key code for Escape.
+ES · Devuelve el código de la tecla Escape.
 
 ```tripol
 import tripol.events
@@ -25196,21 +12700,18 @@ import tripol.events
 show events.escape()
 ```
 
-Documented expected output:
-
-```text
+```output
 27
 ```
 
 ### events.space
 
-`func events.space() -> int`
+```tripol
+func events.space() ->int
+```
 
-EN: Return the key code for space bar.
-
-ES: Devuelve el código de la tecla barra espaciadora.
-
-Native example flag: false.
+EN · Return the key code for space bar.
+ES · Devuelve el código de la tecla barra espaciadora.
 
 ```tripol
 import tripol.events
@@ -25218,25 +12719,18 @@ import tripol.events
 show events.space()
 ```
 
-Documented expected output:
-
-```text
+```output
 32
 ```
 
 ### events.pad_connected
 
-`func events.pad_connected(controller=0) -> bool`
+```tripol
+func events.pad_connected(controller=0) ->bool
+```
 
-EN: Check whether a controller is connected.
-
-ES: Comprueba si un mando está conectado.
-
-Native example flag: true.
-
-Note: Native Windows XInput; controller index 0–3.
-
-Nota: XInput de Windows nativo; índice de mando de 0 a 3.
+EN · Check whether a controller is connected.
+ES · Comprueba si un mando está conectado.
 
 ```tripol
 import tripol.events
@@ -25246,17 +12740,12 @@ show events.pad_connected(0)
 
 ### events.pad_buttons
 
-`func events.pad_buttons(controller=0) -> int`
+```tripol
+func events.pad_buttons(controller=0) ->int
+```
 
-EN: Read the controller button bitmask.
-
-ES: Lee la máscara de botones del mando.
-
-Native example flag: true.
-
-Note: Native Windows XInput; value depends on the controller.
-
-Nota: XInput de Windows nativo; depende del mando.
+EN · Read the controller button bitmask.
+ES · Lee la máscara de botones del mando.
 
 ```tripol
 import tripol.events
@@ -25266,17 +12755,12 @@ show events.pad_buttons(0)
 
 ### events.pad_axis
 
-`func events.pad_axis(axis:int,controller=0) -> int`
+```tripol
+func events.pad_axis(axis:int,controller=0) ->int
+```
 
-EN: Read one of four stick axes.
-
-ES: Lee uno de los cuatro ejes de los sticks.
-
-Native example flag: true.
-
-Note: Native Windows XInput; axis and controller indexes 0–3.
-
-Nota: XInput de Windows nativo; índices de eje y mando de 0 a 3.
+EN · Read one of four stick axes.
+ES · Lee uno de los cuatro ejes de los sticks.
 
 ```tripol
 import tripol.events
@@ -25286,17 +12770,12 @@ show events.pad_axis(0, 0)
 
 ### events.pad_trigger
 
-`func events.pad_trigger(trigger:int,controller=0) -> int`
+```tripol
+func events.pad_trigger(trigger:int,controller=0) ->int
+```
 
-EN: Read one of two controller triggers.
-
-ES: Lee uno de los dos gatillos del mando.
-
-Native example flag: true.
-
-Note: Native Windows XInput; trigger 0–1, controller 0–3.
-
-Nota: XInput de Windows nativo; gatillo 0–1, mando 0–3.
+EN · Read one of two controller triggers.
+ES · Lee uno de los dos gatillos del mando.
 
 ```tripol
 import tripol.events
@@ -25306,1668 +12785,2512 @@ show events.pad_trigger(0, 0)
 
 ### events.mouse_x
 
-`func events.mouse_x(width:int) -> int`
+```tripol
+func events.mouse_x(width:int) ->int
+```
 
-EN: Read the horizontal mouse coordinate scaled to the logical width.
-
-ES: Lee la coordenada horizontal del ratón adaptada al ancho lógico.
-
-Native example flag: true.
-
-Note: Native Windows focused window; position varies.
-
-Nota: Ventana enfocada de Windows nativo; posición variable.
+EN · Read the horizontal mouse coordinate scaled to the logical width.
+ES · Lee la coordenada horizontal del ratón adaptada al ancho lógico.
 
 ```tripol
 import tripol.events
 
-import tripol.game
 
-game.window("Mouse", 320, 240)
+
 show events.mouse_x(320)
-game.close()
 ```
 
 ### events.mouse_y
 
-`func events.mouse_y(height:int) -> int`
+```tripol
+func events.mouse_y(height:int) ->int
+```
 
-EN: Read the vertical mouse coordinate scaled to the logical height.
-
-ES: Lee la coordenada vertical del ratón adaptada al alto lógico.
-
-Native example flag: true.
-
-Note: Native Windows focused window; position varies.
-
-Nota: Ventana enfocada de Windows nativo; posición variable.
+EN · Read the vertical mouse coordinate scaled to the logical height.
+ES · Lee la coordenada vertical del ratón adaptada al alto lógico.
 
 ```tripol
 import tripol.events
 
-import tripol.game
 
-game.window("Mouse", 320, 240)
+
 show events.mouse_y(240)
-game.close()
 ```
 
 ### events.mouse_left
 
-`func events.mouse_left() -> bool`
+```tripol
+func events.mouse_left() ->bool
+```
 
-EN: Check whether the left mouse button is held.
-
-ES: Comprueba si el botón izquierdo del ratón está pulsado.
-
-Native example flag: true.
-
-Note: Native Windows focused window.
-
-Nota: Ventana enfocada de Windows nativo.
+EN · Check whether the left mouse button is held.
+ES · Comprueba si el botón izquierdo del ratón está pulsado.
 
 ```tripol
 import tripol.events
 
-import tripol.game
 
-game.window("Mouse", 320, 240)
+
 show events.mouse_left()
-game.close()
 ```
 
----
+## tripol.files — 5 functions, 0 methods
 
-## tripol.game — 7 functions
-
-Import: `import tripol.game`
-
-### game.window
-
-`func game.window(title:string,w:int,h:int) -> bool`
-
-EN: Open a native game window with a title and size.
-
-ES: Abre una ventana nativa de juego con título y tamaño.
-
-Native example flag: false.
-
-Note: Bounded browser preview; live input is not implemented.
-
-Nota: Vista previa web limitada; entrada en tiempo real aún no disponible.
+### files.read
 
 ```tripol
-import tripol.game
-import tripol.canvas
-import tripol.colors
-
-w = 160
-h = 90
-game.window("TRIPOL Canvas", w, h)
-pixels = canvas.create(w, h)
-canvas.clear(pixels, colors.rgb(22, 28, 45))
-canvas.rectangle(pixels, w, h, 20, 20, 55, 35, colors.rgb(75, 180, 230))
-canvas.circle(pixels, w, h, 110, 45, 20, colors.rgb(255, 170, 70))
-game.present(pixels, w, h)
-game.close()
+func files.read(path:string) -> string
 ```
 
-### game.running
-
-`func game.running() -> bool`
-
-EN: Check whether the game window remains open.
-
-ES: Comprueba si la ventana del juego sigue abierta.
-
-Native example flag: false.
-
-Note: Bounded browser preview; live input is not implemented.
-
-Nota: Vista previa web limitada; entrada en tiempo real aún no disponible.
+EN · Read text from a file.
+ES · Lee texto de un archivo.
 
 ```tripol
-import tripol.game
+import tripol.files
 
-game.window("Preview", 64, 64)
-show game.running()
-game.close()
+files.write("demo.txt", "Hola")
+show files.read("demo.txt")
 ```
 
-### game.present
+```output
+Hola
+```
 
-`func game.present(pixels:ints,w:int,h:int) -> bool`
-
-EN: Display a packed RGB framebuffer in the window.
-
-ES: Muestra un arreglo de píxeles RGB en la ventana.
-
-Native example flag: false.
-
-Note: Bounded browser preview; live input is not implemented.
-
-Nota: Vista previa web limitada; entrada en tiempo real aún no disponible.
+### files.write
 
 ```tripol
-import tripol.game
-import tripol.canvas
-import tripol.colors
-
-w = 160
-h = 90
-game.window("TRIPOL Canvas", w, h)
-pixels = canvas.create(w, h)
-canvas.clear(pixels, colors.rgb(22, 28, 45))
-canvas.rectangle(pixels, w, h, 20, 20, 55, 35, colors.rgb(75, 180, 230))
-canvas.circle(pixels, w, h, 110, 45, 20, colors.rgb(255, 170, 70))
-game.present(pixels, w, h)
-game.close()
+func files.write(path:string, content:string) -> int
 ```
 
-### game.key
-
-`func game.key(code:int) -> bool`
-
-EN: Read a virtual-key code while the game has focus.
-
-ES: Lee una tecla virtual mientras el juego tiene el foco.
-
-Native example flag: true.
-
-Note: 32 is the space bar; the result depends on input.
-
-Nota: 32 representa la barra espaciadora; el resultado depende de la entrada.
+EN · Write text, replacing previous content.
+ES · Escribe texto, reemplazando el contenido anterior.
 
 ```tripol
-import tripol.game
+import tripol.files
 
-game.window("Demo", 320, 240)
-show game.key(32)
-game.close()
+files.write("demo.txt", "Hola")
+show files.read("demo.txt")
 ```
 
-### game.close
+```output
+Hola
+```
 
-`func game.close() -> bool`
-
-EN: Close the current game window.
-
-ES: Cierra la ventana actual del juego.
-
-Native example flag: false.
-
-Note: Bounded browser preview; live input is not implemented.
-
-Nota: Vista previa web limitada; entrada en tiempo real aún no disponible.
+### files.append
 
 ```tripol
-import tripol.game
-
-game.window("Preview", 64, 64)
-show game.close()
+func files.append(path:string, content:string) -> int
 ```
 
-### game.wait
-
-`func game.wait(ms:int) -> int`
-
-EN: Pause the game loop for a number of milliseconds.
-
-ES: Pausa el bucle del juego durante varios milisegundos.
-
-Native example flag: false.
-
-Note: Bounded browser preview; live input is not implemented.
-
-Nota: Vista previa web limitada; entrada en tiempo real aún no disponible.
+EN · Add text at the end of a file.
+ES · Añade texto al final de un archivo.
 
 ```tripol
-import tripol.game
-import tripol.canvas
+import tripol.files
 
-w = 96
-h = 64
-game.window("Moving square", w, h)
-pixels = canvas.create(w, h)
-for x in range(0, 40) {
-    canvas.clear(pixels, 1052688)
-    canvas.rectangle(pixels, w, h, x * 2, 24, 12, 12, 65535)
-    game.present(pixels, w, h)
-    game.wait(25)
-}
-game.close()
+files.write("demo.txt", "Hola")
+files.append("demo.txt", " TRIPOL")
+show files.read("demo.txt")
 ```
 
-### game.gl_frame
+```output
+Hola TRIPOL
+```
 
-`func game.gl_frame(vertices:ints,background=0) -> bool`
-
-EN: Present experimental OpenGL triangles as x, y, RGB triples.
-
-ES: Presenta triángulos OpenGL experimentales mediante grupos x, y, RGB.
-
-Native example flag: false.
-
-Note: Bounded browser preview; live input is not implemented.
-
-Nota: Vista previa web limitada; entrada en tiempo real aún no disponible.
+### files.write_line
 
 ```tripol
-import tripol.game
-
-game.window("RGB Triangle", 160, 120)
-v = ints(9)
-v[0] = -800
-v[1] = -800
-v[2] = 16711680
-v[3] = 800
-v[4] = -800
-v[5] = 65280
-v[6] = 0
-v[7] = 800
-v[8] = 255
-game.gl_frame(v)
-game.close()
+func files.write_line(path:string, content:string) -> int
 ```
 
----
-
-## tripol.http — 17 functions + 45 methods
-
-### http.get_raw
-
-Send a legacy HTTP/1.0 request and return the raw message. / Hace una petición HTTP/1.0 antigua y devuelve el mensaje completo.
+EN · Replace file contents with a line ending in a newline.
+ES · Reemplaza el contenido con una línea terminada en salto de línea.
 
 ```tripol
-func http.get_raw(address:int,port:int,host:string,path:string) -> string
+import tripol.files
+
+files.write_line("demo.txt", "Hola")
+show len(files.read("demo.txt"))
 ```
+
+```output
+5
+```
+
+### files.append_line
 
 ```tripol
-import tripol.http
-
-show http.get_raw(2130706433,8765,"localhost","/health")
+func files.append_line(path:string, content:string) -> int
 ```
 
-Plain HTTP legacy transport. Uses the original platform TCP support. / Transporte antiguo HTTP sin TLS. Usa el TCP original de la plataforma.
-
-### http.status
-
-Extract the status from a raw HTTP/1.x message. / Extrae el estado de un mensaje HTTP/1.x sin procesar.
+EN · Append a line ending in a newline.
+ES · Añade una línea terminada en salto de línea.
 
 ```tripol
-func http.status(response:string) -> int
+import tripol.files
+
+files.write_line("demo.txt", "Uno")
+files.append_line("demo.txt", "Dos")
+show len(files.read("demo.txt"))
 ```
+
+```output
+8
+```
+
+## tripol.geometry — 6 functions, 0 methods
+
+### geometry.rectangle
 
 ```tripol
-import tripol.http
-
-show http.status("HTTP/1.0 200 OK\r\n\r\nHello")
+func geometry.rectangle(w:float,h:float) ->float
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-200
-```
-
-### http.body
-
-Extract the body of a raw HTTP/1.x message. / Extrae el cuerpo de un mensaje HTTP/1.x.
+EN · Calculate a rectangle's area.
+ES · Calcula el área de un rectángulo.
 
 ```tripol
-func http.body(response:string) -> string
+import tripol.geometry
+
+show geometry.rectangle(4.0, 3.0)
 ```
+
+```output
+12.000000
+```
+
+### geometry.circle
 
 ```tripol
-import tripol.http
-
-show http.body("HTTP/1.0 200 OK\r\n\r\nHello")
+func geometry.circle(r:float) ->float
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-Hello
-```
-
-### http.request
-
-Build a request from a method and URL. / Construye una petición a partir del método y la URL.
+EN · Calculate the area of a circle.
+ES · Calcula el área de un círculo.
 
 ```tripol
-func http.request(method:string,url:string) -> Request
+import tripol.geometry
+
+show geometry.circle(1.0)
 ```
+
+```output
+3.141593
+```
+
+### geometry.circumference
 
 ```tripol
-import tripol.http
-
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.method
+func geometry.circumference(r:float) ->float
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-GET
-```
-
-### http.secure_request
-
-Build a request that requires HTTPS. / Construye una petición que exige HTTPS.
+EN · Calculate the perimeter of a circle.
+ES · Calcula el perímetro de un círculo.
 
 ```tripol
-func http.secure_request(method:string,url:string) -> Request
+import tripol.geometry
+
+show geometry.circumference(1.0)
 ```
+
+```output
+6.283185
+```
+
+### geometry.triangle
 
 ```tripol
-import tripol.http
-
-r=http.secure_request("GET","https://example.com/")
-show r.url
+func geometry.triangle(b:float,h:float) ->float
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-https://example.com/
-```
-
-### http.parse_response
-
-Decode the launcher response into a Response object. / Decodifica el resultado del lanzador en un objeto Response.
+EN · Calculate triangle area from base and height.
+ES · Calcula el área de un triángulo a partir de base y altura.
 
 ```tripol
-func http.parse_response(raw:string) -> Response
+import tripol.geometry
+
+show geometry.triangle(6.0, 4.0)
 ```
+
+```output
+12.000000
+```
+
+### geometry.distance
 
 ```tripol
-import tripol.http
-
-r=http.parse_response("{\"status\":200,\"text\":\"{\\\"ok\\\":true}\",\"headers\":{\"x-test\":\"ready\"}}")
-show r.status
+func geometry.distance(x:float,y:float,u:float,v:float) ->float
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-200
-```
-
-### http.secure_client
-
-Create a client restricted to HTTPS. / Crea un cliente restringido a HTTPS.
+EN · Calculate Euclidean distance between two 2D points.
+ES · Calcula la distancia euclidiana entre dos puntos 2D.
 
 ```tripol
-func http.secure_client() -> Client
+import tripol.geometry
+
+show geometry.distance(0.0, 0.0, 3.0, 4.0)
 ```
+
+```output
+5.000000
+```
+
+### geometry.lerp
 
 ```tripol
-import tripol.http
-
-c=http.secure_client()
-show c.base_url("https://example.com")
+func geometry.lerp(a:float,b:float,t:float) ->float
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
+EN · Interpolate or extrapolate between two values.
+ES · Interpola o extrapola entre dos valores.
 
-Expected / Resultado
+```tripol
+import tripol.geometry
 
-```text
+show geometry.lerp(10.0, 20.0, 0.5)
+```
+
+```output
+15.000000
+```
+
+## tripol.heap — 6 functions, 0 methods
+
+### heap.create
+
+```tripol
+func heap.create(limit=32) ->ints
+```
+
+EN · Allocate a min-heap with space for the specified number of integers.
+ES · Crea un montículo mínimo con espacio para la cantidad indicada de enteros.
+
+```tripol
+import tripol.heap
+
+h=heap.create(3)
+show heap.size(h)
+```
+
+```output
+0
+```
+
+### heap.capacity
+
+```tripol
+func heap.capacity(h:ints) ->int
+```
+
+EN · Read the maximum number of values accepted by the heap.
+ES · Lee la cantidad máxima de valores admitidos por el montículo.
+
+```tripol
+import tripol.heap
+
+h=heap.create(3)
+show heap.capacity(h)
+```
+
+```output
+3
+```
+
+### heap.size
+
+```tripol
+func heap.size(h:ints) ->int
+```
+
+EN · Count the currently stored values in the heap.
+ES · Cuenta los valores almacenados actualmente en el montículo.
+
+```tripol
+import tripol.heap
+
+h=heap.create(3)
+heap.push(h,7)
+show heap.size(h)
+```
+
+```output
+1
+```
+
+### heap.push
+
+```tripol
+func heap.push(h:ints,value:int) ->bool
+```
+
+EN · Insert an integer and return false if the heap is full.
+ES · Inserta un entero y devuelve false si el montículo está lleno.
+
+```tripol
+import tripol.heap
+
+h=heap.create(1)
+show heap.push(h,7),heap.push(h,4)
+```
+
+```output
+true false
+```
+
+### heap.peek
+
+```tripol
+func heap.peek(h:ints) ->int
+```
+
+EN · Read the smallest value of a nonempty heap.
+ES · Lee el menor valor de un montículo que contiene elementos.
+
+```tripol
+import tripol.heap
+
+h=heap.create(3)
+heap.push(h,7)
+heap.push(h,4)
+show heap.peek(h)
+```
+
+```output
+4
+```
+
+### heap.pop
+
+```tripol
+func heap.pop(h:ints) ->int
+```
+
+EN · Remove and return the smallest value of a nonempty heap.
+ES · Retira y devuelve el menor valor de un montículo que contiene elementos.
+
+```tripol
+import tripol.heap
+
+h=heap.create(2)
+heap.push(h,7)
+heap.push(h,4)
+show heap.pop(h),heap.pop(h)
+```
+
+```output
+4 7
+```
+
+## tripol.image — 6 functions, 0 methods
+
+### image.flip_x
+
+```tripol
+func image.flip_x(pixels:ints,w:int,h:int) ->ints
+```
+
+EN · Return a horizontally mirrored image.
+ES · Devuelve una imagen reflejada horizontalmente.
+
+```tripol
+import tripol.image
+
+p = [1, 2, 3, 4]
+show image.flip_x(p, 2, 2)
+```
+
+```output
+[2, 1, 4, 3]
+```
+
+### image.flip_y
+
+```tripol
+func image.flip_y(pixels:ints,w:int,h:int) ->ints
+```
+
+EN · Return a vertically mirrored image.
+ES · Devuelve una imagen reflejada verticalmente.
+
+```tripol
+import tripol.image
+
+p = [1, 2, 3, 4]
+show image.flip_y(p, 2, 2)
+```
+
+```output
+[3, 4, 1, 2]
+```
+
+### image.crop
+
+```tripol
+func image.crop(pixels:ints,w:int,h:int,x:int,y:int,cw:int,ch:int) ->ints
+```
+
+EN · Copy a rectangular area into an independent image.
+ES · Copia un área rectangular a una imagen independiente.
+
+```tripol
+import tripol.image
+
+p = [1, 2, 3, 4]
+show image.crop(p, 2, 2, 1, 0, 1, 2)
+```
+
+```output
+[2, 4]
+```
+
+### image.grayscale
+
+```tripol
+func image.grayscale(pixels:ints) ->ints
+```
+
+EN · Convert RGB pixels to grayscale using weighted channels.
+ES · Convierte píxeles RGB a escala de grises ponderando los canales.
+
+```tripol
+import tripol.image
+
+p = [0, 16777215]
+show image.grayscale(p)
+```
+
+```output
+[0, 16777215]
+```
+
+### image.ppm
+
+```tripol
+func image.ppm(pixels:ints,w:int,h:int) ->string
+```
+
+EN · Encode a small RGB image in ASCII PPM (P3) format.
+ES · Codifica una imagen RGB pequeña en formato PPM ASCII (P3).
+
+```tripol
+import tripol.image
+
+p = [16711680]
+show image.ppm(p, 1, 1)
+```
+
+### image.save_ppm
+
+```tripol
+func image.save_ppm(path:string,pixels:ints,w:int,h:int) ->int
+```
+
+EN · Save a small image as an ASCII PPM file.
+ES · Guarda una imagen pequeña como archivo PPM ASCII.
+
+```tripol
+import tripol.image
+
+p = [16711680]
+show image.save_ppm("demo.ppm", p, 1, 1) > 0
+```
+
+```output
 true
 ```
 
-### http.client
+## tripol.io — 2 functions, 0 methods
 
-Create a client with connection pooling and optional cookies. / Crea un cliente con conexiones reutilizadas y cookies opcionales.
-
-```tripol
-func http.client() -> Client
-```
+### io.read
 
 ```tripol
-import tripol.http
-
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.timeout(5000)
+func io.read(path:string,limit=65536) ->ints
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
+EN · Read raw bytes from a path up to the specified limit.
+ES · Lee los bytes de una ruta hasta el límite indicado.
 
-Expected / Resultado
+```tripol
+import tripol.io
 
-```text
+data=ints(2)
+data[0]=255
+io.write("data.bin",data)
+show io.read("data.bin",2)
+```
+
+```output
+[255, 0]
+```
+
+### io.write
+
+```tripol
+func io.write(path:string,data:ints) ->int
+```
+
+EN · Write raw byte values to the specified path and return the byte count.
+ES · Escribe los bytes en la ruta indicada y devuelve la cantidad escrita.
+
+```tripol
+import tripol.io
+
+data=ints(2)
+data[0]=255
+show io.write("data.bin",data)
+```
+
+```output
+2
+```
+
+## tripol.json — 19 functions, 4 methods
+
+### json.quote
+
+```tripol
+func json.quote(s:string) -> string
+```
+
+EN · Escape text and surround it with JSON quotes.
+ES · Escapa un texto y lo rodea de comillas JSON.
+
+```tripol
+import tripol.json
+
+show json.quote("Hola \"TRIPOL\"")
+```
+
+```output
+"Hola \"TRIPOL\""
+```
+
+### json.integer
+
+```tripol
+func json.integer(n:int) -> string
+```
+
+EN · Convert an integer to JSON numeric text.
+ES · Convierte un entero en texto numérico JSON.
+
+```tripol
+import tripol.json
+
+show json.integer(-42)
+```
+
+```output
+-42
+```
+
+### json.boolean
+
+```tripol
+func json.boolean(b:bool) -> string
+```
+
+EN · Convert a boolean into JSON text.
+ES · Convierte un booleano en texto JSON.
+
+```tripol
+import tripol.json
+
+show json.boolean(true)
+show json.boolean(false)
+```
+
+```output
+true
+false
+```
+
+### json.pair
+
+```tripol
+func json.pair(key:string,value:string) -> string
+```
+
+EN · Create a JSON object containing one string property.
+ES · Crea un objeto JSON con una propiedad de texto.
+
+```tripol
+import tripol.json
+
+show json.pair("name", "TRIPOL")
+```
+
+```output
+{"name":"TRIPOL"}
+```
+
+### json.integers
+
+```tripol
+func json.integers(a:ints) -> string
+```
+
+EN · Convert an integer array into JSON array text.
+ES · Convierte un arreglo de enteros en texto de arreglo JSON.
+
+```tripol
+import tripol.json
+
+numbers = [1, 2, 3]
+show json.integers(numbers)
+```
+
+```output
+[1,2,3]
+```
+
+### json.ws
+
+```tripol
+func json.ws(s:string,i:int,n:int) ->int
+```
+
+EN · Skip JSON whitespace from a byte offset.
+ES · Salta los espacios en blanco JSON desde un índice de bytes.
+
+```tripol
+import tripol.json
+
+s = "  42"
+show json.ws(s, 0, len(s))
+```
+
+```output
+2
+```
+
+### json.hex
+
+```tripol
+func json.hex(b:int) ->bool
+```
+
+EN · Check whether a byte is an ASCII hexadecimal digit.
+ES · Comprueba si un byte es un dígito hexadecimal ASCII.
+
+```tripol
+import tripol.json
+
+show json.hex(65)
+show json.hex(71)
+```
+
+```output
+true
+false
+```
+
+### json.digit
+
+```tripol
+func json.digit(b:int) ->bool
+```
+
+EN · Check whether a byte is an ASCII decimal digit.
+ES · Comprueba si un byte es un dígito decimal ASCII.
+
+```tripol
+import tripol.json
+
+show json.digit(57)
+show json.digit(65)
+```
+
+```output
+true
+false
+```
+
+### json.quoted
+
+```tripol
+func json.quoted(s:string,i:int,n:int) ->int
+```
+
+EN · Scan a JSON quoted string and return the byte offset immediately after it.
+ES · Analiza una cadena JSON entre comillas y devuelve el índice de bytes justo después de ella.
+
+```tripol
+import tripol.json
+
+s = "\"hola\""
+show json.quoted(s, 0, len(s))
+```
+
+```output
+6
+```
+
+### json.string_equals
+
+```tripol
+func json.string_equals(raw:string,value:string) ->bool
+```
+
+EN · Compare a quoted JSON string to UTF-8 text after interpreting JSON escapes.
+ES · Compara una cadena JSON entre comillas con texto UTF-8 después de interpretar sus escapes.
+
+```tripol
+import tripol.json
+
+raw = "\"caf\\u00e9\\/\\ud83d\\ude00\""
+show json.string_equals(raw, "café/😀")
+show json.string_equals(raw, "cafe/😀")
+```
+
+```output
+true
+false
+```
+
+### json.unquote
+
+```tripol
+func json.unquote(raw:string) ->string
+```
+
+EN · Decode JSON escapes and Unicode surrogate pairs.
+ES · Decodifica escapes JSON y pares de sustitutos Unicode.
+
+```tripol
+import tripol.json
+
+show json.unquote("\"caf\\u00e9 \\ud83d\\ude00\"")
+```
+
+```output
+café 😀
+```
+
+### json.literal
+
+```tripol
+func json.literal(s:string,i:int,n:int,w:string) ->int
+```
+
+EN · Match a literal token at the current byte offset.
+ES · Comprueba si un literal coincide desde el índice de bytes indicado.
+
+```tripol
+import tripol.json
+
+s = "true"
+show json.literal(s, 0, len(s), "true")
+show json.literal(s, 0, len(s), "null")
+```
+
+```output
+4
+-1
+```
+
+### json.number
+
+```tripol
+func json.number(s:string,i:int,n:int) ->int
+```
+
+EN · Scan a JSON number and return where it ends, without converting it to a number.
+ES · Analiza un número JSON y devuelve dónde termina, sin convertirlo a un número.
+
+```tripol
+import tripol.json
+
+s = "-12.5"
+show json.number(s, 0, len(s))
+```
+
+```output
+5
+```
+
+### json.value
+
+```tripol
+func json.value(s:string,i:int,n:int,depth:int) ->int
+```
+
+EN · Scan one JSON value (object, array, number, string, boolean or null).
+ES · Analiza un valor JSON (objeto, arreglo, número, texto, booleano o null).
+
+```tripol
+import tripol.json
+
+s = "[1,2]"
+show json.value(s, 0, len(s), 0)
+```
+
+```output
+5
+```
+
+### json.valid
+
+```tripol
+func json.valid(s:string) ->bool
+```
+
+EN · Check whether the entire string contains valid JSON.
+ES · Comprueba si toda la cadena contiene JSON válido.
+
+```tripol
+import tripol.json
+
+show json.valid("{\"score\":100}")
+show json.valid("{score:100}")
+```
+
+```output
+true
+false
+```
+
+### json.get_raw
+
+```tripol
+func json.get_raw(s:string,key:string) ->string
+```
+
+EN · Read the original JSON text of a top-level property.
+ES · Lee el texto JSON original de una propiedad del objeto principal.
+
+```tripol
+import tripol.json
+
+profile = "{\"name\":\"TRIPOL\",\"score\":100}"
+show json.get_raw(profile, "name")
+show json.get_raw(profile, "score")
+```
+
+```output
+"TRIPOL"
+100
+```
+
+### json.get_raw_large
+
+```tripol
+func json.get_raw_large(s:string,key:string) ->string
+```
+
+EN · Read a top-level property from a larger JSON document.
+ES · Lee una propiedad del objeto principal de un documento JSON más grande.
+
+```tripol
+import tripol.json
+
+event = "{\"data\":{\"score\":100}}"
+show json.get_raw_large(event, "data")
+```
+
+```output
+{"score":100}
+```
+
+### json.fields
+
+```tripol
+func json.fields(s:string,keys:string_list) ->Fields
+```
+
+EN · Validate an object once and retain ranges for the requested keys.
+ES · Valida el objeto una vez y conserva los rangos de las claves solicitadas.
+
+```tripol
+import tripol.json
+
+projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
+show projected.raw(0)
+```
+
+```output
+42
+```
+
+### json.object
+
+```tripol
+func json.object() ->Object
+```
+
+EN · Create an empty typed JSON object.
+ES · Crea un objeto JSON tipado vacío.
+
+```tripol
+import tripol.json
+
+obj=json.object()
+show obj.encode()
+```
+
+```output
+{}
+```
+
+### json.Fields.raw
+
+```tripol
+func json.Fields.raw(index:int) ->string
+```
+
+EN · Read the raw JSON value at a zero-based selector index.
+ES · Lee el valor JSON crudo en el índice de un selector, empezando desde cero.
+
+```tripol
+import tripol.json
+
+projected = json.fields("{\"id\":42,\"name\":\"TRIPOL\"}", list(["id", "name"]))
+show projected.raw(0)
+```
+
+```output
+42
+```
+
+### json.Object.set
+
+```tripol
+func json.Object.set(key:string,value:string) ->bool
+func json.Object.set(key:string,value:int) ->bool
+func json.Object.set(key:string,value:bool) ->bool
+func json.Object.set(key:string,value:Object) ->bool
+```
+
+EN · Store a string, integer, boolean or nested object by key.
+ES · Guarda texto, entero, booleano u objeto anidado por clave.
+
+```tripol
+import tripol.json
+
+obj=json.object()
+show obj.set("n",42)
+```
+
+```output
 true
 ```
 
-### http.get
-
-Read a resource. / Lee un recurso.
+### json.Object.encode
 
 ```tripol
-func http.get(url:string) -> Response
+func json.Object.encode() ->string
 ```
+
+EN · Serialize the current object as JSON text.
+ES · Serializa el objeto como texto JSON.
 
 ```tripol
-import tripol.http
+import tripol.json
 
-r=http.get("http://127.0.0.1:8765/health")
-show r.status
+obj=json.object()
+obj.set("n",42)
+show obj.encode()
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+{"n":42}
+```
 
-### http.head
-
-Fetch resource headers without its body. / Consulta los encabezados de un recurso.
+### json.Object.with
 
 ```tripol
-func http.head(url:string) -> Response
+func json.Object.with(key:string,value:string) ->Object
+func json.Object.with(key:string,value:int) ->Object
+func json.Object.with(key:string,value:bool) ->Object
+func json.Object.with(key:string,value:Object) ->Object
 ```
+
+EN · Set a field and return the object for chaining.
+ES · Asigna un campo y devuelve el objeto para encadenar.
 
 ```tripol
-import tripol.http
+import tripol.json
 
-r=http.head("http://127.0.0.1:8765/health")
-show r.status
+obj=json.object().with("status",true)
+show obj.encode()
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+{"status":true}
+```
 
-### http.options
+## tripol.math — 70 functions, 0 methods
 
-Send an OPTIONS request. / Envía una petición OPTIONS.
+### math.square
 
 ```tripol
-func http.options(url:string) -> Response
+func math.square(n:int) -> int
 ```
+
+EN · Multiply a number by itself.
+ES · Multiplica un número por sí mismo.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.options("http://127.0.0.1:8765/health")
-show r.status
+show math.square(5)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+25
+```
 
-### http.delete
-
-Send a DELETE request. / Envía una petición DELETE.
+### math.cube
 
 ```tripol
-func http.delete(url:string) -> Response
+func math.cube(n:int) -> int
 ```
+
+EN · Multiply a number by itself three times.
+ES · Multiplica un número por sí mismo tres veces.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.delete("http://127.0.0.1:8765/health")
-show r.status
+show math.cube(3)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+27
+```
 
-### http.post
-
-Send JSON in a POST. / Envía JSON en una petición POST.
+### math.clamp
 
 ```tripol
-func http.post(url:string,body:string) -> Response
-func http.post(url:string,body:json.Object) -> Response
+func math.clamp(n:int, low:int, high:int) -> int
+func math.clamp(n:float,low:float,high:float) ->float
 ```
+
+EN · Keep a number within two limits. Integer and float overloads.
+ES · Mantiene un número entre dos límites. Sobrecargas de enteros y decimales.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.post("http://127.0.0.1:8765/echo", {"name":"Alex","active":true})
-show r.status
+show math.clamp(120, 0, 100)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+100
+```
 
-### http.put
-
-Send JSON in a PUT. / Envía JSON en una petición PUT.
+### math.power
 
 ```tripol
-func http.put(url:string,body:string) -> Response
+func math.power(base:int, exponent:int) -> int
 ```
+
+EN · Raise an integer to a nonnegative exponent.
+ES · Eleva un entero a un exponente no negativo.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.put("http://127.0.0.1:8765/echo", "{}")
-show r.status
+show math.power(2, 4)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+16
+```
 
-### http.patch
-
-Send JSON in a PATCH. / Envía JSON en una petición PATCH.
+### math.gcd
 
 ```tripol
-func http.patch(url:string,body:string) -> Response
+func math.gcd(a:int, b:int) -> int
 ```
+
+EN · Find the greatest common divisor of two integers.
+ES · Calcula el máximo común divisor de dos enteros.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.patch("http://127.0.0.1:8765/echo", "{}")
-show r.status
+show math.gcd(12, 18)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+6
+```
 
-### http.download
-
-Stream a file to a new path with optional progress updates. / Transmite un archivo a una ruta nueva con progreso opcional.
+### math.root
 
 ```tripol
-func http.download(url:string,path:string) -> Response
-func http.download(url:string,path:string,callback:func(Progress)->void) -> Response
+func math.root(x:float) -> float
 ```
+
+EN · Calculate the square root of a nonnegative decimal.
+ES · Calcula la raíz cuadrada de un decimal no negativo.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.download("http://127.0.0.1:8765/health","health.json",func(progress) {show progress.percent})
-show r.ok()
+show math.root(81.0)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+9.000000
+```
 
-### http.Client.get
-
-Read a resource. Reuse the client session. / Lee un recurso. Reutiliza la sesión.
+### math.pi
 
 ```tripol
-func http.Client.get(url:string) -> Response
+func math.pi() -> float
 ```
+
+EN · Return the mathematical constant pi.
+ES · Devuelve la constante matemática pi.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.get("http://127.0.0.1:8765/health")
-show r.status
-c.close()
+show math.pi()
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+3.141593
+```
 
-### http.Client.head
-
-Fetch resource headers without its body. Reuse the client session. / Consulta los encabezados de un recurso. Reutiliza la sesión.
+### math.percent
 
 ```tripol
-func http.Client.head(url:string) -> Response
+func math.percent(value:float, rate:float) -> float
 ```
+
+EN · Calculate a percentage of a number.
+ES · Calcula un porcentaje de un número.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.head("http://127.0.0.1:8765/health")
-show r.status
-c.close()
+show math.percent(200.0, 10.0)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+20.000000
+```
 
-### http.Client.options
-
-Send an OPTIONS request. Reuse the client session. / Envía una petición OPTIONS. Reutiliza la sesión.
+### math.sqrt_value
 
 ```tripol
-func http.Client.options(url:string) -> Response
+func math.sqrt_value(x:float) -> float
 ```
+
+EN · Calculate a square root, just like math.root.
+ES · Calcula una raíz cuadrada, igual que math.root.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.options("http://127.0.0.1:8765/health")
-show r.status
-c.close()
+show math.sqrt_value(25.0)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+5.000000
+```
 
-### http.Client.delete
-
-Send a DELETE request. Reuse the client session. / Envía una petición DELETE. Reutiliza la sesión.
+### math.absolute
 
 ```tripol
-func http.Client.delete(url:string) -> Response
+func math.absolute(n:int) -> int
+func math.absolute(n:float) ->float
 ```
+
+EN · Return the distance of an integer from zero. Integer and float overloads.
+ES · Devuelve la distancia de un entero respecto a cero. Sobrecargas de enteros y decimales.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.delete("http://127.0.0.1:8765/health")
-show r.status
-c.close()
+show math.absolute(-8)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+8
+```
 
-### http.Client.post
-
-Send JSON in a POST. Reuse the client session. / Envía JSON en una petición POST. Reutiliza la sesión.
+### math.minimum
 
 ```tripol
-func http.Client.post(url:string,body:string) -> Response
-func http.Client.post(url:string,body:json.Object) -> Response
+func math.minimum(a:int,b:int) -> int
+func math.minimum(a:float,b:float) ->float
 ```
+
+EN · Return the smaller integer. Integer and float overloads.
+ES · Devuelve el menor de dos enteros. Sobrecargas de enteros y decimales.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.post("http://127.0.0.1:8765/echo", {"name":"Alex","active":true})
-show r.status
-c.close()
+show math.minimum(3, 8)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+3
+```
 
-### http.Client.put
-
-Send JSON in a PUT. Reuse the client session. / Envía JSON en una petición PUT. Reutiliza la sesión.
+### math.maximum
 
 ```tripol
-func http.Client.put(url:string,body:string) -> Response
+func math.maximum(a:int,b:int) -> int
+func math.maximum(a:float,b:float) ->float
 ```
+
+EN · Return the larger integer. Integer and float overloads.
+ES · Devuelve el mayor de dos enteros. Sobrecargas de enteros y decimales.
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.put("http://127.0.0.1:8765/echo", "{}")
-show r.status
-c.close()
+show math.maximum(3, 8)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+8
+```
 
-### http.Client.patch
-
-Send JSON in a PATCH. Reuse the client session. / Envía JSON en una petición PATCH. Reutiliza la sesión.
+### math.e
 
 ```tripol
-func http.Client.patch(url:string,body:string) -> Response
+func math.e() ->float
 ```
+
+EN · Euler's number
+ES · Número de Euler
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.patch("http://127.0.0.1:8765/echo", "{}")
-show r.status
-c.close()
+show math.approximately(math.e(),2.718281828459045)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Request.header
-
-Add a header to a request. / Añade un encabezado a la petición.
-
-```tripol
-func http.Request.header(name:string,value:string) -> bool
-```
-
-```tripol
-import tripol.http
-
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.header("Accept","application/json")
-```
-
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.query
-
-Append a URL-encoded query value. / Añade un valor codificado a la consulta.
+### math.tau
 
 ```tripol
-func http.Request.query(name:string,value:string) -> bool
+func math.tau() ->float
 ```
+
+EN · Two times pi
+ES · Dos veces pi
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.query("q","a & b")
+show math.approximately(math.tau(),2.0*math.pi())
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.form
-
-Append a URL-encoded or multipart field. / Añade un campo codificado en URL o multipart.
+### math.phi
 
 ```tripol
-func http.Request.form(name:string,value:string) -> bool
+func math.phi() ->float
 ```
+
+EN · Golden ratio
+ES · Proporción áurea
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.form("name","Alex")
+show math.approximately(math.phi(),1.618033988749895)
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.file
-
-Add a local file part to a multipart upload. / Añade un archivo local a una subida multipart.
+### math.epsilon
 
 ```tripol
-func http.Request.file(name:string,path:string) -> bool
+func math.epsilon() ->float
 ```
+
+EN · Binary64 machine epsilon
+ES · Épsilon de precisión binary64
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.file("report","report.txt")
+show math.epsilon()==0.0000000000000002220446049250313
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.bearer
-
-Set Bearer authorization. / Configura la autorización Bearer.
+### math.infinity
 
 ```tripol
-func http.Request.bearer(token:string) -> bool
+func math.infinity() ->float
 ```
+
+EN · Positive infinity for classification
+ES · Infinito positivo para clasificación
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.bearer("fixture-token")
+show not math.is_finite(math.infinity())
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.basic
-
-Set HTTP Basic authorization. / Configura la autorización HTTP Basic.
+### math.nan
 
 ```tripol
-func http.Request.basic(user:string,password:string) -> bool
+func math.nan() ->float
 ```
+
+EN · Quiet NaN for classification
+ES · NaN silencioso para clasificación
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.basic("demo","demo")
+show math.is_nan(math.nan())
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.api_key
-
-Set an API key header. / Configura un encabezado de clave API.
+### math.is_nan
 
 ```tripol
-func http.Request.api_key(name:string,value:string) -> bool
+func math.is_nan(x:float) ->bool
 ```
+
+EN · Detect NaN from binary64 bits
+ES · Detecta NaN mediante sus bits
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.api_key("X-API-Key","fixture")
+show math.is_nan(math.nan())
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.timeout
-
-Set the timeout in milliseconds. / Configura el tiempo de espera en milisegundos.
+### math.is_finite
 
 ```tripol
-func http.Request.timeout(milliseconds:int) -> bool
+func math.is_finite(x:float) ->bool
 ```
+
+EN · Detect finite values
+ES · Detecta valores finitos
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.timeout(5000)
+show math.is_finite(1.0)
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.redirects
-
-Choose no redirects or same-origin GET and HEAD redirects. / Elige sin redirecciones o redirecciones GET y HEAD del mismo origen.
+### math.approximately
 
 ```tripol
-func http.Request.redirects(policy="same-origin") -> bool
+func math.approximately(a:float,b:float,tolerance=0.000000001) ->bool
 ```
+
+EN · Compare with absolute tolerance
+ES · Compara con tolerancia absoluta
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.redirects("same-origin")
+show math.approximately(0.1+0.2,0.3)
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.retries
-
-Set the number of safe retries for bodyless reads. / Configura los reintentos seguros de lecturas sin cuerpo.
+### math.trunc
 
 ```tripol
-func http.Request.retries(count=1) -> bool
+func math.trunc(x:float) ->float
 ```
+
+EN · Truncate toward zero
+ES · Trunca hacia cero
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.retries(2)
+show math.trunc(-2.9)==-2.0
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.text
-
-Set a plain text request body. / Configura un cuerpo de texto.
+### math.floor
 
 ```tripol
-func http.Request.text(value:string) -> bool
+func math.floor(x:float) ->float
 ```
+
+EN · Round down
+ES · Redondea hacia abajo
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.text("Hola")
+show math.floor(-2.1)==-3.0
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.json
-
-Set a JSON string or typed object as the body. / Configura una cadena JSON u objeto tipado como cuerpo.
+### math.ceil
 
 ```tripol
-func http.Request.json(value:string) -> bool
-func http.Request.json(value:json.Object) -> bool
+func math.ceil(x:float) ->float
 ```
+
+EN · Round up
+ES · Redondea hacia arriba
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.json({"active":true})
+show math.ceil(-2.1)==-2.0
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.download_to
-
-Set a destination for a streaming GET. / Configura un destino para un GET por flujo.
+### math.round
 
 ```tripol
-func http.Request.download_to(path:string) -> bool
+func math.round(x:float) ->float
 ```
+
+EN · Round nearest, ties away from zero
+ES · Redondea al más cercano, mitades lejos de cero
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-show r.download_to("health.json")
+show math.round(-2.5)==-3.0
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Request.send
-
-Send the prepared request and wait for its response. / Envía la petición preparada y espera su respuesta.
+### math.sign
 
 ```tripol
-func http.Request.send() -> Response
-func http.Request.send(callback:func(Progress)->void) -> Response
+func math.sign(x:float) ->int
+func math.sign(x:int) ->int
 ```
+
+EN · Return -1, 0 or 1
+ES · Devuelve -1, 0 o 1
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.request("GET","http://127.0.0.1:8765/health")
-response=r.send()
-show response.status
+show math.sign(-2.5)==-1
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Request.start
-
-Execute the request in the launcher background. / Ejecuta la petición en segundo plano en el lanzador.
-
-```tripol
-func http.Request.start() -> Task
-```
-
-```tripol
-import tripol.http
-
-r=http.request("GET","http://127.0.0.1:8765/health")
-task=r.start()
-response=task.await()
-show response.status
-```
-
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Task.id
-
-Return the current job identifier. / Devuelve el identificador de la tarea actual.
-
-```tripol
-func http.Task.id() -> int
-```
-
-```tripol
-import tripol.http
-
-r=http.request("GET","http://127.0.0.1:8765/health")
-task=r.start()
-show task.id()
-task.await()
-```
-
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Task.poll
-
-Collect a completed response without blocking. / Recoge una respuesta terminada sin bloquear.
-
-```tripol
-func http.Task.poll() -> Response
-```
-
-```tripol
-import tripol.http
-
-r=http.request("GET","http://127.0.0.1:8765/health")
-task=r.start()
-response=task.poll()
-show response.error
-```
-
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Task.await
-
-Wait for a response and collect it once. / Espera la respuesta y recógela una vez.
-
-```tripol
-func http.Task.await() -> Response
-```
-
-```tripol
-import tripol.http
-
-r=http.request("GET","http://127.0.0.1:8765/health")
-task=r.start()
-response=task.await()
-show response.status
-```
-
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Task.cancel
-
-Request cancellation of a job. / Solicita la cancelación de la tarea.
-
-```tripol
-func http.Task.cancel() -> bool
-```
-
-```tripol
-import tripol.http
-
-r=http.request("GET","http://127.0.0.1:8765/health")
-task=r.start()
-show task.cancel()
-task.await()
-```
-
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Task.progress
-
-Read the bytes transferred and the expected total. / Lee los bytes transferidos y el total esperado.
-
-```tripol
-func http.Task.progress() -> Progress
-```
-
-```tripol
-import tripol.http
-
-r=http.request("GET","http://127.0.0.1:8765/health")
-task=r.start()
-progress=task.progress()
-show progress.bytes
-task.await()
-```
-
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Response.ok
-
-Check for a successful 2xx result. / Comprueba si el resultado es 2xx.
-
-```tripol
-func http.Response.ok() -> bool
-```
-
-```tripol
-import tripol.http
-
-r=http.parse_response("{\"status\":200,\"text\":\"{\\\"ok\\\":true}\",\"headers\":{\"x-test\":\"ready\"}}")
-show r.ok()
-```
-
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Response.json
-
-Read the validated response body as JSON text. / Lee el cuerpo validado como texto JSON.
+### math.mod
 
 ```tripol
-func http.Response.json() -> string
+func math.mod(n:int,divisor:int) ->int
 ```
+
+EN · Nonnegative integer remainder
+ES · Resto entero no negativo
 
 ```tripol
-import tripol.http
+import tripol.math
 
-r=http.parse_response("{\"status\":200,\"text\":\"{\\\"ok\\\":true}\",\"headers\":{\"x-test\":\"ready\"}}")
-show r.json()
+show math.mod(-7,3)==2
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-{"ok":true}
-```
-
-### http.Response.header
-
-Read the first value of a response header. / Lee el primer valor de un encabezado.
-
-```tripol
-func http.Response.header(name:string) -> string
-```
-
-```tripol
-import tripol.http
-
-r=http.parse_response("{\"status\":200,\"text\":\"{\\\"ok\\\":true}\",\"headers\":{\"x-test\":\"ready\"}}")
-show r.header("X-Test")
-```
-
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
-ready
-```
-
-### http.Client.base_url
-
-Set the base URL of the client. / Configura la URL base del cliente.
-
-```tripol
-func http.Client.base_url(url:string) -> bool
-```
-
-```tripol
-import tripol.http
-
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.base_url("https://example.com/")
-```
-
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Client.cookies
-
-Enable or disable cookies before opening a session. / Habilita o deshabilita cookies antes de abrir la sesión.
+### math.fraction
 
 ```tripol
-func http.Client.cookies(enabled=true) -> bool
+func math.fraction(x:float) ->float
 ```
+
+EN · Signed fractional part
+ES · Parte fraccionaria con signo
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.cookies(false)
+show math.fraction(-2.5)==-0.5
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Client.timeout
-
-Set the default timeout in milliseconds. / Configura el tiempo de espera predeterminado.
+### math.reciprocal
 
 ```tripol
-func http.Client.timeout(milliseconds:int) -> bool
+func math.reciprocal(x:float) ->float
 ```
+
+EN · Multiplicative inverse
+ES · Inverso multiplicativo
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.timeout(5000)
+show math.reciprocal(4.0)==0.25
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Client.bearer
-
-Set the client Bearer credential. / Configura la credencial Bearer del cliente.
+### math.radians
 
 ```tripol
-func http.Client.bearer(token:string) -> bool
+func math.radians(x:float) ->float
 ```
+
+EN · Degrees to radians
+ES · Convierte grados a radianes
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.bearer("fixture-token")
+show math.approximately(math.radians(180.0),math.pi())
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Client.basic
-
-Set the client Basic credential. / Configura la credencial Basic del cliente.
+### math.degrees
 
 ```tripol
-func http.Client.basic(user:string,password:string) -> bool
+func math.degrees(x:float) ->float
 ```
+
+EN · Radians to degrees
+ES · Convierte radianes a grados
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.basic("demo","demo")
+show math.approximately(math.degrees(math.pi()),180.0)
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Client.api_key
-
-Set the client API key header. / Configura el encabezado de clave API del cliente.
+### math.sin
 
 ```tripol
-func http.Client.api_key(name:string,value:string) -> bool
+func math.sin(x:float) ->float
 ```
+
+EN · Sine in radians
+ES · Seno en radianes
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.api_key("X-API-Key","fixture")
+show math.approximately(math.sin(math.pi()/6.0),0.5)
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Client.redirects
-
-Set the default redirect policy. / Configura la política de redirección.
+### math.cos
 
 ```tripol
-func http.Client.redirects(policy="same-origin") -> bool
+func math.cos(x:float) ->float
 ```
+
+EN · Cosine in radians
+ES · Coseno en radianes
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.redirects("same-origin")
+show math.approximately(math.cos(math.pi()/3.0),0.5)
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Client.retries
-
-Set the client retry count for safe methods. / Configura los reintentos para métodos seguros.
+### math.tan
 
 ```tripol
-func http.Client.retries(count=1) -> bool
+func math.tan(x:float) ->float
 ```
+
+EN · Tangent in radians
+ES · Tangente en radianes
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-show c.retries(2)
+show math.approximately(math.tan(math.pi()/4.0),1.0)
 ```
 
-Runs offline. The example does not open a socket. / Funciona sin red. El ejemplo no abre una conexión.
-
-Expected / Resultado
-
-```text
+```output
 true
 ```
 
-### http.Client.request
-
-Prepare a request using the client defaults. / Prepara una petición con los valores predeterminados del cliente.
+### math.atan
 
 ```tripol
-func http.Client.request(method:string,url:string) -> Request
+func math.atan(x:float) ->float
 ```
+
+EN · Arctangent in radians
+ES · Arcotangente en radianes
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.request("GET","/health")
-response=r.send()
-show response.status
-c.close()
+show math.approximately(math.atan(1.0),math.pi()/4.0)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
+```output
+true
+```
 
-### http.Client.close
-
-Close the connection pool and cancel its jobs. / Cierra las conexiones y cancela las tareas del cliente.
+### math.atan2
 
 ```tripol
-func http.Client.close() -> bool
+func math.atan2(y:float,x:float) ->float
 ```
+
+EN · Quadrant-aware angle from y,x
+ES · Ángulo según cuadrante desde y,x
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-c.base_url("http://127.0.0.1:8765")
-r=c.get("/health")
-show c.close()
+show math.approximately(math.atan2(1.0,-1.0),3.0*math.pi()/4.0)
 ```
 
-Run with the Windows or Linux launcher. Examples using 127.0.0.1 use the local fixture described in the guide. / Ejecuta con el lanzador en Windows o Linux. Los ejemplos con 127.0.0.1 usan el servidor local descrito en la guía.
-
-### http.Client.cookie_file
-
-Save expiring cookies in an isolated file for the base origin. / Guarda cookies con caducidad en un archivo aislado para el origen base.
-
-```text
-func http.Client.cookie_file(path:string) -> bool
+```output
+true
 ```
+
+### math.asin
 
 ```tripol
-import tripol.http
-
-c=http.client()
-c.base_url("https://example.com")
-show c.cookie_file("private-cookies.json")
+func math.asin(x:float) ->float
 ```
 
-Configure before opening the client. Use a private directory and select a separate file for each client.
-
-Configura antes de abrir el cliente. Usa un directorio privado y un archivo por cliente.
-
-### http.Client.metrics
-
-Read request, error, connection, transfer and elapsed time counters for this client. / Consulta contadores de peticiones, errores, conexiones, transferencia y latencia para este cliente.
-
-```text
-func http.Client.metrics() -> ClientMetrics
-```
+EN · Arcsine in radians
+ES · Arcoseno en radianes
 
 ```tripol
-import tripol.http
+import tripol.math
 
-c=http.client()
-r=c.get("http://127.0.0.1:8765/health")
-stats=c.metrics()
-show stats.completed,stats.connections
-c.close()
+show math.approximately(math.asin(0.5),math.pi()/6.0)
 ```
 
-Requires the Windows or Linux launcher. Follow the authorized Discord validation guide or use the local HTTP fixture.
-
-Requiere el lanzador de Windows o Linux. Usa la guía de validación autorizada de Discord o el servidor HTTP local.
-
-### http.group
-
-Create an empty group of HTTP tasks. / Crea un grupo vacío de tareas HTTP.
-
-```text
-func http.group() ->TaskGroup
+```output
+true
 ```
+
+### math.acos
 
 ```tripol
-import tripol.http
-
-group=http.group()
-task=async {http.get("http://127.0.0.1:8765/health")}
-group.add(task)
-responses=await group
-show responses[0].status
+func math.acos(x:float) ->float
 ```
 
-Run with the native launcher and the local HTTP fixture.
-
-Ejecuta con el lanzador nativo y el servidor HTTP local.
-
-### http.TaskGroup.add
-
-Add a submitted task once. / Añade una tarea iniciada una sola vez.
-
-```text
-func http.TaskGroup.add(job:Task) ->bool
-```
+EN · Arccosine in radians
+ES · Arcocoseno en radianes
 
 ```tripol
-import tripol.http
+import tripol.math
 
-g=http.group()
-t=async {http.get("http://127.0.0.1:8765/health")}
-show g.add(t)
-responses=await g
+show math.approximately(math.acos(0.5),math.pi()/3.0)
 ```
 
-Run with the native launcher and the local HTTP fixture.
-
-Ejecuta con el lanzador nativo y el servidor HTTP local.
-
-### http.TaskGroup.cancel
-
-Request cancellation for every outstanding task. / Solicita la cancelación de cada tarea pendiente.
-
-```text
-func http.TaskGroup.cancel() ->int
+```output
+true
 ```
+
+### math.ln
 
 ```tripol
-import tripol.http
-
-g=http.group()
-t=async {http.get("http://127.0.0.1:8765/health")}
-g.add(t)
-show g.cancel()
-responses=await g
+func math.ln(x:float) ->float
 ```
 
-Run with the native launcher and the local HTTP fixture.
-
-Ejecuta con el lanzador nativo y el servidor HTTP local.
-
-### http.TaskGroup.await
-
-Collect responses in insertion order. / Recoge las respuestas en el orden de alta.
-
-```text
-func http.TaskGroup.await() ->list[Response]
-```
+EN · Natural logarithm
+ES · Logaritmo natural
 
 ```tripol
-import tripol.http
+import tripol.math
 
-g=http.group()
-t=async {http.get("http://127.0.0.1:8765/health")}
-g.add(t)
-responses=await g
-show responses[0].status
+show math.approximately(math.ln(math.e()),1.0)
 ```
 
-Run with the native launcher and the local HTTP fixture.
+```output
+true
+```
 
-Ejecuta con el lanzador nativo y el servidor HTTP local.
-
-## tripol.https — 3 functions
-
-### https.get
-
-Get a full HTTPS URL or use the original host/path call. / Consulta una URL HTTPS completa o usa la llamada antigua de host y ruta.
+### math.log2
 
 ```tripol
-func https.get(host:string,path:string) -> string
-func https.get(url:string) -> http.Response
+func math.log2(x:float) ->float
 ```
+
+EN · Base-two logarithm
+ES · Logaritmo en base dos
 
 ```tripol
-import tripol.https
+import tripol.math
 
-r=https.get("https://example.com/")
-show r.status
+show math.approximately(math.log2(1024.0),10.0)
 ```
 
-Uses TLS with the system trust store. The older get(host,path) overload uses Windows WinHTTP. / Usa TLS con certificados del sistema. La sobrecarga antigua get(host,path) usa WinHTTP en Windows.
+```output
+true
+```
 
-### https.request
-
-Build a request restricted to TLS. / Construye una petición que requiere TLS.
+### math.log10
 
 ```tripol
-func https.request(method:string,url:string) -> http.Request
+func math.log10(x:float) ->float
 ```
+
+EN · Base-ten logarithm
+ES · Logaritmo en base diez
 
 ```tripol
-import tripol.https
+import tripol.math
 
-r=https.request("HEAD","https://example.com/")
-result=r.send()
-show result.status
+show math.approximately(math.log10(1000.0),3.0)
 ```
 
-Uses TLS with the system trust store. The older get(host,path) overload uses Windows WinHTTP. / Usa TLS con certificados del sistema. La sobrecarga antigua get(host,path) usa WinHTTP en Windows.
+```output
+true
+```
 
-### https.client
-
-Create an HTTPS-only client. / Crea un cliente que solo admite HTTPS.
+### math.log
 
 ```tripol
-func https.client() -> http.Client
+func math.log(x:float,base:float) ->float
 ```
+
+EN · Logarithm in a given base
+ES · Logaritmo en una base indicada
 
 ```tripol
-import tripol.https
+import tripol.math
 
-c=https.client()
-c.base_url("https://example.com")
-response=c.head("/")
-show response.status
-c.close()
+show math.approximately(math.log(81.0,3.0),4.0)
 ```
 
-Uses TLS with the system trust store. The older get(host,path) overload uses Windows WinHTTP. / Usa TLS con certificados del sistema. La sobrecarga antigua get(host,path) usa WinHTTP en Windows.
+```output
+true
+```
 
-## tripol.memory — 4 functions
+### math.exp
 
-Import: `import tripol.memory`
+```tripol
+func math.exp(x:float) ->float
+```
+
+EN · Natural exponential
+ES · Exponencial natural
+
+```tripol
+import tripol.math
+
+show math.approximately(math.exp(1.0),math.e())
+```
+
+```output
+true
+```
+
+### math.pow
+
+```tripol
+func math.pow(base:float,exponent:float) ->float
+func math.pow(base:int,exponent:int) ->int
+func math.pow(base:float,exponent:int) ->float
+func math.pow(base:int,exponent:float) ->float
+```
+
+EN · Integer or floating-point power
+ES · Potencia entera o decimal
+
+```tripol
+import tripol.math
+
+show math.pow(2,10)==1024 and math.approximately(math.pow(2.0,0.5),sqrt(2.0))
+```
+
+```output
+true
+```
+
+### math.nth_root
+
+```tripol
+func math.nth_root(x:float,n:int) ->float
+```
+
+EN · Positive-degree real root
+ES · Raíz real de grado positivo
+
+```tripol
+import tripol.math
+
+show math.approximately(math.nth_root(81.0,4),3.0)
+```
+
+```output
+true
+```
+
+### math.cbrt
+
+```tripol
+func math.cbrt(x:float) ->float
+```
+
+EN · Real cube root
+ES · Raíz cúbica real
+
+```tripol
+import tripol.math
+
+show math.approximately(math.cbrt(-27.0),-3.0)
+```
+
+```output
+true
+```
+
+### math.sinh
+
+```tripol
+func math.sinh(x:float) ->float
+```
+
+EN · Hyperbolic sine
+ES · Seno hiperbólico
+
+```tripol
+import tripol.math
+
+show math.approximately(math.sinh(1.0),1.1752011936438014)
+```
+
+```output
+true
+```
+
+### math.cosh
+
+```tripol
+func math.cosh(x:float) ->float
+```
+
+EN · Hyperbolic cosine
+ES · Coseno hiperbólico
+
+```tripol
+import tripol.math
+
+show math.approximately(math.cosh(1.0),1.5430806348152437)
+```
+
+```output
+true
+```
+
+### math.tanh
+
+```tripol
+func math.tanh(x:float) ->float
+```
+
+EN · Hyperbolic tangent
+ES · Tangente hiperbólica
+
+```tripol
+import tripol.math
+
+show math.approximately(math.tanh(1.0),0.7615941559557649)
+```
+
+```output
+true
+```
+
+### math.hypot
+
+```tripol
+func math.hypot(x:float,y:float) ->float
+```
+
+EN · Scaled Euclidean norm
+ES · Norma euclidiana escalada
+
+```tripol
+import tripol.math
+
+show math.hypot(3.0,4.0)==5.0
+```
+
+```output
+true
+```
+
+### math.factorial
+
+```tripol
+func math.factorial(n:int) ->int
+```
+
+EN · Checked factorial, 0..20
+ES · Factorial verificado, 0..20
+
+```tripol
+import tripol.math
+
+show math.factorial(5)==120
+```
+
+```output
+true
+```
+
+### math.fibonacci
+
+```tripol
+func math.fibonacci(n:int) ->int
+```
+
+EN · Fibonacci number, 0..92
+ES · Número de Fibonacci, 0..92
+
+```tripol
+import tripol.math
+
+show math.fibonacci(20)==6765
+```
+
+```output
+true
+```
+
+### math.lcm
+
+```tripol
+func math.lcm(a:int,b:int) ->int
+```
+
+EN · Least common multiple
+ES · Mínimo común múltiplo
+
+```tripol
+import tripol.math
+
+show math.lcm(12,18)==36
+```
+
+```output
+true
+```
+
+### math.is_even
+
+```tripol
+func math.is_even(n:int) ->bool
+```
+
+EN · Test even integer
+ES · Comprueba entero par
+
+```tripol
+import tripol.math
+
+show math.is_even(42)
+```
+
+```output
+true
+```
+
+### math.is_odd
+
+```tripol
+func math.is_odd(n:int) ->bool
+```
+
+EN · Test odd integer
+ES · Comprueba entero impar
+
+```tripol
+import tripol.math
+
+show math.is_odd(-7)
+```
+
+```output
+true
+```
+
+### math.is_prime
+
+```tripol
+func math.is_prime(n:int) ->bool
+```
+
+EN · Test primality by trial division
+ES · Comprueba primalidad por división de prueba
+
+```tripol
+import tripol.math
+
+show math.is_prime(97)
+```
+
+```output
+true
+```
+
+### math.next_prime
+
+```tripol
+func math.next_prime(n:int) ->int
+```
+
+EN · Strictly next prime
+ES · Siguiente primo estrictamente mayor
+
+```tripol
+import tripol.math
+
+show math.next_prime(97)==101
+```
+
+```output
+true
+```
+
+### math.divisors
+
+```tripol
+func math.divisors(n:int) ->list
+```
+
+EN · Sorted positive divisors
+ES · Divisores positivos ordenados
+
+```tripol
+import tripol.math
+
+d=math.divisors(12)
+show len(d),d[0],d[5]
+```
+
+```output
+6 1 12
+```
+
+### math.combinations
+
+```tripol
+func math.combinations(n:int,k:int) ->int
+```
+
+EN · Checked binomial coefficient
+ES · Coeficiente binomial verificado
+
+```tripol
+import tripol.math
+
+show math.combinations(5,2)==10
+```
+
+```output
+true
+```
+
+### math.permutations
+
+```tripol
+func math.permutations(n:int,k:int) ->int
+```
+
+EN · Checked ordered selections
+ES · Selecciones ordenadas verificadas
+
+```tripol
+import tripol.math
+
+show math.permutations(5,3)==60
+```
+
+```output
+true
+```
+
+### math.lerp
+
+```tripol
+func math.lerp(a:float,b:float,t:float) ->float
+```
+
+EN · Linear interpolation
+ES · Interpolación lineal
+
+```tripol
+import tripol.math
+
+show math.lerp(0.0,100.0,0.5)==50.0
+```
+
+```output
+true
+```
+
+### math.inverse_lerp
+
+```tripol
+func math.inverse_lerp(a:float,b:float,value:float) ->float
+```
+
+EN · Position within an interval
+ES · Posición relativa en un intervalo
+
+```tripol
+import tripol.math
+
+show math.inverse_lerp(0.0,100.0,25.0)==0.25
+```
+
+```output
+true
+```
+
+### math.smoothstep
+
+```tripol
+func math.smoothstep(t:float) ->float
+```
+
+EN · Clamped cubic easing
+ES · Suavizado cúbico acotado
+
+```tripol
+import tripol.math
+
+show math.smoothstep(0.5)==0.5
+```
+
+```output
+true
+```
+
+### math.smootherstep
+
+```tripol
+func math.smootherstep(t:float) ->float
+```
+
+EN · Clamped quintic easing
+ES · Suavizado quíntico acotado
+
+```tripol
+import tripol.math
+
+show math.smootherstep(0.5)==0.5
+```
+
+```output
+true
+```
+
+### math.remap
+
+```tripol
+func math.remap(value:float,old_min:float,old_max:float,new_min:float,new_max:float) ->float
+```
+
+EN · Map a value between ranges
+ES · Transforma un valor entre rangos
+
+```tripol
+import tripol.math
+
+show math.remap(5.0,0.0,10.0,0.0,100.0)==50.0
+```
+
+```output
+true
+```
+
+### math.distance
+
+```tripol
+func math.distance(x:float,y:float,u:float,v:float) ->float
+```
+
+EN · Euclidean distance in 2D
+ES · Distancia euclidiana 2D
+
+```tripol
+import tripol.math
+
+show math.distance(0.0,0.0,3.0,4.0)==5.0
+```
+
+```output
+true
+```
+
+### math.distance3d
+
+```tripol
+func math.distance3d(x:float,y:float,z:float,u:float,v:float,w:float) ->float
+```
+
+EN · Euclidean distance in 3D
+ES · Distancia euclidiana 3D
+
+```tripol
+import tripol.math
+
+show math.distance3d(0.0,0.0,0.0,0.0,3.0,4.0)==5.0
+```
+
+```output
+true
+```
+
+### math.wrap
+
+```tripol
+func math.wrap(value:float,low:float,high:float) ->float
+```
+
+EN · Wrap into a half-open interval
+ES · Envuelve en un intervalo semiabierto
+
+```tripol
+import tripol.math
+
+show math.wrap(-1.0,0.0,10.0)==9.0
+```
+
+```output
+true
+```
+
+### math.move_toward
+
+```tripol
+func math.move_toward(value:float,target:float,step:float) ->float
+```
+
+EN · Move toward target without overshoot
+ES · Avanza al objetivo sin sobrepasarlo
+
+```tripol
+import tripol.math
+
+show math.move_toward(0.0,10.0,3.0)==3.0
+```
+
+```output
+true
+```
+
+### math.angle
+
+```tripol
+func math.angle(x:float,y:float,u:float,v:float) ->float
+```
+
+EN · Direction between points in radians
+ES · Dirección entre puntos en radianes
+
+```tripol
+import tripol.math
+
+show math.approximately(math.angle(0.0,0.0,1.0,1.0),math.pi()/4.0)
+```
+
+```output
+true
+```
+
+## tripol.matrix — 6 functions, 0 methods
+
+### matrix.size
+
+```tripol
+func matrix.size(rows:int,cols:int) ->int
+```
+
+EN · Calculate the number of elements in a valid matrix shape.
+ES · Calcula cuántos elementos tiene una matriz de dimensiones válidas.
+
+```tripol
+import tripol.matrix
+
+show matrix.size(2, 3)
+```
+
+```output
+6
+```
+
+### matrix.zeros
+
+```tripol
+func matrix.zeros(rows:int,cols:int) ->ints
+```
+
+EN · Create a flat zero-filled integer matrix.
+ES · Crea una matriz plana de enteros llena de ceros.
+
+```tripol
+import tripol.matrix
+
+show matrix.zeros(2, 2)
+```
+
+```output
+[0, 0, 0, 0]
+```
+
+### matrix.identity
+
+```tripol
+func matrix.identity(n:int) ->ints
+```
+
+EN · Create a square identity matrix in row-major order.
+ES · Crea una matriz identidad cuadrada ordenada por filas.
+
+```tripol
+import tripol.matrix
+
+show matrix.identity(2)
+```
+
+```output
+[1, 0, 0, 1]
+```
+
+### matrix.transpose
+
+```tripol
+func matrix.transpose(a:ints,rows:int,cols:int) ->ints
+```
+
+EN · Swap rows and columns of a flat matrix.
+ES · Intercambia filas y columnas de una matriz plana.
+
+```tripol
+import tripol.matrix
+
+a = [1, 2, 3, 4, 5, 6]
+show matrix.transpose(a, 2, 3)
+```
+
+```output
+[1, 4, 2, 5, 3, 6]
+```
+
+### matrix.add
+
+```tripol
+func matrix.add(a:ints,b:ints) ->ints
+```
+
+EN · Add matching elements of two equally sized matrices.
+ES · Suma elementos correspondientes de dos matrices de igual tamaño.
+
+```tripol
+import tripol.matrix
+
+a = [1, 2]
+b = [3, 4]
+show matrix.add(a, b)
+```
+
+```output
+[4, 6]
+```
+
+### matrix.dot
+
+```tripol
+func matrix.dot(a:ints,b:ints) ->int
+```
+
+EN · Calculate the dot product of two integer vectors.
+ES · Calcula el producto escalar de dos vectores enteros.
+
+```tripol
+import tripol.matrix
+
+a = [1, 2]
+b = [3, 4]
+show matrix.dot(a, b)
+```
+
+```output
+11
+```
+
+## tripol.memory — 4 functions, 0 methods
 
 ### memory.capacity
 
-`func memory.capacity() -> int`
+```tripol
+func memory.capacity() ->int
+```
 
-EN: Report the target's arena capacity in bytes.
-
-ES: Informa la capacidad de la arena de memoria del destino en bytes.
-
-Native example flag: false.
-
-Note: Native and browser limits differ; this is not total RAM.
-
-Nota: Los límites nativos y web difieren; no es la RAM total.
+EN · Report the target's arena capacity in bytes.
+ES · Informa la capacidad de la arena de memoria del destino en bytes.
 
 ```tripol
 import tripol.memory
@@ -26977,13 +15300,12 @@ show memory.capacity()
 
 ### memory.used
 
-`func memory.used() -> int`
+```tripol
+func memory.used() ->int
+```
 
-EN: Report the currently charged arena bytes.
-
-ES: Informa los bytes de arena actualmente utilizados.
-
-Native example flag: false.
+EN · Report the currently charged arena bytes.
+ES · Informa los bytes de arena actualmente utilizados.
 
 ```tripol
 import tripol.memory
@@ -26994,17 +15316,12 @@ show memory.used()
 
 ### memory.committed
 
-`func memory.committed() -> int`
+```tripol
+func memory.committed() ->int
+```
 
-EN: Report committed arena bytes, according to the target.
-
-ES: Informa los bytes comprometidos de la arena según el destino.
-
-Native example flag: false.
-
-Note: Web reports logical charged bytes, not process memory.
-
-Nota: La web informa bytes lógicos, no memoria del proceso.
+EN · Report committed arena bytes, according to the target.
+ES · Informa los bytes comprometidos de la arena según el destino.
 
 ```tripol
 import tripol.memory
@@ -27014,13 +15331,12 @@ show memory.committed()
 
 ### memory.available
 
-`func memory.available() -> int`
+```tripol
+func memory.available() ->int
+```
 
-EN: Report arena capacity minus usage.
-
-ES: Informa la capacidad de arena menos su uso.
-
-Native example flag: false.
+EN · Report arena capacity minus usage.
+ES · Informa la capacidad de arena menos su uso.
 
 ```tripol
 import tripol.memory
@@ -27028,21 +15344,16 @@ import tripol.memory
 show memory.available()
 ```
 
----
-
-## tripol.network — 6 functions + 5 methods
-
-Import: `import tripol.network`
+## tripol.network — 6 functions, 5 methods
 
 ### network.ipv4
 
-`func network.ipv4(a:int,b:int,c:int,d:int) -> int`
+```tripol
+func network.ipv4(a:int,b:int,c:int,d:int) ->int
+```
 
-EN: Pack four IPv4 octets into an unsigned 32-bit integer.
-
-ES: Empaqueta cuatro octetos IPv4 en un entero de 32 bits sin signo.
-
-Native example flag: false.
+EN · Pack four IPv4 octets into an unsigned 32-bit integer.
+ES · Empaqueta cuatro octetos IPv4 en un entero de 32 bits sin signo.
 
 ```tripol
 import tripol.network
@@ -27050,25 +15361,18 @@ import tripol.network
 show network.ipv4(127, 0, 0, 1)
 ```
 
-Documented expected output:
-
-```text
+```output
 2130706433
 ```
 
 ### network.exchange
 
-`func network.exchange(address:int,port:int,request:string) -> string`
+```tripol
+func network.exchange(address:int,port:int,request:string) ->string
+```
 
-EN: Send a TCP request and read text until the peer closes.
-
-ES: Envía una petición TCP y lee texto hasta que el otro extremo cierra.
-
-Native example flag: true.
-
-Note: Requires a local TCP test server on port 8080 and native sockets; no raw TCP in browsers.
-
-Nota: Requiere un servidor TCP local de prueba en el puerto 8080 y sockets nativos; no hay TCP directo en navegadores.
+EN · Send a TCP request and read text until the peer closes.
+ES · Envía una petición TCP y lee texto hasta que el otro extremo cierra.
 
 ```tripol
 import tripol.network
@@ -27079,13 +15383,12 @@ show response
 
 ### network.loopback
 
-`func network.loopback() -> int`
+```tripol
+func network.loopback() ->int
+```
 
-EN: Return the packed address 127.0.0.1.
-
-ES: Devuelve la dirección empaquetada 127.0.0.1.
-
-Native example flag: false.
+EN · Return the packed address 127.0.0.1.
+ES · Devuelve la dirección empaquetada 127.0.0.1.
 
 ```tripol
 import tripol.network
@@ -27093,25 +15396,18 @@ import tripol.network
 show network.loopback()
 ```
 
-Documented expected output:
-
-```text
+```output
 2130706433
 ```
 
----
-
 ### network.datagram
 
-`func network.datagram(address:string,port:int,data:string,timeout=1000) -> SocketTask`
+```tripol
+func network.datagram(address:string,port:int,data:string,timeout=1000) ->SocketTask
+```
 
-Envía un datagrama UTF-8 y espera una respuesta del mismo destino.
-
-Send a UTF-8 datagram and await a reply from the same peer.
-
-Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
-
-Run with tripol-net-run and a loopback fixture on port 9000.
+EN · Send a UTF-8 datagram and await a reply from the same peer.
+ES · Envía un datagrama UTF-8 y espera una respuesta del mismo destino.
 
 ```tripol
 import tripol.network
@@ -27122,15 +15418,12 @@ show job.wait().data
 
 ### network.datagram_hex
 
-`func network.datagram_hex(address:string,port:int,data:string,timeout=1000) -> SocketTask`
+```tripol
+func network.datagram_hex(address:string,port:int,data:string,timeout=1000) ->SocketTask
+```
 
-Intercambia datagramas binarios en hexadecimal minúsculo.
-
-Exchange binary datagrams represented as lowercase hexadecimal.
-
-Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
-
-Run with tripol-net-run and a loopback fixture on port 9000.
+EN · Exchange binary datagrams represented as lowercase hexadecimal.
+ES · Intercambia datagramas binarios en hexadecimal minúsculo.
 
 ```tripol
 import tripol.network
@@ -27141,15 +15434,12 @@ show job.wait().data
 
 ### network.tcp
 
-`func network.tcp(address:string,port:int,data:string,timeout=5000) -> SocketTask`
+```tripol
+func network.tcp(address:string,port:int,data:string,timeout=5000) ->SocketTask
+```
 
-Escribe en un socket TCP, cierra la escritura y lee texto UTF-8 hasta EOF.
-
-Write to a TCP socket, half-close and read a UTF-8 reply until EOF.
-
-Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
-
-Run with tripol-net-run and a loopback fixture on port 9000.
+EN · Write to a TCP socket, half-close and read a UTF-8 reply until EOF.
+ES · Escribe en un socket TCP, cierra la escritura y lee texto UTF-8 hasta EOF.
 
 ```tripol
 import tripol.network
@@ -27158,17 +15448,31 @@ job = network.tcp("127.0.0.1", 9000, "ping", 500)
 show job.wait().data
 ```
 
+### network.SocketResult.ok
+
+```tripol
+func network.SocketResult.ok() ->bool
+```
+
+EN · Check whether the result succeeded.
+ES · Comprueba si el resultado fue correcto.
+
+```tripol
+import tripol.network
+
+job = network.datagram("127.0.0.1", 9000, "ping", 500)
+reply = job.wait()
+show reply.ok()
+```
+
 ### network.SocketTask.poll
 
-`func network.SocketTask.poll() -> SocketResult`
+```tripol
+func network.SocketTask.poll() ->SocketResult
+```
 
-Consulta una vez y recoge el resultado final cuando esté disponible.
-
-Check the task once and consume its final result when available.
-
-Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
-
-Run with tripol-net-run and a loopback fixture on port 9000.
+EN · Check the task once and consume its final result when available.
+ES · Consulta una vez y recoge el resultado final cuando esté disponible.
 
 ```tripol
 import tripol.network
@@ -27179,15 +15483,12 @@ show job.poll().error
 
 ### network.SocketTask.wait
 
-`func network.SocketTask.wait() -> SocketResult`
+```tripol
+func network.SocketTask.wait() ->SocketResult
+```
 
-Recoge el resultado y permite que el planificador ejecute otras tareas.
-
-Collect the result while allowing the scheduler to run other tasks.
-
-Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
-
-Run with tripol-net-run and a loopback fixture on port 9000.
+EN · Collect the result while allowing the scheduler to run other tasks.
+ES · Recoge el resultado y permite que el planificador ejecute otras tareas.
 
 ```tripol
 import tripol.network
@@ -27198,15 +15499,12 @@ show job.wait().data
 
 ### network.SocketTask.cancel
 
-`func network.SocketTask.cancel() -> bool`
+```tripol
+func network.SocketTask.cancel() ->bool
+```
 
-Solicita la cancelación y deja el resultado disponible para recogerlo.
-
-Request cancellation and keep the result available to collect.
-
-Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
-
-Run with tripol-net-run and a loopback fixture on port 9000.
+EN · Request cancellation and keep the result available to collect.
+ES · Solicita la cancelación y deja el resultado disponible para recogerlo.
 
 ```tripol
 import tripol.network
@@ -27217,15 +15515,12 @@ show job.cancel()
 
 ### network.SocketTask.close
 
-`func network.SocketTask.close() -> bool`
+```tripol
+func network.SocketTask.close() ->bool
+```
 
-Abandona el intercambio y libera su ranura.
-
-Abandon the exchange and release its queue slot.
-
-Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
-
-Run with tripol-net-run and a loopback fixture on port 9000.
+EN · Abandon the exchange and release its queue slot.
+ES · Abandona el intercambio y libera su ranura.
 
 ```tripol
 import tripol.network
@@ -27234,46 +15529,134 @@ job = network.datagram("127.0.0.1", 9000, "ping", 500)
 show job.close()
 ```
 
-### network.SocketResult.ok
+## tripol.path — 6 functions, 0 methods
 
-`func network.SocketResult.ok() -> bool`
-
-Comprueba si el resultado fue correcto.
-
-Check whether the result succeeded.
-
-Ejecuta con tripol-net-run y un servidor local en el puerto 9000.
-
-Run with tripol-net-run and a loopback fixture on port 9000.
+### path.separator
 
 ```tripol
-import tripol.network
-
-job = network.datagram("127.0.0.1", 9000, "ping", 500)
-reply = job.wait()
-show reply.ok()
+func path.separator(b:int) ->bool
 ```
 
+EN · Check whether a byte is a slash or backslash.
+ES · Comprueba si un byte representa una barra normal o invertida.
 
-## tripol.process — 3 functions
+```tripol
+import tripol.path
 
-Import: `import tripol.process`
+show path.separator(47)
+show path.separator(92)
+```
+
+```output
+true
+true
+```
+
+### path.last_separator
+
+```tripol
+func path.last_separator(s:string) ->int
+```
+
+EN · Find the final separator's byte index, or -1.
+ES · Busca el índice por bytes del último separador, o -1.
+
+```tripol
+import tripol.path
+
+show path.last_separator("a/b.txt")
+```
+
+```output
+1
+```
+
+### path.basename
+
+```tripol
+func path.basename(s:string) ->string
+```
+
+EN · Return the last path component.
+ES · Devuelve el último componente de una ruta.
+
+```tripol
+import tripol.path
+
+show path.basename("docs/main.tri")
+```
+
+```output
+main.tri
+```
+
+### path.dirname
+
+```tripol
+func path.dirname(s:string) ->string
+```
+
+EN · Return the path before the last separator.
+ES · Devuelve la ruta anterior al último separador.
+
+```tripol
+import tripol.path
+
+show path.dirname("docs/main.tri")
+```
+
+```output
+docs
+```
+
+### path.extension
+
+```tripol
+func path.extension(s:string) ->string
+```
+
+EN · Return the last filename extension, including its dot.
+ES · Devuelve la última extensión del nombre, incluyendo el punto.
+
+```tripol
+import tripol.path
+
+show path.extension("main.tri")
+```
+
+```output
+.tri
+```
+
+### path.join
+
+```tripol
+func path.join(a:string,b:string) ->string
+```
+
+EN · Join path text with a slash when needed.
+ES · Une textos de ruta con una barra cuando hace falta.
+
+```tripol
+import tripol.path
+
+show path.join("docs", "main.tri")
+```
+
+```output
+docs/main.tri
+```
+
+## tripol.process — 3 functions, 0 methods
 
 ### process.id
 
-`func process.id() -> int`
+```tripol
+func process.id() ->int
+```
 
-EN: Read the operating system identifier of the current native process.
-
-ES: Lee el identificador que el sistema operativo asignó al proceso nativo actual.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Requires a native executable.
-
-Nota: Requiere un ejecutable nativo.
+EN · Read the operating system identifier of the current native process.
+ES · Lee el identificador que el sistema operativo asignó al proceso nativo actual.
 
 ```tripol
 import tripol.process
@@ -27283,13 +15666,12 @@ show process.id()>0
 
 ### process.platform
 
-`func process.platform() -> string`
+```tripol
+func process.platform() ->string
+```
 
-EN: Return the current target name for the running program.
-
-ES: Devuelve el nombre del destino en el que se ejecuta el programa.
-
-Native example flag: false.
+EN · Return the current target name for the running program.
+ES · Devuelve el nombre del destino en el que se ejecuta el programa.
 
 ```tripol
 import tripol.process
@@ -27297,27 +15679,18 @@ import tripol.process
 show process.platform()!="unknown"
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### process.exit
 
-`func process.exit(code=0) -> int`
+```tripol
+func process.exit(code=0) ->int
+```
 
-EN: End the current native process with the given status code.
-
-ES: Termina el proceso nativo actual con el código indicado.
-
-Native example flag: true.
-
-Target: "native".
-
-Note: Requires a native executable.
-
-Nota: Requiere un ejecutable nativo.
+EN · End the current native process with the given status code.
+ES · Termina el proceso nativo actual con el código indicado.
 
 ```tripol
 import tripol.process
@@ -27326,25 +15699,16 @@ show "Done"
 process.exit(0)
 ```
 
----
-
-## tripol.profiler — 2 functions
-
-Import: `import tripol.profiler`
+## tripol.profiler — 2 functions, 0 methods
 
 ### profiler.start
 
-`func profiler.start() -> int`
+```tripol
+func profiler.start() ->int
+```
 
-EN: Start measuring monotonic elapsed time in nanoseconds.
-
-ES: Inicia una medición de tiempo monotónico en nanosegundos.
-
-Native example flag: false.
-
-Note: Measures elapsed time, not CPU or heap samples.
-
-Nota: Mide tiempo transcurrido, no muestras de CPU ni de memoria.
+EN · Start measuring monotonic elapsed time in nanoseconds.
+ES · Inicia una medición de tiempo monotónico en nanosegundos.
 
 ```tripol
 import tripol.profiler
@@ -27353,25 +15717,18 @@ start = profiler.start()
 show profiler.elapsed(start) >= 0
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
 ### profiler.elapsed
 
-`func profiler.elapsed(started:int) -> int`
+```tripol
+func profiler.elapsed(started:int) ->int
+```
 
-EN: Return elapsed nanoseconds since a profiler timestamp.
-
-ES: Devuelve los nanosegundos transcurridos desde una marca del perfilador.
-
-Native example flag: false.
-
-Note: The sum is 4950; the time varies by execution.
-
-Nota: La suma es 4950; el tiempo varía según la ejecución.
+EN · Return elapsed nanoseconds since a profiler timestamp.
+ES · Devuelve los nanosegundos transcurridos desde una marca del perfilador.
 
 ```tripol
 import tripol.profiler
@@ -27383,21 +15740,1339 @@ show total
 show profiler.elapsed(start)
 ```
 
----
+## tripol.queue — 7 functions, 0 methods
 
-## tripol.simd — 1 functions
+### queue.create
 
-Import: `import tripol.simd`
+```tripol
+func queue.create(limit=32) ->ints
+```
+
+EN · Create an empty bounded FIFO queue.
+ES · Crea una cola FIFO vacía de capacidad fija.
+
+```tripol
+import tripol.queue
+
+q = queue.create(3)
+show queue.size(q)
+```
+
+```output
+0
+```
+
+### queue.capacity
+
+```tripol
+func queue.capacity(q:ints) ->int
+```
+
+EN · Return the maximum number of stored integers.
+ES · Devuelve la cantidad máxima de enteros almacenados.
+
+```tripol
+import tripol.queue
+
+q = queue.create(3)
+show queue.capacity(q)
+```
+
+```output
+3
+```
+
+### queue.size
+
+```tripol
+func queue.size(q:ints) ->int
+```
+
+EN · Return the number of stored integers.
+ES · Devuelve la cantidad de enteros almacenados.
+
+```tripol
+import tripol.queue
+
+q = queue.create(3)
+queue.push(q, 10)
+show queue.size(q)
+```
+
+```output
+1
+```
+
+### queue.push
+
+```tripol
+func queue.push(q:ints,value:int) ->bool
+```
+
+EN · Add an integer; return false when the container is full.
+ES · Añade un entero; devuelve false cuando el contenedor está lleno.
+
+```tripol
+import tripol.queue
+
+q = queue.create(3)
+show queue.push(q, 10)
+```
+
+```output
+true
+```
+
+### queue.peek
+
+```tripol
+func queue.peek(q:ints) ->int
+```
+
+EN · Read the oldest value without removing it.
+ES · Lee el valor más antiguo sin eliminarlo.
+
+```tripol
+import tripol.queue
+
+q = queue.create(3)
+queue.push(q, 10)
+queue.push(q, 20)
+show queue.peek(q)
+```
+
+```output
+10
+```
+
+### queue.pop
+
+```tripol
+func queue.pop(q:ints) ->int
+```
+
+EN · Remove and return the oldest value.
+ES · Elimina y devuelve el valor más antiguo.
+
+```tripol
+import tripol.queue
+
+q = queue.create(3)
+queue.push(q, 10)
+queue.push(q, 20)
+show queue.pop(q)
+```
+
+```output
+10
+```
+
+### queue.clear
+
+```tripol
+func queue.clear(q:ints) ->int
+```
+
+EN · Remove all logical entries and return the previous count.
+ES · Elimina todas las entradas lógicas y devuelve la cantidad anterior.
+
+```tripol
+import tripol.queue
+
+q = queue.create(3)
+queue.push(q, 10)
+queue.push(q, 20)
+show queue.clear(q)
+show queue.size(q)
+```
+
+```output
+2
+0
+```
+
+## tripol.random — 41 functions, 6 methods
+
+### random.next
+
+```tripol
+func random.next(seed:int) -> int
+```
+
+EN · Advance the deterministic pseudorandom seed.
+ES · Avanza la semilla pseudoaleatoria determinista.
+
+```tripol
+import tripol.random
+
+show random.next(1)
+```
+
+```output
+48271
+```
+
+### random.unit
+
+```tripol
+func random.unit(seed:int) -> float
+func random.unit() ->float
+```
+
+EN · Legacy seeded Park–Miller unit or global Xoshiro unit in [0,1).
+ES · Unidad Park–Miller con semilla o unidad Xoshiro global en [0,1).
+
+```tripol
+import tripol.random
+
+show random.unit(1) > 0.0
+```
+
+```output
+true
+```
+
+### random.bounded
+
+```tripol
+func random.bounded(seed:int,limit:int) -> int
+```
+
+EN · Generate a deterministic integer from 0 to limit-1.
+ES · Genera un entero determinista desde 0 hasta limit-1.
+
+```tripol
+import tripol.random
+
+show random.bounded(1, 10)
+```
+
+```output
+0
+```
+
+### random.seed
+
+```tripol
+func random.seed(value:int) ->int
+```
+
+EN · Set the global seed
+ES · Establece la semilla global
+
+```tripol
+import tripol.random
+
+show random.seed(42)
+```
+
+```output
+42
+```
+
+### random.reset
+
+```tripol
+func random.reset() ->int
+```
+
+EN · Replay the last global seed
+ES · Reinicia la última semilla global
+
+```tripol
+import tripol.random
+
+random.seed(42)
+a=random.int(1,100)
+random.reset()
+show a==random.int(1,100)
+```
+
+```output
+true
+```
+
+### random.int
+
+```tripol
+func random.int(low:int,high:int) ->int
+```
+
+EN · Unbiased inclusive integer interval
+ES · Intervalo entero inclusivo sin sesgo de módulo
+
+```tripol
+import tripol.random
+
+random.seed(42)
+show random.int(5,5)==5
+```
+
+```output
+true
+```
+
+### random.float
+
+```tripol
+func random.float(low:float,high:float) ->float
+```
+
+EN · Uniform decimal interval
+ES · Intervalo decimal uniforme
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.float(0.0,1.0)
+show x>=0.0 and x<=1.0
+```
+
+```output
+true
+```
+
+### random.bool
+
+```tripol
+func random.bool() ->bool
+```
+
+EN · Random boolean
+ES · Booleano aleatorio
+
+```tripol
+import tripol.random
+
+random.seed(42)
+a=random.bool()
+random.reset()
+show a==random.bool()
+```
+
+```output
+true
+```
+
+### random.range
+
+```tripol
+func random.range(low:int,high:int) ->int
+func random.range(low:float,high:float) ->float
+```
+
+EN · Integer or decimal interval
+ES · Intervalo entero o decimal
+
+```tripol
+import tripol.random
+
+random.seed(42)
+show random.range(4,4)==4,random.range(2.0,2.0)==2.0
+```
+
+```output
+true true
+```
+
+### random.sign
+
+```tripol
+func random.sign() ->int
+```
+
+EN · Random -1 or 1
+ES · Signo aleatorio -1 o 1
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.sign()
+show x==-1 or x==1
+```
+
+```output
+true
+```
+
+### random.digit
+
+```tripol
+func random.digit() ->int
+```
+
+EN · Random digit 0..9
+ES · Dígito aleatorio 0..9
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.digit()
+show x>=0 and x<=9
+```
+
+```output
+true
+```
+
+### random.chance
+
+```tripol
+func random.chance(percent:float) ->bool
+func random.chance(percent:int) ->bool
+```
+
+EN · Percent probability 0..100
+ES · Probabilidad porcentual 0..100
+
+```tripol
+import tripol.random
+
+show random.chance(0),random.chance(100)
+```
+
+```output
+false true
+```
+
+### random.bernoulli
+
+```tripol
+func random.bernoulli(p:float) ->bool
+```
+
+EN · Bernoulli probability 0..1
+ES · Probabilidad Bernoulli 0..1
+
+```tripol
+import tripol.random
+
+show random.bernoulli(0.0),random.bernoulli(1.0)
+```
+
+```output
+false true
+```
+
+### random.uniform
+
+```tripol
+func random.uniform(low:float,high:float) ->float
+```
+
+EN · Uniform decimal distribution
+ES · Distribución decimal uniforme
+
+```tripol
+import tripol.random
+
+show random.uniform(2.0,2.0)==2.0
+```
+
+```output
+true
+```
+
+### random.normal
+
+```tripol
+func random.normal(mean=0.0,deviation=1.0) ->float
+```
+
+EN · Box–Muller normal distribution
+ES · Distribución normal Box–Muller
+
+```tripol
+import tripol.random
+
+random.seed(42)
+show random.normal(10.0,0.0)==10.0
+```
+
+```output
+true
+```
+
+### random.exponential
+
+```tripol
+func random.exponential(rate:float) ->float
+```
+
+EN · Exponential distribution with positive rate
+ES · Distribución exponencial con tasa positiva
+
+```tripol
+import tripol.random
+
+random.seed(42)
+show random.exponential(2.0)>=0.0
+```
+
+```output
+true
+```
+
+### random.binomial
+
+```tripol
+func random.binomial(trials:int,p:float) ->int
+```
+
+EN · Binomial count of successes
+ES · Número binomial de éxitos
+
+```tripol
+import tripol.random
+
+show random.binomial(10,1.0)==10
+```
+
+```output
+true
+```
+
+### random.poisson
+
+```tripol
+func random.poisson(lambda:float) ->int
+```
+
+EN · Poisson count (lambda 0..30)
+ES · Conteo de Poisson (lambda 0..30)
+
+```tripol
+import tripol.random
+
+show random.poisson(0.0)
+```
+
+```output
+0
+```
+
+### random.triangular
+
+```tripol
+func random.triangular(low:float,high:float,mode:float) ->float
+```
+
+EN · Triangular distribution
+ES · Distribución triangular
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.triangular(0.0,1.0,0.5)
+show x>=0.0 and x<=1.0
+```
+
+```output
+true
+```
+
+### random.permutation
+
+```tripol
+func random.permutation(n:int) ->list
+```
+
+EN · Fisher–Yates permutation of indices
+ES · Permutación Fisher–Yates de índices
+
+```tripol
+import tripol.random
+
+random.seed(42)
+p=random.permutation(5)
+p.sort()
+show p
+```
+
+```output
+[0, 1, 2, 3, 4]
+```
+
+### random.unique_ints
+
+```tripol
+func random.unique_ints(low:int,high:int,count:int) ->list
+```
+
+EN · Sample unique integers
+ES · Muestra de enteros únicos
+
+```tripol
+import tripol.random
+
+random.seed(42)
+p=random.unique_ints(5,7,3)
+p.sort()
+show p
+```
+
+```output
+[5, 6, 7]
+```
+
+### random.weighted_choice
+
+```tripol
+func random.weighted_choice(weights:float_list) ->int
+func random.weighted_choice(items:list,weights:float_list) ->int
+func random.weighted_choice(items:string_list,weights:float_list) ->string
+func random.weighted_choice(items:float_list,weights:float_list) ->float
+func random.weighted_choice(items:bool_list,weights:float_list) ->bool
+```
+
+EN · Select by nonnegative weights; one argument returns an index
+ES · Elige según pesos no negativos; un argumento devuelve índice
+
+```tripol
+import tripol.random
+
+items=list(["a","b"])
+weights=list([0.0,1.0])
+show random.weighted_choice(items,weights)
+```
+
+```output
+b
+```
+
+### random.choice
+
+```tripol
+func random.choice(items:list) ->int
+func random.choice(items:string_list) ->string
+func random.choice(items:float_list) ->float
+func random.choice(items:bool_list) ->bool
+```
+
+EN · Choose one element of a typed list
+ES · Elige un elemento de una lista tipada
+
+```tripol
+import tripol.random
+
+show random.choice(list(["Ada"]))
+```
+
+```output
+Ada
+```
+
+### random.choices
+
+```tripol
+func random.choices(items:list,count:int) ->list
+func random.choices(items:string_list,count:int) ->string_list
+func random.choices(items:float_list,count:int) ->float_list
+func random.choices(items:bool_list,count:int) ->bool_list
+```
+
+EN · Sample with replacement
+ES · Selecciona con reemplazo
+
+```tripol
+import tripol.random
+
+show random.choices(list([7]),3)
+```
+
+```output
+[7, 7, 7]
+```
+
+### random.shuffle
+
+```tripol
+func random.shuffle(items:list) ->list
+func random.shuffle(items:string_list) ->string_list
+func random.shuffle(items:float_list) ->float_list
+func random.shuffle(items:bool_list) ->bool_list
+```
+
+EN · Return a shuffled copy of a list
+ES · Devuelve una copia mezclada de una lista
+
+```tripol
+import tripol.random
+
+random.seed(42)
+a=list([1,2,3])
+b=random.shuffle(a)
+b.sort()
+show b,a
+```
+
+```output
+[1, 2, 3] [1, 2, 3]
+```
+
+### random.sample
+
+```tripol
+func random.sample(items:list,count:int) ->list
+func random.sample(items:string_list,count:int) ->string_list
+func random.sample(items:float_list,count:int) ->float_list
+func random.sample(items:bool_list,count:int) ->bool_list
+```
+
+EN · Sample positions without replacement
+ES · Selecciona posiciones sin reemplazo
+
+```tripol
+import tripol.random
+
+random.seed(42)
+a=random.sample(list([1,2,3]),3)
+a.sort()
+show a
+```
+
+```output
+[1, 2, 3]
+```
+
+### random.letter
+
+```tripol
+func random.letter() ->string
+```
+
+EN · Random ASCII letter
+ES · Letra ASCII aleatoria
+
+```tripol
+import tripol.random
+
+show len(random.letter())
+```
+
+```output
+1
+```
+
+### random.lowercase
+
+```tripol
+func random.lowercase() ->string
+```
+
+EN · Random lowercase ASCII letter
+ES · Letra ASCII minúscula aleatoria
+
+```tripol
+import tripol.random
+
+show len(random.lowercase())
+```
+
+```output
+1
+```
+
+### random.uppercase
+
+```tripol
+func random.uppercase() ->string
+```
+
+EN · Random uppercase ASCII letter
+ES · Letra ASCII mayúscula aleatoria
+
+```tripol
+import tripol.random
+
+show len(random.uppercase())
+```
+
+```output
+1
+```
+
+### random.string
+
+```tripol
+func random.string(length:int,alphabet="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") ->string
+```
+
+EN · Random string from an ASCII alphabet
+ES · Texto aleatorio de alfabeto ASCII
+
+```tripol
+import tripol.random
+
+show random.string(4,"x")
+```
+
+```output
+xxxx
+```
+
+### random.alphanumeric
+
+```tripol
+func random.alphanumeric(length:int) ->string
+```
+
+EN · Random ASCII alphanumeric text
+ES · Texto alfanumérico ASCII aleatorio
+
+```tripol
+import tripol.random
+
+show len(random.alphanumeric(8))
+```
+
+```output
+8
+```
+
+### random.hex
+
+```tripol
+func random.hex(length:int) ->string
+```
+
+EN · Random lowercase hexadecimal text
+ES · Texto hexadecimal en minúsculas aleatorio
+
+```tripol
+import tripol.random
+
+show len(random.hex(8))
+```
+
+```output
+8
+```
+
+### random.dice
+
+```tripol
+func random.dice(sides=6) ->int
+```
+
+EN · Roll an inclusive die
+ES · Lanza un dado inclusivo
+
+```tripol
+import tripol.random
+
+show random.dice(1)
+```
+
+```output
+1
+```
+
+### random.coin
+
+```tripol
+func random.coin() ->string
+```
+
+EN · Return heads or tails
+ES · Devuelve heads o tails
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.coin()
+show x=="heads" or x=="tails"
+```
+
+```output
+true
+```
+
+### random.color
+
+```tripol
+func random.color() ->int
+```
+
+EN · Packed RGB24 color
+ES · Color RGB24 empaquetado
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.color()
+show x>=0 and x<=16777215
+```
+
+```output
+true
+```
+
+### random.angle
+
+```tripol
+func random.angle() ->float
+```
+
+EN · Uniform angle in radians
+ES · Ángulo uniforme en radianes
+
+```tripol
+import tripol.random
+
+random.seed(42)
+x=random.angle()
+show x>=0.0 and x<6.283185307179586
+```
+
+```output
+true
+```
+
+### random.point2d
+
+```tripol
+func random.point2d(low:float,high:float) ->float_list
+```
+
+EN · Uniform 2D point
+ES · Punto uniforme 2D
+
+```tripol
+import tripol.random
+
+p=random.point2d(1.0,1.0)
+show len(p),p[0]==1.0,p[1]==1.0
+```
+
+```output
+2 true true
+```
+
+### random.point3d
+
+```tripol
+func random.point3d(low:float,high:float) ->float_list
+```
+
+EN · Uniform 3D point
+ES · Punto uniforme 3D
+
+```tripol
+import tripol.random
+
+p=random.point3d(1.0,1.0)
+show len(p),p[2]==1.0
+```
+
+```output
+3 true
+```
+
+### random.direction2d
+
+```tripol
+func random.direction2d() ->float_list
+```
+
+EN · Uniform unit direction in 2D
+ES · Dirección unitaria uniforme 2D
+
+```tripol
+import tripol.random
+
+random.seed(42)
+p=random.direction2d()
+show len(p),p[0]*p[0]+p[1]*p[1]>0.999999
+```
+
+```output
+2 true
+```
+
+### random.direction3d
+
+```tripol
+func random.direction3d() ->float_list
+```
+
+EN · Uniform unit direction on a sphere
+ES · Dirección unitaria uniforme en una esfera
+
+```tripol
+import tripol.random
+
+random.seed(42)
+p=random.direction3d()
+show len(p),p[0]*p[0]+p[1]*p[1]+p[2]*p[2]>0.999999
+```
+
+```output
+3 true
+```
+
+### random.generator
+
+```tripol
+func random.generator(value:int) ->Generator
+```
+
+EN · Create an independent seeded generator
+ES · Crea un generador independiente con semilla
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+h=random.generator(42)
+show g.int(1,100)==h.int(1,100)
+```
+
+```output
+true
+```
+
+### random.Generator.seed
+
+```tripol
+func random.Generator.seed(value:int) ->int
+```
+
+EN · Reseed independent generator
+ES · Cambia la semilla independiente
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+show g.seed(7)
+```
+
+```output
+7
+```
+
+### random.Generator.reset
+
+```tripol
+func random.Generator.reset() ->int
+```
+
+EN · Replay independent seed
+ES · Reinicia la semilla independiente
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+a=g.int(1,100)
+g.reset()
+show a==g.int(1,100)
+```
+
+```output
+true
+```
+
+### random.Generator.int
+
+```tripol
+func random.Generator.int(low:int,high:int) ->int
+```
+
+EN · Unbiased integer interval
+ES · Intervalo entero sin sesgo
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+show g.int(3,3)
+```
+
+```output
+3
+```
+
+### random.Generator.unit
+
+```tripol
+func random.Generator.unit() ->float
+```
+
+EN · Independent decimal in [0,1)
+ES · Decimal independiente en [0,1)
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+x=g.unit()
+show x>=0.0 and x<1.0
+```
+
+```output
+true
+```
+
+### random.Generator.float
+
+```tripol
+func random.Generator.float(low:float,high:float) ->float
+```
+
+EN · Independent uniform decimal interval
+ES · Intervalo decimal uniforme independiente
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+show g.float(3.0,3.0)==3.0
+```
+
+```output
+true
+```
+
+### random.Generator.bool
+
+```tripol
+func random.Generator.bool() ->bool
+```
+
+EN · Independent random boolean
+ES · Booleano aleatorio independiente
+
+```tripol
+import tripol.random
+
+g=random.generator(42)
+a=g.bool()
+g.reset()
+show a==g.bool()
+```
+
+```output
+true
+```
+
+## tripol.regex — 2 functions, 0 methods
+
+### regex.valid
+
+```tripol
+func regex.valid(pattern:string) ->bool
+```
+
+EN · Check if a pattern uses the supported literal, dot and star syntax.
+ES · Comprueba si el patrón usa la sintaxis admitida de literales, punto y asterisco.
+
+```tripol
+import tripol.regex
+
+show regex.valid("ab.*")
+```
+
+```output
+true
+```
+
+### regex.matches
+
+```tripol
+func regex.matches(pattern:string,value:string) ->bool
+```
+
+EN · Match the complete string against a bounded byte-oriented pattern.
+ES · Compara toda la cadena con un patrón acotado que opera sobre bytes.
+
+```tripol
+import tripol.regex
+
+show regex.matches("ab.*","abacus")
+```
+
+```output
+true
+```
+
+## tripol.search — 4 functions, 0 methods
+
+### search.linear
+
+```tripol
+func search.linear(a:ints, value:int) -> int
+```
+
+EN · Find the first occurrence of a value, or -1.
+ES · Busca la primera aparición de un valor, o -1.
+
+```tripol
+import tripol.search
+
+a = [8, 3, 8]
+show search.linear(a, 8)
+```
+
+```output
+0
+```
+
+### search.lower_bound
+
+```tripol
+func search.lower_bound(a:ints, value:int) -> int
+```
+
+EN · Find the insertion index in an ascending sorted array.
+ES · Busca el índice de inserción en un arreglo ordenado ascendentemente.
+
+```tripol
+import tripol.search
+
+a = [1, 3, 5]
+show search.lower_bound(a, 4)
+```
+
+```output
+2
+```
+
+### search.binary
+
+```tripol
+func search.binary(a:ints, value:int) -> int
+```
+
+EN · Find a value in an ascending sorted array, or -1.
+ES · Busca un valor en un arreglo ordenado ascendentemente, o -1.
+
+```tripol
+import tripol.search
+
+a = [1, 3, 5]
+show search.binary(a, 5)
+```
+
+```output
+2
+```
+
+### search.last
+
+```tripol
+func search.last(a:ints,value:int) -> int
+```
+
+EN · Find the last occurrence of a value, or -1.
+ES · Busca la última aparición de un valor, o -1.
+
+```tripol
+import tripol.search
+
+a = [8, 3, 8]
+show search.last(a, 8)
+```
+
+```output
+2
+```
+
+## tripol.sequences — 4 functions, 0 methods
+
+### sequences.arithmetic
+
+```tripol
+func sequences.arithmetic(n:int,start:int,step:int) ->ints
+```
+
+EN · Create a sequence by adding a constant step.
+ES · Crea una secuencia sumando un paso constante.
+
+```tripol
+import tripol.sequences
+
+show sequences.arithmetic(4, 2, 3)
+```
+
+```output
+[2, 5, 8, 11]
+```
+
+### sequences.fibonacci
+
+```tripol
+func sequences.fibonacci(n:int) ->ints
+```
+
+EN · Create the first n Fibonacci numbers, beginning at zero.
+ES · Crea los primeros n números de Fibonacci empezando por cero.
+
+```tripol
+import tripol.sequences
+
+show sequences.fibonacci(7)
+```
+
+```output
+[0, 1, 1, 2, 3, 5, 8]
+```
+
+### sequences.factorial
+
+```tripol
+func sequences.factorial(n:int) ->int
+```
+
+EN · Calculate n factorial for integers from 0 to 20.
+ES · Calcula el factorial de un entero de 0 a 20.
+
+```tripol
+import tripol.sequences
+
+show sequences.factorial(5)
+```
+
+```output
+120
+```
+
+### sequences.triangular
+
+```tripol
+func sequences.triangular(n:int) ->int
+```
+
+EN · Calculate the sum of integers from 1 to n.
+ES · Calcula la suma de enteros desde 1 hasta n.
+
+```tripol
+import tripol.sequences
+
+show sequences.triangular(5)
+```
+
+```output
+15
+```
+
+## tripol.simd — 1 functions, 0 methods
 
 ### simd.equal
 
-`func simd.equal(a:ints,b:ints) -> bool`
+```tripol
+func simd.equal(a:ints,b:ints) ->bool
+```
 
-EN: Compare lengths and contents of two integer arrays.
-
-ES: Compara la longitud y el contenido de dos arreglos de enteros.
-
-Native example flag: false.
+EN · Compare lengths and contents of two integer arrays.
+ES · Compara la longitud y el contenido de dos arreglos de enteros.
 
 ```tripol
 import tripol.simd
@@ -27407,31 +17082,1936 @@ b = [1, 2]
 show simd.equal(a, b)
 ```
 
-Documented expected output:
-
-```text
+```output
 true
 ```
 
----
+## tripol.sort — 4 functions, 0 methods
 
-## tripol.system — 5 functions
+### sort.sift
 
-Import: `import tripol.system`
+```tripol
+func sort.sift(a:ints, root:int, size:int) -> int
+```
+
+EN · Restore the max-heap property below a selected root in a dynamic array.
+ES · Restaura la propiedad de montículo máximo bajo una raíz en un arreglo dinámico.
+
+```tripol
+import tripol.sort
+
+a = ints(3)
+a[0] = 1
+a[1] = 3
+a[2] = 2
+sort.sift(a, 0, 3)
+show a
+```
+
+```output
+[3, 1, 2]
+```
+
+### sort.ascending
+
+```tripol
+func sort.ascending(a:ints) -> ints
+```
+
+EN · Return a sorted copy from smallest to largest.
+ES · Devuelve una copia ordenada de menor a mayor.
+
+```tripol
+import tripol.sort
+
+a = [3, 1, 2]
+show sort.ascending(a)
+```
+
+```output
+[1, 2, 3]
+```
+
+### sort.descending
+
+```tripol
+func sort.descending(a:ints) -> ints
+```
+
+EN · Return a sorted copy from largest to smallest.
+ES · Devuelve una copia ordenada de mayor a menor.
+
+```tripol
+import tripol.sort
+
+a = [3, 1, 2]
+show sort.descending(a)
+```
+
+```output
+[3, 2, 1]
+```
+
+### sort.sorted
+
+```tripol
+func sort.sorted(a:ints) -> bool
+```
+
+EN · Check whether an array is sorted in ascending order.
+ES · Comprueba si un arreglo está ordenado ascendentemente.
+
+```tripol
+import tripol.sort
+
+a = [1, 2, 3]
+show sort.sorted(a)
+```
+
+```output
+true
+```
+
+## tripol.stack — 7 functions, 0 methods
+
+### stack.create
+
+```tripol
+func stack.create(limit=32) ->ints
+```
+
+EN · Create an empty bounded LIFO stack.
+ES · Crea una pila LIFO vacía de capacidad fija.
+
+```tripol
+import tripol.stack
+
+s = stack.create(3)
+show stack.size(s)
+```
+
+```output
+0
+```
+
+### stack.capacity
+
+```tripol
+func stack.capacity(s:ints) ->int
+```
+
+EN · Return the maximum number of stored integers.
+ES · Devuelve la cantidad máxima de enteros almacenados.
+
+```tripol
+import tripol.stack
+
+s = stack.create(3)
+show stack.capacity(s)
+```
+
+```output
+3
+```
+
+### stack.size
+
+```tripol
+func stack.size(s:ints) ->int
+```
+
+EN · Return the number of stored integers.
+ES · Devuelve la cantidad de enteros almacenados.
+
+```tripol
+import tripol.stack
+
+s = stack.create(3)
+stack.push(s, 10)
+show stack.size(s)
+```
+
+```output
+1
+```
+
+### stack.push
+
+```tripol
+func stack.push(s:ints,value:int) ->bool
+```
+
+EN · Add an integer; return false when the container is full.
+ES · Añade un entero; devuelve false cuando el contenedor está lleno.
+
+```tripol
+import tripol.stack
+
+s = stack.create(3)
+show stack.push(s, 10)
+```
+
+```output
+true
+```
+
+### stack.peek
+
+```tripol
+func stack.peek(s:ints) ->int
+```
+
+EN · Read the last inserted value without removing it.
+ES · Lee el último valor insertado sin eliminarlo.
+
+```tripol
+import tripol.stack
+
+s = stack.create(3)
+stack.push(s, 10)
+stack.push(s, 20)
+show stack.peek(s)
+```
+
+```output
+20
+```
+
+### stack.pop
+
+```tripol
+func stack.pop(s:ints) ->int
+```
+
+EN · Remove and return the last inserted value.
+ES · Elimina y devuelve el último valor insertado.
+
+```tripol
+import tripol.stack
+
+s = stack.create(3)
+stack.push(s, 10)
+stack.push(s, 20)
+show stack.pop(s)
+```
+
+```output
+20
+```
+
+### stack.clear
+
+```tripol
+func stack.clear(s:ints) ->int
+```
+
+EN · Remove all logical entries and return the previous count.
+ES · Elimina todas las entradas lógicas y devuelve la cantidad anterior.
+
+```tripol
+import tripol.stack
+
+s = stack.create(3)
+stack.push(s, 10)
+stack.push(s, 20)
+show stack.clear(s)
+show stack.size(s)
+```
+
+```output
+2
+0
+```
+
+## tripol.stats — 61 functions, 11 methods
+
+### stats.mean
+
+```tripol
+func stats.mean(a:ints) ->float
+func stats.mean(a:float_list) ->float
+```
+
+EN · Calculate the arithmetic average of a nonempty array.
+ES · Calcula el promedio aritmético de un arreglo no vacío.
+
+```tripol
+import tripol.stats
+
+a = [2, 4, 6]
+show stats.mean(a)
+```
+
+```output
+4.000000
+```
+
+### stats.accumulator
+
+```tripol
+func stats.accumulator() ->StatsAccumulator
+```
+
+EN · Create a constant-space streaming statistics accumulator
+ES · Crea un acumulador estadístico de memoria constante
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+s.add(20)
+show s.mean()
+```
+
+```output
+15.000000
+```
+
+### stats.total
+
+```tripol
+func stats.total(a:ints) -> int
+func stats.total(a:float_list) ->float
+```
+
+EN · Sum all array elements.
+ES · Suma todos los elementos del arreglo.
+
+```tripol
+import tripol.stats
+
+a = [2, 4, 6]
+show stats.total(a)
+```
+
+```output
+12
+```
+
+### stats.minimum
+
+```tripol
+func stats.minimum(a:ints) -> int
+func stats.minimum(a:float_list) ->float
+```
+
+EN · Find the smallest element of a nonempty array.
+ES · Busca el menor elemento de un arreglo no vacío.
+
+```tripol
+import tripol.stats
+
+a = [2, 4, 6]
+show stats.minimum(a)
+```
+
+```output
+2
+```
+
+### stats.maximum
+
+```tripol
+func stats.maximum(a:ints) -> int
+func stats.maximum(a:float_list) ->float
+```
+
+EN · Find the largest element of a nonempty array.
+ES · Busca el mayor elemento de un arreglo no vacío.
+
+```tripol
+import tripol.stats
+
+a = [2, 4, 6]
+show stats.maximum(a)
+```
+
+```output
+6
+```
+
+### stats.predict
+
+```tripol
+func stats.predict(model:LinearModel,x:float) ->float
+func stats.predict(model:LinearModel,x:int) ->float
+```
+
+EN · Predict from a fitted linear model
+ES · Predice usando un modelo lineal ajustado
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+m=stats.linear_regression(a,b)
+show stats.predict(m,6)
+```
+
+```output
+12.000000
+```
+
+### stats.variance
+
+```tripol
+func stats.variance(a:ints) ->float
+func stats.variance(a:float_list) ->float
+```
+
+EN · Calculate population variance (divide by n).
+ES · Calcula la varianza poblacional (divide entre n).
+
+```tripol
+import tripol.stats
+
+a = [2, 4]
+show stats.variance(a)
+```
+
+```output
+1.000000
+```
+
+### stats.deviation
+
+```tripol
+func stats.deviation(a:ints) ->float
+func stats.deviation(a:float_list) ->float
+```
+
+EN · Calculate population standard deviation.
+ES · Calcula la desviación estándar poblacional.
+
+```tripol
+import tripol.stats
+
+a = [2, 4]
+show stats.deviation(a)
+```
+
+```output
+1.000000
+```
+
+### stats.sample_variance
+
+```tripol
+func stats.sample_variance(a:ints) ->float
+func stats.sample_variance(a:float_list) ->float
+```
+
+EN · Sample variance with n-1 denominator
+ES · Varianza muestral con denominador n-1
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.sample_variance(a)
+```
+
+```output
+2.500000
+```
+
+### stats.sample_deviation
+
+```tripol
+func stats.sample_deviation(a:ints) ->float
+func stats.sample_deviation(a:float_list) ->float
+```
+
+EN · Sample standard deviation
+ES · Desviación estándar muestral
+
+```tripol
+import tripol.stats
+
+b=[1,3]
+show stats.sample_deviation(b)
+```
+
+```output
+1.414214
+```
+
+### stats.quantile
+
+```tripol
+func stats.quantile(a:ints,q:float) ->float
+func stats.quantile(a:float_list,q:float) ->float
+```
+
+EN · Interpolated quantile 0..1
+ES · Cuantil interpolado 0..1
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.quantile(a,0.25)
+```
+
+```output
+2.000000
+```
+
+### stats.percentile
+
+```tripol
+func stats.percentile(a:ints,p:float) ->float
+func stats.percentile(a:float_list,p:float) ->float
+```
+
+EN · Interpolated percentile 0..100
+ES · Percentil interpolado 0..100
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.percentile(a,75.0)
+```
+
+```output
+4.000000
+```
+
+### stats.median
+
+```tripol
+func stats.median(a:ints) ->float
+func stats.median(a:float_list) ->float
+```
+
+EN · Type-7 interpolated median
+ES · Mediana interpolada tipo 7
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.median(a)
+```
+
+```output
+3.000000
+```
+
+### stats.mode
+
+```tripol
+func stats.mode(a:ints) ->int
+func stats.mode(a:float_list) ->float
+```
+
+EN · Most frequent value; ties choose smallest
+ES · Moda; en empate elige el menor
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.mode(a)
+```
+
+```output
+1
+```
+
+### stats.range
+
+```tripol
+func stats.range(a:ints) ->float
+func stats.range(a:float_list) ->float
+```
+
+EN · Maximum minus minimum as float
+ES · Máximo menos mínimo como decimal
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.range(a)
+```
+
+```output
+4.000000
+```
+
+### stats.midrange
+
+```tripol
+func stats.midrange(a:ints) ->float
+func stats.midrange(a:float_list) ->float
+```
+
+EN · Midpoint of extrema
+ES · Punto medio de los extremos
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.midrange(a)
+```
+
+```output
+3.000000
+```
+
+### stats.geometric_mean
+
+```tripol
+func stats.geometric_mean(a:ints) ->float
+func stats.geometric_mean(a:float_list) ->float
+```
+
+EN · Geometric mean of nonnegative values
+ES · Media geométrica de valores no negativos
+
+```tripol
+import tripol.stats
+
+b=[4,4,4]
+show stats.geometric_mean(b)
+```
+
+```output
+4.000000
+```
+
+### stats.harmonic_mean
+
+```tripol
+func stats.harmonic_mean(a:ints) ->float
+func stats.harmonic_mean(a:float_list) ->float
+```
+
+EN · Harmonic mean of positive values
+ES · Media armónica de valores positivos
+
+```tripol
+import tripol.stats
+
+b=[4,4,4]
+show stats.harmonic_mean(b)
+```
+
+```output
+4.000000
+```
+
+### stats.weighted_mean
+
+```tripol
+func stats.weighted_mean(a:ints,weights:float_list) ->float
+func stats.weighted_mean(a:float_list,weights:float_list) ->float
+```
+
+EN · Mean with nonnegative float weights
+ES · Media con pesos decimales no negativos
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+w=list([1.0,1.0,1.0,1.0,1.0])
+show stats.weighted_mean(a,w)
+```
+
+```output
+3.000000
+```
+
+### stats.trimmed_mean
+
+```tripol
+func stats.trimmed_mean(a:ints,fraction:float) ->float
+func stats.trimmed_mean(a:float_list,fraction:float) ->float
+```
+
+EN · Mean after removing floor(n*fraction) values at each end
+ES · Media tras descartar floor(n*fracción) valores en cada extremo
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.trimmed_mean(a,0.2)
+```
+
+```output
+3.000000
+```
+
+### stats.rms
+
+```tripol
+func stats.rms(a:ints) ->float
+func stats.rms(a:float_list) ->float
+```
+
+EN · Scaled root mean square
+ES · Media cuadrática escalada
+
+```tripol
+import tripol.stats
+
+b=[3,3,3]
+show stats.rms(b)
+```
+
+```output
+3.000000
+```
+
+### stats.summary
+
+```tripol
+func stats.summary(a:ints) ->Summary
+func stats.summary(a:float_list) ->Summary
+```
+
+EN · Return summary record with count, total, mean, median, extrema, variance and deviation
+ES · Devuelve resumen con conteo, suma, media, mediana, extremos, varianza y desviación
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+s=stats.summary(a)
+show s.count,s.mean,s.variance
+```
+
+```output
+5 3.000000 2.000000
+```
+
+### stats.mean_absolute_deviation
+
+```tripol
+func stats.mean_absolute_deviation(a:ints) ->float
+func stats.mean_absolute_deviation(a:float_list) ->float
+```
+
+EN · Mean absolute deviation from mean
+ES · Desviación absoluta media respecto de la media
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.mean_absolute_deviation(a)
+```
+
+```output
+1.200000
+```
+
+### stats.median_absolute_deviation
+
+```tripol
+func stats.median_absolute_deviation(a:ints) ->float
+func stats.median_absolute_deviation(a:float_list) ->float
+```
+
+EN · Median absolute deviation from median
+ES · Desviación absoluta mediana respecto de la mediana
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.median_absolute_deviation(a)
+```
+
+```output
+1.000000
+```
+
+### stats.standard_error
+
+```tripol
+func stats.standard_error(a:ints) ->float
+func stats.standard_error(a:float_list) ->float
+```
+
+EN · Sample deviation divided by square root of n
+ES · Desviación muestral dividida por raíz de n
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.standard_error(a)
+```
+
+```output
+0.707107
+```
+
+### stats.coefficient_variation
+
+```tripol
+func stats.coefficient_variation(a:ints) ->float
+func stats.coefficient_variation(a:float_list) ->float
+```
+
+EN · Population deviation / absolute mean
+ES · Desviación poblacional / valor absoluto de media
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.coefficient_variation(a)
+```
+
+```output
+0.471405
+```
+
+### stats.skewness
+
+```tripol
+func stats.skewness(a:ints) ->float
+func stats.skewness(a:float_list) ->float
+```
+
+EN · Population standardized third moment
+ES · Tercer momento poblacional estandarizado
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.skewness(a)
+```
+
+```output
+0.000000
+```
+
+### stats.kurtosis
+
+```tripol
+func stats.kurtosis(a:ints) ->float
+func stats.kurtosis(a:float_list) ->float
+```
+
+EN · Population excess kurtosis
+ES · Exceso de curtosis poblacional
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.kurtosis(a)
+```
+
+```output
+-1.300000
+```
+
+### stats.z_score
+
+```tripol
+func stats.z_score(a:ints,value:float) ->float
+func stats.z_score(a:ints,value:int) ->float
+func stats.z_score(a:float_list,value:float) ->float
+func stats.z_score(a:float_list,value:int) ->float
+```
+
+EN · Standard score of an observation
+ES · Puntuación estándar de una observación
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.z_score(a,3)
+```
+
+```output
+0.000000
+```
+
+### stats.z_scores
+
+```tripol
+func stats.z_scores(a:ints) ->float_list
+func stats.z_scores(a:float_list) ->float_list
+```
+
+EN · Standardize observations in original order
+ES · Estandariza observaciones en orden original
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=stats.z_scores(a)
+show b[2]
+```
+
+```output
+0.000000
+```
+
+### stats.standardize
+
+```tripol
+func stats.standardize(a:ints) ->float_list
+func stats.standardize(a:float_list) ->float_list
+```
+
+EN · Population z-score normalization
+ES · Normalización poblacional z-score
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+v=stats.standardize(a)
+show v[2]
+```
+
+```output
+0.000000
+```
+
+### stats.quartiles
+
+```tripol
+func stats.quartiles(a:ints) ->float_list
+func stats.quartiles(a:float_list) ->float_list
+```
+
+EN · Q1, median and Q3
+ES · Q1, mediana y Q3
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.quartiles(a)
+```
+
+```output
+[2.000000, 3.000000, 4.000000]
+```
+
+### stats.iqr
+
+```tripol
+func stats.iqr(a:ints) ->float
+func stats.iqr(a:float_list) ->float
+```
+
+EN · Interquartile range
+ES · Rango intercuartílico
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.iqr(a)
+```
+
+```output
+2.000000
+```
+
+### stats.frequency
+
+```tripol
+func stats.frequency(a:ints,value:int) ->int
+func stats.frequency(a:float_list,value:float) ->int
+```
+
+EN · Count exact matches
+ES · Cuenta coincidencias exactas
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.frequency(a,2)
+```
+
+```output
+1
+```
+
+### stats.relative_frequency
+
+```tripol
+func stats.relative_frequency(a:ints,value:int) ->float
+func stats.relative_frequency(a:float_list,value:float) ->float
+```
+
+EN · Frequency divided by observation count
+ES · Frecuencia dividida por número de observaciones
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.relative_frequency(a,2)
+```
+
+```output
+0.200000
+```
+
+### stats.histogram
+
+```tripol
+func stats.histogram(a:ints,bins:int) ->ints
+func stats.histogram(a:float_list,bins:int) ->ints
+```
+
+EN · Equal-width histogram counts, maximum included
+ES · Conteos de histograma de ancho igual, máximo incluido
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.histogram(a,2)
+```
+
+```output
+[2, 3]
+```
+
+### stats.outliers
+
+```tripol
+func stats.outliers(a:ints,factor=1.5) ->list
+func stats.outliers(a:float_list,factor=1.5) ->float_list
+```
+
+EN · Tukey-fence outliers, original order
+ES · Valores atípicos según cercas de Tukey, orden original
+
+```tripol
+import tripol.stats
+
+b=[1,1,2,3,100]
+show stats.outliers(b)
+```
+
+```output
+[100]
+```
+
+### stats.covariance
+
+```tripol
+func stats.covariance(a:ints,b:ints) ->float
+func stats.covariance(a:float_list,b:float_list) ->float
+```
+
+EN · Population covariance of paired observations
+ES · Covarianza poblacional de observaciones emparejadas
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.covariance(a,b)
+```
+
+```output
+4.000000
+```
+
+### stats.sample_covariance
+
+```tripol
+func stats.sample_covariance(a:ints,b:ints) ->float
+func stats.sample_covariance(a:float_list,b:float_list) ->float
+```
+
+EN · Sample covariance of paired observations
+ES · Covarianza muestral de observaciones emparejadas
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.sample_covariance(a,b)
+```
+
+```output
+5.000000
+```
+
+### stats.correlation
+
+```tripol
+func stats.correlation(a:ints,b:ints) ->float
+func stats.correlation(a:float_list,b:float_list) ->float
+```
+
+EN · Pearson correlation
+ES · Correlación de Pearson
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.correlation(a,b)
+```
+
+```output
+1.000000
+```
+
+### stats.spearman
+
+```tripol
+func stats.spearman(a:ints,b:ints) ->float
+func stats.spearman(a:float_list,b:float_list) ->float
+```
+
+EN · Spearman correlation with average tied ranks
+ES · Correlación de Spearman con rangos promedio para empates
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.spearman(a,b)
+```
+
+```output
+1.000000
+```
+
+### stats.linear_regression
+
+```tripol
+func stats.linear_regression(a:ints,b:ints) ->LinearModel
+func stats.linear_regression(a:float_list,b:float_list) ->LinearModel
+```
+
+EN · Ordinary least squares with intercept
+ES · Mínimos cuadrados ordinarios con intercepto
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+m=stats.linear_regression(a,b)
+show m.predict(6)
+```
+
+```output
+12.000000
+```
+
+### stats.slope
+
+```tripol
+func stats.slope(a:ints,b:ints) ->float
+func stats.slope(a:float_list,b:float_list) ->float
+```
+
+EN · Least squares slope
+ES · Pendiente de mínimos cuadrados
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.slope(a,b)
+```
+
+```output
+2.000000
+```
+
+### stats.intercept
+
+```tripol
+func stats.intercept(a:ints,b:ints) ->float
+func stats.intercept(a:float_list,b:float_list) ->float
+```
+
+EN · Least squares intercept
+ES · Intercepto de mínimos cuadrados
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.intercept(a,b)
+```
+
+```output
+0.000000
+```
+
+### stats.r_squared
+
+```tripol
+func stats.r_squared(a:ints,b:ints) ->float
+func stats.r_squared(a:float_list,b:float_list) ->float
+```
+
+EN · Coefficient of determination
+ES · Coeficiente de determinación
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.r_squared(a,b)
+```
+
+```output
+1.000000
+```
+
+### stats.residuals
+
+```tripol
+func stats.residuals(a:ints,b:ints) ->float_list
+func stats.residuals(a:float_list,b:float_list) ->float_list
+```
+
+EN · Observed minus fitted values
+ES · Observaciones menos valores ajustados
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.residuals(a,b)
+```
+
+```output
+[0.000000, 0.000000, 0.000000, 0.000000, 0.000000]
+```
+
+### stats.moving_average
+
+```tripol
+func stats.moving_average(a:ints,window:int) ->float_list
+func stats.moving_average(a:float_list,window:int) ->float_list
+```
+
+EN · Full-window simple moving average
+ES · Media móvil simple de ventanas completas
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.moving_average(a,3)
+```
+
+```output
+[2.000000, 3.000000, 4.000000]
+```
+
+### stats.weighted_moving_average
+
+```tripol
+func stats.weighted_moving_average(a:ints,window:int) ->float_list
+func stats.weighted_moving_average(a:float_list,window:int) ->float_list
+```
+
+EN · Full-window linearly weighted moving average
+ES · Media móvil linealmente ponderada de ventanas completas
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.weighted_moving_average(a,2)
+```
+
+```output
+[1.666667, 2.666667, 3.666667, 4.666667]
+```
+
+### stats.exponential_average
+
+```tripol
+func stats.exponential_average(a:ints,alpha:float) ->float_list
+func stats.exponential_average(a:float_list,alpha:float) ->float_list
+```
+
+EN · Exponential moving average, initialized from first value
+ES · Media móvil exponencial inicializada con primer valor
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.exponential_average(a,0.5)
+```
+
+```output
+[1.000000, 1.500000, 2.250000, 3.125000, 4.062500]
+```
+
+### stats.growth_rate
+
+```tripol
+func stats.growth_rate(a:ints) ->float_list
+func stats.growth_rate(a:float_list) ->float_list
+```
+
+EN · Consecutive percentage growth
+ES · Crecimiento porcentual consecutivo
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.growth_rate(a)
+```
+
+```output
+[100.000000, 50.000000, 33.333333, 25.000000]
+```
+
+### stats.difference
+
+```tripol
+func stats.difference(a:ints) ->float_list
+func stats.difference(a:float_list) ->float_list
+```
+
+EN · Consecutive differences
+ES · Diferencias consecutivas
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.difference(a)
+```
+
+```output
+[1.000000, 1.000000, 1.000000, 1.000000]
+```
+
+### stats.cumulative_mean
+
+```tripol
+func stats.cumulative_mean(a:ints) ->float_list
+func stats.cumulative_mean(a:float_list) ->float_list
+```
+
+EN · Running arithmetic mean
+ES · Media aritmética acumulativa
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.cumulative_mean(a)
+```
+
+```output
+[1.000000, 1.500000, 2.000000, 2.500000, 3.000000]
+```
+
+### stats.normalize
+
+```tripol
+func stats.normalize(a:ints) ->float_list
+func stats.normalize(a:float_list) ->float_list
+```
+
+EN · Min-max normalization; constant input yields zeros
+ES · Normalización min-max; entrada constante da ceros
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+show stats.normalize(a)
+```
+
+```output
+[0.000000, 0.250000, 0.500000, 0.750000, 1.000000]
+```
+
+### stats.mae
+
+```tripol
+func stats.mae(a:ints,b:ints) ->float
+func stats.mae(a:float_list,b:float_list) ->float
+```
+
+EN · Mean absolute prediction error
+ES · Error absoluto medio de predicción
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mae(a,b)
+```
+
+```output
+3.000000
+```
+
+### stats.mse
+
+```tripol
+func stats.mse(a:ints,b:ints) ->float
+func stats.mse(a:float_list,b:float_list) ->float
+```
+
+EN · Mean squared prediction error
+ES · Error cuadrático medio de predicción
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mse(a,b)
+```
+
+```output
+11.000000
+```
+
+### stats.rmse
+
+```tripol
+func stats.rmse(a:ints,b:ints) ->float
+func stats.rmse(a:float_list,b:float_list) ->float
+```
+
+EN · Root mean squared prediction error
+ES · Raíz del error cuadrático medio
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.rmse(a,b)
+```
+
+```output
+3.316625
+```
+
+### stats.mape
+
+```tripol
+func stats.mape(a:ints,b:ints) ->float
+func stats.mape(a:float_list,b:float_list) ->float
+```
+
+EN · Mean absolute percentage error, nonzero actuals
+ES · Error porcentual absoluto medio, valores reales no nulos
+
+```tripol
+import tripol.stats
+
+a=[1,2,3,4,5]
+b=[2,4,6,8,10]
+show stats.mape(a,b)
+```
+
+```output
+100.000000
+```
+
+### stats.accuracy
+
+```tripol
+func stats.accuracy(a:ints,b:ints) ->float
+func stats.accuracy(a:bool_list,b:bool_list) ->float
+```
+
+EN · Binary classification accuracy
+ES · Exactitud de clasificación binaria
+
+```tripol
+import tripol.stats
+
+actual=[1,1,0,0]
+pred=[1,0,1,0]
+show stats.accuracy(actual,pred)
+```
+
+```output
+0.500000
+```
+
+### stats.precision
+
+```tripol
+func stats.precision(a:ints,b:ints) ->float
+func stats.precision(a:bool_list,b:bool_list) ->float
+```
+
+EN · Binary positive predictive value
+ES · Precisión de clasificación binaria
+
+```tripol
+import tripol.stats
+
+actual=[1,1,0,0]
+pred=[1,0,1,0]
+show stats.precision(actual,pred)
+```
+
+```output
+0.500000
+```
+
+### stats.recall
+
+```tripol
+func stats.recall(a:ints,b:ints) ->float
+func stats.recall(a:bool_list,b:bool_list) ->float
+```
+
+EN · Binary sensitivity
+ES · Sensibilidad de clasificación binaria
+
+```tripol
+import tripol.stats
+
+actual=[1,1,0,0]
+pred=[1,0,1,0]
+show stats.recall(actual,pred)
+```
+
+```output
+0.500000
+```
+
+### stats.f1_score
+
+```tripol
+func stats.f1_score(a:ints,b:ints) ->float
+func stats.f1_score(a:bool_list,b:bool_list) ->float
+```
+
+EN · Binary F1 score
+ES · Puntuación F1 binaria
+
+```tripol
+import tripol.stats
+
+actual=[1,1,0,0]
+pred=[1,0,1,0]
+show stats.f1_score(actual,pred)
+```
+
+```output
+0.500000
+```
+
+### stats.LinearModel.predict
+
+```tripol
+func stats.LinearModel.predict(x:float) ->float
+func stats.LinearModel.predict(x:int) ->float
+```
+
+EN · Predict from fitted model
+ES · Predice con un modelo ajustado
+
+```tripol
+import tripol.stats
+
+a=[1,2,3]
+b=[2,4,6]
+m=stats.linear_regression(a,b)
+show m.predict(4)
+```
+
+```output
+8.000000
+```
+
+### stats.StatsAccumulator.add
+
+```tripol
+func stats.StatsAccumulator.add(value:float) ->int
+func stats.StatsAccumulator.add(value:int) ->int
+```
+
+EN · Add an observation online
+ES · Añade una observación en línea
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+show s.add(5),s.add(6.0)
+```
+
+```output
+1 2
+```
+
+### stats.StatsAccumulator.count
+
+```tripol
+func stats.StatsAccumulator.count() ->int
+```
+
+EN · Read observation count
+ES · Lee el número de observaciones
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+show s.count()
+```
+
+```output
+1
+```
+
+### stats.StatsAccumulator.mean
+
+```tripol
+func stats.StatsAccumulator.mean() ->float
+```
+
+EN · Read running mean
+ES · Lee la media acumulada
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+s.add(20)
+show s.mean()
+```
+
+```output
+15.000000
+```
+
+### stats.StatsAccumulator.total
+
+```tripol
+func stats.StatsAccumulator.total() ->float
+```
+
+EN · Read compensated total
+ES · Lee la suma compensada
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(10)
+s.add(20)
+show s.total()
+```
+
+```output
+30.000000
+```
+
+### stats.StatsAccumulator.variance
+
+```tripol
+func stats.StatsAccumulator.variance() ->float
+```
+
+EN · Read population variance
+ES · Lee la varianza poblacional
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(1)
+s.add(3)
+show s.variance()
+```
+
+```output
+1.000000
+```
+
+### stats.StatsAccumulator.sample_variance
+
+```tripol
+func stats.StatsAccumulator.sample_variance() ->float
+```
+
+EN · Read sample variance
+ES · Lee la varianza muestral
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(1)
+s.add(3)
+show s.sample_variance()
+```
+
+```output
+2.000000
+```
+
+### stats.StatsAccumulator.deviation
+
+```tripol
+func stats.StatsAccumulator.deviation() ->float
+```
+
+EN · Read population standard deviation
+ES · Lee la desviación estándar poblacional
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(1)
+s.add(3)
+show s.deviation()
+```
+
+```output
+1.000000
+```
+
+### stats.StatsAccumulator.minimum
+
+```tripol
+func stats.StatsAccumulator.minimum() ->float
+```
+
+EN · Read running minimum
+ES · Lee el mínimo acumulado
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(3)
+s.add(1)
+show s.minimum()
+```
+
+```output
+1.000000
+```
+
+### stats.StatsAccumulator.maximum
+
+```tripol
+func stats.StatsAccumulator.maximum() ->float
+```
+
+EN · Read running maximum
+ES · Lee el máximo acumulado
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(3)
+s.add(1)
+show s.maximum()
+```
+
+```output
+3.000000
+```
+
+### stats.StatsAccumulator.reset
+
+```tripol
+func stats.StatsAccumulator.reset() ->bool
+```
+
+EN · Clear observations and moments
+ES · Reinicia observaciones y momentos
+
+```tripol
+import tripol.stats
+
+s=stats.accumulator()
+s.add(1)
+show s.reset(),s.count()
+```
+
+```output
+true 0
+```
+
+## tripol.stream — 6 functions, 0 methods
+
+### stream.create
+
+```tripol
+func stream.create() ->ints
+```
+
+EN · Allocate a byte cursor positioned at the start of an array.
+ES · Crea un cursor de bytes situado al comienzo de un arreglo.
+
+```tripol
+import tripol.stream
+
+cursor=stream.create()
+show stream.position(cursor)
+```
+
+```output
+0
+```
+
+### stream.position
+
+```tripol
+func stream.position(cursor:ints) ->int
+```
+
+EN · Read the cursor's zero-based byte offset.
+ES · Lee la posición en bytes del cursor, a partir de cero.
+
+```tripol
+import tripol.stream
+
+cursor=stream.create()
+show stream.position(cursor)
+```
+
+```output
+0
+```
+
+### stream.remaining
+
+```tripol
+func stream.remaining(cursor:ints,data:ints) ->int
+```
+
+EN · Count bytes available from the current offset to the end of the data.
+ES · Cuenta los bytes disponibles desde la posición actual hasta el final de los datos.
+
+```tripol
+import tripol.stream
+
+cursor=stream.create()
+data=ints(3)
+show stream.remaining(cursor,data)
+```
+
+```output
+3
+```
+
+### stream.seek
+
+```tripol
+func stream.seek(cursor:ints,data:ints,offset:int) ->int
+```
+
+EN · Set the cursor to an offset within the data, including the end.
+ES · Coloca el cursor en una posición de los datos, incluido el final.
+
+```tripol
+import tripol.stream
+
+cursor=stream.create()
+data=ints(3)
+show stream.seek(cursor,data,2)
+```
+
+```output
+2
+```
+
+### stream.read_byte
+
+```tripol
+func stream.read_byte(cursor:ints,data:ints) ->int
+```
+
+EN · Read a byte and advance the cursor by one.
+ES · Lee un byte y avanza el cursor una posición.
+
+```tripol
+import tripol.stream
+
+cursor=stream.create()
+data=ints(1)
+data[0]=255
+show stream.read_byte(cursor,data)
+```
+
+```output
+255
+```
+
+### stream.read_u16
+
+```tripol
+func stream.read_u16(cursor:ints,data:ints) ->int
+```
+
+EN · Read two bytes as a little-endian unsigned integer and advance the cursor.
+ES · Lee dos bytes como un entero sin signo en orden little-endian y avanza el cursor.
+
+```tripol
+import tripol.stream
+
+cursor=stream.create()
+data=ints(2)
+data[0]=52
+data[1]=18
+show stream.read_u16(cursor,data)
+```
+
+```output
+4660
+```
+
+## tripol.system — 5 functions, 0 methods
 
 ### system.platform
 
-`func system.platform() -> string`
+```tripol
+func system.platform() -> string
+```
 
-EN: Return the current target platform name.
-
-ES: Devuelve el nombre de la plataforma de ejecución.
-
-Native example flag: false.
-
-Note: Examples: windows, linux or web on the corresponding target.
-
-Nota: Ejemplos: windows, linux o web según el destino.
+EN · Return the current target platform name.
+ES · Devuelve el nombre de la plataforma de ejecución.
 
 ```tripol
 import tripol.system
@@ -27441,17 +19021,12 @@ show system.platform()
 
 ### system.architecture
 
-`func system.architecture() -> string`
+```tripol
+func system.architecture() -> string
+```
 
-EN: Return the target architecture name.
-
-ES: Devuelve el nombre de la arquitectura de ejecución.
-
-Native example flag: false.
-
-Note: Native x86_64; web target wasm32 where the adapter is enabled.
-
-Nota: x86_64 nativo; wasm32 en la web cuando el adaptador está habilitado.
+EN · Return the target architecture name.
+ES · Devuelve el nombre de la arquitectura de ejecución.
 
 ```tripol
 import tripol.system
@@ -27461,13 +19036,12 @@ show system.architecture()
 
 ### system.compiler
 
-`func system.compiler() -> string`
+```tripol
+func system.compiler() -> string
+```
 
-EN: Return the compiler version string.
-
-ES: Devuelve el texto con la versión del compilador.
-
-Native example flag: false.
+EN · Return the compiler version string.
+ES · Devuelve el texto con la versión del compilador.
 
 ```tripol
 import tripol.system
@@ -27477,13 +19051,12 @@ show system.compiler()
 
 ### system.is_windows
 
-`func system.is_windows() -> bool`
+```tripol
+func system.is_windows() -> bool
+```
 
-EN: Check whether the target is Windows.
-
-ES: Comprueba si el destino es Windows.
-
-Native example flag: false.
+EN · Check whether the target is Windows.
+ES · Comprueba si el destino es Windows.
 
 ```tripol
 import tripol.system
@@ -27493,13 +19066,12 @@ show system.is_windows()
 
 ### system.is_linux
 
-`func system.is_linux() -> bool`
+```tripol
+func system.is_linux() -> bool
+```
 
-EN: Check whether the target is Linux.
-
-ES: Comprueba si el destino es Linux.
-
-Native example flag: false.
+EN · Check whether the target is Linux.
+ES · Comprueba si el destino es Linux.
 
 ```tripol
 import tripol.system
@@ -27507,21 +19079,1050 @@ import tripol.system
 show system.is_linux()
 ```
 
----
+## tripol.testing — 4 functions, 0 methods
 
-## tripol.thread — 3 functions
+### testing.equal_int
 
-Import: `import tripol.thread`
+```tripol
+func testing.equal_int(actual:int,expected:int) ->bool
+```
+
+EN · Assert that two integers are equal; return true when they match.
+ES · Comprueba que dos enteros sean iguales; devuelve true si coinciden.
+
+```tripol
+import tripol.testing
+
+show testing.equal_int(2 + 3, 5)
+```
+
+```output
+true
+```
+
+### testing.equal_text
+
+```tripol
+func testing.equal_text(actual:string,expected:string) ->bool
+```
+
+EN · Assert that two strings are equal.
+ES · Comprueba que dos textos sean iguales.
+
+```tripol
+import tripol.testing
+
+show testing.equal_text("TRI" + "POL", "TRIPOL")
+```
+
+```output
+true
+```
+
+### testing.equal_bool
+
+```tripol
+func testing.equal_bool(actual:bool,expected:bool) ->bool
+```
+
+EN · Assert that two boolean values are equal.
+ES · Comprueba que dos valores booleanos sean iguales.
+
+```tripol
+import tripol.testing
+
+show testing.equal_bool(5 > 2, true)
+```
+
+```output
+true
+```
+
+### testing.near
+
+```tripol
+func testing.near(actual:float,expected:float,tolerance:float) ->bool
+```
+
+EN · Assert that a decimal is within a nonnegative tolerance of the expected value.
+ES · Comprueba que un decimal esté dentro de una tolerancia no negativa del valor esperado.
+
+```tripol
+import tripol.testing
+
+show testing.near(3.14, 3.141, 0.01)
+```
+
+```output
+true
+```
+
+## tripol.text — 50 functions, 0 methods
+
+### text.size
+
+```tripol
+func text.size(s:string) -> int
+```
+
+EN · Count UTF-8 bytes, not necessarily visible characters.
+ES · Cuenta bytes UTF-8, no necesariamente caracteres visibles.
+
+```tripol
+import tripol.text
+
+show text.size("TRIPOL")
+```
+
+```output
+6
+```
+
+### text.empty
+
+```tripol
+func text.empty(s:string) -> bool
+```
+
+EN · Check whether a string is empty.
+ES · Comprueba si una cadena está vacía.
+
+```tripol
+import tripol.text
+
+show text.empty("")
+```
+
+```output
+true
+```
+
+### text.from_int
+
+```tripol
+func text.from_int(n:int) -> string
+```
+
+EN · Convert an integer to text.
+ES · Convierte un entero en texto.
+
+```tripol
+import tripol.text
+
+show text.from_int(42)
+```
+
+```output
+42
+```
+
+### text.to_int
+
+```tripol
+func text.to_int(s:string) -> int
+```
+
+EN · Convert valid integer text into a number.
+ES · Convierte texto entero válido en un número.
+
+```tripol
+import tripol.text
+
+show text.to_int("42") + 1
+```
+
+```output
+43
+```
+
+### text.part
+
+```tripol
+func text.part(s:string, start:int, end:int) -> string
+```
+
+EN · Copy bytes from start (included) to end (excluded).
+ES · Copia bytes desde start (incluido) hasta end (excluido).
+
+```tripol
+import tripol.text
+
+show text.part("TRIPOL", 0, 3)
+```
+
+```output
+TRI
+```
+
+### text.starts_with
+
+```tripol
+func text.starts_with(s:string, prefix:string) -> bool
+```
+
+EN · Check whether text begins with a prefix.
+ES · Comprueba si un texto comienza por un prefijo.
+
+```tripol
+import tripol.text
+
+show text.starts_with("TRIPOL", "TRI")
+```
+
+```output
+true
+```
+
+### text.ends_with
+
+```tripol
+func text.ends_with(s:string, suffix:string) -> bool
+```
+
+EN · Check whether text ends with a suffix.
+ES · Comprueba si un texto termina con un sufijo.
+
+```tripol
+import tripol.text
+
+show text.ends_with("main.tri", ".tri")
+```
+
+```output
+true
+```
+
+### text.index_of
+
+```tripol
+func text.index_of(s:string,needle:string) ->int
+```
+
+EN · Find the first byte index of a substring, or -1.
+ES · Encuentra el primer índice por bytes de un fragmento, o -1.
+
+```tripol
+import tripol.text
+
+show text.index_of("TRIPOL", "POL")
+```
+
+```output
+3
+```
+
+### text.contains
+
+```tripol
+func text.contains(s:string,needle:string) ->bool
+```
+
+EN · Check whether text contains a substring.
+ES · Comprueba si un texto contiene un fragmento.
+
+```tripol
+import tripol.text
+
+show text.contains("Hello TRIPOL", "TRIPOL")
+```
+
+```output
+true
+```
+
+### text.length
+
+```tripol
+func text.length(s:string) ->int
+```
+
+EN · Count Unicode scalar values
+ES · Cuenta valores escalares Unicode
+
+```tripol
+import tripol.text
+
+show text.length("aé😀")
+```
+
+```output
+3
+```
+
+### text.valid_utf8
+
+```tripol
+func text.valid_utf8(s:string) ->bool
+```
+
+EN · Validate UTF-8
+ES · Valida UTF-8
+
+```tripol
+import tripol.text
+
+show text.valid_utf8("España")
+```
+
+```output
+true
+```
+
+### text.last_index_of
+
+```tripol
+func text.last_index_of(s:string,needle:string) ->int
+```
+
+EN · Find the last byte index
+ES · Busca el último índice por bytes
+
+```tripol
+import tripol.text
+
+show text.last_index_of("ababa","ba")
+```
+
+```output
+3
+```
+
+### text.count
+
+```tripol
+func text.count(s:string,needle:string) ->int
+```
+
+EN · Count non-overlapping matches
+ES · Cuenta coincidencias no solapadas
+
+```tripol
+import tripol.text
+
+show text.count("aaaa","aa")
+```
+
+```output
+2
+```
+
+### text.replace
+
+```tripol
+func text.replace(s:string,needle:string,value:string) ->string
+```
+
+EN · Replace all matches
+ES · Reemplaza todas las coincidencias
+
+```tripol
+import tripol.text
+
+show text.replace("a-b-a","a","x")
+```
+
+```output
+x-b-x
+```
+
+### text.replace_first
+
+```tripol
+func text.replace_first(s:string,needle:string,value:string) ->string
+```
+
+EN · Replace first match
+ES · Reemplaza la primera coincidencia
+
+```tripol
+import tripol.text
+
+show text.replace_first("aba","a","x")
+```
+
+```output
+xba
+```
+
+### text.replace_last
+
+```tripol
+func text.replace_last(s:string,needle:string,value:string) ->string
+```
+
+EN · Replace last match
+ES · Reemplaza la última coincidencia
+
+```tripol
+import tripol.text
+
+show text.replace_last("aba","a","x")
+```
+
+```output
+abx
+```
+
+### text.remove
+
+```tripol
+func text.remove(s:string,needle:string) ->string
+```
+
+EN · Remove all matches
+ES · Elimina todas las coincidencias
+
+```tripol
+import tripol.text
+
+show text.remove("a-b","-")
+```
+
+```output
+ab
+```
+
+### text.insert
+
+```tripol
+func text.insert(s:string,index:int,value:string) ->string
+```
+
+EN · Insert at a byte boundary
+ES · Inserta en un límite de bytes
+
+```tripol
+import tripol.text
+
+show text.insert("ab",1,"X")
+```
+
+```output
+aXb
+```
+
+### text.before
+
+```tripol
+func text.before(s:string,delimiter:string) ->string
+```
+
+EN · Text before delimiter
+ES · Texto antes del delimitador
+
+```tripol
+import tripol.text
+
+show text.before("a:b",":")
+```
+
+```output
+a
+```
+
+### text.after
+
+```tripol
+func text.after(s:string,delimiter:string) ->string
+```
+
+EN · Text after delimiter
+ES · Texto después del delimitador
+
+```tripol
+import tripol.text
+
+show text.after("a:b",":")
+```
+
+```output
+b
+```
+
+### text.between
+
+```tripol
+func text.between(s:string,left:string,right:string) ->string
+```
+
+EN · Text between delimiters
+ES · Texto entre delimitadores
+
+```tripol
+import tripol.text
+
+show text.between("[ok]","[","]")
+```
+
+```output
+ok
+```
+
+### text.trim_start
+
+```tripol
+func text.trim_start(s:string) ->string
+```
+
+EN · Trim leading whitespace
+ES · Elimina espacios iniciales
+
+```tripol
+import tripol.text
+
+show text.trim_start("  hola")
+```
+
+```output
+hola
+```
+
+### text.trim_end
+
+```tripol
+func text.trim_end(s:string) ->string
+```
+
+EN · Trim trailing whitespace
+ES · Elimina espacios finales
+
+```tripol
+import tripol.text
+
+show text.trim_end("hola  ")
+```
+
+```output
+hola
+```
+
+### text.trim
+
+```tripol
+func text.trim(s:string) ->string
+```
+
+EN · Trim both ends
+ES · Elimina espacios exteriores
+
+```tripol
+import tripol.text
+
+show text.trim("  hola  ")
+```
+
+```output
+hola
+```
+
+### text.is_blank
+
+```tripol
+func text.is_blank(s:string) ->bool
+```
+
+EN · Check blank or empty text
+ES · Comprueba texto vacío o en blanco
+
+```tripol
+import tripol.text
+
+show text.is_blank("  ")
+```
+
+```output
+true
+```
+
+### text.reverse
+
+```tripol
+func text.reverse(s:string) ->string
+```
+
+EN · Reverse Unicode scalars
+ES · Invierte valores escalares Unicode
+
+```tripol
+import tripol.text
+
+show text.reverse("aé😀")
+```
+
+```output
+😀éa
+```
+
+### text.repeat_text
+
+```tripol
+func text.repeat_text(s:string,times:int) ->string
+```
+
+EN · Repeat a string
+ES · Repite una cadena
+
+```tripol
+import tripol.text
+
+show text.repeat_text("ab",3)
+```
+
+```output
+ababab
+```
+
+### text.split
+
+```tripol
+func text.split(s:string,delimiter:string) ->string_list
+```
+
+EN · Split into a string list
+ES · Separa en una lista de textos
+
+```tripol
+import tripol.text
+
+parts=text.split("a,b",",")
+show len(parts),parts[0],parts[1]
+```
+
+```output
+2 a b
+```
+
+### text.join
+
+```tripol
+func text.join(items:string_list,delimiter="") ->string
+```
+
+EN · Join a string list
+ES · Une una lista de textos
+
+```tripol
+import tripol.text
+
+parts=text.split("a,b",",")
+show text.join(parts,"-")
+```
+
+```output
+a-b
+```
+
+### text.words
+
+```tripol
+func text.words(s:string) ->string_list
+```
+
+EN · Split on whitespace
+ES · Separa palabras por espacios
+
+```tripol
+import tripol.text
+
+parts=text.words("  uno dos ")
+show len(parts),parts[0],parts[1]
+```
+
+```output
+2 uno dos
+```
+
+### text.lines
+
+```tripol
+func text.lines(s:string) ->string_list
+```
+
+EN · Split CR/LF/CRLF lines
+ES · Separa líneas CR/LF/CRLF
+
+```tripol
+import tripol.text
+
+parts=text.lines("a\nb")
+show len(parts),parts[0],parts[1]
+```
+
+```output
+2 a b
+```
+
+### text.word_count
+
+```tripol
+func text.word_count(s:string) ->int
+```
+
+EN · Count whitespace-separated words
+ES · Cuenta palabras separadas por espacios
+
+```tripol
+import tripol.text
+
+show text.word_count("uno dos")
+```
+
+```output
+2
+```
+
+### text.line_count
+
+```tripol
+func text.line_count(s:string) ->int
+```
+
+EN · Count lines
+ES · Cuenta líneas
+
+```tripol
+import tripol.text
+
+show text.line_count("a\nb")
+```
+
+```output
+2
+```
+
+### text.normalize_spaces
+
+```tripol
+func text.normalize_spaces(s:string) ->string
+```
+
+EN · Collapse whitespace
+ES · Normaliza espacios
+
+```tripol
+import tripol.text
+
+show text.normalize_spaces("  a  b " )
+```
+
+```output
+a b
+```
+
+### text.truncate
+
+```tripol
+func text.truncate(s:string,width:int) ->string
+```
+
+EN · Keep at most N Unicode scalars
+ES · Conserva como máximo N escalares Unicode
+
+```tripol
+import tripol.text
+
+show text.truncate("aé😀",2)
+```
+
+```output
+aé
+```
+
+### text.pad_start
+
+```tripol
+func text.pad_start(s:string,width:int,pad=" ") ->string
+```
+
+EN · Pad at the start
+ES · Rellena al inicio
+
+```tripol
+import tripol.text
+
+show text.pad_start("x",3,"0")
+```
+
+```output
+00x
+```
+
+### text.pad_end
+
+```tripol
+func text.pad_end(s:string,width:int,pad=" ") ->string
+```
+
+EN · Pad at the end
+ES · Rellena al final
+
+```tripol
+import tripol.text
+
+show text.pad_end("x",3,".")
+```
+
+```output
+x..
+```
+
+### text.center
+
+```tripol
+func text.center(s:string,width:int,pad=" ") ->string
+```
+
+EN · Center with padding
+ES · Centra con relleno
+
+```tripol
+import tripol.text
+
+show text.center("x",3,"-")
+```
+
+```output
+-x-
+```
+
+### text.upper
+
+```tripol
+func text.upper(s:string) ->string
+```
+
+EN · Uppercase per Unicode scalar
+ES · Convierte a mayúsculas por escalar Unicode
+
+```tripol
+import tripol.text
+
+show text.upper("España")
+```
+
+```output
+ESPAÑA
+```
+
+### text.lower
+
+```tripol
+func text.lower(s:string) ->string
+```
+
+EN · Lowercase per Unicode scalar
+ES · Convierte a minúsculas por escalar Unicode
+
+```tripol
+import tripol.text
+
+show text.lower("ÁÉÑ")
+```
+
+```output
+áéñ
+```
+
+### text.capitalize
+
+```tripol
+func text.capitalize(s:string) ->string
+```
+
+EN · Uppercase first scalar and lowercase the rest
+ES · Capitaliza el primer escalar y convierte el resto a minúsculas
+
+```tripol
+import tripol.text
+
+show text.capitalize("hOLA")
+```
+
+```output
+Hola
+```
+
+### text.title
+
+```tripol
+func text.title(s:string) ->string
+```
+
+EN · Capitalize whitespace-separated words
+ES · Capitaliza palabras separadas por espacios
+
+```tripol
+import tripol.text
+
+show text.title("hola MUNDO")
+```
+
+```output
+Hola Mundo
+```
+
+### text.is_numeric
+
+```tripol
+func text.is_numeric(s:string) ->bool
+```
+
+EN · Check Unicode decimal digits
+ES · Comprueba dígitos decimales Unicode
+
+```tripol
+import tripol.text
+
+show text.is_numeric("123")
+```
+
+```output
+true
+```
+
+### text.is_alpha
+
+```tripol
+func text.is_alpha(s:string) ->bool
+```
+
+EN · Check Unicode letters
+ES · Comprueba letras Unicode
+
+```tripol
+import tripol.text
+
+show text.is_alpha("España")
+```
+
+```output
+true
+```
+
+### text.is_alphanumeric
+
+```tripol
+func text.is_alphanumeric(s:string) ->bool
+```
+
+EN · Check Unicode letters and decimal digits
+ES · Comprueba letras y dígitos decimales Unicode
+
+```tripol
+import tripol.text
+
+show text.is_alphanumeric("A1")
+```
+
+```output
+true
+```
+
+### text.is_upper
+
+```tripol
+func text.is_upper(s:string) ->bool
+```
+
+EN · Check uppercase cased text
+ES · Comprueba texto con mayúsculas
+
+```tripol
+import tripol.text
+
+show text.is_upper("Á")
+```
+
+```output
+true
+```
+
+### text.is_lower
+
+```tripol
+func text.is_lower(s:string) ->bool
+```
+
+EN · Check lowercase cased text
+ES · Comprueba texto con minúsculas
+
+```tripol
+import tripol.text
+
+show text.is_lower("ñ")
+```
+
+```output
+true
+```
+
+### text.equals_ignore_case
+
+```tripol
+func text.equals_ignore_case(s:string,other:string) ->bool
+```
+
+EN · Compare scalar lowercase forms
+ES · Compara formas minúsculas por escalar
+
+```tripol
+import tripol.text
+
+show text.equals_ignore_case("HOLA","hola")
+```
+
+```output
+true
+```
+
+### text.remove_accents
+
+```tripol
+func text.remove_accents(s:string) ->string
+```
+
+EN · Remove supported Latin accents
+ES · Elimina acentos latinos compatibles
+
+```tripol
+import tripol.text
+
+show text.remove_accents("Árbol")
+```
+
+```output
+Arbol
+```
+
+### text.slug
+
+```tripol
+func text.slug(s:string) ->string
+```
+
+EN · Create an ASCII lowercase URL slug
+ES · Crea un slug ASCII en minúsculas
+
+```tripol
+import tripol.text
+
+show text.slug("Mi canción")
+```
+
+```output
+mi-cancion
+```
+
+## tripol.thread — 3 functions, 0 methods
 
 ### thread.supported
 
-`func thread.supported() -> bool`
+```tripol
+func thread.supported() ->bool
+```
 
-EN: Check whether the Windows native worker is available on the target.
-
-ES: Comprueba si el destino ofrece el trabajador nativo de Windows.
-
-Native example flag: false.
+EN · Check whether the Windows native worker is available on the target.
+ES · Comprueba si el destino ofrece el trabajador nativo de Windows.
 
 ```tripol
 import tripol.thread
@@ -27529,27 +20130,18 @@ import tripol.thread
 show thread.supported()
 ```
 
-Documented expected output:
-
-```text
+```output
 false
 ```
 
 ### thread.sum
 
-`func thread.sum(data:ints) -> int`
+```tripol
+func thread.sum(data:ints) ->int
+```
 
-EN: Sum integers with checked arithmetic in a joined Windows worker.
-
-ES: Suma enteros con aritmética comprobada en un trabajador de Windows al que se espera antes de continuar.
-
-Native example flag: true.
-
-Target: "windows".
-
-Note: Requires native Windows.
-
-Nota: Requiere Windows nativo.
+EN · Sum integers with checked arithmetic in a joined Windows worker.
+ES · Suma enteros con aritmética comprobada en un trabajador de Windows al que se espera antes de continuar.
 
 ```tripol
 import tripol.thread
@@ -27562,13 +20154,12 @@ show thread.sum(data)
 
 ### thread.sleep
 
-`func thread.sleep(milliseconds:int) -> int`
+```tripol
+func thread.sleep(milliseconds:int) ->int
+```
 
-EN: Wait for the given number of milliseconds under the target's limits.
-
-ES: Espera la cantidad de milisegundos indicada dentro de los límites del destino.
-
-Native example flag: false.
+EN · Wait for the given number of milliseconds under the target's limits.
+ES · Espera la cantidad de milisegundos indicada dentro de los límites del destino.
 
 ```tripol
 import tripol.thread
@@ -27576,31 +20167,547 @@ import tripol.thread
 show thread.sleep(0)
 ```
 
-Documented expected output:
-
-```text
+```output
 0
 ```
 
----
+## tripol.time — 17 functions, 10 methods
 
-## tripol.ui — 7 functions
+### time.now_ms
 
-Import: `import tripol.ui`
+```tripol
+func time.now_ms() -> int
+```
+
+EN · Read a monotonic timestamp in milliseconds.
+ES · Lee una marca de tiempo monotónica en milisegundos.
+
+```tripol
+import tripol.time
+
+show time.now_ms()
+```
+
+### time.elapsed
+
+```tripol
+func time.elapsed(start:int) -> int
+```
+
+EN · Calculate milliseconds elapsed since a previous timestamp.
+ES · Calcula los milisegundos transcurridos desde una marca anterior.
+
+```tripol
+import tripol.time
+
+start = time.now_ms()
+show time.elapsed(start) >= 0
+```
+
+```output
+true
+```
+
+### time.sleep
+
+```tripol
+func time.sleep(ms:int) -> int
+func time.sleep(value:int,unit:string) ->int
+```
+
+EN · Pause execution for a number of milliseconds.
+ES · Pausa la ejecución durante varios milisegundos.
+
+```tripol
+import tripol.time
+
+time.sleep(100)
+show "Ready"
+```
+
+```output
+Ready
+```
+
+### time.seconds
+
+```tripol
+func time.seconds(ms:int) -> float
+```
+
+EN · Convert milliseconds into decimal seconds.
+ES · Convierte milisegundos en segundos decimales.
+
+```tripol
+import tripol.time
+
+show time.seconds(2500)
+```
+
+```output
+2.500000
+```
+
+### time.now_ns
+
+```tripol
+func time.now_ns() -> int
+```
+
+EN · Read a high-resolution monotonic timestamp in nanoseconds.
+ES · Lee una marca monotónica de alta resolución en nanosegundos.
+
+```tripol
+import tripol.time
+
+show time.now_ns()
+```
+
+### time.elapsed_ns
+
+```tripol
+func time.elapsed_ns(start:int) -> int
+```
+
+EN · Calculate nanoseconds elapsed since a previous timestamp.
+ES · Calcula los nanosegundos transcurridos desde una marca anterior.
+
+```tripol
+import tripol.time
+
+start = time.now_ns()
+show time.elapsed_ns(start) >= 0
+```
+
+```output
+true
+```
+
+### time.to_ms
+
+```tripol
+func time.to_ms(value:int,unit="s") ->int
+```
+
+EN · Convert an integer duration to milliseconds, checking overflow.
+ES · Convierte una duración entera a milisegundos y comprueba el desbordamiento.
+
+```tripol
+import tripol.time
+
+show time.to_ms(2, unit: "min")
+```
+
+```output
+120000
+```
+
+### time.minutes
+
+```tripol
+func time.minutes(ms:int) ->float
+```
+
+EN · Convert milliseconds to decimal minutes.
+ES · Convierte milisegundos a minutos decimales.
+
+```tripol
+import tripol.time
+
+show time.minutes(120000)
+```
+
+```output
+2.000000
+```
+
+### time.hours
+
+```tripol
+func time.hours(ms:int) ->float
+```
+
+EN · Convert milliseconds to decimal hours.
+ES · Convierte milisegundos a horas decimales.
+
+```tripol
+import tripol.time
+
+show time.hours(7200000)
+```
+
+```output
+2.000000
+```
+
+### time.days
+
+```tripol
+func time.days(ms:int) ->float
+```
+
+EN · Convert milliseconds to decimal days of 24 hours.
+ES · Convierte milisegundos a días decimales de 24 horas.
+
+```tripol
+import tripol.time
+
+show time.days(86400000)
+```
+
+```output
+1.000000
+```
+
+### time.convert
+
+```tripol
+func time.convert(ms:int,unit:string) ->float
+```
+
+EN · Convert milliseconds to ms, s, min, h or d.
+ES · Convierte milisegundos a ms, s, min, h o d.
+
+```tripol
+import tripol.time
+
+show time.convert(1500, "s")
+```
+
+```output
+1.500000
+```
+
+### time.format
+
+```tripol
+func time.format(ms:int,style="clock") ->string
+```
+
+EN · Format a nonnegative duration, truncating fractional seconds; hours are not wrapped.
+ES · Formatea una duración no negativa, truncando segundos fraccionarios y sin reiniciar las horas.
+
+```tripol
+import tripol.time
+
+show time.format(3661000)
+show time.format(3661000, style: "human")
+```
+
+```output
+01:01:01
+1h 1m 1s
+```
+
+### time.deadline
+
+```tripol
+func time.deadline(value:int,unit="ms") ->int
+```
+
+EN · Create a monotonic deadline in milliseconds.
+ES · Crea un plazo monotónico en milisegundos.
+
+```tripol
+import tripol.time
+
+show time.deadline(0) <= time.now_ms()
+```
+
+```output
+true
+```
+
+### time.remaining
+
+```tripol
+func time.remaining(until:int) ->int
+```
+
+EN · Return milliseconds remaining, clamped to zero.
+ES · Devuelve milisegundos restantes, con mínimo cero.
+
+```tripol
+import tripol.time
+
+show time.remaining(time.now_ms())
+```
+
+```output
+0
+```
+
+### time.expired
+
+```tripol
+func time.expired(until:int) ->bool
+```
+
+EN · Check if a monotonic deadline has passed.
+ES · Comprueba si venció un plazo monotónico.
+
+```tripol
+import tripol.time
+
+show time.expired(time.now_ms())
+```
+
+```output
+true
+```
+
+### time.timer
+
+```tripol
+func time.timer() ->Timer
+```
+
+EN · Create and start a monotonic stopwatch.
+ES · Crea e inicia un cronómetro monotónico.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.running()
+```
+
+```output
+true
+```
+
+### time.countdown
+
+```tripol
+func time.countdown(value:int,unit="ms") ->Countdown
+```
+
+EN · Start a countdown with a nonnegative duration.
+ES · Inicia una cuenta regresiva con duración no negativa.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.finished()
+```
+
+```output
+true
+```
+
+### time.Timer.elapsed
+
+```tripol
+func time.Timer.elapsed() ->int
+```
+
+EN · Read accumulated milliseconds, excluding pauses.
+ES · Lee los milisegundos acumulados, sin contar las pausas.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.elapsed()>=0
+```
+
+```output
+true
+```
+
+### time.Timer.seconds
+
+```tripol
+func time.Timer.seconds() ->float
+```
+
+EN · Read accumulated decimal seconds.
+ES · Lee los segundos decimales acumulados.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.seconds()>=0.0
+```
+
+```output
+true
+```
+
+### time.Timer.running
+
+```tripol
+func time.Timer.running() ->bool
+```
+
+EN · Check whether the stopwatch is running.
+ES · Comprueba si el cronómetro está en marcha.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.running()
+```
+
+```output
+true
+```
+
+### time.Timer.pause
+
+```tripol
+func time.Timer.pause() ->bool
+```
+
+EN · Pause once; return false if already paused.
+ES · Pausa una vez; devuelve false si ya estaba pausado.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+show t.pause(),t.pause()
+```
+
+```output
+true false
+```
+
+### time.Timer.resume
+
+```tripol
+func time.Timer.resume() ->bool
+```
+
+EN · Resume once; return false if already running.
+ES · Reanuda una vez; devuelve false si ya estaba activo.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+t.pause()
+show t.resume(),t.resume()
+```
+
+```output
+true false
+```
+
+### time.Timer.reset
+
+```tripol
+func time.Timer.reset() ->bool
+```
+
+EN · Clear elapsed time and restart the stopwatch.
+ES · Borra el tiempo acumulado y reinicia el cronómetro.
+
+```tripol
+import tripol.time
+
+t=time.timer()
+t.pause()
+show t.reset(),t.running()
+```
+
+```output
+true true
+```
+
+### time.Countdown.remaining
+
+```tripol
+func time.Countdown.remaining() ->int
+```
+
+EN · Read milliseconds left, clamped to zero.
+ES · Lee milisegundos restantes, con mínimo cero.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.remaining()
+```
+
+```output
+0
+```
+
+### time.Countdown.finished
+
+```tripol
+func time.Countdown.finished() ->bool
+```
+
+EN · Check whether the countdown has expired.
+ES · Comprueba si terminó la cuenta regresiva.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.finished()
+```
+
+```output
+true
+```
+
+### time.Countdown.elapsed
+
+```tripol
+func time.Countdown.elapsed() ->int
+```
+
+EN · Read elapsed milliseconds, capped at the original duration.
+ES · Lee milisegundos transcurridos, limitados a la duración original.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.elapsed()
+```
+
+```output
+0
+```
+
+### time.Countdown.reset
+
+```tripol
+func time.Countdown.reset() ->bool
+```
+
+EN · Restart with the original duration.
+ES · Reinicia con la duración original.
+
+```tripol
+import tripol.time
+
+c=time.countdown(0)
+show c.reset(),c.finished()
+```
+
+```output
+true true
+```
+
+## tripol.ui — 7 functions, 0 methods
 
 ### ui.message
 
-`func ui.message(title:string, message:string) -> bool`
+```tripol
+func ui.message(title:string, message:string) ->bool
+```
 
-EN: Show an informational dialog and report whether it was acknowledged.
-
-ES: Muestra un diálogo informativo e indica si fue aceptado.
-
-Native example flag: true.
-
-Note: Native Windows, ASCII text only; result depends on the user.
-
-Nota: Windows nativo, solo ASCII; el resultado depende del usuario.
+EN · Show an informational dialog and report whether it was acknowledged.
+ES · Muestra un diálogo informativo e indica si fue aceptado.
 
 ```tripol
 import tripol.ui
@@ -27610,17 +20717,12 @@ show ui.message("TRIPOL", "Hello!")
 
 ### ui.confirm
 
-`func ui.confirm(title:string, message:string) -> bool`
+```tripol
+func ui.confirm(title:string, message:string) ->bool
+```
 
-EN: Ask a yes/no question and return true for Yes.
-
-ES: Hace una pregunta de sí o no y devuelve true al elegir Sí.
-
-Native example flag: true.
-
-Note: Native Windows, ASCII text only.
-
-Nota: Windows nativo, solo texto ASCII.
+EN · Ask a yes/no question and return true for Yes.
+ES · Hace una pregunta de sí o no y devuelve true al elegir Sí.
 
 ```tripol
 import tripol.ui
@@ -27630,17 +20732,12 @@ show ui.confirm("Continue?", "Start the demo?")
 
 ### ui.form
 
-`func ui.form(title:string,label:string,button:string) -> string`
+```tripol
+func ui.form(title:string,label:string,button:string) ->string
+```
 
-EN: Open a modal form and read text entered by the user.
-
-ES: Abre un formulario modal y lee el texto introducido.
-
-Native example flag: true.
-
-Note: Native Windows, ASCII labels; input depends on the user.
-
-Nota: Windows nativo, etiquetas ASCII; la entrada depende del usuario.
+EN · Open a modal form and read text entered by the user.
+ES · Abre un formulario modal y lee el texto introducido.
 
 ```tripol
 import tripol.ui
@@ -27651,17 +20748,12 @@ show name
 
 ### ui.warning
 
-`func ui.warning(title:string,message:string) -> bool`
+```tripol
+func ui.warning(title:string,message:string) ->bool
+```
 
-EN: Show a warning dialog.
-
-ES: Muestra un diálogo de advertencia.
-
-Native example flag: true.
-
-Note: Native Windows, ASCII text only.
-
-Nota: Windows nativo, solo ASCII.
+EN · Show a warning dialog.
+ES · Muestra un diálogo de advertencia.
 
 ```tripol
 import tripol.ui
@@ -27671,17 +20763,12 @@ show ui.warning("Warning", "Check your input")
 
 ### ui.error
 
-`func ui.error(title:string,message:string) -> bool`
+```tripol
+func ui.error(title:string,message:string) ->bool
+```
 
-EN: Show an error dialog.
-
-ES: Muestra un diálogo de error.
-
-Native example flag: true.
-
-Note: Native Windows, ASCII text only.
-
-Nota: Windows nativo, solo ASCII.
+EN · Show an error dialog.
+ES · Muestra un diálogo de error.
 
 ```tripol
 import tripol.ui
@@ -27691,17 +20778,12 @@ show ui.error("Error", "Invalid input")
 
 ### ui.retry
 
-`func ui.retry(title:string,message:string) -> bool`
+```tripol
+func ui.retry(title:string,message:string) ->bool
+```
 
-EN: Ask whether to retry; return true when Retry is selected.
-
-ES: Pregunta si se desea reintentar; devuelve true al elegir Reintentar.
-
-Native example flag: true.
-
-Note: Native Windows, ASCII text only.
-
-Nota: Windows nativo, solo ASCII.
+EN · Ask whether to retry; return true when Retry is selected.
+ES · Pregunta si se desea reintentar; devuelve true al elegir Reintentar.
 
 ```tripol
 import tripol.ui
@@ -27711,17 +20793,12 @@ show ui.retry("Retry", "Try again?")
 
 ### ui.choose
 
-`func ui.choose(title:string,message:string) -> int`
+```tripol
+func ui.choose(title:string,message:string) ->int
+```
 
-EN: Display Yes, No and Cancel choices and return the selected code.
-
-ES: Muestra las opciones Sí, No y Cancelar y devuelve el código elegido.
-
-Native example flag: true.
-
-Note: Native Windows: Yes = 6, No = 7, Cancel = 2.
-
-Nota: Windows nativo: Sí = 6, No = 7, Cancelar = 2.
+EN · Display Yes, No and Cancel choices and return the selected code.
+ES · Muestra las opciones Sí, No y Cancelar y devuelve el código elegido.
 
 ```tripol
 import tripol.ui
@@ -27730,7 +20807,1566 @@ choice = ui.choose("Save", "Save changes?")
 show choice
 ```
 
----
+## tripol.utf8 — 5 functions, 0 methods
+
+### utf8.continuation
+
+```tripol
+func utf8.continuation(b:int) ->bool
+```
+
+EN · Check whether a byte is a UTF-8 continuation byte.
+ES · Comprueba si el valor corresponde a un byte de continuación UTF-8.
+
+```tripol
+import tripol.utf8
+
+show utf8.continuation(169)
+```
+
+```output
+true
+```
+
+### utf8.width_at
+
+```tripol
+func utf8.width_at(s:string,i:int) ->int
+```
+
+EN · Return the byte width of the UTF-8 scalar at a byte offset, or zero for an invalid sequence.
+ES · Devuelve el ancho en bytes del carácter Unicode en la posición indicada o cero si la secuencia es inválida.
+
+```tripol
+import tripol.utf8
+
+show utf8.width_at("é",0)
+```
+
+```output
+2
+```
+
+### utf8.valid
+
+```tripol
+func utf8.valid(s:string) ->bool
+```
+
+EN · Validate all UTF-8 sequences in the text.
+ES · Valida todas las secuencias UTF-8 del texto.
+
+```tripol
+import tripol.utf8
+
+show utf8.valid("café")
+```
+
+```output
+true
+```
+
+### utf8.count
+
+```tripol
+func utf8.count(s:string) ->int
+```
+
+EN · Count the Unicode scalar values in valid UTF-8 text.
+ES · Cuenta los valores escalares Unicode de un texto UTF-8 válido.
+
+```tripol
+import tripol.utf8
+
+show utf8.count("café")
+```
+
+```output
+4
+```
+
+### utf8.scalar_at
+
+```tripol
+func utf8.scalar_at(s:string,i:int) ->int
+```
+
+EN · Decode the Unicode scalar beginning at the given byte offset.
+ES · Decodifica el carácter Unicode que comienza en la posición en bytes indicada.
+
+```tripol
+import tripol.utf8
+
+show utf8.scalar_at("é",0)
+```
+
+```output
+233
+```
+
+## tripol.validate — 6 functions, 0 methods
+
+### validate.digit
+
+```tripol
+func validate.digit(n:int) -> bool
+```
+
+EN · Check whether an ASCII byte represents a digit.
+ES · Comprueba si un byte ASCII representa un dígito.
+
+```tripol
+import tripol.validate
+
+show validate.digit(57)
+```
+
+```output
+true
+```
+
+### validate.letter
+
+```tripol
+func validate.letter(n:int) -> bool
+```
+
+EN · Check whether an ASCII byte represents an English letter.
+ES · Comprueba si un byte ASCII representa una letra inglesa.
+
+```tripol
+import tripol.validate
+
+show validate.letter(65)
+```
+
+```output
+true
+```
+
+### validate.whitespace
+
+```tripol
+func validate.whitespace(n:int) -> bool
+```
+
+EN · Check for space, tab, line feed or carriage return.
+ES · Comprueba si es espacio, tabulador, salto de línea o retorno de carro.
+
+```tripol
+import tripol.validate
+
+show validate.whitespace(32)
+```
+
+```output
+true
+```
+
+### validate.integer
+
+```tripol
+func validate.integer(s:string) -> bool
+```
+
+EN · Check the spelling of a signed integer, without checking its numeric range.
+ES · Comprueba la escritura de un entero con signo, sin comprobar su rango numérico.
+
+```tripol
+import tripol.validate
+
+show validate.integer("-42")
+show validate.integer("3.5")
+```
+
+```output
+true
+false
+```
+
+### validate.ascii
+
+```tripol
+func validate.ascii(s:string) -> bool
+```
+
+EN · Check whether every byte is in the ASCII range.
+ES · Comprueba si todos los bytes pertenecen al rango ASCII.
+
+```tripol
+import tripol.validate
+
+show validate.ascii("TRIPOL")
+show validate.ascii("á")
+```
+
+```output
+true
+false
+```
+
+### validate.identifier
+
+```tripol
+func validate.identifier(s:string) -> bool
+```
+
+EN · Check an ASCII identifier beginning with a letter or underscore.
+ES · Comprueba un identificador ASCII que comienza por letra o guion bajo.
+
+```tripol
+import tripol.validate
+
+show validate.identifier("player_1")
+show validate.identifier("1player")
+```
+
+```output
+true
+false
+```
+
+## tripol.vector — 7 functions, 0 methods
+
+### vector.dot2
+
+```tripol
+func vector.dot2(x:float,y:float,u:float,v:float) ->float
+```
+
+EN · Calculate the 2D dot product.
+ES · Calcula el producto escalar de dos vectores 2D.
+
+```tripol
+import tripol.vector
+
+show vector.dot2(1.0, 2.0, 3.0, 4.0)
+```
+
+```output
+11.000000
+```
+
+### vector.cross2
+
+```tripol
+func vector.cross2(x:float,y:float,u:float,v:float) ->float
+```
+
+EN · Calculate the signed scalar 2D cross product.
+ES · Calcula el producto cruzado escalar con signo de dos vectores 2D.
+
+```tripol
+import tripol.vector
+
+show vector.cross2(1.0, 0.0, 0.0, 1.0)
+```
+
+```output
+1.000000
+```
+
+### vector.length2
+
+```tripol
+func vector.length2(x:float,y:float) ->float
+```
+
+EN · Calculate the length of a 2D vector.
+ES · Calcula la longitud de un vector 2D.
+
+```tripol
+import tripol.vector
+
+show vector.length2(3.0, 4.0)
+```
+
+```output
+5.000000
+```
+
+### vector.distance2
+
+```tripol
+func vector.distance2(x:float,y:float,u:float,v:float) ->float
+```
+
+EN · Calculate the distance between two 2D points.
+ES · Calcula la distancia entre dos puntos 2D.
+
+```tripol
+import tripol.vector
+
+show vector.distance2(0.0, 0.0, 3.0, 4.0)
+```
+
+```output
+5.000000
+```
+
+### vector.normalized_x
+
+```tripol
+func vector.normalized_x(x:float,y:float) ->float
+```
+
+EN · Return the x component after normalizing a nonzero vector.
+ES · Devuelve la componente x después de normalizar un vector no nulo.
+
+```tripol
+import tripol.vector
+
+show vector.normalized_x(3.0, 4.0)
+```
+
+```output
+0.600000
+```
+
+### vector.normalized_y
+
+```tripol
+func vector.normalized_y(x:float,y:float) ->float
+```
+
+EN · Return the y component after normalizing a nonzero vector.
+ES · Devuelve la componente y después de normalizar un vector no nulo.
+
+```tripol
+import tripol.vector
+
+show vector.normalized_y(3.0, 4.0)
+```
+
+```output
+0.800000
+```
+
+### vector.scale
+
+```tripol
+func vector.scale(a:ints,k:int) ->ints
+```
+
+EN · Return a new integer array multiplied by a scalar.
+ES · Devuelve un arreglo nuevo de enteros multiplicados por un escalar.
+
+```tripol
+import tripol.vector
+
+a = [1, 2, 3]
+show vector.scale(a, 2)
+```
+
+```output
+[2, 4, 6]
+```
+
+## tripol.web — 18 functions, 45 methods
+
+### web.get_raw
+
+```tripol
+func web.get_raw(address:int,port:int,host:string,path:string) ->string
+```
+
+EN · Send a legacy HTTP/1.0 request and return the raw message.
+ES · Hace una petición HTTP/1.0 antigua y devuelve el mensaje completo.
+
+```tripol
+import tripol.web
+
+show web.get_raw(2130706433,8765,"localhost","/health")
+```
+
+### web.status
+
+```tripol
+func web.status(response:string) ->int
+```
+
+EN · Extract the status from a raw HTTP/1.x message.
+ES · Extrae el estado de un mensaje HTTP/1.x sin procesar.
+
+```tripol
+import tripol.web
+
+show web.status("HTTP/1.0 200 OK\r\n\r\nHello")
+```
+
+```output
+200
+```
+
+### web.body
+
+```tripol
+func web.body(response:string) ->string
+```
+
+EN · Extract the body of a raw HTTP/1.x message.
+ES · Extrae el cuerpo de un mensaje HTTP/1.x.
+
+```tripol
+import tripol.web
+
+show web.body("HTTP/1.0 200 OK\r\n\r\nHello")
+```
+
+```output
+Hello
+```
+
+### web.request
+
+```tripol
+func web.request(method:string,url:string) ->Request
+```
+
+EN · Build a request from a method and URL.
+ES · Construye una petición a partir del método y la URL.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.method
+```
+
+```output
+GET
+```
+
+### web.secure_request
+
+```tripol
+func web.secure_request(method:string,url:string) ->Request
+```
+
+EN · Build a request that requires HTTPS.
+ES · Construye una petición que exige HTTPS.
+
+```tripol
+import tripol.web
+
+r=web.secure_request("GET","https://example.com/")
+show r.url
+```
+
+```output
+https://example.com/
+```
+
+### web.parse_response
+
+```tripol
+func web.parse_response(raw:string) ->Response
+```
+
+EN · Decode the launcher response into a Response object.
+ES · Decodifica el resultado del lanzador en un objeto Response.
+
+```tripol
+import tripol.web
+
+r=web.parse_response("{\"status\":200,\"text\":\"{\\\"ok\\\":true}\",\"headers\":{\"x-test\":\"ready\"}}")
+show r.status
+```
+
+```output
+200
+```
+
+### web.client
+
+```tripol
+func web.client() ->Client
+```
+
+EN · Create a client with connection pooling and optional cookies.
+ES · Crea un cliente con conexiones reutilizadas y cookies opcionales.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.timeout(5000)
+```
+
+```output
+true
+```
+
+### web.secure_client
+
+```tripol
+func web.secure_client() ->Client
+```
+
+EN · Create a client restricted to HTTPS.
+ES · Crea un cliente restringido a HTTPS.
+
+```tripol
+import tripol.web
+
+c=web.secure_client()
+show c.base_url("https://example.com")
+```
+
+```output
+true
+```
+
+### web.secure_get
+
+```tripol
+func web.secure_get(url:string) ->Response
+func web.secure_get(host:string,path:string) ->string
+```
+
+EN · Get a full HTTPS URL or use the original host/path call.
+ES · Consulta una URL HTTPS completa o usa la llamada antigua de host y ruta.
+
+```tripol
+import tripol.web
+
+r=web.secure_get("https://example.com/")
+show r.status
+```
+
+### web.get
+
+```tripol
+func web.get(url:string) ->Response
+```
+
+EN · Read a resource.
+ES · Lee un recurso.
+
+```tripol
+import tripol.web
+
+r=web.get("http://127.0.0.1:8765/health")
+show r.status
+```
+
+### web.delete
+
+```tripol
+func web.delete(url:string) ->Response
+```
+
+EN · Send a DELETE request.
+ES · Envía una petición DELETE.
+
+```tripol
+import tripol.web
+
+r=web.delete("http://127.0.0.1:8765/health")
+show r.status
+```
+
+### web.head
+
+```tripol
+func web.head(url:string) ->Response
+```
+
+EN · Fetch resource headers without its body.
+ES · Consulta los encabezados de un recurso.
+
+```tripol
+import tripol.web
+
+r=web.head("http://127.0.0.1:8765/health")
+show r.status
+```
+
+### web.options
+
+```tripol
+func web.options(url:string) ->Response
+```
+
+EN · Send an OPTIONS request.
+ES · Envía una petición OPTIONS.
+
+```tripol
+import tripol.web
+
+r=web.options("http://127.0.0.1:8765/health")
+show r.status
+```
+
+### web.post
+
+```tripol
+func web.post(url:string,body:string) ->Response
+func web.post(url:string,body:json.Object) ->Response
+```
+
+EN · Send JSON in a POST.
+ES · Envía JSON en una petición POST.
+
+```tripol
+import tripol.web
+
+r=web.post("http://127.0.0.1:8765/echo", {"name":"Alex","active":true})
+show r.status
+```
+
+### web.put
+
+```tripol
+func web.put(url:string,body:string) ->Response
+```
+
+EN · Send JSON in a PUT.
+ES · Envía JSON en una petición PUT.
+
+```tripol
+import tripol.web
+
+r=web.put("http://127.0.0.1:8765/echo", "{}")
+show r.status
+```
+
+### web.patch
+
+```tripol
+func web.patch(url:string,body:string) ->Response
+```
+
+EN · Send JSON in a PATCH.
+ES · Envía JSON en una petición PATCH.
+
+```tripol
+import tripol.web
+
+r=web.patch("http://127.0.0.1:8765/echo", "{}")
+show r.status
+```
+
+### web.download
+
+```tripol
+func web.download(url:string,path:string) ->Response
+func web.download(url:string,path:string,callback:func(Progress)->void) ->Response
+```
+
+EN · Stream a file to a new path with optional progress updates.
+ES · Transmite un archivo a una ruta nueva con progreso opcional.
+
+```tripol
+import tripol.web
+
+r=web.download("http://127.0.0.1:8765/health","health.json",func(progress) {show progress.percent})
+show r.ok()
+```
+
+### web.group
+
+```tripol
+func web.group() ->TaskGroup
+```
+
+EN · Create an empty group of HTTP tasks.
+ES · Crea un grupo vacío de tareas HTTP.
+
+```tripol
+import tripol.web
+
+group=web.group()
+task=async {web.get("http://127.0.0.1:8765/health")}
+group.add(task)
+responses=await group
+show responses[0].status
+```
+
+### web.Response.ok
+
+```tripol
+func web.Response.ok() ->bool
+```
+
+EN · Check for a successful 2xx result.
+ES · Comprueba si el resultado es 2xx.
+
+```tripol
+import tripol.web
+
+r=web.parse_response("{\"status\":200,\"text\":\"{\\\"ok\\\":true}\",\"headers\":{\"x-test\":\"ready\"}}")
+show r.ok()
+```
+
+```output
+true
+```
+
+### web.Response.json
+
+```tripol
+func web.Response.json() ->string
+```
+
+EN · Read the validated response body as JSON text.
+ES · Lee el cuerpo validado como texto JSON.
+
+```tripol
+import tripol.web
+
+r=web.parse_response("{\"status\":200,\"text\":\"{\\\"ok\\\":true}\",\"headers\":{\"x-test\":\"ready\"}}")
+show r.json()
+```
+
+```output
+{"ok":true}
+```
+
+### web.Response.header
+
+```tripol
+func web.Response.header(name:string) ->string
+```
+
+EN · Read the first value of a response header.
+ES · Lee el primer valor de un encabezado.
+
+```tripol
+import tripol.web
+
+r=web.parse_response("{\"status\":200,\"text\":\"{\\\"ok\\\":true}\",\"headers\":{\"x-test\":\"ready\"}}")
+show r.header("X-Test")
+```
+
+```output
+ready
+```
+
+### web.Request.header
+
+```tripol
+func web.Request.header(name:string,value:string) ->bool
+```
+
+EN · Add a header to a request.
+ES · Añade un encabezado a la petición.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.header("Accept","application/json")
+```
+
+```output
+true
+```
+
+### web.Request.query
+
+```tripol
+func web.Request.query(name:string,value:string) ->bool
+```
+
+EN · Append a URL-encoded query value.
+ES · Añade un valor codificado a la consulta.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.query("q","a & b")
+```
+
+```output
+true
+```
+
+### web.Request.form
+
+```tripol
+func web.Request.form(name:string,value:string) ->bool
+```
+
+EN · Append a URL-encoded or multipart field.
+ES · Añade un campo codificado en URL o multipart.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.form("name","Alex")
+```
+
+```output
+true
+```
+
+### web.Request.file
+
+```tripol
+func web.Request.file(name:string,path:string) ->bool
+```
+
+EN · Add a local file part to a multipart upload.
+ES · Añade un archivo local a una subida multipart.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.file("report","report.txt")
+```
+
+```output
+true
+```
+
+### web.Request.bearer
+
+```tripol
+func web.Request.bearer(token:string) ->bool
+```
+
+EN · Set Bearer authorization.
+ES · Configura la autorización Bearer.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.bearer("fixture-token")
+```
+
+```output
+true
+```
+
+### web.Request.basic
+
+```tripol
+func web.Request.basic(user:string,password:string) ->bool
+```
+
+EN · Set HTTP Basic authorization.
+ES · Configura la autorización HTTP Basic.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.basic("demo","demo")
+```
+
+```output
+true
+```
+
+### web.Request.api_key
+
+```tripol
+func web.Request.api_key(name:string,value:string) ->bool
+```
+
+EN · Set an API key header.
+ES · Configura un encabezado de clave API.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.api_key("X-API-Key","fixture")
+```
+
+```output
+true
+```
+
+### web.Request.timeout
+
+```tripol
+func web.Request.timeout(milliseconds:int) ->bool
+```
+
+EN · Set the timeout in milliseconds.
+ES · Configura el tiempo de espera en milisegundos.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.timeout(5000)
+```
+
+```output
+true
+```
+
+### web.Request.redirects
+
+```tripol
+func web.Request.redirects(policy="same-origin") ->bool
+```
+
+EN · Choose no redirects or same-origin GET and HEAD redirects.
+ES · Elige sin redirecciones o redirecciones GET y HEAD del mismo origen.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.redirects("same-origin")
+```
+
+```output
+true
+```
+
+### web.Request.retries
+
+```tripol
+func web.Request.retries(count=1) ->bool
+```
+
+EN · Set the number of safe retries for bodyless reads.
+ES · Configura los reintentos seguros de lecturas sin cuerpo.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.retries(2)
+```
+
+```output
+true
+```
+
+### web.Request.text
+
+```tripol
+func web.Request.text(value:string) ->bool
+```
+
+EN · Set a plain text request body.
+ES · Configura un cuerpo de texto.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.text("Hola")
+```
+
+```output
+true
+```
+
+### web.Request.json
+
+```tripol
+func web.Request.json(value:string) ->bool
+func web.Request.json(value:json.Object) ->bool
+```
+
+EN · Set a JSON string or typed object as the body.
+ES · Configura una cadena JSON u objeto tipado como cuerpo.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.json({"active":true})
+```
+
+```output
+true
+```
+
+### web.Request.download_to
+
+```tripol
+func web.Request.download_to(path:string) ->bool
+```
+
+EN · Set a destination for a streaming GET.
+ES · Configura un destino para un GET por flujo.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+show r.download_to("health.json")
+```
+
+```output
+true
+```
+
+### web.Request.send
+
+```tripol
+func web.Request.send() ->Response
+func web.Request.send(callback:func(Progress)->void) ->Response
+```
+
+EN · Send the prepared request and wait for its response.
+ES · Envía la petición preparada y espera su respuesta.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+response=r.send()
+show response.status
+```
+
+### web.Request.start
+
+```tripol
+func web.Request.start() ->Task
+```
+
+EN · Execute the request in the launcher background.
+ES · Ejecuta la petición en segundo plano en el lanzador.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+task=r.start()
+response=task.await()
+show response.status
+```
+
+### web.Task.poll
+
+```tripol
+func web.Task.poll() ->Response
+```
+
+EN · Collect a completed response without blocking.
+ES · Recoge una respuesta terminada sin bloquear.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+task=r.start()
+response=task.poll()
+show response.error
+```
+
+### web.Task.await
+
+```tripol
+func web.Task.await() ->Response
+```
+
+EN · Wait for a response and collect it once.
+ES · Espera la respuesta y recógela una vez.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+task=r.start()
+response=task.await()
+show response.status
+```
+
+### web.Task.cancel
+
+```tripol
+func web.Task.cancel() ->bool
+```
+
+EN · Request cancellation of a job.
+ES · Solicita la cancelación de la tarea.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+task=r.start()
+show task.cancel()
+task.await()
+```
+
+### web.Task.progress
+
+```tripol
+func web.Task.progress() ->Progress
+```
+
+EN · Read the bytes transferred and the expected total.
+ES · Lee los bytes transferidos y el total esperado.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+task=r.start()
+progress=task.progress()
+show progress.bytes
+task.await()
+```
+
+### web.Client.base_url
+
+```tripol
+func web.Client.base_url(url:string) ->bool
+```
+
+EN · Set the base URL of the client.
+ES · Configura la URL base del cliente.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.base_url("https://example.com/")
+```
+
+```output
+true
+```
+
+### web.Client.cookies
+
+```tripol
+func web.Client.cookies(enabled=true) ->bool
+```
+
+EN · Enable or disable cookies before opening a session.
+ES · Habilita o deshabilita cookies antes de abrir la sesión.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.cookies(false)
+```
+
+```output
+true
+```
+
+### web.Client.cookie_file
+
+```tripol
+func web.Client.cookie_file(path:string) ->bool
+```
+
+EN · Save expiring cookies in an isolated file for the base origin.
+ES · Guarda cookies con caducidad en un archivo aislado para el origen base.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("https://example.com")
+show c.cookie_file("private-cookies.json")
+```
+
+```output
+true
+```
+
+### web.Client.timeout
+
+```tripol
+func web.Client.timeout(milliseconds:int) ->bool
+```
+
+EN · Set the default timeout in milliseconds.
+ES · Configura el tiempo de espera predeterminado.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.timeout(5000)
+```
+
+```output
+true
+```
+
+### web.Client.bearer
+
+```tripol
+func web.Client.bearer(token:string) ->bool
+```
+
+EN · Set the client Bearer credential.
+ES · Configura la credencial Bearer del cliente.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.bearer("fixture-token")
+```
+
+```output
+true
+```
+
+### web.Client.basic
+
+```tripol
+func web.Client.basic(user:string,password:string) ->bool
+```
+
+EN · Set the client Basic credential.
+ES · Configura la credencial Basic del cliente.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.basic("demo","demo")
+```
+
+```output
+true
+```
+
+### web.Client.api_key
+
+```tripol
+func web.Client.api_key(name:string,value:string) ->bool
+```
+
+EN · Set the client API key header.
+ES · Configura el encabezado de clave API del cliente.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.api_key("X-API-Key","fixture")
+```
+
+```output
+true
+```
+
+### web.Client.redirects
+
+```tripol
+func web.Client.redirects(policy="same-origin") ->bool
+```
+
+EN · Set the default redirect policy.
+ES · Configura la política de redirección.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.redirects("same-origin")
+```
+
+```output
+true
+```
+
+### web.Client.retries
+
+```tripol
+func web.Client.retries(count=1) ->bool
+```
+
+EN · Set the client retry count for safe methods.
+ES · Configura los reintentos para métodos seguros.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+show c.retries(2)
+```
+
+```output
+true
+```
+
+### web.Client.metrics
+
+```tripol
+func web.Client.metrics() ->ClientMetrics
+```
+
+EN · Read request, error, connection, transfer and elapsed time counters for this client.
+ES · Consulta contadores de peticiones, errores, conexiones, transferencia y latencia para este cliente.
+
+```tripol
+import tripol.web
+
+c=web.client()
+r=c.get("http://127.0.0.1:8765/health")
+stats=c.metrics()
+show stats.completed,stats.connections
+c.close()
+```
+
+### web.Client.request
+
+```tripol
+func web.Client.request(method:string,url:string) ->Request
+```
+
+EN · Prepare a request using the client defaults.
+ES · Prepara una petición con los valores predeterminados del cliente.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.request("GET","/health")
+response=r.send()
+show response.status
+c.close()
+```
+
+### web.Client.close
+
+```tripol
+func web.Client.close() ->bool
+```
+
+EN · Close the connection pool and cancel its jobs.
+ES · Cierra las conexiones y cancela las tareas del cliente.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.get("/health")
+show c.close()
+```
+
+### web.Client.get
+
+```tripol
+func web.Client.get(url:string) ->Response
+```
+
+EN · Read a resource. Reuse the client session.
+ES · Lee un recurso. Reutiliza la sesión.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.get("http://127.0.0.1:8765/health")
+show r.status
+c.close()
+```
+
+### web.Client.delete
+
+```tripol
+func web.Client.delete(url:string) ->Response
+```
+
+EN · Send a DELETE request. Reuse the client session.
+ES · Envía una petición DELETE. Reutiliza la sesión.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.delete("http://127.0.0.1:8765/health")
+show r.status
+c.close()
+```
+
+### web.Client.head
+
+```tripol
+func web.Client.head(url:string) ->Response
+```
+
+EN · Fetch resource headers without its body. Reuse the client session.
+ES · Consulta los encabezados de un recurso. Reutiliza la sesión.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.head("http://127.0.0.1:8765/health")
+show r.status
+c.close()
+```
+
+### web.Client.options
+
+```tripol
+func web.Client.options(url:string) ->Response
+```
+
+EN · Send an OPTIONS request. Reuse the client session.
+ES · Envía una petición OPTIONS. Reutiliza la sesión.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.options("http://127.0.0.1:8765/health")
+show r.status
+c.close()
+```
+
+### web.Client.post
+
+```tripol
+func web.Client.post(url:string,body:string) ->Response
+func web.Client.post(url:string,body:json.Object) ->Response
+```
+
+EN · Send JSON in a POST. Reuse the client session.
+ES · Envía JSON en una petición POST. Reutiliza la sesión.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.post("http://127.0.0.1:8765/echo", {"name":"Alex","active":true})
+show r.status
+c.close()
+```
+
+### web.Client.put
+
+```tripol
+func web.Client.put(url:string,body:string) ->Response
+```
+
+EN · Send JSON in a PUT. Reuse the client session.
+ES · Envía JSON en una petición PUT. Reutiliza la sesión.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.put("http://127.0.0.1:8765/echo", "{}")
+show r.status
+c.close()
+```
+
+### web.Client.patch
+
+```tripol
+func web.Client.patch(url:string,body:string) ->Response
+```
+
+EN · Send JSON in a PATCH. Reuse the client session.
+ES · Envía JSON en una petición PATCH. Reutiliza la sesión.
+
+```tripol
+import tripol.web
+
+c=web.client()
+c.base_url("http://127.0.0.1:8765")
+r=c.patch("http://127.0.0.1:8765/echo", "{}")
+show r.status
+c.close()
+```
+
+### web.Task.id
+
+```tripol
+func web.Task.id() ->int
+```
+
+EN · Return the current job identifier.
+ES · Devuelve el identificador de la tarea actual.
+
+```tripol
+import tripol.web
+
+r=web.request("GET","http://127.0.0.1:8765/health")
+task=r.start()
+show task.id()
+task.await()
+```
+
+### web.TaskGroup.add
+
+```tripol
+func web.TaskGroup.add(job:Task) ->bool
+```
+
+EN · Add a submitted task once.
+ES · Añade una tarea iniciada una sola vez.
+
+```tripol
+import tripol.web
+
+g=web.group()
+t=async {web.get("http://127.0.0.1:8765/health")}
+show g.add(t)
+responses=await g
+```
+
+### web.TaskGroup.cancel
+
+```tripol
+func web.TaskGroup.cancel() ->int
+```
+
+EN · Request cancellation for every outstanding task.
+ES · Solicita la cancelación de cada tarea pendiente.
+
+```tripol
+import tripol.web
+
+g=web.group()
+t=async {web.get("http://127.0.0.1:8765/health")}
+g.add(t)
+show g.cancel()
+responses=await g
+```
+
+### web.TaskGroup.await
+
+```tripol
+func web.TaskGroup.await() ->list[Response]
+```
+
+EN · Collect responses in insertion order.
+ES · Recoge las respuestas en el orden de alta.
+
+```tripol
+import tripol.web
+
+g=web.group()
+t=async {web.get("http://127.0.0.1:8765/health")}
+g.add(t)
+responses=await g
+show responses[0].status
+```
 
 # Additional official guides
 

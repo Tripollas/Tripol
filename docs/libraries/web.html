@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#000000" name="theme-color"/><title>tripol.web — TRIPOL v0.31</title><link href="../../assets/tripol-emblem.png" rel="icon"/><link href="../../style.css" rel="stylesheet"/><link href="../../docs/docs.css?v=learning-r3.3" rel="stylesheet"/><script defer="" src="../../docs/search-data.js?v=dipo-http-2"></script><script defer src="../../playground/library-catalog-r6.1.js?v=dipo-http-2"></script><script defer="" src="../../docs/docs.js?v=docs-version-r1"></script></head><body class="docs-page" data-doc-root="../"><a class="skip" href="#article"><span data-es="Saltar al contenido">Skip to content</span></a><header class="docs-header"><nav class="docs-top"><a class="brand" href="../../index.html"><img alt="" height="36" src="../../assets/tripol-emblem.png" width="36"/>TRIPOL <small>DOCS</small></a><button aria-controls="doc-side" aria-expanded="false" class="doc-action" id="doc-menu"><span data-es="Menú">Menu</span></button><button class="doc-search-trigger" id="search-open"><span>⌕</span> <span data-es="Buscar documentación">Search documentation</span> <kbd>Ctrl K</kbd></button><div class="docs-top-right"><a href="../../index.html#download"><span data-es="Instalar">Install</span></a><button aria-label="Switch language" class="doc-action" id="doc-lang">ES</button></div></nav></header><main class="docs-shell"><aside class="docs-sidebar" id="doc-side"><div class="side-kicker" data-tripol-version="sidebar">TRIPOL / 0.30.0</div><h2><span data-es="Primeros pasos">Getting started</span></h2><nav aria-label="Guides"><a href="../index.html"><span data-es="Introducción">Overview</span></a><a href="../inicio.html"><span data-es="Inicio rápido">Quick start</span></a><a href="../language.html"><span data-es="Lenguaje">Language</span></a><a href="../libraries.html"><span data-es="Biblioteca estándar">Standard library</span></a><a href="../build.html"><span data-es="Compilación y arquitectura">Build &amp; architecture</span></a><a href="../discord.html"><span data-es="Guía de Discord">Discord guide</span></a><a href="../graphics.html"><span data-es="Gráficos">Graphics</span></a><a href="../errors.html"><span data-es="Errores">Errors</span></a><a href="../website.html"><span data-es="Publicación web">Web publishing</span></a><a href="../open-core.html"><span data-es="Núcleo abierto">Open Core</span></a><a href="../public-release.html"><span data-es="Lanzamiento público">Public launch</span></a></nav><h2><span data-es="Referencia de bibliotecas">Library reference</span></h2><div class="side-filter"><input aria-label="Filter libraries" data-placeholder-es="Filtrar bibliotecas" id="side-filter" placeholder="Filter libraries" type="search"/></div><nav aria-label="Libraries" class="side-libs"><div class="side-lib-level" data-level="0" data-es="Principiante">Beginner</div><a data-level="0" href="../libraries/console.html"><span>console</span><small>3</small></a><a data-level="0" href="../libraries/math.html"><span>math</span><small>12</small></a><a data-level="0" href="../libraries/text.html"><span>text</span><small>9</small></a><a data-level="0" href="../libraries/convert.html"><span>convert</span><small>8</small></a><a data-level="0" href="../libraries/random.html"><span>random</span><small>3</small></a><a data-level="0" href="../libraries/datetime.html"><span>datetime</span><small>7</small></a><a data-level="0" href="../libraries/arrays.html"><span>arrays</span><small>8</small></a><a data-level="0" href="../libraries/collections.html"><span>collections</span><small>6</small></a><a data-level="0" href="../libraries/search.html"><span>search</span><small>4</small></a><a data-level="0" href="../libraries/sort.html"><span>sort</span><small>4</small></a><a data-level="0" href="../libraries/validate.html"><span>validate</span><small>6</small></a><a data-level="0" href="../libraries/errors.html"><span>errors</span><small>7</small></a><a data-level="0" href="../libraries/files.html"><span>files</span><small>5</small></a><a data-level="0" href="../libraries/path.html"><span>path</span><small>6</small></a><div class="side-lib-level" data-level="1" data-es="Intermedio">Intermediate</div><a data-level="1" href="../libraries/dictionary.html"><span>dictionary</span><small>8</small></a><a data-level="1" href="../libraries/buffer.html"><span>buffer</span><small>8</small></a><a data-level="1" href="../libraries/stack.html"><span>stack</span><small>7</small></a><a data-level="1" href="../libraries/queue.html"><span>queue</span><small>7</small></a><a data-level="1" href="../libraries/sequences.html"><span>sequences</span><small>4</small></a><a data-level="1" href="../libraries/stats.html"><span>stats</span><small>6</small></a><a data-level="1" href="../libraries/testing.html"><span>testing</span><small>4</small></a><a data-level="1" href="../libraries/time.html"><span>time</span><small>6</small></a><a data-level="1" href="../libraries/json.html"><span>json</span><small>15</small></a><a data-level="1" href="../libraries/colors.html"><span>colors</span><small>8</small></a><a data-level="1" href="../libraries/geometry.html"><span>geometry</span><small>6</small></a><a data-level="1" href="../libraries/animation.html"><span>animation</span><small>6</small></a><a data-level="1" href="../libraries/vector.html"><span>vector</span><small>7</small></a><a data-level="1" href="../libraries/matrix.html"><span>matrix</span><small>6</small></a><a data-level="1" href="../libraries/physics.html"><span>physics</span><small>5</small></a><a data-level="1" href="../libraries/canvas.html"><span>canvas</span><small>10</small></a><a data-level="1" href="../libraries/sprite.html"><span>sprite</span><small>6</small></a><a data-level="1" href="../libraries/camera.html"><span>camera</span><small>4</small></a><a data-level="1" href="../libraries/particles.html"><span>particles</span><small>6</small></a><a data-level="1" href="../libraries/image.html"><span>image</span><small>6</small></a><div class="side-lib-level" data-level="2" data-es="Avanzado">Advanced</div><a data-level="2" href="../libraries/binary.html"><span>binary</span><small>8</small></a><a data-level="2" href="../libraries/bits.html"><span>bits</span><small>6</small></a><a data-level="2" href="../libraries/bitset.html"><span>bitset</span><small>6</small></a><a data-level="2" href="../libraries/encoding.html"><span>encoding</span><small>4</small></a><a data-level="2" href="../libraries/checksum.html"><span>checksum</span><small>3</small></a><a data-level="2" href="../libraries/compression.html"><span>compression</span><small>3</small></a><a data-level="2" href="../libraries/simd.html"><span>simd</span><small>1</small></a><a data-level="2" href="../libraries/memory.html"><span>memory</span><small>4</small></a><a data-level="2" href="../libraries/system.html"><span>system</span><small>5</small></a><a data-level="2" href="../libraries/profiler.html"><span>profiler</span><small>2</small></a><a data-level="2" href="../libraries/env.html"><span>env</span><small>1</small></a><a data-level="2" href="../libraries/ui.html"><span>ui</span><small>7</small></a><a data-level="2" href="../libraries/game.html"><span>game</span><small>7</small></a><a data-level="2" href="../libraries/events.html"><span>events</span><small>14</small></a><a data-level="2" href="../libraries/network.html"><span>network</span><small>3</small></a><a data-level="2" aria-current="page" href="../libraries/http.html"><span>http</span><small>3</small></a><a data-level="2" href="../libraries/https.html"><span>https</span><small>1</small></a><a data-level="2" href="../libraries/discord.html"><span>discord</span><small>34</small></a></nav></aside><article class="docs-article" id="article"><h1>tripol.web</h1>
+<p><a href="../libraries-v031.html"><span data-es="Catálogo v0.31">v0.31 catalog</span></a></p>
+<p><span data-es="API unificada de HTTP y HTTPS. La construcción de peticiones y el procesamiento de respuestas funcionan en el Playground cuando el ejemplo no abre una conexión. El transporte nativo verifica TLS y negocia HTTP/2.">Unified HTTP and HTTPS API. Build requests and process responses in the Playground with examples that work offline. The native transport verifies TLS and negotiates HTTP/2.</span></p>
+<pre data-native-only><code class="language-tripol">import tripol.web
+
+response = web.get("https://example.com")
+show response.status
+show response.text</code></pre>
+<section class="function-card" id="get_raw"><h3>web.get_raw</h3><p><span data-es="Hace una petición HTTP/1.0 antigua y devuelve el mensaje completo.">Send a legacy HTTP/1.0 request and return the raw message.</span></p>
+<pre class="signature"><code>func web.get_raw(address:int,port:int,host:string,path:string) -&gt;string</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+show web.get_raw(2130706433,8765,&quot;localhost&quot;,&quot;/health&quot;)</code></pre></section>
+<section class="function-card" id="status"><h3>web.status</h3><p><span data-es="Extrae el estado de un mensaje HTTP/1.x sin procesar.">Extract the status from a raw HTTP/1.x message.</span></p>
+<pre class="signature"><code>func web.status(response:string) -&gt;int</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+show web.status(&quot;HTTP/1.0 200 OK\r\n\r\nHello&quot;)</code></pre></section>
+<section class="function-card" id="body"><h3>web.body</h3><p><span data-es="Extrae el cuerpo de un mensaje HTTP/1.x.">Extract the body of a raw HTTP/1.x message.</span></p>
+<pre class="signature"><code>func web.body(response:string) -&gt;string</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+show web.body(&quot;HTTP/1.0 200 OK\r\n\r\nHello&quot;)</code></pre></section>
+<section class="function-card" id="request"><h3>web.request</h3><p><span data-es="Construye una petición a partir del método y la URL.">Build a request from a method and URL.</span></p>
+<pre class="signature"><code>func web.request(method:string,url:string) -&gt;Request</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.method</code></pre></section>
+<section class="function-card" id="secure_request"><h3>web.secure_request</h3><p><span data-es="Construye una petición que exige HTTPS.">Build a request that requires HTTPS.</span></p>
+<pre class="signature"><code>func web.secure_request(method:string,url:string) -&gt;Request</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.secure_request(&quot;GET&quot;,&quot;https://example.com/&quot;)
+show r.url</code></pre></section>
+<section class="function-card" id="parse_response"><h3>web.parse_response</h3><p><span data-es="Decodifica el resultado del lanzador en un objeto Response.">Decode the launcher response into a Response object.</span></p>
+<pre class="signature"><code>func web.parse_response(raw:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.parse_response(&quot;{\&quot;status\&quot;:200,\&quot;text\&quot;:\&quot;{\\\&quot;ok\\\&quot;:true}\&quot;,\&quot;headers\&quot;:{\&quot;x-test\&quot;:\&quot;ready\&quot;}}&quot;)
+show r.status</code></pre></section>
+<section class="function-card" id="client"><h3>web.client</h3><p><span data-es="Crea un cliente con conexiones reutilizadas y cookies opcionales.">Create a client with connection pooling and optional cookies.</span></p>
+<pre class="signature"><code>func web.client() -&gt;Client</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.timeout(5000)</code></pre></section>
+<section class="function-card" id="secure_client"><h3>web.secure_client</h3><p><span data-es="Crea un cliente restringido a HTTPS.">Create a client restricted to HTTPS.</span></p>
+<pre class="signature"><code>func web.secure_client() -&gt;Client</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.secure_client()
+show c.base_url(&quot;https://example.com&quot;)</code></pre></section>
+<section class="function-card" id="secure_get"><h3>web.secure_get</h3><p><span data-es="Consulta una URL HTTPS completa o usa la llamada antigua de host y ruta.">Get a full HTTPS URL or use the original host/path call.</span></p>
+<pre class="signature"><code>func web.secure_get(url:string) -&gt;Response
+func web.secure_get(host:string,path:string) -&gt;string</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.secure_get(&quot;https://example.com/&quot;)
+show r.status</code></pre></section>
+<section class="function-card" id="get"><h3>web.get</h3><p><span data-es="Lee un recurso.">Read a resource.</span></p>
+<pre class="signature"><code>func web.get(url:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.get(&quot;http://127.0.0.1:8765/health&quot;)
+show r.status</code></pre></section>
+<section class="function-card" id="delete"><h3>web.delete</h3><p><span data-es="Envía una petición DELETE.">Send a DELETE request.</span></p>
+<pre class="signature"><code>func web.delete(url:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.delete(&quot;http://127.0.0.1:8765/health&quot;)
+show r.status</code></pre></section>
+<section class="function-card" id="head"><h3>web.head</h3><p><span data-es="Consulta los encabezados de un recurso.">Fetch resource headers without its body.</span></p>
+<pre class="signature"><code>func web.head(url:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.head(&quot;http://127.0.0.1:8765/health&quot;)
+show r.status</code></pre></section>
+<section class="function-card" id="options"><h3>web.options</h3><p><span data-es="Envía una petición OPTIONS.">Send an OPTIONS request.</span></p>
+<pre class="signature"><code>func web.options(url:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.options(&quot;http://127.0.0.1:8765/health&quot;)
+show r.status</code></pre></section>
+<section class="function-card" id="post"><h3>web.post</h3><p><span data-es="Envía JSON en una petición POST.">Send JSON in a POST.</span></p>
+<pre class="signature"><code>func web.post(url:string,body:string) -&gt;Response
+func web.post(url:string,body:json.Object) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.post(&quot;http://127.0.0.1:8765/echo&quot;, {&quot;name&quot;:&quot;Alex&quot;,&quot;active&quot;:true})
+show r.status</code></pre></section>
+<section class="function-card" id="put"><h3>web.put</h3><p><span data-es="Envía JSON en una petición PUT.">Send JSON in a PUT.</span></p>
+<pre class="signature"><code>func web.put(url:string,body:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.put(&quot;http://127.0.0.1:8765/echo&quot;, &quot;{}&quot;)
+show r.status</code></pre></section>
+<section class="function-card" id="patch"><h3>web.patch</h3><p><span data-es="Envía JSON en una petición PATCH.">Send JSON in a PATCH.</span></p>
+<pre class="signature"><code>func web.patch(url:string,body:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.patch(&quot;http://127.0.0.1:8765/echo&quot;, &quot;{}&quot;)
+show r.status</code></pre></section>
+<section class="function-card" id="download"><h3>web.download</h3><p><span data-es="Transmite un archivo a una ruta nueva con progreso opcional.">Stream a file to a new path with optional progress updates.</span></p>
+<pre class="signature"><code>func web.download(url:string,path:string) -&gt;Response
+func web.download(url:string,path:string,callback:func(Progress)-&gt;void) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.download(&quot;http://127.0.0.1:8765/health&quot;,&quot;health.json&quot;,func(progress) {show progress.percent})
+show r.ok()</code></pre></section>
+<section class="function-card" id="group"><h3>web.group</h3><p><span data-es="Crea un grupo vacío de tareas HTTP.">Create an empty group of HTTP tasks.</span></p>
+<pre class="signature"><code>func web.group() -&gt;TaskGroup</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+group=web.group()
+task=async {web.get(&quot;http://127.0.0.1:8765/health&quot;)}
+group.add(task)
+responses=await group
+show responses[0].status</code></pre></section>
+<section class="function-card" id="Response.ok"><h3>web.Response.ok</h3><p><span data-es="Comprueba si el resultado es 2xx.">Check for a successful 2xx result.</span></p>
+<pre class="signature"><code>func web.Response.ok() -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.parse_response(&quot;{\&quot;status\&quot;:200,\&quot;text\&quot;:\&quot;{\\\&quot;ok\\\&quot;:true}\&quot;,\&quot;headers\&quot;:{\&quot;x-test\&quot;:\&quot;ready\&quot;}}&quot;)
+show r.ok()</code></pre></section>
+<section class="function-card" id="Response.json"><h3>web.Response.json</h3><p><span data-es="Lee el cuerpo validado como texto JSON.">Read the validated response body as JSON text.</span></p>
+<pre class="signature"><code>func web.Response.json() -&gt;string</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.parse_response(&quot;{\&quot;status\&quot;:200,\&quot;text\&quot;:\&quot;{\\\&quot;ok\\\&quot;:true}\&quot;,\&quot;headers\&quot;:{\&quot;x-test\&quot;:\&quot;ready\&quot;}}&quot;)
+show r.json()</code></pre></section>
+<section class="function-card" id="Response.header"><h3>web.Response.header</h3><p><span data-es="Lee el primer valor de un encabezado.">Read the first value of a response header.</span></p>
+<pre class="signature"><code>func web.Response.header(name:string) -&gt;string</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.parse_response(&quot;{\&quot;status\&quot;:200,\&quot;text\&quot;:\&quot;{\\\&quot;ok\\\&quot;:true}\&quot;,\&quot;headers\&quot;:{\&quot;x-test\&quot;:\&quot;ready\&quot;}}&quot;)
+show r.header(&quot;X-Test&quot;)</code></pre></section>
+<section class="function-card" id="Request.header"><h3>web.Request.header</h3><p><span data-es="Añade un encabezado a la petición.">Add a header to a request.</span></p>
+<pre class="signature"><code>func web.Request.header(name:string,value:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.header(&quot;Accept&quot;,&quot;application/json&quot;)</code></pre></section>
+<section class="function-card" id="Request.query"><h3>web.Request.query</h3><p><span data-es="Añade un valor codificado a la consulta.">Append a URL-encoded query value.</span></p>
+<pre class="signature"><code>func web.Request.query(name:string,value:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.query(&quot;q&quot;,&quot;a &amp; b&quot;)</code></pre></section>
+<section class="function-card" id="Request.form"><h3>web.Request.form</h3><p><span data-es="Añade un campo codificado en URL o multipart.">Append a URL-encoded or multipart field.</span></p>
+<pre class="signature"><code>func web.Request.form(name:string,value:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.form(&quot;name&quot;,&quot;Alex&quot;)</code></pre></section>
+<section class="function-card" id="Request.file"><h3>web.Request.file</h3><p><span data-es="Añade un archivo local a una subida multipart.">Add a local file part to a multipart upload.</span></p>
+<pre class="signature"><code>func web.Request.file(name:string,path:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.file(&quot;report&quot;,&quot;report.txt&quot;)</code></pre></section>
+<section class="function-card" id="Request.bearer"><h3>web.Request.bearer</h3><p><span data-es="Configura la autorización Bearer.">Set Bearer authorization.</span></p>
+<pre class="signature"><code>func web.Request.bearer(token:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.bearer(&quot;fixture-token&quot;)</code></pre></section>
+<section class="function-card" id="Request.basic"><h3>web.Request.basic</h3><p><span data-es="Configura la autorización HTTP Basic.">Set HTTP Basic authorization.</span></p>
+<pre class="signature"><code>func web.Request.basic(user:string,password:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.basic(&quot;demo&quot;,&quot;demo&quot;)</code></pre></section>
+<section class="function-card" id="Request.api_key"><h3>web.Request.api_key</h3><p><span data-es="Configura un encabezado de clave API.">Set an API key header.</span></p>
+<pre class="signature"><code>func web.Request.api_key(name:string,value:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.api_key(&quot;X-API-Key&quot;,&quot;fixture&quot;)</code></pre></section>
+<section class="function-card" id="Request.timeout"><h3>web.Request.timeout</h3><p><span data-es="Configura el tiempo de espera en milisegundos.">Set the timeout in milliseconds.</span></p>
+<pre class="signature"><code>func web.Request.timeout(milliseconds:int) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.timeout(5000)</code></pre></section>
+<section class="function-card" id="Request.redirects"><h3>web.Request.redirects</h3><p><span data-es="Elige sin redirecciones o redirecciones GET y HEAD del mismo origen.">Choose no redirects or same-origin GET and HEAD redirects.</span></p>
+<pre class="signature"><code>func web.Request.redirects(policy=&quot;same-origin&quot;) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.redirects(&quot;same-origin&quot;)</code></pre></section>
+<section class="function-card" id="Request.retries"><h3>web.Request.retries</h3><p><span data-es="Configura los reintentos seguros de lecturas sin cuerpo.">Set the number of safe retries for bodyless reads.</span></p>
+<pre class="signature"><code>func web.Request.retries(count=1) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.retries(2)</code></pre></section>
+<section class="function-card" id="Request.text"><h3>web.Request.text</h3><p><span data-es="Configura un cuerpo de texto.">Set a plain text request body.</span></p>
+<pre class="signature"><code>func web.Request.text(value:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.text(&quot;Hola&quot;)</code></pre></section>
+<section class="function-card" id="Request.json"><h3>web.Request.json</h3><p><span data-es="Configura una cadena JSON u objeto tipado como cuerpo.">Set a JSON string or typed object as the body.</span></p>
+<pre class="signature"><code>func web.Request.json(value:string) -&gt;bool
+func web.Request.json(value:json.Object) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.json({&quot;active&quot;:true})</code></pre></section>
+<section class="function-card" id="Request.download_to"><h3>web.Request.download_to</h3><p><span data-es="Configura un destino para un GET por flujo.">Set a destination for a streaming GET.</span></p>
+<pre class="signature"><code>func web.Request.download_to(path:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+show r.download_to(&quot;health.json&quot;)</code></pre></section>
+<section class="function-card" id="Request.send"><h3>web.Request.send</h3><p><span data-es="Envía la petición preparada y espera su respuesta.">Send the prepared request and wait for its response.</span></p>
+<pre class="signature"><code>func web.Request.send() -&gt;Response
+func web.Request.send(callback:func(Progress)-&gt;void) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+response=r.send()
+show response.status</code></pre></section>
+<section class="function-card" id="Request.start"><h3>web.Request.start</h3><p><span data-es="Ejecuta la petición en segundo plano en el lanzador.">Execute the request in the launcher background.</span></p>
+<pre class="signature"><code>func web.Request.start() -&gt;Task</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+task=r.start()
+response=task.await()
+show response.status</code></pre></section>
+<section class="function-card" id="Task.poll"><h3>web.Task.poll</h3><p><span data-es="Recoge una respuesta terminada sin bloquear.">Collect a completed response without blocking.</span></p>
+<pre class="signature"><code>func web.Task.poll() -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+task=r.start()
+response=task.poll()
+show response.error</code></pre></section>
+<section class="function-card" id="Task.await"><h3>web.Task.await</h3><p><span data-es="Espera la respuesta y recógela una vez.">Wait for a response and collect it once.</span></p>
+<pre class="signature"><code>func web.Task.await() -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+task=r.start()
+response=task.await()
+show response.status</code></pre></section>
+<section class="function-card" id="Task.cancel"><h3>web.Task.cancel</h3><p><span data-es="Solicita la cancelación de la tarea.">Request cancellation of a job.</span></p>
+<pre class="signature"><code>func web.Task.cancel() -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+task=r.start()
+show task.cancel()
+task.await()</code></pre></section>
+<section class="function-card" id="Task.progress"><h3>web.Task.progress</h3><p><span data-es="Lee los bytes transferidos y el total esperado.">Read the bytes transferred and the expected total.</span></p>
+<pre class="signature"><code>func web.Task.progress() -&gt;Progress</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+task=r.start()
+progress=task.progress()
+show progress.bytes
+task.await()</code></pre></section>
+<section class="function-card" id="Client.base_url"><h3>web.Client.base_url</h3><p><span data-es="Configura la URL base del cliente.">Set the base URL of the client.</span></p>
+<pre class="signature"><code>func web.Client.base_url(url:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.base_url(&quot;https://example.com/&quot;)</code></pre></section>
+<section class="function-card" id="Client.cookies"><h3>web.Client.cookies</h3><p><span data-es="Habilita o deshabilita cookies antes de abrir la sesión.">Enable or disable cookies before opening a session.</span></p>
+<pre class="signature"><code>func web.Client.cookies(enabled=true) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.cookies(false)</code></pre></section>
+<section class="function-card" id="Client.cookie_file"><h3>web.Client.cookie_file</h3><p><span data-es="Guarda cookies con caducidad en un archivo aislado para el origen base.">Save expiring cookies in an isolated file for the base origin.</span></p>
+<pre class="signature"><code>func web.Client.cookie_file(path:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;https://example.com&quot;)
+show c.cookie_file(&quot;private-cookies.json&quot;)</code></pre></section>
+<section class="function-card" id="Client.timeout"><h3>web.Client.timeout</h3><p><span data-es="Configura el tiempo de espera predeterminado.">Set the default timeout in milliseconds.</span></p>
+<pre class="signature"><code>func web.Client.timeout(milliseconds:int) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.timeout(5000)</code></pre></section>
+<section class="function-card" id="Client.bearer"><h3>web.Client.bearer</h3><p><span data-es="Configura la credencial Bearer del cliente.">Set the client Bearer credential.</span></p>
+<pre class="signature"><code>func web.Client.bearer(token:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.bearer(&quot;fixture-token&quot;)</code></pre></section>
+<section class="function-card" id="Client.basic"><h3>web.Client.basic</h3><p><span data-es="Configura la credencial Basic del cliente.">Set the client Basic credential.</span></p>
+<pre class="signature"><code>func web.Client.basic(user:string,password:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.basic(&quot;demo&quot;,&quot;demo&quot;)</code></pre></section>
+<section class="function-card" id="Client.api_key"><h3>web.Client.api_key</h3><p><span data-es="Configura el encabezado de clave API del cliente.">Set the client API key header.</span></p>
+<pre class="signature"><code>func web.Client.api_key(name:string,value:string) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.api_key(&quot;X-API-Key&quot;,&quot;fixture&quot;)</code></pre></section>
+<section class="function-card" id="Client.redirects"><h3>web.Client.redirects</h3><p><span data-es="Configura la política de redirección.">Set the default redirect policy.</span></p>
+<pre class="signature"><code>func web.Client.redirects(policy=&quot;same-origin&quot;) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.redirects(&quot;same-origin&quot;)</code></pre></section>
+<section class="function-card" id="Client.retries"><h3>web.Client.retries</h3><p><span data-es="Configura los reintentos para métodos seguros.">Set the client retry count for safe methods.</span></p>
+<pre class="signature"><code>func web.Client.retries(count=1) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+show c.retries(2)</code></pre></section>
+<section class="function-card" id="Client.metrics"><h3>web.Client.metrics</h3><p><span data-es="Consulta contadores de peticiones, errores, conexiones, transferencia y latencia para este cliente.">Read request, error, connection, transfer and elapsed time counters for this client.</span></p>
+<pre class="signature"><code>func web.Client.metrics() -&gt;ClientMetrics</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+r=c.get(&quot;http://127.0.0.1:8765/health&quot;)
+stats=c.metrics()
+show stats.completed,stats.connections
+c.close()</code></pre></section>
+<section class="function-card" id="Client.request"><h3>web.Client.request</h3><p><span data-es="Prepara una petición con los valores predeterminados del cliente.">Prepare a request using the client defaults.</span></p>
+<pre class="signature"><code>func web.Client.request(method:string,url:string) -&gt;Request</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.request(&quot;GET&quot;,&quot;/health&quot;)
+response=r.send()
+show response.status
+c.close()</code></pre></section>
+<section class="function-card" id="Client.close"><h3>web.Client.close</h3><p><span data-es="Cierra las conexiones y cancela las tareas del cliente.">Close the connection pool and cancel its jobs.</span></p>
+<pre class="signature"><code>func web.Client.close() -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.get(&quot;/health&quot;)
+show c.close()</code></pre></section>
+<section class="function-card" id="Client.get"><h3>web.Client.get</h3><p><span data-es="Lee un recurso. Reutiliza la sesión.">Read a resource. Reuse the client session.</span></p>
+<pre class="signature"><code>func web.Client.get(url:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.get(&quot;http://127.0.0.1:8765/health&quot;)
+show r.status
+c.close()</code></pre></section>
+<section class="function-card" id="Client.delete"><h3>web.Client.delete</h3><p><span data-es="Envía una petición DELETE. Reutiliza la sesión.">Send a DELETE request. Reuse the client session.</span></p>
+<pre class="signature"><code>func web.Client.delete(url:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.delete(&quot;http://127.0.0.1:8765/health&quot;)
+show r.status
+c.close()</code></pre></section>
+<section class="function-card" id="Client.head"><h3>web.Client.head</h3><p><span data-es="Consulta los encabezados de un recurso. Reutiliza la sesión.">Fetch resource headers without its body. Reuse the client session.</span></p>
+<pre class="signature"><code>func web.Client.head(url:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.head(&quot;http://127.0.0.1:8765/health&quot;)
+show r.status
+c.close()</code></pre></section>
+<section class="function-card" id="Client.options"><h3>web.Client.options</h3><p><span data-es="Envía una petición OPTIONS. Reutiliza la sesión.">Send an OPTIONS request. Reuse the client session.</span></p>
+<pre class="signature"><code>func web.Client.options(url:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.options(&quot;http://127.0.0.1:8765/health&quot;)
+show r.status
+c.close()</code></pre></section>
+<section class="function-card" id="Client.post"><h3>web.Client.post</h3><p><span data-es="Envía JSON en una petición POST. Reutiliza la sesión.">Send JSON in a POST. Reuse the client session.</span></p>
+<pre class="signature"><code>func web.Client.post(url:string,body:string) -&gt;Response
+func web.Client.post(url:string,body:json.Object) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.post(&quot;http://127.0.0.1:8765/echo&quot;, {&quot;name&quot;:&quot;Alex&quot;,&quot;active&quot;:true})
+show r.status
+c.close()</code></pre></section>
+<section class="function-card" id="Client.put"><h3>web.Client.put</h3><p><span data-es="Envía JSON en una petición PUT. Reutiliza la sesión.">Send JSON in a PUT. Reuse the client session.</span></p>
+<pre class="signature"><code>func web.Client.put(url:string,body:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.put(&quot;http://127.0.0.1:8765/echo&quot;, &quot;{}&quot;)
+show r.status
+c.close()</code></pre></section>
+<section class="function-card" id="Client.patch"><h3>web.Client.patch</h3><p><span data-es="Envía JSON en una petición PATCH. Reutiliza la sesión.">Send JSON in a PATCH. Reuse the client session.</span></p>
+<pre class="signature"><code>func web.Client.patch(url:string,body:string) -&gt;Response</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+c=web.client()
+c.base_url(&quot;http://127.0.0.1:8765&quot;)
+r=c.patch(&quot;http://127.0.0.1:8765/echo&quot;, &quot;{}&quot;)
+show r.status
+c.close()</code></pre></section>
+<section class="function-card" id="Task.id"><h3>web.Task.id</h3><p><span data-es="Devuelve el identificador de la tarea actual.">Return the current job identifier.</span></p>
+<pre class="signature"><code>func web.Task.id() -&gt;int</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+r=web.request(&quot;GET&quot;,&quot;http://127.0.0.1:8765/health&quot;)
+task=r.start()
+show task.id()
+task.await()</code></pre></section>
+<section class="function-card" id="TaskGroup.add"><h3>web.TaskGroup.add</h3><p><span data-es="Añade una tarea iniciada una sola vez.">Add a submitted task once.</span></p>
+<pre class="signature"><code>func web.TaskGroup.add(job:Task) -&gt;bool</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+g=web.group()
+t=async {web.get(&quot;http://127.0.0.1:8765/health&quot;)}
+show g.add(t)
+responses=await g</code></pre></section>
+<section class="function-card" id="TaskGroup.cancel"><h3>web.TaskGroup.cancel</h3><p><span data-es="Solicita la cancelación de cada tarea pendiente.">Request cancellation for every outstanding task.</span></p>
+<pre class="signature"><code>func web.TaskGroup.cancel() -&gt;int</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+g=web.group()
+t=async {web.get(&quot;http://127.0.0.1:8765/health&quot;)}
+g.add(t)
+show g.cancel()
+responses=await g</code></pre></section>
+<section class="function-card" id="TaskGroup.await"><h3>web.TaskGroup.await</h3><p><span data-es="Recoge las respuestas en el orden de alta.">Collect responses in insertion order.</span></p>
+<pre class="signature"><code>func web.TaskGroup.await() -&gt;list[Response]</code></pre>
+<pre><code class="language-tripol">import tripol.web
+
+g=web.group()
+t=async {web.get(&quot;http://127.0.0.1:8765/health&quot;)}
+g.add(t)
+responses=await g
+show responses[0].status</code></pre></section></article><aside class="docs-toc"><div class="side-kicker"><span data-es="En esta página">On this page</span></div><nav id="toc-links"></nav></aside></main><dialog id="doc-search"><div class="search-head"><input aria-label="Search documentation" data-placeholder-es="Buscar guías, bibliotecas, funciones..." id="global-search" placeholder="Search guides, libraries, functions..." type="search"/><button aria-label="Close" class="doc-action" id="search-close">Esc</button></div><div aria-live="polite" id="search-results"></div></dialog><div class="docs-toast" id="doc-toast" role="status"></div></body></html>
