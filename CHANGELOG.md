@@ -1,4 +1,8 @@
-# TRIPOL v0.31.0 (development)
+# TRIPOL v0.31.0 (public preview)
+
+- Published the self-hosted native toolchain and verified offline packages for Windows and Linux x86-64.
+- Fix Windows Setup worker exit-status handling and suppress progress-only PowerShell diagnostics. Verify real wizard install, genuine failure and uninstall in CI.
+- Production Ed25519 feed and Authenticode signing remain pending; use verified manual downloads.
 
 - Unify HTTP and HTTPS under `tripol.web`, including native asynchronous requests and Discord continuations.
 - Retain legacy HTTP and HTTPS imports as compatibility aliases with HTTPS-only validation preserved.

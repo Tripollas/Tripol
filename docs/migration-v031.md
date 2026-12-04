@@ -2,7 +2,7 @@
 
 ## CLI y proyectos / CLI and projects
 
-Instala el candidato en una carpeta propia o usa el Setup de Windows por usuario. El comando nuevo es `tripc`. Conserva el `tripol` de v0.30 para reproducir proyectos históricos. Con VS Code, activa `tripol.nativeLanguageServer` y configura `tripol.nativeCompilerPath` si `tripc` queda fuera del PATH. / Install the candidate in its own directory or use Windows Setup per user. The new command is `tripc`. Keep v0.30's `tripol` to reproduce historical projects. In VS Code, enable `tripol.nativeLanguageServer` and set `tripol.nativeCompilerPath` if `tripc` is outside PATH. [Instalación / Installation](native-distribution.md)
+Instala la versión 0.31 en una carpeta propia o usa el Setup de Windows por usuario. El comando nuevo es `tripc`. Conserva el `tripol` de v0.30 para reproducir proyectos históricos. Con VS Code, activa `tripol.nativeLanguageServer` y configura `tripol.nativeCompilerPath` si `tripc` queda fuera del PATH. / Install v0.31 in its own directory or use Windows Setup per user. The new command is `tripc`. Keep v0.30's `tripol` to reproduce historical projects. In VS Code, enable `tripol.nativeLanguageServer` and set `tripol.nativeCompilerPath` if `tripc` is outside PATH. [Instalación / Installation](native-distribution.md)
 
 ## HTTP y HTTPS / HTTP and HTTPS
 

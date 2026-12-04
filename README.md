@@ -8,9 +8,9 @@
 
 A programming language for building native applications, automation tools and modern software with clear syntax.
 
-![Release](https://img.shields.io/badge/version-0.30.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
+![Release](https://img.shields.io/badge/version-0.31.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
-[Website](https://tripollang.github.io/Tripol/) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/) · [Download](https://github.com/tripollang/Tripol/releases)
+[Website](https://tripollang.github.io/Tripol/) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) · [Download](https://github.com/tripollang/Tripol/releases)
 
 </div>
 
@@ -26,7 +26,7 @@ TRIPOL is designed for a broad range of applications, including command-line too
 - **Native compilation:** generates machine code for Windows and Linux on x86-64. Native executables do not require a virtual machine.
 - **Static safety checks:** catches type errors at compile time and provides checked array access and integer arithmetic.
 - **Comprehensive standard library:** built-in modules for common programming tasks reduce the need for third-party dependencies.
-- **Compiler and tooling:** includes a command-line toolchain, editor support, documentation and a browser-based playground. A self-hosting compiler written in TRIPOL is under active development.
+- **Compiler and tooling:** includes a command-line toolchain, editor support, documentation and a browser-based playground. The v0.31 self-hosting compiler is written in TRIPOL.
 - **Open source:** distributed under the Apache 2.0 license, allowing personal and commercial use under its terms. All language features are free.
 
 ## A first look
@@ -51,26 +51,26 @@ tripc run
 tripc build
 ```
 
-Explore the [language documentation](https://tripollang.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollang.github.io/Tripol/playground/).
+Explore the [language documentation](https://tripollang.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent).
 
-The v0.31 development toolchain is available in the native CI archives for Windows and Linux. It includes the self-hosted `tripc`, its language server, offline Vault and the offline Windows Setup and a terminal installer for Linux. [Candidate installation](docs/native-distribution.md)
+The v0.31 public preview includes the self-hosted `tripc`, its language server, offline Vault, the offline Windows Setup and a terminal installer for Linux. [Download v0.31.0](https://github.com/tripollang/Tripol/releases/tag/v0.31.0) · [Installation](docs/native-distribution.md)
 
-La distribución de desarrollo v0.31 está disponible en los archivos nativos de CI para Windows y Linux. Incluye `tripc`, el servidor de lenguaje, Vault sin conexión y el instalador sin conexión de Windows y la instalación por terminal en Linux. [Instalación del candidato](docs/native-distribution.md)
+La versión preliminar pública v0.31 incluye `tripc`, el servidor de lenguaje, Vault sin conexión, el instalador de Windows y la instalación por terminal en Linux.
 
-The v0.31 development Playground can compile and run TRIPOL in a browser worker with the compiler written in TRIPOL. The public v0.30 channel keeps its stable engine. [Development Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) · [WebAssembly guide](docs/web-engine.md)
+The independent [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) compiles and executes TRIPOL in the browser using the compiler written in TRIPOL. The v0.30 engine remains available for historical compatibility.
 
-El Playground de desarrollo v0.31 compila y ejecuta TRIPOL dentro de un Web Worker con el compilador escrito en TRIPOL. El canal público v0.30 conserva su motor estable. [Playground de desarrollo](https://tripollang.github.io/Tripol/playground/?engine=independent&lang=es) · [Guía de WebAssembly](docs/web-engine.md)
+Verify the release checksums before installing. Windows Setup is unsigned; the official Ed25519 update feed is not active yet. Live Discord validation remains pending.
 
 ## Standard library
 
-The current development branch includes **56 standard libraries, 733 public functions and 307 methods**. Overloads are counted separately. [v0.31 catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
+The v0.31 public preview includes **56 standard libraries, 733 public functions and 307 methods**. Overloads are counted separately. [v0.31 catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
 
 | Area | Selected modules |
 | --- | --- |
 | Core utilities | `text`, `convert`, `random` |
 | Data and collections | `arrays`, `json`, `collections` |
 | Mathematics and statistics | `math`, `stats` |
-| Networking | `network`, `http`, `https` |
+| Networking | `network`, `web` |
 | Files and system utilities | `files`, `system`, `memory` |
 | Time and scheduling utilities | `time`, `datetime` |
 
@@ -91,7 +91,7 @@ See the [complete library reference](docs/libraries.md) for available APIs, exam
 
 ## Migrating from v0.30
 
-Use `tripol.web` for HTTP and HTTPS in new projects. The candidate keeps compatibility with old HTTP spellings and uses the same transport for both protocols. The seven graphics and game modules are documented in the historical v0.30 catalog. [Migration guide](docs/migration-v031.md) · [Candidate release notes](docs/release-v031.md)
+Use `tripol.web` for HTTP and HTTPS in new projects. The release keeps compatibility with old HTTP spellings and uses the same transport for both protocols. The seven graphics and game modules are documented in the historical v0.30 catalog. [Migration guide](docs/migration-v031.md) · [Release notes](docs/release-v031.md)
 
 ## Project status
 
@@ -103,7 +103,7 @@ TRIPOL is under active development and is currently pre-1.0. API stability, comp
 | --- | --- |
 | Language reference | [Language](docs/language.md) |
 | Standard library | [Libraries](docs/libraries.md) |
-| Networking and integrations | [HTTP](docs/http.md) · [Discord](docs/discord.md) |
+| Networking and integrations | [Web](docs/web.md) · [Discord](docs/discord.md) |
 | Examples and editor tooling | [Examples](examples/) · [VS Code](vscode/) |
 | Compiler and performance | [Build](docs/build.md) · [Compiler](docs/genesis.md) · [Benchmarks](BENCHMARKS.md) |
 | AI-ready reference | [TRIPOL-AI.md](TRIPOL-AI.md) |
