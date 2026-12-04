@@ -56,6 +56,9 @@ class VersionTests(unittest.TestCase):
     def test_documentation_code_rendering(self):
         subprocess.run(['node', str(Path(__file__).with_name('test_docs_render.js'))], check=True)
 
+    def test_advanced_learning_examples(self):
+        subprocess.run(['node', str(Path(__file__).with_name('test_learn_examples.js'))], check=True, timeout=180)
+
     def test_repository_reference(self):
         self.assertEqual(repository_issues('https://github.com/tripollang/Tripol/releases/tag/v0.28.0'), [])
         self.assertTrue(repository_issues('https://api.github.com/repos/Tripollas/Tripol/releases'))
