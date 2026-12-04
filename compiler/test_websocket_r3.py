@@ -1,4 +1,5 @@
 """End-to-end RFC 6455 handshake and framing on localhost."""
+from base64 import b64encode
 import http.client
 import os
 from pathlib import Path
@@ -39,10 +40,11 @@ show "WEB R3 WebSocket verified"
 
 def handshake(port, origin="https://client.test"):
     stream = socket.create_connection(("127.0.0.1",port),timeout=8)
+    nonce = b64encode(b"the sample nonce").decode("ascii")  # RFC 6455 section 1.3
     headers = (
         "GET /events HTTP/1.1\r\nHost: loopback\r\nUpgrade: websocket\r\n"
         "Connection: keep-alive, Upgrade\r\nSec-WebSocket-Version: 13\r\n"
-        "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nOrigin: " + origin + "\r\n\r\n"
+        f"Sec-WebSocket-Key: {nonce}\r\nOrigin: {origin}\r\n\r\n"
     )
     stream.sendall(headers.encode())
     response = http.client.HTTPResponse(stream)
