@@ -48,6 +48,13 @@ jobs:
           cp stdlib/*.tri native-dist/stdlib/
           cp LICENSE docs/genesis.md compiler/wasm-host.js native-dist/
           tar -czf "tripc-native-${{ runner.os }}-x64.tar.gz" -C native-dist .
+      - name: Validate FILES R2 on the native host
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin=tripc
+          if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
+          python compiler/test_files_r2.py "native-dist/$bin"
       - name: Validate multi-megabyte projects
         shell: bash
         run: |

@@ -187,3 +187,64 @@
  call list_add
  leave
 1: ret
+
+
+.section .text.file_size_linux,"ax"
+# RAX path. Return size of regular file or -1. No final symlink following.
+ sub rsp,152
+ mov rsi,rax
+ mov edi,-100
+ mov rdx,rsp
+ mov r10d,0x100
+ mov eax,262
+ syscall
+ test eax,eax
+ js .size_linux_fail
+ mov eax,[rsp+24]
+ and eax,0xf000
+ cmp eax,0x8000
+ jne .size_linux_fail
+ mov rax,[rsp+48]
+ add rsp,152
+ ret
+.size_linux_fail:
+ mov rax,-1
+ add rsp,152
+ ret
+
+.section .text.file_size_windows,"ax"
+# RAX path. Caller rejects wildcard paths.
+ push rbp
+ mov rbp,rsp
+ and rsp,-16
+ sub rsp,384
+ mov rcx,rax
+ lea rdx,[rsp+32]
+ call qword ptr [rip+iat109]
+ cmp rax,-1
+ je .size_windows_fail
+ mov [rsp+368],rax
+ mov eax,[rsp+32]
+ test eax,0x450
+ jnz .size_windows_close_fail
+ mov eax,[rsp+60]
+ shl rax,32
+ mov edx,[rsp+64]
+ or rax,rdx
+ mov [rsp+360],rax
+ mov rcx,[rsp+368]
+ call qword ptr [rip+iat111]
+ test eax,eax
+ jz .size_windows_fail
+ mov rax,[rsp+360]
+ test rax,rax
+ js .size_windows_fail
+ leave
+ ret
+.size_windows_close_fail:
+ mov rcx,[rsp+368]
+ call qword ptr [rip+iat111]
+.size_windows_fail:
+ mov rax,-1
+ leave
+ ret

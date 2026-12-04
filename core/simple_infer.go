@@ -702,7 +702,11 @@ func (r *simpleResolver) call(e *expr, want string, scope simpleScope) string {
 		return "string"
 	case "len", "abs", "min", "max", "input_int", "parse_int", "sum", "@array_len", "byte_at", "monotonic_ms", "monotonic_ns", "unix_seconds", "rng_seed_global", "rng_reset_global", "rng_draw_global", "rng_init_array", "rng_draw_array", "rng_reset_array", "convert_trunc_int", "float_bits":
 		return "int"
-	case "has_prefix", "has_suffix", "task_step", "task_limit":
+	case "native_directory_entries":
+        return "string_list"
+    case "native_file_kind", "native_file_size", "native_vault_publish", "write_new_bytes":
+        return "int"
+    case "native_delete_file", "native_create_dir", "native_remove_dir", "has_prefix", "has_suffix", "task_step", "task_limit":
 		return "bool"
 	case "float", "sqrt", "rng_to_float", "float_from_bits":
 		return "float"

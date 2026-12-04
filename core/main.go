@@ -1679,15 +1679,32 @@ func pe(a *asm) []byte {
         for len(imports) < 95 { imports = append(imports, "") }
         imports = append(imports, "WideCharToMultiByte")
     }
+    for _, entry := range []struct{id int;name string}{{99,"DeleteFileA"},{101,"CreateDirectoryA"},{102,"RemoveDirectoryA"}} {
+        if !a.needed(fmt.Sprintf("iat:%d",entry.id)) {continue}
+        for len(imports)<entry.id {imports=append(imports,"")}
+        imports=append(imports,entry.name)
+    }
     if a.needed("iat:108") {
         for len(imports) < 108 { imports = append(imports, "") }
         imports = append(imports, "GetFileAttributesA")
+    }
+    for i,name := range []string{"FindFirstFileA","FindNextFileA","FindClose"} {
+        id:=109+i
+        if !a.needed(fmt.Sprintf("iat:%d",id)) {continue}
+        for len(imports)<id {imports=append(imports,"")}
+        imports=append(imports,name)
     }
     for i, name := range []string{"GetConsoleMode", "WriteConsoleW", "MultiByteToWideChar", "ReadConsoleW"} {
         id := 114+i
         if !a.needed(fmt.Sprintf("iat:%d",id)) { continue }
         for len(imports) < id { imports = append(imports, "") }
         imports = append(imports, name)
+    }
+    for i,name := range []string{"FlushFileBuffers","MoveFileExA"} {
+        id:=118+i
+        if !a.needed(fmt.Sprintf("iat:%d",id)) {continue}
+        for len(imports)<id {imports=append(imports,"")}
+        imports=append(imports,name)
     }
 	count := 0
 	importNamesSize := 0

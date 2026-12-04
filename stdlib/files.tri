@@ -3,3 +3,274 @@ func write(path:string, content:string) -> int { return write_text(path,content)
 func append(path:string, content:string) -> int { return append_text(path,content) }
 func write_line(path:string, content:string) -> int { return write_text(path,content+"\n") }
 func append_line(path:string, content:string) -> int { return append_text(path,content+"\n") }
+
+
+// FILES R2 — bounded whole-file I/O and native filesystem operations.
+// Paths are trusted application paths, not a sandbox.
+struct FileInfo {
+    path:string
+    name:string
+    extension:string
+    kind:int
+    size:int
+    exists:bool
+    is_file:bool
+    is_dir:bool
+}
+struct File {path:string}
+struct Directory {path:string}
+
+func __separator(value:int)->bool {
+    return value==47 or (platform_name()=="windows" and value==92)
+}
+func __last_separator(path:string)->int {
+    i=len(path)-1
+    while i>=0 {
+        if __separator(byte_at(path,i)) {return i}
+        i-=1
+    }
+    return -1
+}
+func __join(directory:string,name:string)->string {
+    if directory=="" {return name}
+    if name=="" {return directory}
+    if __separator(byte_at(directory,len(directory)-1)) {return directory+name}
+    if platform_name()=="windows" {return directory+"\\"+name}
+    return directory+"/"+name
+}
+func __valid_path(path:string)->bool {
+    if path=="" {return false}
+    if platform_name()=="windows" {
+        if find_bytes(path,"*")>=0 or find_bytes(path,"?")>=0 {return false}
+        colon=find_bytes(path,":")
+        if colon>=0 {
+            if colon!=1 or len(path)<3 {return false}
+            if not __separator(byte_at(path,2)) or find_bytes(slice(path,2,len(path)),":")>=0 {return false}
+        }
+    }
+    return true
+}
+func __name(path:string)->string {return slice(path,__last_separator(path)+1,len(path))}
+func __parent(path:string)->string {
+    at=__last_separator(path)
+    if at<0 {return "."}
+    if at==0 {return slice(path,0,1)}
+    if platform_name()=="windows" and at==2 and byte_at(path,1)==58 {return slice(path,0,3)}
+    return slice(path,0,at)
+}
+func __extension(path:string)->string {
+    start=__last_separator(path)+1
+    i=len(path)-1
+    while i>start {
+        if byte_at(path,i)==46 {return slice(path,i,len(path))}
+        i-=1
+    }
+    return ""
+}
+func __text_bytes(content:string)->ints {
+    data=ints(len(content))
+    for i in range(len(content)) {data[i]=byte_at(content,i)}
+    return data
+}
+func __join_lines(lines:string_list,start:int,end:int)->string {
+    if start==end {return ""}
+    if end-start==1 {return lines[start]+"\n"}
+    middle=start+(end-start)/2
+    return __join_lines(lines,start,middle)+__join_lines(lines,middle,end)
+}
+func __lines_text(lines:string_list)->string {
+    total=0
+    for value in lines {
+        total+=len(value)+1
+        assert total<=65535,"FILES text exceeds 65535 bytes"
+    }
+    return __join_lines(lines,0,len(lines))
+}
+
+// Reading and writing
+func read_lines(path:string)->string_list {
+    content=read(path)
+    lines=string_list()
+    n=len(content)
+    start=0
+    i=0
+    while i<n {
+        b=byte_at(content,i)
+        if b==10 or b==13 {
+            lines.add(slice(content,start,i))
+            if b==13 and i+1<n {
+                if byte_at(content,i+1)==10 {i+=1}
+            }
+            start=i+1
+        }
+        i+=1
+    }
+    if start<n {lines.add(slice(content,start,n))}
+    return lines
+}
+func write_lines(path:string,lines:string_list)->int {return write(path,__lines_text(lines))}
+func append_lines(path:string,lines:string_list)->int {return append(path,__lines_text(lines))}
+
+// Binary I/O (bounded to 64 KiB)
+func read_binary(path:string,limit=65536)->ints {
+    assert limit>=0 and limit<=65536,"Invalid FILES binary limit"
+    return read_bytes(path,limit)
+}
+func write_binary(path:string,data:ints)->int {return write_bytes(path,data)}
+func create_binary(path:string,data:ints)->bool {
+    if not __valid_path(path) or native_file_kind(path)!=0 {return false}
+    assert len(data)<=65536,"FILES binary exceeds 65536 bytes"
+    return write_new_bytes(path,data)==len(data)
+}
+
+// Metadata (no content reads)
+func kind(path:string)->int {
+    if not __valid_path(path) {return 0}
+    return native_file_kind(path)
+}
+func exists(path:string)->bool {return kind(path)!=0}
+func is_file(path:string)->bool {return kind(path)==2}
+func is_dir(path:string)->bool {return kind(path)==1}
+func is_special(path:string)->bool {return kind(path)>=3}
+func size(path:string)->int {
+    if not __valid_path(path) {return -1}
+    return native_file_size(path)
+}
+func info(path:string)->FileInfo {
+    k=kind(path)
+    bytes=-1
+    if k==2 {bytes=size(path)}
+    return FileInfo(path,__name(path),__extension(path),k,bytes,k!=0,k==2,k==1)
+}
+
+// File management
+func create(path:string)->bool {return create_binary(path,ints(0))}
+func clear(path:string)->bool {
+    if not is_file(path) {return false}
+    return write(path,"")==0
+}
+func delete(path:string)->bool {
+    if not is_file(path) {return false}
+    return native_delete_file(path)
+}
+
+// Atomic publication: 0 not published, 1 published/flushed,
+// 2 published but directory sync failed.
+func write_binary_atomic(path:string,data:ints,replace=true)->int {
+    if not __valid_path(path) {return 0}
+    k=kind(path)
+    if k!=0 and (k!=2 or not replace) {return 0}
+    if len(data)>65536 {return 0}
+    for value in data {
+        if value<0 or value>255 {return 0}
+    }
+    parent=__parent(path)
+    if not is_dir(parent) {return 0}
+    temporary=__join(parent,".tripol-"+text(process_id())+"-"+text(monotonic_ns())+".tmp")
+    if exists(temporary) {return 0}
+    if write_new_bytes(temporary,data)!=len(data) {return 0}
+    status=native_vault_publish(temporary,path,replace,parent)
+    if status==0 {native_delete_file(temporary)}
+    return status
+}
+func write_atomic(path:string,content:string,replace=true)->int {
+    return write_binary_atomic(path,__text_bytes(content),replace)
+}
+func copy(source:string,destination:string,replace=false)->int {
+    if source==destination {return 0}
+    bytes=size(source)
+    if bytes<0 or bytes>65536 {return 0}
+    if not replace and exists(destination) {return 0}
+    return write_binary_atomic(destination,read_binary(source,bytes),replace)
+}
+func move(source:string,destination:string,replace=false)->int {
+    if source==destination or not is_file(source) or not __valid_path(destination) {return 0}
+    parent=__parent(source)
+    if parent!=__parent(destination) or not is_dir(parent) {return 0}
+    k=kind(destination)
+    if k!=0 and (k!=2 or not replace) {return 0}
+    return native_vault_publish(source,destination,replace,parent)
+}
+func rename(path:string,name:string,replace=false)->int {
+    if name=="" or name=="." or name==".." or __last_separator(name)>=0 {return 0}
+    if platform_name()=="windows" and find_bytes(name,":")>=0 {return 0}
+    return move(path,__join(__parent(path),name),replace)
+}
+
+// Directories: entry names in OS order, not recursive paths.
+func mkdir(path:string)->bool {
+    if not __valid_path(path) or exists(path) {return false}
+    return native_create_dir(path)
+}
+func ensure_dir(path:string)->bool {
+    if is_dir(path) {return true}
+    if not __valid_path(path) or exists(path) {return false}
+    return native_create_dir(path) or is_dir(path)
+}
+func rmdir(path:string)->bool {
+    if not is_dir(path) {return false}
+    return native_remove_dir(path)
+}
+func entries(path:string)->string_list {
+    if not is_dir(path) {return string_list()}
+    if platform_name()=="windows" {return native_directory_entries(__join(path,"*"))}
+    return native_directory_entries(path)
+}
+func list_files(path:string)->string_list {
+    result=string_list()
+    for name in entries(path) {
+        if is_file(__join(path,name)) {result.add(name)}
+    }
+    return result
+}
+func list_dirs(path:string)->string_list {
+    result=string_list()
+    for name in entries(path) {
+        if is_dir(__join(path,name)) {result.add(name)}
+    }
+    return result
+}
+func find_extension(path:string,extension:string)->string_list {
+    result=string_list()
+    for name in list_files(path) {
+        if __extension(name)==extension {result.add(name)}
+    }
+    return result
+}
+
+// Path references, not persistent OS handles.
+func file(path:string)->File {return File(path)}
+func directory(path:string)->Directory {return Directory(path)}
+func File.read(self:File)->string {return read(self.path)}
+func File.write(self:File,content:string)->int {return write(self.path,content)}
+func File.append(self:File,content:string)->int {return append(self.path,content)}
+func File.read_lines(self:File)->string_list {return read_lines(self.path)}
+func File.write_lines(self:File,lines:string_list)->int {return write_lines(self.path,lines)}
+func File.read_binary(self:File,limit=65536)->ints {return read_binary(self.path,limit)}
+func File.write_binary(self:File,data:ints)->int {return write_binary(self.path,data)}
+func File.write_atomic(self:File,content:string,replace=true)->int {return write_atomic(self.path,content,replace)}
+func File.create(self:File)->bool {return create(self.path)}
+func File.exists(self:File)->bool {return is_file(self.path)}
+func File.size(self:File)->int {return size(self.path)}
+func File.info(self:File)->FileInfo {return info(self.path)}
+func File.clear(self:File)->bool {return clear(self.path)}
+func File.delete(self:File)->bool {return delete(self.path)}
+func File.copy_to(self:File,destination:string,replace=false)->int {return copy(self.path,destination,replace)}
+func File.move_to(self:File,destination:string,replace=false)->int {
+    status=move(self.path,destination,replace)
+    if status!=0 {self.path=destination}
+    return status
+}
+func Directory.exists(self:Directory)->bool {return is_dir(self.path)}
+func Directory.create(self:Directory)->bool {return ensure_dir(self.path)}
+func Directory.entries(self:Directory)->string_list {return entries(self.path)}
+func Directory.files(self:Directory)->string_list {return list_files(self.path)}
+func Directory.directories(self:Directory)->string_list {return list_dirs(self.path)}
+func Directory.find(self:Directory,extension:string)->string_list {return find_extension(self.path,extension)}
+func Directory.remove(self:Directory)->bool {return rmdir(self.path)}
+func Directory.file(self:Directory,name:string)->File {
+    assert name!="" and name!="." and name!=".." and __last_separator(name)<0,"Expected a file name"
+    assert __valid_path(name),"Expected a file name"
+    if platform_name()=="windows" {assert find_bytes(name,":")<0,"Expected a file name"}
+    return File(__join(self.path,name))
+}

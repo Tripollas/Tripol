@@ -41,7 +41,7 @@ https_get:linux https_get:windows https_error audio_play_file:windows native_bee
 thread_sum:windows thread_unavailable stdin_source stdin_exact self_buffer_store self_buffer_text self_octets_text stdin_handle:linux stdin_handle:windows self_executable:windows
 test_process_start:linux test_process_start:windows test_process_poll:linux test_process_poll:windows
 test_process_read:linux test_process_read:windows test_process_close:linux test_process_close:windows test_process_text test_process_copy
-file_kind:linux file_kind:windows directory_entries:linux directory_entries:windows directory_add
+file_kind:linux file_kind:windows file_size:linux file_size:windows directory_entries:linux directory_entries:windows directory_add
 ui_dialog:linux ui_dialog:windows ui_form:linux ui_form:windows ui_form_proc ui_form_template ui_error
 game_open:linux game_open:windows game_running:linux game_running:windows game_present:linux game_present:windows
 game_key:linux game_key:windows game_close:linux game_close:windows game_error mouse_axis:windows
