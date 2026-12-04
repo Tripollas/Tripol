@@ -1,5 +1,4 @@
-// A bounded HTTP/1.x server over NETWORK R2. Clients send one request per
-// connection and receive an explicit Connection: close response.
+// A bounded HTTP/1.x server over NETWORK R2.
 struct Incoming {
     method:string
     target:string
@@ -11,6 +10,8 @@ struct Incoming {
     __length:int
     __names:string_list
     __headers:string_list
+    __param_names:string_list
+    __param_values:string_list
 }
 struct ServerReply {
     status:int
@@ -34,6 +35,7 @@ struct ServerRoute {
     method:string
     path:string
     callback:func(Incoming)->ServerReply
+    dynamic:bool
 }
 struct Router {
     __routes:list[ServerRoute]
@@ -65,13 +67,19 @@ func __target(value:string)->bool {
     return true
 }
 func __incoming(error:string)->Incoming {
-    return Incoming("","","","","","",error,0,string_list(),string_list())
+    return Incoming("","","","","","",error,0,string_list(),string_list(),string_list(),string_list())
 }
 func Incoming.header(self:Incoming,name:string)->string {
     wanted=text.lower(name)
     names=self.__names
     values=self.__headers
     for i in range(names.size()) {if names[i]==wanted {return values[i]}}
+    return ""
+}
+func Incoming.param(self:Incoming,name:string)->string {
+    names=self.__param_names
+    values=self.__param_values
+    for i in range(names.size()) {if names[i]==name {return values[i]}}
     return ""
 }
 func Incoming.cookie(self:Incoming,name:string)->string {
@@ -113,7 +121,7 @@ func __parse_head(head:string)->Incoming {
         value=text.trim(encoded)
         if name=="transfer-encoding" {return __incoming("transfer_encoding")}
         if name=="expect" {return __incoming("expectation")}
-        unique=name=="host" or name=="content-length" or name=="sec-websocket-key" or name=="sec-websocket-version" or name=="origin"
+        unique=name=="host" or name=="content-length" or name=="sec-websocket-key" or name=="sec-websocket-version" or name=="origin" or name=="connection"
         if unique and names.contains(name) {return __incoming("duplicate_header")}
         if name=="content-length" {
             if value=="" {return __incoming("content_length")}
@@ -129,19 +137,16 @@ func __parse_head(head:string)->Incoming {
     return request
 }
 
-func __receive_request(client:network.Connection,timeout:int)->Incoming {
+struct RequestBuffer {
+    hex:string
+}
+
+func __receive_request(client:network.Connection,timeout:int,pending:RequestBuffer)->Incoming {
     deadline=monotonic_ms()+timeout
-    buffer=""
+    buffer=pending.hex
     body_start=-1
     request=__incoming("")
     while true {
-        remaining=deadline-monotonic_ms()
-        if remaining<0 {return __incoming("timeout")}
-        fragment=client.receive(4096,remaining)
-        if not fragment.ok() {return __incoming(fragment.error)}
-        if fragment.eof {return __incoming("incomplete")}
-        if len(buffer)+len(fragment.hex)>40960 {return __incoming("body_limit")}
-        buffer+=fragment.hex
         if body_start<0 {
             marker=find_bytes(buffer,"0d0a0d0a")
             // Hex encodes bytes two characters at a time. Ignore nibble-aligned
@@ -161,9 +166,21 @@ func __receive_request(client:network.Connection,timeout:int)->Incoming {
             } else if len(buffer)>16384+6 {return __incoming("header_limit")}
         }
         if body_start>=0 and len(buffer)-body_start>=request.__length*2 {
-            request.body_hex=slice(buffer,body_start,body_start+request.__length*2)
+            consumed=body_start+request.__length*2
+            request.body_hex=slice(buffer,body_start,consumed)
+            pending.hex=slice(buffer,consumed,len(buffer))
             return request
         }
+        remaining=deadline-monotonic_ms()
+        if remaining<0 {return __incoming("timeout")}
+        fragment=client.receive(4096,remaining)
+        if not fragment.ok() {return __incoming(fragment.error)}
+        if fragment.eof {
+            if buffer=="" {return __incoming("eof")}
+            return __incoming("incomplete")
+        }
+        if len(buffer)+len(fragment.hex)>40960 {return __incoming("body_limit")}
+        buffer+=fragment.hex
     }
     return __incoming("incomplete")
 }
@@ -259,13 +276,15 @@ func __send_stream(client:network.Connection,reply:ServerReply,chunked:bool,dead
     }
     return "stream_closed"
 }
-func __send_response(client:network.Connection,reply:ServerReply,head_only:bool,timeout:int,chunked=true)->string {
+func __send_response(client:network.Connection,reply:ServerReply,head_only:bool,timeout:int,chunked=true,keep_alive=false)->string {
     status=reply.status
     if status<200 or status>599 or len(reply.body)>8192 {return "invalid_response"}
     no_body=status==204 or status==304
     bytes=len(reply.body)
     if reply.__binary!="" {bytes=len(reply.__binary)/2}
-    headers="HTTP/1.1 "+text(status)+" "+__reason(status)+"\r\nConnection: close\r\n"
+    connection="close"
+    if keep_alive {connection="keep-alive"}
+    headers="HTTP/1.1 "+text(status)+" "+__reason(status)+"\r\nConnection: "+connection+"\r\n"
     if not no_body {
         if not reply.__streaming {headers+="Content-Length: "+text(bytes)+"\r\n"}
         else if chunked {headers+="Transfer-Encoding: chunked\r\n"}
@@ -299,7 +318,42 @@ func Router.route(self:Router,method:string,path:string,callback:func(Incoming)-
     if not __header_name(method) or not __target(path) or find_bytes(path,"?")>=0 {return false}
     routes=self.__routes
     for route in routes {if route.method==method and route.path==path {return false}}
-    routes.add(ServerRoute(method,path,callback))
+    routes.add(ServerRoute(method,path,callback,false))
+    return true
+}
+func Router.route_template(self:Router,method:string,path:string,callback:func(Incoming)->ServerReply)->bool {
+    if not __header_name(method) or not __target(path) or find_bytes(path,"?")>=0 {return false}
+    parts=text.split(path,"/")
+    names=string_list()
+    for part in parts {
+        if len(part)>0 and byte_at(part,0)==58 {
+            name=slice(part,1,len(part))
+            if not __header_name(name) or names.contains(name) {return false}
+            names.add(name)
+        }
+    }
+    if names.size()==0 {return false}
+    routes=self.__routes
+    for route in routes {if route.method==method and route.path==path {return false}}
+    routes.add(ServerRoute(method,path,callback,true))
+    return true
+}
+func __match_template(template:string,request:Incoming)->bool {
+    pattern=text.split(template,"/")
+    parts=text.split(request.path,"/")
+    if pattern.size()!=parts.size() {return false}
+    names=string_list()
+    values=string_list()
+    for i in range(pattern.size()) {
+        part=pattern[i]
+        if len(part)>0 and byte_at(part,0)==58 {
+            if parts[i]=="" {return false}
+            names.add(slice(part,1,len(part)))
+            values.add(parts[i])
+        } else if part!=parts[i] {return false}
+    }
+    request.__param_names=names
+    request.__param_values=values
     return true
 }
 func Router.use(self:Router,middleware:func(Incoming)->bool)->bool {
@@ -314,7 +368,13 @@ func Router.dispatch(self:Router,request:Incoming)->ServerReply {
     }
     routes=self.__routes
     for route in routes {
-        if route.method==request.method and route.path==request.path {
+        if not route.dynamic and route.method==request.method and route.path==request.path {
+            handler=route.callback
+            return handler(request)
+        }
+    }
+    for route in routes {
+        if route.dynamic and route.method==request.method and __match_template(route.path,request) {
             handler=route.callback
             return handler(request)
         }
@@ -324,6 +384,10 @@ func Router.dispatch(self:Router,request:Incoming)->ServerReply {
 
 func listen(port:int,host="127.0.0.1")->Server {
     listener=network.listen(port,host)
+    return Server(listener.port,listener.error,listener)
+}
+func listen_tls(port:int,certificate:string,key:string,host="127.0.0.1")->Server {
+    listener=network.listen_tls(port,certificate,key,host)
     return Server(listener.port,listener.error,listener)
 }
 func Server.close(self:Server)->bool {
@@ -340,23 +404,56 @@ func __status(code:string)->int {
     if code=="expectation" {return 417}
     return 400
 }
-func Server.serve_once(self:Server,app:Router,timeout=5000)->ServeResult {
+func __http_keep_alive(request:Incoming)->bool {
+    keep=request.version=="HTTP/1.1"
+    fields=text.split(request.header("connection"),",")
+    for field in fields {
+        token=text.lower(text.trim(field))
+        if token=="close" {return false}
+        if token=="keep-alive" {keep=true}
+    }
+    return keep
+}
+func __serve_connection(client:network.Connection,app:Router,timeout:int,max_requests:int)->ServeResult {
+    pending=RequestBuffer("")
+    status=0
+    for i in range(max_requests) {
+        request=__receive_request(client,timeout,pending)
+        if request.error!="" {
+            if i>0 and (request.error=="eof" or request.error=="timeout") {
+                client.close()
+                return ServeResult(status,"")
+            }
+            status=__status(request.error)
+            __send_response(client,text_response(__reason(status),status),false,timeout)
+            client.close()
+            return ServeResult(status,request.error)
+        }
+        reply=response(500)
+        try {reply=app.dispatch(request)} catch code {reply=text_response("Internal Server Error",500)}
+        chunked=request.version=="HTTP/1.1"
+        keep=i+1<max_requests and __http_keep_alive(request) and (chunked or not reply.__streaming)
+        status=reply.status
+        error=__send_response(client,reply,request.method=="HEAD",timeout,chunked,keep)
+        if error!="" or not keep {
+            if error=="" {client.shutdown_write()}
+            client.close()
+            return ServeResult(status,error)
+        }
+    }
+    client.close()
+    return ServeResult(status,"")
+}
+func Server.serve(self:Server,app:Router,max_requests=32,timeout=5000)->ServeResult {
     if timeout<1 or timeout>60000 {return ServeResult(0,"invalid_timeout")}
+    if max_requests<1 or max_requests>1024 {return ServeResult(0,"invalid_request_limit")}
     listener=self.__listener
     client=listener.accept(timeout)
     if not client.open() {return ServeResult(0,client.error)}
-    request=__receive_request(client,timeout)
-    if request.error!="" {
-        status=__status(request.error)
-        __send_response(client,text_response(__reason(status),status),false,timeout)
-        client.close()
-        return ServeResult(status,request.error)
-    }
-    reply=response(500)
-    try {reply=app.dispatch(request)} catch code {reply=text_response("Internal Server Error",500)}
-    error=__send_response(client,reply,request.method=="HEAD",timeout,request.version=="HTTP/1.1")
-    client.close()
-    return ServeResult(reply.status,error)
+    return __serve_connection(client,app,timeout,max_requests)
+}
+func Server.serve_once(self:Server,app:Router,timeout=5000)->ServeResult {
+    return self.serve(app,1,timeout)
 }
 
 func __cookie_value(value:string)->bool {
@@ -410,8 +507,10 @@ func Sessions.issue(self:Sessions,value:string,seconds=3600)->string {
     ids=self.__ids
     if ids.size()>=512 {return ""}
     opaque=crypto.random_bytes(32)
-    if not opaque.ok() or ids.contains(opaque.hex) {return ""}
-    ids.add(opaque.hex)
+    if not opaque.ok() {return ""}
+    digest=crypto.sha256_text(opaque.hex)
+    if len(digest)!=64 or ids.contains(digest) {return ""}
+    ids.add(digest)
     values=self.__values
     expiry=self.__until
     values.add(value)
@@ -420,22 +519,91 @@ func Sessions.issue(self:Sessions,value:string,seconds=3600)->string {
 }
 func Sessions.get(self:Sessions,id:string)->SessionValue {
     if len(id)!=64 {return SessionValue(false,"")}
+    digest=crypto.sha256_text(id)
+    if len(digest)!=64 {return SessionValue(false,"")}
     self.prune()
     ids=self.__ids
     values=self.__values
-    for i in range(ids.size()) {if ids[i]==id {return SessionValue(true,values[i])}}
+    for i in range(ids.size()) {if ids[i]==digest {return SessionValue(true,values[i])}}
     return SessionValue(false,"")
 }
 func Sessions.revoke(self:Sessions,id:string)->bool {
+    if len(id)!=64 {return false}
+    digest=crypto.sha256_text(id)
+    if len(digest)!=64 {return false}
     ids=self.__ids
-    for i in range(ids.size()) {if ids[i]==id {return self.__remove(i)}}
+    for i in range(ids.size()) {if ids[i]==digest {return self.__remove(i)}}
     return false
+}
+func __epoch_ms()->int {
+    return errors.int_or(json.get_raw_large(http_exchange("sys","epoch"),"milliseconds"),0)
+}
+func Sessions.save(self:Sessions,path:string)->bool {
+    wall=__epoch_ms()
+    if wall<=0 {return false}
+    self.prune()
+    now=monotonic_ms()
+    ids=self.__ids
+    values=self.__values
+    until=self.__until
+    rows=json.array()
+    for i in range(ids.size()) {
+        if until[i]<=now {continue}
+        row=json.object()
+        row.set("id",ids[i])
+        row.set("value",values[i])
+        row.set("until",wall+(until[i]-now))
+        rows.add(row)
+    }
+    snapshot=json.object()
+    snapshot.set("version",1)
+    snapshot.set("sessions",rows)
+    return files.write_atomic(path,snapshot.encode())==1
+}
+func Sessions.load(self:Sessions,path:string)->bool {
+    wall=__epoch_ms()
+    size=files.size(path)
+    // A snapshot is a bounded FILES R2 document.
+    if wall<=0 or size<1 or size>65536 {return false}
+    snapshot=json.parse(files.read(path))
+    if snapshot.kind()!="object" or snapshot.get("version").as_int()!=1 {return false}
+    entries=snapshot.get("sessions")
+    if entries.kind()!="array" {return false}
+    rows=entries.as_array()
+    if rows.size()>512 {return false}
+    ids=string_list()
+    values=string_list()
+    expire=list()
+    now=monotonic_ms()
+    for i in range(rows.size()) {
+        row=rows.get(i)
+        digest=row.get("id").as_text()
+        value=row.get("value")
+        until=row.get("until").as_int()
+        if len(digest)!=64 or value.kind()!="string" or until<=0 or until>wall+86400000 {return false}
+        for b in range(len(digest)) {
+            c=byte_at(digest,b)
+            if (c<48 or c>57) and (c<97 or c>102) {return false}
+        }
+        if until<=wall {continue}
+        payload=value.as_text()
+        if len(payload)>4096 or ids.contains(digest) {return false}
+        ids.add(digest)
+        values.add(payload)
+        expire.add(now+(until-wall))
+    }
+    self.__ids=ids
+    self.__values=values
+    self.__until=expire
+    return true
 }
 
 // RFC 6455 WebSocket sessions over a dedicated server listener.
 struct WebSocket {
     __connection:network.Connection
     error:string
+    protocol:string=""
+    __pending:string=""
 }
 struct WebSocketMessage {
     kind:string
@@ -450,11 +618,18 @@ func WebSocket.open(self:WebSocket)->bool {
     return self.error=="" and self.__connection.open()
 }
 func Server.websocket(self:Server,path:string,timeout=5000,origin="")->WebSocket {
+    return self.websocket(path,string_list(),timeout,origin)
+}
+func Server.websocket(self:Server,path:string,protocols:string_list,timeout=5000,origin="")->WebSocket {
     if timeout<1 or timeout>60000 {return WebSocket(network.Connection(0,"closed"),"invalid_timeout")}
+    for name in protocols {
+        if not __header_name(name) {return WebSocket(network.Connection(0,"closed"),"invalid_protocol")}
+    }
     listener=self.__listener
     client=listener.accept(timeout)
     if not client.open() {return WebSocket(client,client.error)}
-    request=__receive_request(client,timeout)
+    pending=RequestBuffer("")
+    request=__receive_request(client,timeout,pending)
     key=request.header("sec-websocket-key")
     accepted=""
     upgrades=text.split(request.header("connection"),",")
@@ -463,7 +638,21 @@ func Server.websocket(self:Server,path:string,timeout=5000,origin="")->WebSocket
     http_ok=request.error=="" and request.method=="GET" and request.version=="HTTP/1.1" and request.path==path
     handshake_ok=upgrade and text.lower(request.header("upgrade"))=="websocket" and request.header("sec-websocket-version")=="13"
     origin_ok=origin=="" or request.header("origin")==origin
-    if http_ok and handshake_ok and origin_ok and request.content_length()==0 and len(key)==24 {
+    selected=""
+    offered=string_list()
+    names=request.__names
+    headers=request.__headers
+    for i in range(names.size()) {
+        if names[i]=="sec-websocket-protocol" {
+            tokens=text.split(headers[i],",")
+            for token in tokens {
+                name=text.trim(token)
+                if __header_name(name) {offered.add(name)}
+            }
+        }
+    }
+    for name in protocols {if offered.contains(name) {selected=name;break}}
+    if http_ok and handshake_ok and origin_ok and (protocols.size()==0 or selected!="") and request.content_length()==0 and len(key)==24 {
         signature=http_exchange("crypto","{\"op\":\"websocket\",\"key\":"+json.quote(key)+"}")
         accepted=json.unquote(json.get_raw_large(signature,"data"))
     }
@@ -472,10 +661,11 @@ func Server.websocket(self:Server,path:string,timeout=5000,origin="")->WebSocket
         client.close()
         return WebSocket(client,"handshake")
     }
-    response="HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "+accepted+"\r\n\r\n"
-    sent=client.send_all(response,timeout)
+    response="HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "+accepted+"\r\n"
+    if selected!="" {response+="Sec-WebSocket-Protocol: "+selected+"\r\n"}
+    sent=client.send_all(response+"\r\n",timeout)
     if sent.error!="" {client.close()}
-    return WebSocket(client,sent.error)
+    return WebSocket(client,sent.error,selected,pending.hex)
 }
 func __ws_octet(hex:string,index:int)->int {return network.__decode_octet(hex,index*2)}
 func __ws_send(client:network.Connection,opcode:int,payload:string,timeout:int)->bool {
@@ -512,8 +702,11 @@ func WebSocket.send_binary(self:WebSocket,hex:string,timeout=5000)->bool {
     for i in range(len(hex)) {if network.__digit(byte_at(hex,i))<0 {return false}}
     return self.__send_message(2,text.lower(hex),timeout)
 }
-func __ws_read(client:network.Connection,count:int,deadline:int)->network.StreamRead {
-    hex=""
+func __ws_read(client:network.Connection,count:int,deadline:int,pending:RequestBuffer)->network.StreamRead {
+    take=count*2
+    if take>len(pending.hex) {take=len(pending.hex)}
+    hex=slice(pending.hex,0,take)
+    pending.hex=slice(pending.hex,take,len(pending.hex))
     while len(hex)<count*2 {
         remaining=deadline-monotonic_ms()
         if remaining<0 {return network.StreamRead("",0,false,"timeout")}
@@ -554,9 +747,10 @@ func WebSocket.receive(self:WebSocket,timeout=5000)->WebSocketMessage {
     client=self.__connection
     deadline=monotonic_ms()+timeout
     message=""
+    pending=RequestBuffer(self.__pending)
     kind=0
     while true {
-        head=__ws_read(client,2,deadline)
+        head=__ws_read(client,2,deadline,pending)
         if not head.ok() {return self.__fail(1002,head.error)}
         flags=__ws_octet(head.hex,0)
         flag_length=__ws_octet(head.hex,1)
@@ -569,7 +763,7 @@ func WebSocket.receive(self:WebSocket,timeout=5000)->WebSocketMessage {
         if opcode>=8 and (not final or length>125) {return self.__fail(1002,"protocol")}
         if length==127 {return self.__fail(1009,"message_limit")}
         if length==126 {
-            extension=__ws_read(client,2,deadline)
+            extension=__ws_read(client,2,deadline,pending)
             if not extension.ok() {return self.__fail(1002,extension.error)}
             length=__ws_octet(extension.hex,0)*256+__ws_octet(extension.hex,1)
             if length<126 {return self.__fail(1002,"protocol")}
@@ -577,9 +771,9 @@ func WebSocket.receive(self:WebSocket,timeout=5000)->WebSocketMessage {
         if length>8192 or (opcode<8 and len(message)/2+length>8192) {
             return self.__fail(1009,"message_limit")
         }
-        mask=__ws_read(client,4,deadline)
+        mask=__ws_read(client,4,deadline,pending)
         if not mask.ok() {return self.__fail(1002,mask.error)}
-        payload=__ws_read(client,length,deadline)
+        payload=__ws_read(client,length,deadline,pending)
         if not payload.ok() {return self.__fail(1002,payload.error)}
         raw=""
         chunk=""
@@ -618,6 +812,7 @@ func WebSocket.receive(self:WebSocket,timeout=5000)->WebSocketMessage {
         }
         message+=raw
         if final {
+            self.__pending=pending.hex
             if kind==1 {
                 if not __ws_text_valid(message) {return self.__fail(1007,"invalid_text")}
                 return WebSocketMessage("text",message,"")

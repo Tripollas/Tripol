@@ -86,3 +86,34 @@ func disks()->list[Disk] {
     }
     return result
 }
+
+struct Hardware {
+    vendor:string
+    model:string
+    page_size:int
+    logical_cores:int
+    aes:bool
+    sse42:bool
+    avx2:bool
+}
+func hardware()->Hardware {
+    fields=json.fields(__query("hardware"),list(["vendor","model","page","cores","aes","sse42","avx2"]))
+    return Hardware(json.unquote(fields.raw(0)),json.unquote(fields.raw(1)),__int(fields.raw(2)),__int(fields.raw(3)),fields.raw(4)=="true",fields.raw(5)=="true",fields.raw(6)=="true")
+}
+struct MemoryDetails {
+    page_size:int
+    committed:int
+    commit_limit:int
+    cached:int
+    swap_total:int
+    swap_free:int
+}
+func memory_details()->MemoryDetails {
+    fields=json.fields(__query("memdetail"),list(["page","committed","commit_limit","cache","swap_total","swap_free"]))
+    return MemoryDetails(__int(fields.raw(0)),__int(fields.raw(1)),__int(fields.raw(2)),__int(fields.raw(3)),__int(fields.raw(4)),__int(fields.raw(5)))
+}
+func disk_space(path:string)->Disk {
+    if path=="" or len(path)>4096 {return Disk("","","",-1,-1,-1)}
+    fields=json.fields(__query("disk:"+path),list(["mount","total","free","available"]))
+    return Disk(path,json.unquote(fields.raw(0)),"",__int(fields.raw(1)),__int(fields.raw(2)),__int(fields.raw(3)))
+}

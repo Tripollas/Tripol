@@ -22,6 +22,18 @@ if hit.found {
 
 `pattern.replace(value, replacement, all: true)` admite referencias como `$1` y devuelve texto, número de sustituciones y error. Los patrones compilados se reutilizan en una caché de 32 entradas. Se acotan tamaño de patrón (1.024 bytes), entrada y salida (8.192 bytes), profundidad, heap y pasos de retroceso. `find_all` devuelve hasta 256 rangos o `result_limit`. Los errores de sintaxis incluyen el desplazamiento cuando PCRE2 lo proporciona. / `pattern.replace(value, replacement, all: true)` supports references such as `$1` and returns text, replacement count, and an error. Compiled patterns are reused in a 32-entry cache. Pattern size, input and output size, depth, heap, and backtracking are bounded. `find_all` returns up to 256 ranges or `result_limit`. Syntax errors include the offset when provided by PCRE2.
 
+## Constructor de patrones / Pattern builder
+
+```tripol
+import tripol.regex
+
+pattern = regex.pattern()
+pattern.digits(min: 3, max: 6)
+show pattern.matches("12345")
+```
+
+Combina `digits`, `letters` y `literal`, o usa `compile()` para acceder a todos los métodos de un patrón. Los fragmentos de texto literal se escapan. `count`, `extract` y `split` recorren coincidencias sin solapamiento. `replace_literal` conserva los símbolos del reemplazo como texto. `replace` admite las referencias a grupos de PCRE2. / Compose digits, letters, and literals, or compile the builder to use the full pattern API. Count, extract, and split iterate over nonoverlapping matches. Use literal replacement for verbatim text and the existing replacement method for PCRE2 substitutions.
+
 <!-- Generated development signatures -->
 
 ## Firmas públicas / Public signatures
@@ -38,3 +50,14 @@ if hit.found {
 - `func Match.group(self:Match,index=0) ->string`
 - `func Pattern.find_all(self:Pattern,value:string,start=0) ->SearchResult`
 - `func Pattern.replace(self:Pattern,value:string,replacement:string,all=false) ->Replacement`
+- `func escape(value:string) ->string`
+- `func pattern() ->PatternBuilder`
+- `func PatternBuilder.literal(self:PatternBuilder,value:string) ->bool`
+- `func PatternBuilder.digits(self:PatternBuilder,min=1,max=1) ->bool`
+- `func PatternBuilder.letters(self:PatternBuilder,min=1,max=1) ->bool`
+- `func PatternBuilder.compile(self:PatternBuilder,ignore_case=false,multiline=false,dot_all=false) ->Pattern`
+- `func PatternBuilder.matches(self:PatternBuilder,value:string) ->bool`
+- `func Pattern.count(self:Pattern,value:string) ->int`
+- `func Pattern.extract(self:Pattern,value:string) ->TextResults`
+- `func Pattern.split(self:Pattern,value:string) ->TextResults`
+- `func Pattern.replace_literal(self:Pattern,value:string,replacement:string,all=false) ->Replacement`

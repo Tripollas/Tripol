@@ -122,7 +122,10 @@
     "terminate": "ChildProcess.terminate() ->bool",
     "close": "ChildProcess.close() ->int",
     "result": "ChildProcess.result() ->ProcessResult",
-    "wait": "ChildProcess.wait() ->ProcessResult"
+    "wait": "ChildProcess.wait() ->ProcessResult",
+    "read_hex": "ChildProcess.read_hex() ->string",
+    "read_error_hex": "ChildProcess.read_error_hex() ->string",
+    "wait_binary": "ChildProcess.wait_binary() ->BinaryProcessResult"
   },
   "process.ProcessCommand": {
     "directory": "ProcessCommand.directory(path:string) ->bool",
@@ -130,8 +133,14 @@
     "arguments": "ProcessCommand.arguments(values:string_list) ->bool",
     "environment": "ProcessCommand.environment(name:string,value:string) ->bool",
     "inherit_environment": "ProcessCommand.inherit_environment(enabled=true) ->bool",
+    "tree": "ProcessCommand.tree(enabled=true) ->bool",
     "start": "ProcessCommand.start() ->ChildProcess",
-    "run": "ProcessCommand.run() ->ProcessResult"
+    "run": "ProcessCommand.run() ->ProcessResult",
+    "run_async": "ProcessCommand.run_async() ->task[ProcessResult]",
+    "run_binary": "ProcessCommand.run_binary() ->BinaryProcessResult"
+  },
+  "process.BinaryProcessResult": {
+    "ok": "BinaryProcessResult.ok() ->bool"
   },
   "system": {
     "platform": "func system.platform() -> string",
@@ -152,7 +161,10 @@
     "uptime": "func system.uptime() ->int",
     "cpu": "func system.cpu(sample_ms=100) ->CpuInfo",
     "ram": "func system.ram() ->RamInfo",
-    "disks": "func system.disks() ->list[Disk]"
+    "disks": "func system.disks() ->list[Disk]",
+    "hardware": "func system.hardware() ->Hardware",
+    "memory_details": "func system.memory_details() ->MemoryDetails",
+    "disk_space": "func system.disk_space(path:string) ->Disk"
   },
   "system.CpuInfo": {
     "valid": "CpuInfo.valid() ->bool"
@@ -180,7 +192,19 @@
     "aes_gcm_decrypt": "func crypto.aes_gcm_decrypt(key:ints,nonce:ints,cipher:ints,tag:ints,aad:ints) ->CryptoResult",
     "ed25519_public_key": "func crypto.ed25519_public_key(seed:ints) ->CryptoResult",
     "ed25519_sign": "func crypto.ed25519_sign(seed:ints,data:ints) ->CryptoResult",
-    "ed25519_verify": "func crypto.ed25519_verify(public_key:ints,data:ints,signature:ints) ->bool"
+    "ed25519_verify": "func crypto.ed25519_verify(public_key:ints,data:ints,signature:ints) ->bool",
+    "sha3_256": "func crypto.sha3_256(data:ints) ->CryptoResult",
+    "sha3_512": "func crypto.sha3_512(data:ints) ->CryptoResult",
+    "sha3_256_text": "func crypto.sha3_256_text(value:string) ->CryptoResult",
+    "hkdf_sha256": "func crypto.hkdf_sha256(key:ints,salt:ints,info:ints,count=32) ->CryptoResult",
+    "chacha_seal": "func crypto.chacha_seal(key:ints,data:ints,aad:ints) ->Ciphertext",
+    "chacha_encrypt": "func crypto.chacha_encrypt(key:ints,nonce:ints,data:ints,aad:ints) ->Ciphertext",
+    "chacha_open": "func crypto.chacha_open(key:ints,message:Ciphertext,aad:ints) ->CryptoResult",
+    "x25519_public_key": "func crypto.x25519_public_key(key:ints) ->CryptoResult",
+    "x25519_shared_secret": "func crypto.x25519_shared_secret(key:ints,peer:ints) ->CryptoResult",
+    "password_hash": "func crypto.password_hash(password:string,memory_kib=65536,passes=3,lanes=1) ->PasswordHash",
+    "password_verify": "func crypto.password_verify(password:string,encoded:string) ->bool",
+    "token": "func crypto.token(size=32) ->CryptoResult"
   },
   "crypto.CryptoResult": {
     "ok": "CryptoResult.ok() ->bool",
@@ -190,23 +214,39 @@
     "ok": "Ciphertext.ok() ->bool",
     "bytes": "Ciphertext.bytes() ->ints"
   },
+  "crypto.PasswordHash": {
+    "ok": "PasswordHash.ok() ->bool"
+  },
   "regex": {
     "compile": "func regex.compile(pattern:string,ignore_case=false,multiline=false,dot_all=false) ->Pattern",
     "valid": "func regex.valid(pattern:string) ->bool",
     "matches": "func regex.matches(pattern:string,value:string) ->bool",
-    "find": "func regex.find(pattern:string,value:string,start=0) ->Match"
+    "find": "func regex.find(pattern:string,value:string,start=0) ->Match",
+    "escape": "func regex.escape(value:string) ->string",
+    "pattern": "func regex.pattern() ->PatternBuilder"
   },
   "regex.Pattern": {
     "valid": "Pattern.valid() ->bool",
     "find": "Pattern.find(value:string,start=0) ->Match",
     "matches": "Pattern.matches(value:string) ->bool",
     "find_all": "Pattern.find_all(value:string,start=0) ->SearchResult",
-    "replace": "Pattern.replace(value:string,replacement:string,all=false) ->Replacement"
+    "replace": "Pattern.replace(value:string,replacement:string,all=false) ->Replacement",
+    "count": "Pattern.count(value:string) ->int",
+    "extract": "Pattern.extract(value:string) ->TextResults",
+    "split": "Pattern.split(value:string) ->TextResults",
+    "replace_literal": "Pattern.replace_literal(value:string,replacement:string,all=false) ->Replacement"
   },
   "regex.Match": {
     "span": "Match.span(index=0) ->Span",
     "participated": "Match.participated(index:int) ->bool",
     "group": "Match.group(index=0) ->string"
+  },
+  "regex.PatternBuilder": {
+    "literal": "PatternBuilder.literal(value:string) ->bool",
+    "digits": "PatternBuilder.digits(min=1,max=1) ->bool",
+    "letters": "PatternBuilder.letters(min=1,max=1) ->bool",
+    "compile": "PatternBuilder.compile(ignore_case=false,multiline=false,dot_all=false) ->Pattern",
+    "matches": "PatternBuilder.matches(value:string) ->bool"
   },
   "json": {
     "quote": "func json.quote(s:string) -> string",
@@ -231,7 +271,8 @@
     "parse": "func json.parse(source:string) ->Value",
     "array": "func json.array() ->Array",
     "read_value": "func json.read_value(path:string) ->Value",
-    "write_value": "func json.write_value(path:string,document:Value) ->bool"
+    "write_value": "func json.write_value(path:string,document:Value) ->bool",
+    "merge_patch": "func json.merge_patch(target:Value,patch:Value) ->Value"
   },
   "json.Fields": {
     "raw": "Fields.raw(index:int) ->string"
@@ -260,7 +301,9 @@
     "at": "Value.at(index:int) ->Value",
     "pointer": "Value.pointer(path:string) ->Value",
     "as_array": "Value.as_array() ->Array",
-    "as_object": "Value.as_object() ->ObjectResult"
+    "as_object": "Value.as_object() ->ObjectResult",
+    "select": "Value.select(paths:string_list) ->list[Value]",
+    "compact": "Value.compact() ->string"
   },
   "json.Array": {
     "size": "Array.size() ->int",
@@ -269,7 +312,8 @@
     "add_null": "Array.add_null() ->bool",
     "set": "Array.set(index:int,item:Value) ->bool",
     "remove": "Array.remove(index:int) ->bool",
-    "encode": "Array.encode() ->string"
+    "encode": "Array.encode() ->string",
+    "map": "Array.map(transform:func(Value)->Value) ->Array"
   },
   "network": {
     "ipv4": "func network.ipv4(a:int,b:int,c:int,d:int) ->int",
@@ -279,10 +323,12 @@
     "datagram_hex": "func network.datagram_hex(address:string,port:int,data:string,timeout=1000) ->SocketTask",
     "tcp": "func network.tcp(address:string,port:int,data:string,timeout=5000) ->SocketTask",
     "resolve": "func network.resolve(host:string) ->ResolveResult",
+    "resolve_async": "func network.resolve_async(host:string,timeout=5000) ->DnsTask",
     "connect_start": "func network.connect_start(host:string,port:int) ->Connection",
     "connect": "func network.connect(host:string,port:int,timeout=5000) ->Connection",
     "decode_text": "func network.decode_text(hex:string) ->string",
     "listen": "func network.listen(port:int,host=\"127.0.0.1\") ->Listener",
+    "listen_tls": "func network.listen_tls(port:int,certificate:string,key:string,host=\"127.0.0.1\") ->Listener",
     "bind_datagram": "func network.bind_datagram(port:int,host=\"127.0.0.1\") ->DatagramSocket"
   },
   "network.SocketResult": {
@@ -294,12 +340,19 @@
     "cancel": "SocketTask.cancel() ->bool",
     "close": "SocketTask.close() ->bool"
   },
+  "network.DnsTask": {
+    "poll": "DnsTask.poll() ->ResolveResult",
+    "cancel": "DnsTask.cancel() ->bool",
+    "wait": "DnsTask.wait() ->ResolveResult"
+  },
   "network.Connection": {
     "open": "Connection.open() ->bool",
     "status": "Connection.status() ->string",
     "wait": "Connection.wait(timeout=5000) ->bool",
     "close": "Connection.close() ->bool",
     "shutdown_write": "Connection.shutdown_write() ->bool",
+    "keep_alive": "Connection.keep_alive(enabled=true) ->bool",
+    "no_delay": "Connection.no_delay(enabled=true) ->bool",
     "send": "Connection.send(data:string) ->WriteResult",
     "send_hex": "Connection.send_hex(data:string) ->WriteResult",
     "send_all": "Connection.send_all(data:string,timeout=5000) ->WriteResult",
@@ -356,6 +409,7 @@
     "json_response": "func web.json_response(value:json.Object,status=200) ->ServerReply",
     "router": "func web.router() ->Router",
     "listen": "func web.listen(port:int,host=\"127.0.0.1\") ->Server",
+    "listen_tls": "func web.listen_tls(port:int,certificate:string,key:string,host=\"127.0.0.1\") ->Server",
     "sessions": "func web.sessions() ->Sessions"
   },
   "web.Response": {
@@ -415,6 +469,7 @@
   },
   "web.Incoming": {
     "header": "Incoming.header(name:string) ->string",
+    "param": "Incoming.param(name:string) ->string",
     "cookie": "Incoming.cookie(name:string) ->string",
     "body": "Incoming.body() ->string",
     "content_length": "Incoming.content_length() ->int"
@@ -425,19 +480,23 @@
   },
   "web.Router": {
     "route": "Router.route(method:string,path:string,callback:func(Incoming)->ServerReply) ->bool",
+    "route_template": "Router.route_template(method:string,path:string,callback:func(Incoming)->ServerReply) ->bool",
     "use": "Router.use(middleware:func(Incoming)->bool) ->bool",
     "dispatch": "Router.dispatch(request:Incoming) ->ServerReply"
   },
   "web.Server": {
     "close": "Server.close() ->bool",
+    "serve": "Server.serve(app:Router,max_requests=32,timeout=5000) ->ServeResult",
     "serve_once": "Server.serve_once(app:Router,timeout=5000) ->ServeResult",
-    "websocket": "Server.websocket(path:string,timeout=5000,origin=\"\") ->WebSocket"
+    "websocket": "Server.websocket(path:string,timeout=5000,origin=\"\") ->WebSocket\nServer.websocket(path:string,protocols:string_list,timeout=5000,origin=\"\") ->WebSocket"
   },
   "web.Sessions": {
     "prune": "Sessions.prune() ->int",
     "issue": "Sessions.issue(value:string,seconds=3600) ->string",
     "get": "Sessions.get(id:string) ->SessionValue",
-    "revoke": "Sessions.revoke(id:string) ->bool"
+    "revoke": "Sessions.revoke(id:string) ->bool",
+    "save": "Sessions.save(path:string) ->bool",
+    "load": "Sessions.load(path:string) ->bool"
   },
   "web.WebSocketMessage": {
     "text": "WebSocketMessage.text() ->string"

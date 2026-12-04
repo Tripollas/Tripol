@@ -37,6 +37,21 @@ stress=""
 repeat 100 {stress+="a"}
 stress+="!"
 assert regex.compile("(a+)+$").find(stress).error=="match_limit"
+builder=regex.pattern()
+assert builder.digits(min:3,max:6)
+assert builder.matches("12345") and not builder.matches("19")
+assert not builder.digits(min:6,max:3) and builder.matches("123")
+assert builder.literal(".東京") and builder.matches("123.東京")
+assert regex.escape("東京+a?")=="東京\\+a\\?"
+comma=regex.compile(",")
+pieces=comma.split(",a,,")
+items=pieces.values
+assert pieces.error=="" and items.size()==4 and items[1]=="a" and items[3]==""
+assert comma.count(",,a,")==3
+extracted=regex.compile("[0-9]+").extract("a1 b29")
+items=extracted.values
+assert extracted.error=="" and items.size()==2 and items[1]=="29"
+assert comma.replace_literal("a,b","$1").text=="a$1b"
 show "REGEX R2 verified"
 '''
 

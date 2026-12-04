@@ -68,6 +68,7 @@ Json find(pcre2_code* code, std::string_view op, Json const& request) {
         PCRE2_SIZE length = result.size();
         uint32_t options = PCRE2_SUBSTITUTE_OVERFLOW_LENGTH;
         if (request.value("all", false)) options |= PCRE2_SUBSTITUTE_GLOBAL;
+        if (request.value("literal", false)) options |= PCRE2_SUBSTITUTE_LITERAL;
         auto count = pcre2_substitute(code, regex_bytes(subject), subject.size(), start, options, match.get(), ctx.get(),
                                       regex_bytes(replacement), replacement.size(), result.data(), &length);
         if (count == PCRE2_ERROR_NOMEMORY) return error("result_limit");

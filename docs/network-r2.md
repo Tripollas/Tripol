@@ -14,7 +14,13 @@ Prepara la biblioteca con <code>python compiler/development_stdlib.py /ruta/stdl
 
 <code>send</code> y <code>send_hex</code> devuelven el número de bytes escritos. <code>send_all</code> gestiona escrituras parciales de texto. <code>read</code> extrae los bytes disponibles, <code>receive</code> espera con plazo, <code>shutdown_write</code> envía EOF sin cerrar la lectura y <code>close</code> libera el handle. <code>StreamRead</code> expone <code>hex</code>, <code>bytes()</code>, <code>length</code>, <code>error</code> y <code>eof</code>. Ensambla el texto fragmentado antes de llamar a <code>decode_text</code>. / Nonblocking send methods report the bytes written. <code>send_all</code> handles partial text writes. Read methods provide binary data, errors, and EOF, while <code>shutdown_write</code> keeps the read side open. Assemble fragmented UTF-8 before decoding.
 
-Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen disponibles. Quedan pendientes DNS asíncrono y servidores UDP persistentes. / The existing UDP and TCP exchange tasks remain available. Asynchronous DNS and persistent UDP servers remain pending.
+Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen disponibles. Usa `bind_datagram` para abrir un endpoint UDP persistente. / Existing TCP and UDP exchange tasks remain available. Use `bind_datagram` for a persistent UDP endpoint.
+
+## DNS asíncrono y opciones TCP / Asynchronous DNS and TCP options
+
+`resolve_async(host, timeout: 5000)` inicia una consulta IPv4/IPv6 de c-ares. `poll()` devuelve `pending` mientras la consulta progresa. `wait()` cede tiempo al planificador y `cancel()` libera la consulta. Se pueden mantener varias consultas activas en el mismo lanzador. Para la resolución completa del sistema, incluidas reglas adicionales de NSS cuando correspondan, usa `resolve`. / The asynchronous handle uses c-ares for IPv4/IPv6 queries and can be polled, waited on cooperatively, or cancelled. Use the synchronous resolver for the full system resolution policy.
+
+`keep_alive()` activa las sondas TCP del sistema y `no_delay()` desactiva Nagle. `listen_tls(port, certificate, key)` acepta un certificado y clave privada PEM locales y negocia TLS 1.2 o posterior en la misma conexión. / Enable operating-system TCP probes or disable Nagle with typed connection methods. The TLS listener accepts a local PEM certificate chain and private key and negotiates TLS 1.2 or newer.
 
 <!-- Generated development signatures -->
 
@@ -32,6 +38,10 @@ Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen d
 - `func SocketTask.cancel(self:SocketTask) ->bool`
 - `func SocketTask.close(self:SocketTask) ->bool`
 - `func resolve(host:string) ->ResolveResult`
+- `func resolve_async(host:string,timeout=5000) ->DnsTask`
+- `func DnsTask.poll(self:DnsTask) ->ResolveResult`
+- `func DnsTask.cancel(self:DnsTask) ->bool`
+- `func DnsTask.wait(self:DnsTask) ->ResolveResult`
 - `func connect_start(host:string,port:int) ->Connection`
 - `func connect(host:string,port:int,timeout=5000) ->Connection`
 - `func Connection.open(self:Connection) ->bool`
@@ -39,6 +49,8 @@ Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen d
 - `func Connection.wait(self:Connection,timeout=5000) ->bool`
 - `func Connection.close(self:Connection) ->bool`
 - `func Connection.shutdown_write(self:Connection) ->bool`
+- `func Connection.keep_alive(self:Connection,enabled=true) ->bool`
+- `func Connection.no_delay(self:Connection,enabled=true) ->bool`
 - `func Connection.send(self:Connection,data:string) ->WriteResult`
 - `func Connection.send_hex(self:Connection,data:string) ->WriteResult`
 - `func Connection.send_all(self:Connection,data:string,timeout=5000) ->WriteResult`
@@ -50,6 +62,7 @@ Los métodos de datagramas UDP y las tareas de intercambio TCP de v0.31 siguen d
 - `func decode_text(hex:string) ->string`
 - `func StreamRead.text(self:StreamRead) ->string`
 - `func listen(port:int,host="127.0.0.1") ->Listener`
+- `func listen_tls(port:int,certificate:string,key:string,host="127.0.0.1") ->Listener`
 - `func Listener.open(self:Listener) ->bool`
 - `func Listener.try_accept(self:Listener) ->Connection`
 - `func Listener.accept(self:Listener,timeout=5000) ->Connection`

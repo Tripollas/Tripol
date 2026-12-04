@@ -9,6 +9,16 @@ from development_stdlib import stage
 
 SOURCE = '''
 import tripol.network
+lookup=network.resolve_async("localhost")
+numeric=network.resolve_async("127.0.0.1")
+assert lookup.error=="" and numeric.error==""
+result=lookup.wait()
+assert result.error=="" and result.addresses.size()>0
+assert numeric.wait().addresses.contains("127.0.0.1")
+assert numeric.poll().error=="closed"
+cancelled=network.resolve_async("localhost")
+assert cancelled.cancel() and cancelled.poll().error=="cancelled"
+assert network.resolve_async("localhost",0).poll().error=="invalid_timeout"
 names=network.resolve("localhost")
 assert names.error=="" and names.addresses.size()>0
 assert network.connect("localhost",1).error=="invalid_address"
@@ -18,6 +28,7 @@ assert server.try_accept().error=="pending"
 assert server.accept(2).error=="timeout"
 client=network.connect_start("127.0.0.1",server.port)
 assert client.wait(2000)
+assert client.keep_alive() and client.no_delay() and client.no_delay(false)
 peer=server.accept(2000)
 assert peer.open()
 assert client.send_hex("00ff01").sent==3

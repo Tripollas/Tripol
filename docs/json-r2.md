@@ -19,6 +19,10 @@ if doc.ok() {
 
 `doc.as_object()` devuelve un objeto editable o un error para claves duplicadas. `doc.as_array()` devuelve un arreglo editable. `object()` y `array()` crean contenedores vacíos. Los objetos admiten `set`, `set_null`, `get`, `has`, `keys`, `remove` y `encode`. Los arreglos admiten `add`, `add_null`, `set`, `get`, `remove` y `encode`. Usa `read_value(path)` y `write_value(path, value)` para archivos UTF-8. / Object conversion reports duplicate keys. Object and array builders provide typed mutations and serialization. Use `read_value(path)` and `write_value(path, value)` for UTF-8 documents. The native test covers mixed values, decimal and integer boundaries, duplicate keys, escaped Unicode keys, invalid documents, and a file round-trip with a Unicode path.
 
+## Selección y transformación / Selection and transformation
+
+`doc.select(string_list([...]))` resuelve varios punteros RFC 6901 en el mismo orden y conserva las posiciones ausentes. `Array.map(callback)` transforma los elementos mediante un callback tipado. `merge_patch(original, patch)` aplica RFC 7396, con actualización recursiva de objetos y eliminación de propiedades marcadas como `null`. `Value.compact()` elimina los espacios sintácticos y conserva la notación de números y cadenas. / Select several RFC 6901 pointers in order, including missing results. Transform array elements with a typed callback. Merge patches follow RFC 7396 with recursive object updates and null deleting members. Compact output drops structural whitespace and preserves the spelling of strings and numbers.
+
 <!-- Generated development signatures -->
 
 ## Firmas públicas / Public signatures
@@ -91,3 +95,7 @@ if doc.ok() {
 - `func Value.as_object(self:Value) ->ObjectResult`
 - `func read_value(path:string) ->Value`
 - `func write_value(path:string,document:Value) ->bool`
+- `func Value.select(self:Value,paths:string_list) ->list[Value]`
+- `func Value.compact(self:Value) ->string`
+- `func Array.map(self:Array,transform:func(Value)->Value) ->Array`
+- `func merge_patch(target:Value,patch:Value) ->Value`

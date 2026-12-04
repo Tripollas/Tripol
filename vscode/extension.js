@@ -23,7 +23,9 @@ function activate(context) {
   const root = configuration(doc).get("developmentStdlib", "");
   return path.isAbsolute(root) ? root : "";
  };
- const nativeEnabled = doc => configuration(doc).get("nativeLanguageServer", false) || !!developmentRoot(doc);
+ const packagedDevelopment = doc => configuration(doc).get("developmentMode", false) && !developmentRoot(doc);
+ const nativeEnabled = doc => configuration(doc).get("nativeLanguageServer", false) || !!developmentRoot(doc) || packagedDevelopment(doc);
+ const compilerPrefix = doc => packagedDevelopment(doc) ? ["--tripc-dev"] : [];
  const compilerEnvironment = doc => {
   const env = { ...process.env, TRIPOL_NO_UPDATE: "1" };
   const root = developmentRoot(doc);
@@ -32,6 +34,7 @@ function activate(context) {
  };
  const compilerFor = doc => {
   const config = vscode.workspace.getConfiguration("tripol", doc.uri);
+  if (packagedDevelopment(doc)) return config.get("nativeLauncherPath", "tripol-net-run");
   return nativeEnabled(doc) ? config.get("nativeCompilerPath", "tripc") : config.get("compilerPath", "tripol");
  };
  const positionOf = value => new vscode.Position(value.line, value.character);
@@ -39,7 +42,7 @@ function activate(context) {
  function nativeServer(doc) {
   if (!eligible(doc) || !nativeEnabled(doc)) return;
   const executable = compilerFor(doc);
-  const key = JSON.stringify([executable, developmentRoot(doc)]);
+  const key = JSON.stringify([executable, compilerPrefix(doc), developmentRoot(doc)]);
   if (server && serverKey !== key) resetServer();
   if (!server) {
    serverKey = key;
@@ -50,7 +53,7 @@ function activate(context) {
     if (!latest || (params.version != null && latest.version !== params.version)) return;
     serverDiagnostics.set(uri, params.diagnostics.map(d =>
      new vscode.Diagnostic(rangeOf(d.range), d.message, vscode.DiagnosticSeverity.Error)));
-   }, message => output.appendLine(message), compilerEnvironment(doc));
+   }, message => output.appendLine(message), compilerEnvironment(doc), compilerPrefix(doc));
   }
   return server;
  }
@@ -104,14 +107,14 @@ function activate(context) {
   serverDiagnostics.delete(doc.uri);
  }),
  vscode.workspace.onDidChangeConfiguration(event => {
-  if (!["nativeLanguageServer", "nativeCompilerPath", "developmentStdlib"]
+  if (!["nativeLanguageServer", "nativeCompilerPath", "developmentStdlib", "developmentMode", "nativeLauncherPath"]
    .some(setting => event.affectsConfiguration("tripol." + setting))) return;
   resetServer();
   vscode.workspace.textDocuments.forEach(refresh);
  }));
  vscode.workspace.textDocuments.forEach(refresh);
  const keyword = "import if else while repeat for in break continue return show assert try catch finally throw scratch func struct let const int bool string float ints list task true false null some async await task_step task_limit and or not".split(" ");
- const catalogFor=doc=>developmentRoot(doc)?developmentCatalog:catalog;
+ const catalogFor=doc=>developmentRoot(doc)||packagedDevelopment(doc)?developmentCatalog:catalog;
  const recordType=(catalog,source,name)=>{
   const annotated=[...source.matchAll(/\b([A-Za-z_]\w*)\s*:\s*(\w+\.\w+)\b/g)].reverse().find(m=>m[1]===name);
   if(annotated&&catalog[annotated[2]])return annotated[2];
@@ -192,7 +195,7 @@ function activate(context) {
    if (remote) return remote.map(edit => vscode.TextEdit.replace(rangeOf(edit.range), edit.newText));
    const exe=compilerFor(doc);
    return new Promise((resolve,reject)=>{
-    const child=cp.execFile(exe,["fmt","--stdin"],{cwd:path.dirname(doc.uri.fsPath),timeout:30000,maxBuffer:4*1024*1024,windowsHide:true,env:compilerEnvironment(doc)},(err,stdout,stderr)=>{
+    const child=cp.execFile(exe,[...compilerPrefix(doc),"fmt","--stdin"],{cwd:path.dirname(doc.uri.fsPath),timeout:30000,maxBuffer:4*1024*1024,windowsHide:true,env:compilerEnvironment(doc)},(err,stdout,stderr)=>{
      if(err){reject(new Error(stderr||err.message));return;}
      const end=doc.lineAt(doc.lineCount-1).range.end;
      resolve(stdout===doc.getText()?[]:[vscode.TextEdit.replace(new vscode.Range(new vscode.Position(0,0),end),stdout)]);
@@ -207,7 +210,7 @@ function activate(context) {
   if(!doc||doc.languageId!=="tripol"||doc.uri.scheme!=="file")return;
   if(doc.isDirty){vscode.window.showWarningMessage("Save the TRIPOL file first.");return;}
   const exe=compilerFor(doc);
-  const args=[mode,doc.uri.fsPath];
+  const args=[...compilerPrefix(doc),mode,doc.uri.fsPath];
   const native = nativeEnabled(doc);
   if(mode==="check"&&!native)args.push("--diagnostics=json");
   // execFile uses an argument vector, not shell interpolation.

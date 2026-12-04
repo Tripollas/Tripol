@@ -71,6 +71,24 @@ assert big.ok() and big.truncated and len(big.output)==65535 and len(big.stderr)
 assert process.run("./missing-executable").code==-3
 assert process.run(PYTHON,directory:"missing-directory").code==-3
 assert process.run(PYTHON,timeout:0).code==-3
+binary=process.command(PYTHON)
+assert binary.arguments(list(["-c","import sys;sys.stdout.buffer.write(bytes([0,255,4]));sys.stderr.buffer.write(bytes([200,0]))"]))
+bytes=binary.run_binary()
+assert bytes.ok() and bytes.output_hex=="00ff04" and bytes.stderr_hex=="c800"
+job=binary.run_async()
+answer=await job
+assert answer.success
+tree=process.command(PYTHON)
+assert tree.tree()
+assert tree.arguments(list(["-c","import subprocess,sys,time;subprocess.Popen([sys.executable,'-c',\"import time,pathlib;time.sleep(.8);pathlib.Path('escaped-child').touch()\"]);print('ready',flush=True);time.sleep(8)"]))
+head=tree.start()
+limit=monotonic_ms()+3000
+seen=""
+while seen=="" and monotonic_ms()<limit {seen=head.read();if seen=="" {sleep_ms(10)}}
+assert find_bytes(seen,"ready")==0
+assert head.terminate() and head.wait().code==-4
+sleep_ms(900)
+assert not files.is_file("escaped-child")
 show "PROCESS R2 verified"
 '''
 

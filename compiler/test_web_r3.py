@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 from queue import Queue
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -11,10 +12,12 @@ from threading import Thread
 
 from bootstrap import run
 from development_stdlib import stage
+from native_api_test import local_tls
 
 SOURCE = '''
 import tripol.web
 import tripol.json
+import tripol.files
 
 func home(request:web.Incoming)->web.ServerReply {
     return web.text_response("health:"+request.query)
@@ -36,12 +39,22 @@ func chunks(index:int)->string {
 }
 func stream(request:web.Incoming)->web.ServerReply {return web.stream_response(chunks)}
 func file(request:web.Incoming)->web.ServerReply {return web.file_response("bytes.bin")}
+func member(request:web.Incoming)->web.ServerReply {
+    return web.text_response("member:"+request.param("id"))
+}
 func gate(request:web.Incoming)->bool {return request.path!="/private"}
 store=web.sessions()
 token=store.issue("",1)
 assert len(token)==64 and store.get(token).found and store.get(token).value==""
 assert store.revoke(token) and not store.get(token).found
 assert store.issue("bad",0)==""
+persistent=store.issue("sesión",60)
+assert store.save("sessions.json")
+assert find_bytes(files.read("sessions.json"),persistent)<0
+restored=web.sessions()
+assert restored.load("sessions.json") and restored.get(persistent).value=="sesión"
+assert files.write_atomic("sessions.json","{}")==1
+assert not restored.load("sessions.json") and restored.get(persistent).found
 cookie=web.response()
 assert cookie.cookie("session",token,max_age:20)
 assert not cookie.cookie("session", "no;")
@@ -52,6 +65,9 @@ assert app.route("HEAD","/health",home)
 assert app.route("POST","/echo",echo)
 assert app.route("GET","/stream",stream)
 assert app.route("GET","/asset",file)
+assert app.route_template("GET","/members/:id",member)
+assert not app.route_template("GET","/members/:id/:id",member)
+assert app.route("GET","/members/static",home)
 assert not app.route("GET","/health",home)
 server=web.listen(0)
 assert server.error=="" and server.port>0
@@ -60,7 +76,17 @@ repeat 12 {
     served=server.serve_once(app,5000)
     assert served.status>0
 }
+kept=server.serve(app,2)
+assert kept.status==200 and kept.error==""
 assert server.close()
+invalid_tls=web.listen_tls(0,"missing.pem","localhost.key")
+assert invalid_tls.error=="tls_certificate"
+secure=web.listen_tls(0,"localhost.pem","localhost.key")
+assert secure.error==""
+show secure.port
+served=secure.serve_once(app)
+assert served.status==200 and served.error==""
+assert secure.close()
 show "WEB R3 verified"
 '''
 
@@ -110,6 +136,27 @@ def serve(launcher, binary, cwd):
             status, text, headers = request(port, "GET", "/stream")
             assert status == 200 and text.decode() == "first東京" and headers["Transfer-Encoding"] == "chunked"
             assert request(port, "GET", "/asset")[:2] == (200, b"\x00\x01\xff")
+            with socket.create_connection(("127.0.0.1", port), 8) as stream:
+                # Pipeline two requests to exercise the buffer across HTTP messages.
+                stream.sendall(b"GET /members/abc%20def HTTP/1.1\r\nHost: test\r\n\r\n"
+                               b"GET /members/static HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n")
+                chunks = []
+                while payload := stream.recv(4096):
+                    chunks.append(payload)
+                first, second = b"".join(chunks).split(b"HTTP/1.1 ")[1:]
+                assert b"Connection: keep-alive" in first and first.endswith(b"member:abc%20def"), first
+                assert b"Connection: close" in second and second.endswith(b"health:"), second
+            ssl_ready = Queue()
+            Thread(target=lambda: ssl_ready.put(process.stdout.readline()), daemon=True).start()
+            tls_port = int(ssl_ready.get(timeout=10))
+            context = ssl.create_default_context(cafile=str(cwd / "localhost.pem"))
+            client = http.client.HTTPSConnection("127.0.0.1", tls_port, timeout=8, context=context)
+            try:
+                client.request("GET", "/health?tls=direct")
+                response = client.getresponse()
+                assert response.status == 200 and response.read() == b"health:tls=direct"
+            finally:
+                client.close()
             text, issues = process.communicate(timeout=10)
             assert process.returncode == 0 and text.strip() == "WEB R3 verified", (text, issues)
         finally:
@@ -121,6 +168,7 @@ def main():
     compiler, launcher = (Path(value).resolve() for value in sys.argv[1:])
     with tempfile.TemporaryDirectory(prefix="tripol-web-r3-") as tmp:
         work = Path(tmp)
+        local_tls(work, os.environ.get("TRIPOL_TEST_OPENSSL", "openssl"))
         (work / "bytes.bin").write_bytes(b"\x00\x01\xff")
         libraries = work / "stdlib"
         stage(libraries, ("web",))

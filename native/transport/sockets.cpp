@@ -9,20 +9,27 @@
 #include <arpa/inet.h>
 #include <cerrno>
 #include <netdb.h>
+#include <netinet/tcp.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #endif
 
+#include <ares.h>
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
+#include <openssl/err.h>
+#include <openssl/pem.h>
+#include <openssl/ssl.h>
 
 #include <algorithm>
 #include <array>
 #include <charconv>
 #include <chrono>
 #include <condition_variable>
+#include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <set>
 #include <stdexcept>
@@ -285,15 +292,97 @@ Addresses addresses(std::string const& host, std::string const& port, int flags,
 
 Json stream_error(std::string_view error) { return {{"error", error}}; }
 
+using TlsContext = std::unique_ptr<SSL_CTX, decltype(&SSL_CTX_free)>;
+using TlsConnection = std::unique_ptr<SSL, decltype(&SSL_free)>;
+using Bio = std::unique_ptr<BIO, decltype(&BIO_free)>;
+
+Bio pem_file(const std::string& path, std::string& buffer) {
+    Bio bio(nullptr, BIO_free);
+    if (path.empty() || path.size() > 4096 || path.find('\0') != std::string::npos) return bio;
+    std::error_code error;
+    const auto file = std::filesystem::u8path(path);
+    if (!std::filesystem::is_regular_file(file, error)) return bio;
+    const auto size = std::filesystem::file_size(file, error);
+    if (error || size == 0 || size > 1024 * 1024) return bio;
+    std::ifstream input(file, std::ios::binary);
+    buffer.resize(size);
+    if (!input.read(buffer.data(), buffer.size())) return bio;
+    bio.reset(BIO_new_mem_buf(buffer.data(), static_cast<int>(buffer.size())));
+    return bio;
+}
+
+int no_pem_password(char*, int, int, void*) { return 0; }
+
+TlsContext server_context(const Json& config) {
+    TlsContext context(SSL_CTX_new(TLS_server_method()), SSL_CTX_free);
+    if (!context || SSL_CTX_set_min_proto_version(context.get(), TLS1_2_VERSION) != 1)
+        throw std::runtime_error("tls_config");
+    SSL_CTX_set_options(context.get(), SSL_OP_NO_COMPRESSION);
+    SSL_CTX_set_mode(context.get(), SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER | SSL_MODE_ENABLE_PARTIAL_WRITE);
+    std::string certificates;
+    auto certificate = pem_file(config.at("certificate").get<std::string>(), certificates);
+    if (!certificate) throw std::runtime_error("tls_certificate");
+    std::unique_ptr<X509, decltype(&X509_free)> leaf(
+        PEM_read_bio_X509_AUX(certificate.get(), nullptr, no_pem_password, nullptr), X509_free);
+    if (!leaf || SSL_CTX_use_certificate(context.get(), leaf.get()) != 1)
+        throw std::runtime_error("tls_certificate");
+    while (true) {
+        ERR_clear_error();
+        std::unique_ptr<X509, decltype(&X509_free)> chain(
+            PEM_read_bio_X509(certificate.get(), nullptr, no_pem_password, nullptr), X509_free);
+        if (!chain) {
+            const auto error = ERR_peek_last_error();
+            if (ERR_GET_LIB(error) != ERR_LIB_PEM || ERR_GET_REASON(error) != PEM_R_NO_START_LINE)
+                throw std::runtime_error("tls_certificate");
+            ERR_clear_error();
+            break;
+        }
+        if (SSL_CTX_add1_chain_cert(context.get(), chain.get()) != 1)
+            throw std::runtime_error("tls_certificate");
+    }
+    std::string key;
+    auto private_key = pem_file(config.at("key").get<std::string>(), key);
+    std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> identity(
+        private_key ? PEM_read_bio_PrivateKey(private_key.get(), nullptr, no_pem_password, nullptr) : nullptr,
+        EVP_PKEY_free);
+    if (!key.empty()) OPENSSL_cleanse(key.data(), key.size());
+    if (!identity || SSL_CTX_use_PrivateKey(context.get(), identity.get()) != 1 ||
+        SSL_CTX_check_private_key(context.get()) != 1) throw std::runtime_error("tls_key");
+    return context;
+}
+
+std::string tls_status(SSL* ssl, int status, std::string_view fallback) {
+    const auto error = SSL_get_error(ssl, status);
+    if (error == SSL_ERROR_WANT_READ || error == SSL_ERROR_WANT_WRITE) return "pending";
+    return std::string(fallback);
+}
+
 struct Stream {
     Socket socket;
     bool listener = false;
     bool udp = false;
     bool connecting = false;
+    bool handshaking = false;
+    TlsContext tls_listener{nullptr, SSL_CTX_free};
+    TlsConnection tls{nullptr, SSL_free};
+    std::string retry_write;
+
+    std::string handshake() {
+        if (!handshaking) return {};
+        ERR_clear_error();
+        const int accepted = SSL_accept(tls.get());
+        if (accepted == 1) {
+            handshaking = false;
+            return {};
+        }
+        auto error = tls_status(tls.get(), accepted, "tls_handshake");
+        if (error != "pending") socket.reset();
+        return error;
+    }
 
     std::string status() {
         if (socket.value == CURL_SOCKET_BAD) return "closed";
-        if (!connecting) return {};
+        if (!connecting) return handshake();
 #ifdef _WIN32
         fd_set writes, errors;
         FD_ZERO(&writes);
@@ -323,7 +412,129 @@ struct Stream {
     }
 };
 
+// Each request owns its resolver channel, so cancellation does not affect peers.
+class DnsRequests {
+    struct Query {
+        ares_channel channel = nullptr;
+        Clock::time_point deadline;
+        std::string error;
+        std::array<std::array<char, 64>, 32> hosts{};
+        size_t count = 0;
+        bool done = false;
+
+        ~Query() { if (channel) ares_destroy(channel); }
+
+        static void complete(void* context, int status, int, ares_addrinfo* result) {
+            auto& query = *static_cast<Query*>(context);
+            if (status == ARES_SUCCESS && result) {
+                for (auto p = result->nodes; p && query.count < query.hosts.size(); p = p->ai_next) {
+                    auto& host = query.hosts[query.count];
+                    if (getnameinfo(p->ai_addr, p->ai_addrlen, host.data(), host.size(),
+                                    nullptr, 0, NI_NUMERICHOST) == 0) ++query.count;
+                }
+            }
+            if (result) ares_freeaddrinfo(result);
+            query.done = true;
+        }
+
+        void pump() {
+            if (done) return;
+            // Query sockets are non-blocking. The bridge stays responsive while
+            // the caller alternates DNS, connection I/O and other work.
+            std::array<ares_socket_t, ARES_GETSOCK_MAXNUM> sockets{};
+            const unsigned mask = ares_getsock(channel, sockets.data(), sockets.size());
+            for (unsigned i = 0; i < sockets.size(); ++i) {
+                const bool read = mask & (1U << i);
+                const bool write = mask & (1U << (i + ARES_GETSOCK_MAXNUM));
+                if (!read && !write) continue;
+                const auto fd = sockets[i];
+#ifdef _WIN32
+                WSAPOLLFD descriptor{fd, static_cast<short>((read ? POLLRDNORM : 0) | (write ? POLLWRNORM : 0)), 0};
+                if (WSAPoll(&descriptor, 1, 0) <= 0) continue;
+                constexpr short input = POLLRDNORM, output = POLLWRNORM;
+#else
+                pollfd descriptor{fd, static_cast<short>((read ? POLLIN : 0) | (write ? POLLOUT : 0)), 0};
+                if (poll(&descriptor, 1, 0) <= 0) continue;
+                constexpr short input = POLLIN, output = POLLOUT;
+#endif
+                const bool failed = descriptor.revents & (POLLERR | POLLHUP | POLLNVAL);
+                ares_process_fd(channel, (failed || (descriptor.revents & input)) ? fd : ARES_SOCKET_BAD,
+                                (failed || (descriptor.revents & output)) ? fd : ARES_SOCKET_BAD);
+                if (done) return;
+            }
+            if (Clock::now() >= deadline && !done) {
+                ares_cancel(channel);
+                error = "timeout";
+            } else if (!done) {
+                ares_process_fd(channel, ARES_SOCKET_BAD, ARES_SOCKET_BAD);
+            }
+        }
+
+        Json response() const {
+            if (!error.empty()) return stream_error(error);
+            if (!done) return stream_error("pending");
+            if (!count) return stream_error("dns");
+            std::set<std::string_view> unique;
+            auto result = Json::array();
+            for (size_t i = 0; i < count; ++i)
+                if (unique.insert(hosts[i].data()).second) result.push_back(hosts[i].data());
+            return {{"addresses", result}};
+        }
+    };
+
+    const int startup = ares_library_init(ARES_LIB_INIT_ALL);
+    std::unordered_map<uint64_t, std::unique_ptr<Query>> queries;
+    uint64_t next = 0;
+
+public:
+    ~DnsRequests() {
+        queries.clear();
+        if (startup == ARES_SUCCESS) ares_library_cleanup();
+    }
+
+    Json handle(Json const& request, std::string_view op) {
+        if (op == "dns_start") {
+            if (startup != ARES_SUCCESS) return stream_error("dns");
+            const auto host = request.at("host").get<std::string>();
+            const auto timeout = request.at("timeout").get<int64_t>();
+            if (host.empty() || host.size() > 253 ||
+                host.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._:%") != std::string::npos)
+                return stream_error("invalid_address");
+            if (timeout < 1 || timeout > 60000) return stream_error("invalid_timeout");
+            if (queries.size() >= 32) return stream_error("dns_capacity");
+            auto query = std::make_unique<Query>();
+            if (ares_init(&query->channel) != ARES_SUCCESS) return stream_error("dns");
+            query->deadline = Clock::now() + std::chrono::milliseconds(timeout);
+            ares_addrinfo_hints hints{};
+            hints.ai_family = AF_UNSPEC;
+            hints.ai_socktype = SOCK_STREAM;
+            auto numeric = addresses(host, "0", AI_NUMERICHOST);
+            if (numeric) {
+                if (getnameinfo(numeric->ai_addr, numeric->ai_addrlen, query->hosts[0].data(), query->hosts[0].size(),
+                                nullptr, 0, NI_NUMERICHOST) == 0) query->count = 1;
+                query->done = true;
+            } else {
+                ares_getaddrinfo(query->channel, host.c_str(), nullptr, &hints, Query::complete, query.get());
+            }
+            const auto id = ++next;
+            queries.emplace(id, std::move(query));
+            return {{"id", id}};
+        }
+        const auto found = queries.find(request.at("id").get<uint64_t>());
+        if (found == queries.end()) return stream_error("closed");
+        if (op == "dns_cancel") {
+            queries.erase(found);
+            return {{"closed", true}};
+        }
+        found->second->pump();
+        auto reply = found->second->response();
+        if (found->second->done) queries.erase(found);
+        return reply;
+    }
+};
+
 struct Streams {
+    std::unique_ptr<DnsRequests> dns;
     std::unordered_map<uint64_t, std::unique_ptr<Stream>> streams;
     uint64_t next = 0;
 
@@ -346,7 +557,7 @@ struct Streams {
         return {{"addresses", result}};
     }
 
-    Json open(Json const& request, bool listener, bool udp) {
+    Json open(Json const& request, bool listener, bool udp, bool tls) {
         auto port = request.at("port").get<int64_t>();
         if (port < (listener ? 0 : 1) || port > 65535) return stream_error("invalid_port");
         const int type = udp ? SOCK_DGRAM : SOCK_STREAM;
@@ -354,6 +565,7 @@ struct Streams {
         if (!target) return stream_error("invalid_address");
         if (streams.size() >= 64) return stream_error("connection_capacity");
         auto stream = std::make_unique<Stream>();
+        if (tls) stream->tls_listener = server_context(request);
         stream->socket.value = socket(target->ai_family, type, 0);
         if (stream->socket.value == CURL_SOCKET_BAD || !nonblocking(stream->socket.value)) return stream_error("socket_open");
         auto descriptor = stream->socket.value;
@@ -379,8 +591,12 @@ struct Streams {
         const auto request = Json::parse(payload);
         const auto op = request.at("op").get<std::string>();
         if (op == "resolve") return resolve(request);
-        if (op == "connect" || op == "listen" || op == "udp_bind")
-            return open(request, op != "connect", op == "udp_bind");
+        if (op == "dns_start" || op == "dns_poll" || op == "dns_cancel") {
+            if (!dns) dns = std::make_unique<DnsRequests>();
+            return dns->handle(request, op);
+        }
+        if (op == "connect" || op == "listen" || op == "tls_listen" || op == "udp_bind")
+            return open(request, op != "connect", op == "udp_bind", op == "tls_listen");
         const auto found = streams.find(request.at("id").get<uint64_t>());
         if (found == streams.end()) return stream_error("closed");
         if (op == "close") { streams.erase(found); return {{"closed", true}}; }
@@ -435,16 +651,55 @@ struct Streams {
                 return stream_error(pending(code) || interrupted(code) ? "pending" : "accept");
             }
             if (!nonblocking(child->socket.value)) return stream_error("socket_open");
+            if (stream.tls_listener) {
+                child->tls.reset(SSL_new(stream.tls_listener.get()));
+                if (!child->tls || SSL_set_fd(child->tls.get(), static_cast<int>(child->socket.value)) != 1)
+                    return stream_error("tls_socket");
+                child->handshaking = true;
+            }
             return {{"id", keep(std::move(child))}};
         }
         if (op == "ready") return {{"ready", true}};
+        if (op == "tcp_option") {
+            const auto option = request.at("option").get<std::string>();
+            const int enabled = request.at("enabled").get<bool>() ? 1 : 0;
+            const auto* value = reinterpret_cast<const char*>(&enabled);
+            int status;
+            if (option == "keep_alive") status = setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, value, sizeof(enabled));
+            else if (option == "no_delay") status = setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, value, sizeof(enabled));
+            else return stream_error("invalid_option");
+            if (status != 0) return stream_error("socket_option");
+            return {{"configured", true}};
+        }
         if (op == "shutdown") {
+            if (stream.tls) {
+                ERR_clear_error();
+                const int status = SSL_shutdown(stream.tls.get());
+                if (status >= 0) return {{"closed", true}};
+                return stream_error(tls_status(stream.tls.get(), status, "tls_shutdown"));
+            }
             return shutdown(fd, half_close) == 0 ? Json{{"closed", true}} : stream_error("shutdown");
         }
         if (op == "send") {
             auto data = request.at("data").get<std::string>();
             if (request.value("hex", false)) data = decode_hex(data);
             if (data.size() > limit) return stream_error("data_limit");
+            if (stream.tls) {
+                if (data.empty()) return {{"count", 0}};
+                if (!stream.retry_write.empty() && stream.retry_write != data)
+                    return stream_error("tls_write_pending");
+                ERR_clear_error();
+                size_t count = 0;
+                const int sent = SSL_write_ex(stream.tls.get(), data.data(), data.size(), &count);
+                if (sent == 1) {
+                    stream.retry_write.clear();
+                    return {{"count", count}};
+                }
+                auto error = tls_status(stream.tls.get(), sent, "tls_send");
+                if (error == "pending") stream.retry_write = std::move(data);
+                else stream.socket.reset();
+                return stream_error(error);
+            }
             const auto count = send(fd, data.data(), int(data.size()), send_flags);
             if (count >= 0) return {{"count", count}};
             const auto code = last_socket_error();
@@ -454,6 +709,16 @@ struct Streams {
             const auto maximum = request.at("max").get<int64_t>();
             if (maximum <= 0 || maximum > int64_t(limit)) return stream_error("data_limit");
             std::array<char, limit> buffer{};
+            if (stream.tls) {
+                ERR_clear_error();
+                size_t count = 0;
+                const int received = SSL_read_ex(stream.tls.get(), buffer.data(), static_cast<size_t>(maximum), &count);
+                if (received == 1)
+                    return {{"data", encode_hex({buffer.data(), count})}, {"bytes", count}, {"eof", false}};
+                if (SSL_get_error(stream.tls.get(), received) == SSL_ERROR_ZERO_RETURN)
+                    return {{"data", ""}, {"bytes", 0}, {"eof", true}};
+                return stream_error(tls_status(stream.tls.get(), received, "tls_receive"));
+            }
             const auto count = recv(fd, buffer.data(), int(maximum), 0);
             if (count >= 0) return {{"data", encode_hex({buffer.data(), size_t(count)})}, {"bytes", count}, {"eof", count == 0}};
             const auto code = last_socket_error();

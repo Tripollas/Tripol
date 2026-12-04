@@ -38,9 +38,8 @@ func __wait_turn()->bool {
     return true
 }
 
-func resolve(host:string)->ResolveResult {
-    if len(host)>253 {return ResolveResult(string_list(),"invalid_host")}
-    fields=json.fields(__stream("resolve",0,",\"host\":"+json.quote(host)),list(["addresses","error"]))
+func __resolved(response:string)->ResolveResult {
+    fields=json.fields(response,list(["addresses","error"]))
     entries=fields.raw(0)
     addresses=string_list()
     if entries!="" {
@@ -49,6 +48,41 @@ func resolve(host:string)->ResolveResult {
     }
     return ResolveResult(addresses,json.unquote(fields.raw(1)))
 }
+func resolve(host:string)->ResolveResult {
+    if len(host)>253 {return ResolveResult(string_list(),"invalid_host")}
+    return __resolved(__stream("resolve",0,",\"host\":"+json.quote(host)))
+}
+
+struct DnsTask {
+    __id:int
+    error:string
+}
+func resolve_async(host:string,timeout=5000)->DnsTask {
+    fields=json.fields(__stream("dns_start",0,",\"host\":"+json.quote(host)+",\"timeout\":"+text(timeout)),list(["id","error"]))
+    return DnsTask(errors.int_or(fields.raw(0),0),json.unquote(fields.raw(1)))
+}
+func DnsTask.poll(self:DnsTask)->ResolveResult {
+    if self.__id==0 {
+        if self.error=="" {return ResolveResult(string_list(),"closed")}
+        return ResolveResult(string_list(),self.error)
+    }
+    result=__resolved(__stream("dns_poll",self.__id,""))
+    if result.error!="pending" {self.__id=0;self.error=result.error}
+    return result
+}
+func DnsTask.cancel(self:DnsTask)->bool {
+    if self.__id==0 {return false}
+    response=__stream("dns_cancel",self.__id,"")
+    self.__id=0
+    self.error="cancelled"
+    return json.get_raw_large(response,"closed")=="true"
+}
+func DnsTask.wait(self:DnsTask)->ResolveResult {
+    result=self.poll()
+    while result.error=="pending" and __wait_turn() {result=self.poll()}
+    return result
+}
+
 func connect_start(host:string,port:int)->Connection {
     if len(host)>253 {return Connection(0,"invalid_address")}
     fields=json.fields(__stream("connect",0,__address(host,port)),list(["id","error"]))
@@ -87,6 +121,17 @@ func Connection.close(self:Connection)->bool {
 func Connection.shutdown_write(self:Connection)->bool {
     if not self.open() {return false}
     return json.get_raw_large(__stream("shutdown",self.__id,""),"closed")=="true"
+}
+func Connection.__tcp_option(self:Connection,option:string,enabled:bool)->bool {
+    if not self.open() {return false}
+    response=__stream("tcp_option",self.__id,",\"option\":"+json.quote(option)+",\"enabled\":"+json.boolean(enabled))
+    return json.get_raw_large(response,"configured")=="true"
+}
+func Connection.keep_alive(self:Connection,enabled=true)->bool {
+    return self.__tcp_option("keep_alive",enabled)
+}
+func Connection.no_delay(self:Connection,enabled=true)->bool {
+    return self.__tcp_option("no_delay",enabled)
 }
 func Connection.__send(self:Connection,data:string,hex:bool)->WriteResult {
     if not self.open() {return WriteResult(0,self.error)}
@@ -208,6 +253,11 @@ func StreamRead.text(self:StreamRead)->string {
 func listen(port:int,host="127.0.0.1")->Listener {
     if len(host)>253 {return Listener(0,0,"invalid_address")}
     fields=json.fields(__stream("listen",0,__address(host,port)),list(["id","port","error"]))
+    return Listener(errors.int_or(fields.raw(0),0),errors.int_or(fields.raw(1),0),json.unquote(fields.raw(2)))
+}
+func listen_tls(port:int,certificate:string,key:string,host="127.0.0.1")->Listener {
+    options=__address(host,port)+",\"certificate\":"+json.quote(certificate)+",\"key\":"+json.quote(key)
+    fields=json.fields(__stream("tls_listen",0,options),list(["id","port","error"]))
     return Listener(errors.int_or(fields.raw(0),0),errors.int_or(fields.raw(1),0),json.unquote(fields.raw(2)))
 }
 func Listener.open(self:Listener)->bool {return self.__id>0}

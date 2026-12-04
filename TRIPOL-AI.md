@@ -27059,6 +27059,6 @@ End of TRIPOL v0.31.0 AI reference.
 
 ## API de desarrollo v0.32 / v0.32 development API
 
-Usa las referencias de v0.31 de este archivo para generar programas destinados a la versión publicada. Las APIs de desarrollo se habilitan preparando un árbol separado con <code>python compiler/development_stdlib.py DIR</code> y compilando con <code>--stdlib DIR</code>. / Use the v0.31 reference in this file for the published runtime. The v0.32 APIs require a staged development library tree and a matching native compiler.
+Usa las referencias de v0.31 de este archivo para generar programas destinados a la versión publicada. Las APIs nativas de desarrollo se habilitan con <code>tripol-net-run --tripc-dev build archivo.tri</code>. Para compilar desde el repositorio, genera un árbol aparte con <code>python compiler/development_stdlib.py DIR</code> y usa <code>--stdlib DIR</code>. / Enable the native development APIs with <code>tripol-net-run --tripc-dev build file.tri</code>. Source builds can stage this catalog separately. The browser Playground uses the published catalog.
 
 Las guías bilingües documentan las firmas, ejemplos y límites de cada módulo candidato. / The bilingual guides document signatures, examples, and limits for each development module. [Guía v0.32 / v0.32 guide](https://github.com/tripollang/Tripol/blob/main/docs/standard-library-v032.md)

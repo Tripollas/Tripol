@@ -16,7 +16,7 @@ A programming language for building native applications, automation tools and mo
 
 ## v0.32 development
 
-The native standard-library candidates have a separate catalog, VS Code configuration, and test suite. [Development guide](docs/standard-library-v032.md) · [Published v0.31 API](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
+Use `tripol-net-run --tripc-dev build app.tri` to select the candidate catalog from an installed development package. VS Code can select the same catalog with `tripol.developmentMode`. [Development guide](docs/standard-library-v032.md) · [Published v0.31 API](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
 
 ## What is TRIPOL?
 

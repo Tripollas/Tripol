@@ -21,7 +21,7 @@ def candidate_source(name, entry):
     return imports + published + "\n" + source
 
 
-def stage(destination, names=None):
+def stage(destination, names=None, *, published_only_layout=False):
     modules = manifest()
     if names is None:
         names = tuple(modules)
@@ -31,7 +31,12 @@ def stage(destination, names=None):
     selected = dict.fromkeys(names)
     for name in names:
         selected.update(dict.fromkeys(modules[name].get("requires", ())))
-    shutil.copytree(ROOT / "stdlib", destination)
+    if published_only_layout:
+        destination.mkdir()
+        for source in (ROOT / "stdlib").glob("*.tri"):
+            shutil.copy2(source, destination / source.name)
+    else:
+        shutil.copytree(ROOT / "stdlib", destination)
     for name in selected:
         entry = modules[name]
         if entry.get("source"):

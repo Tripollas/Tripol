@@ -31,6 +31,12 @@ Usa `random_bytes(32)` para una semilla Ed25519 y `ed25519_public_key` para deri
 
 `compiler/test_crypto_r2.py` comprueba SHA-2, los vectores RFC 4231 y RFC 8032, AES-GCM de NIST y el rechazo de etiquetas, AAD y firmas alteradas. / The test covers SHA-2, RFC 4231 and RFC 8032 vectors, NIST AES-GCM, and rejection of altered tags, associated data, and signatures.
 
+## Contraseñas, derivación e intercambio / Passwords, derivation, and key exchange
+
+`password_hash` genera un registro PHC Argon2id con sal aleatoria. Guarda el campo `encoded` y comprueba contraseñas con `password_verify`. Los valores iniciales son 65.536 KiB, tres pasadas y un carril. El verificador valida los parámetros del registro antes de reservar memoria. `token(size: 32)` genera un identificador aleatorio en hex. / `password_hash` generates a salted Argon2id PHC record. Store its `encoded` field and use `password_verify`. Defaults are 65,536 KiB, three passes, and one lane. Verification bounds the record parameters before allocating memory. `token(size: 32)` generates a random hex identifier.
+
+`sha3_256` y `sha3_512` calculan digest. `hkdf_sha256` deriva material de clave. `x25519_shared_secret` calcula un secreto compartido, que se debe derivar con HKDF dentro de un protocolo que autentique a los participantes. `chacha_seal` genera un nonce aleatorio. `chacha_encrypt` exige que el llamador proporcione un nonce nuevo por clave y `chacha_open` comprueba la etiqueta antes de entregar bytes. / SHA-3 provides digests. HKDF derives key material. X25519 produces a shared secret for derivation within a protocol that authenticates its peers. `chacha_seal` generates a random nonce. Explicit encryption needs a fresh nonce per key and decryption verifies the authentication tag before returning bytes.
+
 <!-- Generated development signatures -->
 
 ## Firmas públicas / Public signatures
@@ -57,3 +63,16 @@ Usa `random_bytes(32)` para una semilla Ed25519 y `ed25519_public_key` para deri
 - `func ed25519_public_key(seed:ints) ->CryptoResult`
 - `func ed25519_sign(seed:ints,data:ints) ->CryptoResult`
 - `func ed25519_verify(public_key:ints,data:ints,signature:ints) ->bool`
+- `func sha3_256(data:ints) ->CryptoResult`
+- `func sha3_512(data:ints) ->CryptoResult`
+- `func sha3_256_text(value:string) ->CryptoResult`
+- `func hkdf_sha256(key:ints,salt:ints,info:ints,count=32) ->CryptoResult`
+- `func chacha_seal(key:ints,data:ints,aad:ints) ->Ciphertext`
+- `func chacha_encrypt(key:ints,nonce:ints,data:ints,aad:ints) ->Ciphertext`
+- `func chacha_open(key:ints,message:Ciphertext,aad:ints) ->CryptoResult`
+- `func x25519_public_key(key:ints) ->CryptoResult`
+- `func x25519_shared_secret(key:ints,peer:ints) ->CryptoResult`
+- `func PasswordHash.ok(self:PasswordHash) ->bool`
+- `func password_hash(password:string,memory_kib=65536,passes=3,lanes=1) ->PasswordHash`
+- `func password_verify(password:string,encoded:string) ->bool`
+- `func token(size=32) ->CryptoResult`

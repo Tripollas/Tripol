@@ -95,11 +95,86 @@ func Pattern.find_all(self:Pattern,value:string,start=0)->SearchResult {
     return SearchResult(matches,"")
 }
 func Pattern.replace(self:Pattern,value:string,replacement:string,all=false)->Replacement {
+    return self.__replace(value,replacement,all,false)
+}
+func Pattern.__replace(self:Pattern,value:string,replacement:string,all:bool,literal:bool)->Replacement {
     if not self.valid() {return Replacement("",0,self.error)}
     if len(value)>8192 {return Replacement("",0,"input_limit")}
     if len(replacement)>2048 {return Replacement("",0,"replacement_limit")}
-    params=",\"text\":"+json.quote(value)+",\"replacement\":"+json.quote(replacement)+",\"all\":"+json.boolean(all)
+    params=",\"text\":"+json.quote(value)+",\"replacement\":"+json.quote(replacement)+",\"all\":"+json.boolean(all)+",\"literal\":"+json.boolean(literal)
     fields=json.fields(__invoke("replace",self.source,self.flags,params),list(["ok","text","count","error"]))
     if fields.raw(0)!="true" {return Replacement("",0,json.unquote(fields.raw(3)))}
     return Replacement(json.unquote(fields.raw(1)),errors.int_or(fields.raw(2),0),"")
+}
+
+struct PatternBuilder {
+    source:string
+}
+struct TextResults {
+    values:string_list
+    error:string
+}
+
+func escape(value:string)->string {
+    if len(value)>8192 {return ""}
+    escaped=""
+    begin=0
+    for i in range(len(value)) {
+        b=byte_at(value,i)
+        // Copy byte sequences as whole slices, so UTF-8 remains unchanged.
+        if b==46 or b==92 or b==43 or b==42 or b==63 or b==91 or b==93 or b==40 or b==41 or b==123 or b==125 or b==94 or b==36 or b==124 {escaped+=slice(value,begin,i)+"\\";begin=i}
+    }
+    return escaped+slice(value,begin,len(value))
+}
+
+func pattern()->PatternBuilder {return PatternBuilder("")}
+func PatternBuilder.__append(self:PatternBuilder,source:string)->bool {
+    if len(source)+len(self.source)>1024 {return false}
+    self.source+=source
+    return true
+}
+func PatternBuilder.literal(self:PatternBuilder,value:string)->bool {
+    if len(value)>1024 {return false}
+    return self.__append(escape(value))
+}
+func PatternBuilder.digits(self:PatternBuilder,min=1,max=1)->bool {
+    if min<0 or max<min or max>65535 {return false}
+    return self.__append("[0-9]{"+text(min)+","+text(max)+"}")
+}
+func PatternBuilder.letters(self:PatternBuilder,min=1,max=1)->bool {
+    if min<0 or max<min or max>65535 {return false}
+    return self.__append("\\p{L}{"+text(min)+","+text(max)+"}")
+}
+func PatternBuilder.compile(self:PatternBuilder,ignore_case=false,multiline=false,dot_all=false)->Pattern {
+    return compile(self.source,ignore_case,multiline,dot_all)
+}
+func PatternBuilder.matches(self:PatternBuilder,value:string)->bool {return self.compile().matches(value)}
+
+func Pattern.count(self:Pattern,value:string)->int {
+    result=self.find_all(value)
+    if result.error!="" {return -1}
+    return result.matches.size()
+}
+func Pattern.extract(self:Pattern,value:string)->TextResults {
+    result=self.find_all(value)
+    values=string_list()
+    spans=result.matches
+    for span in spans {values.add(slice(value,span.start,span.end))}
+    return TextResults(values,result.error)
+}
+func Pattern.split(self:Pattern,value:string)->TextResults {
+    result=self.find_all(value)
+    values=string_list()
+    if result.error!="" {return TextResults(values,result.error)}
+    begin=0
+    spans=result.matches
+    for span in spans {
+        values.add(slice(value,begin,span.start))
+        begin=span.end
+    }
+    values.add(slice(value,begin,len(value)))
+    return TextResults(values,"")
+}
+func Pattern.replace_literal(self:Pattern,value:string,replacement:string,all=false)->Replacement {
+    return self.__replace(value,replacement,all,true)
 }

@@ -8,11 +8,14 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import sys
 import tarfile
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "compiler"))
+from development_stdlib import stage
 
 
 def assemble(compiler, launcher, target, version, destination, public_key=None):
@@ -22,6 +25,7 @@ def assemble(compiler, launcher, target, version, destination, public_key=None):
     library.mkdir()
     for source in sorted((ROOT / "stdlib").glob("*.tri")):
         shutil.copy2(source, library / source.name)
+    stage(destination / "stdlib-development", published_only_layout=True)
     shutil.copy2(compiler, destination / ("tripc" + extension))
     for asset in sorted(launcher.iterdir()):
         if asset.is_file() and (asset.name == "tripol-net-run" + extension or

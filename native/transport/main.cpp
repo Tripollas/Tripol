@@ -100,9 +100,9 @@ void managed_environment(const char* name, const fs::path& value) {
 #ifdef _WIN32
     std::wstring key;
     while (*name) key.push_back(static_cast<wchar_t>(*name++));
-    if (!SetEnvironmentVariableW(key.c_str(), value.c_str())) throw std::runtime_error("unable to configure managed update");
+    if (!SetEnvironmentVariableW(key.c_str(), value.c_str())) throw std::runtime_error("unable to configure launcher environment");
 #else
-    if (setenv(name, value.c_str(), 1) != 0) throw std::runtime_error("unable to configure managed update");
+    if (setenv(name, value.c_str(), 1) != 0) throw std::runtime_error("unable to configure launcher environment");
 #endif
 }
 
@@ -426,16 +426,24 @@ void bridge(Handle input, Handle output) {
 
 int launch(int count, Character** args) {
     if (count < 2) {
-        std::fputs("Usage: tripol-net-run FILE [ARG ...] | --tripc [ARG ...]\n", stderr);
+        std::fputs("Usage: tripol-net-run FILE [ARG ...] | --tripc [ARG ...] | --tripc-dev [ARG ...]\n", stderr);
         return 2;
     }
     try {
         fs::path::string_type selected;
         std::vector<Character*> command;
-        if (fs::path(args[1]) == fs::path("--tripc")) {
+        const auto mode = fs::path(args[1]);
+        if (mode == "--tripc" || mode == "--tripc-dev") {
+            const bool development = mode == "--tripc-dev";
+            if (development) {
+                const auto library = packaged_launcher().parent_path() / "stdlib-development";
+                if (!plain_path(library, fs::file_type::directory))
+                    throw std::runtime_error("development standard library is missing from the installation");
+                managed_environment("TRIPOL_STDLIB", library);
+            }
             const bool rollback = count == 4 && fs::path(args[2]) == fs::path("update") &&
                                   fs::path(args[3]) == fs::path("--rollback");
-            selected = managed_compiler(rollback).native();
+            selected = managed_compiler(rollback || development).native();
             command.push_back(selected.data());
             command.insert(command.end(), args + 2, args + count + 1);
         }

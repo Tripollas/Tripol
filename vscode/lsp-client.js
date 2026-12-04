@@ -2,8 +2,8 @@
 
 const { spawn } = require("node:child_process");
 
-function startLanguageServer(executable, onNotification, onLog, env = process.env) {
-  const child = spawn(executable, ["lsp"], {
+function startLanguageServer(executable, onNotification, onLog, env = process.env, prefix = []) {
+  const child = spawn(executable, [...prefix, "lsp"], {
     windowsHide: true,
     stdio: ["pipe", "pipe", "pipe"],
     env,

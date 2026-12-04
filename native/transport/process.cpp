@@ -79,7 +79,7 @@ struct Pipe {
 #endif
     }
 
-    std::string read(bool stopped) {
+    std::string read(bool stopped, bool raw = false) {
         std::array<char, 4096> buffer{};
         size_t count = 0;
         if (reader.handle != invalid) {
@@ -101,6 +101,7 @@ struct Pipe {
         auto bytes = std::move(tail);
         tail.clear();
         bytes.append(buffer.data(), count);
+        if (raw) return bytes;
         // Delay an incomplete UTF-8 character until the next read. Invalid
         // sequences already present in the stream are replaced at JSON encoding.
         if (count && reader.handle != invalid) {
@@ -187,12 +188,24 @@ std::string decode_input(std::string_view hexadecimal) {
     return decoded;
 }
 
+std::string encode_output(std::string_view value) {
+    constexpr std::string_view digits = "0123456789abcdef";
+    std::string output;
+    output.reserve(value.size() * 2);
+    for (unsigned char byte : value) {
+        output += digits[byte >> 4];
+        output += digits[byte & 15];
+    }
+    return output;
+}
+
 struct Spawn {
     std::string executable, directory;
     std::vector<std::string> arguments;
     std::map<std::string, std::string> overrides;
     bool inherit;
     int timeout;
+    bool tree;
 };
 
 void check_text(std::string const& value) {
@@ -252,7 +265,7 @@ Environment environment(Spawn const& spec) {
 }
 
 struct Child {
-    File process;
+    File process, job;
     unsigned long pid = 0;
     Pipe output, errors;
     Input input;
@@ -318,12 +331,27 @@ struct Child {
         startup.lpAttributeList = allow.ptr;
         PROCESS_INFORMATION info{};
         started = Clock::now();
-        if (!CreateProcessW(name.c_str(), cmd.data(), nullptr, nullptr, TRUE,
-                            EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW,
+        DWORD flags = EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW;
+        if (spec.tree) {
+            job.handle = CreateJobObjectW(nullptr, nullptr);
+            if (!job.handle) {job.handle = invalid; throw std::runtime_error("process_tree");}
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION policy{};
+            policy.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            if (!SetInformationJobObject(job.handle, JobObjectExtendedLimitInformation, &policy, sizeof policy))
+                throw std::runtime_error("process_tree");
+            flags |= CREATE_SUSPENDED;
+        }
+        if (!CreateProcessW(name.c_str(), cmd.data(), nullptr, nullptr, TRUE, flags,
                             block.data(), work.c_str(), &startup.StartupInfo, &info)) throw std::runtime_error("spawn");
         process.handle = info.hProcess;
         pid = info.dwProcessId;
-        CloseHandle(info.hThread);
+        File thread;
+        thread.handle = info.hThread;
+        if (spec.tree && (!AssignProcessToJobObject(job.handle, process.handle) ||
+                          ResumeThread(thread.handle) == static_cast<DWORD>(-1))) {
+            TerminateProcess(process.handle, 1);
+            throw std::runtime_error("process_tree");
+        }
         output.writer.close();
         errors.writer.close();
         input.reader.close();
@@ -334,9 +362,13 @@ struct Child {
         if (WaitForSingleObject(process.handle, 0) != WAIT_OBJECT_0) return false;
         DWORD value = 0;
         if (status == -2) status = GetExitCodeProcess(process.handle, &value) ? int64_t(value) : -3;
+        job.close();  // A supervised root's exit ends the tree.
         return true;
     }
-    void stop() { TerminateProcess(process.handle, 1); }
+    void stop() {
+        if (job.handle != invalid) TerminateJobObject(job.handle, 1);
+        else TerminateProcess(process.handle, 1);
+    }
 #else
 using Environment = std::map<std::string, std::string>;
 Environment environment(Spawn const& spec) {
@@ -364,6 +396,7 @@ struct Actions {
 
 struct Child {
     pid_t pid = 0;
+    bool tree = false;
     Pipe output, errors;
     Input input;
     Clock::time_point started = Clock::now();
@@ -420,7 +453,9 @@ struct Child {
         sigemptyset(&signals);
         sigaddset(&signals, SIGPIPE);
         int result = posix_spawnattr_setsigdefault(&attributes, &signals);
-        if (!result) result = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETSIGDEF);
+        tree = spec.tree;
+        if (!result && tree) result = posix_spawnattr_setpgroup(&attributes, 0);
+        if (!result) result = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETSIGDEF | (tree ? POSIX_SPAWN_SETPGROUP : 0));
         started = Clock::now();
         if (!result) result = posix_spawn(&pid, name.c_str(), &io.value, &attributes, argv.data(), envp.data());
         posix_spawnattr_destroy(&attributes);
@@ -432,6 +467,16 @@ struct Child {
     }
 
     bool collect() {
+        if (tree) {
+            // Keep the leader's PID reserved while signaling the group.
+            siginfo_t info{};
+            int result;
+            do { result = waitid(P_PID, static_cast<id_t>(pid), &info, WEXITED | WNOHANG | WNOWAIT); }
+            while (result < 0 && errno == EINTR);
+            if (result < 0) { if (status == -2) status = -3; return true; }
+            if (!info.si_pid) return false;
+            kill(-pid, SIGKILL);
+        }
         int value = 0;
         pid_t result;
         do { result = waitpid(pid, &value, WNOHANG); } while (result < 0 && errno == EINTR);
@@ -440,7 +485,7 @@ struct Child {
             (WIFEXITED(value) ? WEXITSTATUS(value) : (WIFSIGNALED(value) ? 128 + WTERMSIG(value) : -3));
         return true;
     }
-    void stop() { kill(pid, SIGKILL); }
+    void stop() { kill(tree ? -pid : pid, SIGKILL); }
 #endif
 
     bool reaped = false;
@@ -503,7 +548,7 @@ std::string serialize(Json const& value) {
 
 Spawn parse_spawn(Json const& request) {
     Spawn spec{request.at("path"), request.at("directory"), request.at("args"), request.at("env"),
-               request.at("inherit"), request.at("timeout")};
+               request.at("inherit"), request.at("timeout"), request.value("tree",false)};
     if (spec.executable.empty() || spec.directory.empty() || spec.timeout < 1 || spec.timeout > 3600000)
         throw std::runtime_error("invalid_options");
     if (spec.arguments.size() > 256 || spec.overrides.size() > 128)
@@ -591,9 +636,11 @@ std::string ProcessService::handle(std::string_view payload) {
             child.input.writer.close();
             return "1";
         }
-        if (op == "read" || op == "stderr") {
-            auto& pipe = op == "read" ? child.output : child.errors;
-            return serialize({{"data", pipe.read(child.reaped)}});
+        if (op == "read" || op == "stderr" || op == "read_hex" || op == "stderr_hex") {
+            const bool raw = op == "read_hex" || op == "stderr_hex";
+            auto& pipe = op == "read" || op == "read_hex" ? child.output : child.errors;
+            auto data = pipe.read(child.reaped, raw);
+            return serialize({{"data", raw ? encode_output(data) : std::move(data)}});
         }
         if (op == "stop") {
             if (child.reaped || child.status != -2) return "0";

@@ -74,6 +74,16 @@
           "default": false,
           "description": "Check saved TRIPOL files in trusted workspaces."
         },
+        "tripol.developmentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Use the development catalog and diagnostics from the installed native launcher."
+        },
+        "tripol.nativeLauncherPath": {
+          "type": "string",
+          "default": "tripol-net-run",
+          "description": "Path or command name of the packaged launcher for development mode."
+        },
         "tripol.developmentStdlib": {
           "type": "string",
           "default": "",

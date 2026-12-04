@@ -54,6 +54,36 @@ assert a.ok() and b.ok() and len(a.bytes())==32 and a.hex!=b.hex
 assert not crypto.random_bytes(0).ok()
 invalid=[256]
 assert not crypto.sha512(invalid).ok()
+assert crypto.sha3_256_text("abc").hex=="3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532"
+assert crypto.sha3_512(ints(0)).hex=="a69f73cca23a9ac5c8b567dc185a756e97c982164fe25859e0d1dcc1475c80a615b2123af1f5f94c11e3e9402c3ac558f500199d95b6d3e301758586281dcd26"
+hkkey=ints(22)
+for i in range(22) {hkkey[i]=11}
+saltk=[0,1,2,3,4,5,6,7,8,9,10,11,12]
+infok=[240,241,242,243,244,245,246,247,248,249]
+assert crypto.hkdf_sha256(hkkey,saltk,infok,42).hex=="3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
+secret_a=X_FIXTURE_A
+peer=X_FIXTURE_B
+assert crypto.x25519_public_key(secret_a).hex=="8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a"
+assert crypto.x25519_shared_secret(secret_a,peer).hex=="4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742"
+assert not crypto.x25519_shared_secret(secret_a,ints(32)).ok()
+// RFC 8439, section 2.8.2.
+test_key=CHACHA_KEY
+test_nonce=CHACHA_NONCE
+test_message=CHACHA_MESSAGE
+test_aad=CHACHA_AAD
+reference=crypto.chacha_encrypt(test_key,test_nonce,test_message,test_aad)
+assert reference.ok() and reference.hex=="d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b6116" and reference.tag=="1ae10b594f09e26a7e902ecbd0600691"
+chacha=crypto.chacha_seal(secret_a,data,aad)
+assert chacha.ok() and crypto.chacha_open(secret_a,chacha,aad).hex=="4869205468657265"
+assert not crypto.chacha_open(secret_a,chacha,bad_aad).ok()
+passwd=crypto.password_hash("pájaro ejemplo",memory_kib:19456,passes:2)
+assert passwd.ok()
+assert crypto.password_verify("pájaro ejemplo",passwd.encoded)
+assert not crypto.password_verify("incorrecto",passwd.encoded)
+assert not crypto.password_verify("pájaro ejemplo","$argon2id$v=19$m=999999999,t=3,p=1$AA$AA")
+assert not crypto.password_hash("pájaro ejemplo",memory_kib:1).ok()
+assert crypto.token().ok() and len(crypto.token().hex)==64
+assert not crypto.token(15).ok()
 show "CRYPTO R2 verified"
 '''
 SEED = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
@@ -68,7 +98,20 @@ def main():
         source = directory / "crypto.tri"
         numbered = [f'{line}, "crypto assertion on line {i}"' if line.startswith("assert ") else line
                     for i, line in enumerate(SOURCE.splitlines(), 1)]
-        source.write_text("\n".join(numbered).replace("SEED", repr(list(SEED))), encoding="utf-8")
+        vectors = {
+            "SEED": SEED,
+            "X_FIXTURE_A": bytes.fromhex("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a"),
+            "CHACHA_KEY": bytes(range(128, 160)),
+            "CHACHA_NONCE": bytes.fromhex("070000004041424344454647"),
+            "CHACHA_MESSAGE": (b"Ladies and Gentlemen of the class of '99: If I could offer you only one tip "
+                               b"for the future, sunscreen would be it."),
+            "CHACHA_AAD": bytes.fromhex("50515253c0c1c2c3c4c5c6c7"),
+            "X_FIXTURE_B": bytes.fromhex("de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f"),
+        }
+        program = "\n".join(numbered)
+        for label, data in vectors.items():
+            program = program.replace(label, repr(list(data)))
+        source.write_text(program, encoding="utf-8")
         for profile in ("compact", "balanced", "fast", "debug"):
             binary = directory / (profile + (".exe" if os.name == "nt" else ""))
             run([compiler, "build", source, "--stdlib", libraries, "--profile", profile, "-o", binary], cwd=directory)

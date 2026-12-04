@@ -44,6 +44,20 @@ assert again.pointer("/rows/0").as_text()=="hello"
 assert json.write_value("résultat.json",again)
 assert json.read_value("résultat.json").encode()==again.encode()
 assert not json.write_value("invalid",json.parse("["))
+initial=json.parse("{\"r\":{\"keep\":1,\"remove\":2},\"set\":[1]}")
+changes=json.parse("{\"r\":{\"remove\":null,\"insert\":3},\"set\":[2]}")
+patched=json.merge_patch(initial,changes)
+assert patched.pointer("/r/keep").as_int()==1
+assert not patched.pointer("/r/remove").ok()
+assert patched.pointer("/r/insert").as_int()==3 and patched.pointer("/set/0").as_int()==2
+assert initial.pointer("/r/remove").as_int()==2
+selected=patched.select(list(["/r/insert","/missing"]))
+assert selected[0].as_int()==3 and not selected[1].ok()
+packed=json.parse(" { \"key\": \"a b \\\" c\", \"n\": 2 } ").compact()
+assert packed=="{\"key\":\"a b \\\" c\",\"n\":2}"
+func double(value:json.Value)->json.Value {return json.parse(text(value.as_int()*2))}
+source_array=json.parse("[1,2,3]").as_array()
+assert source_array.map(double).encode()=="[2,4,6]"
 show "JSON R2 verified"
 '''
 

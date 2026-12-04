@@ -38,6 +38,10 @@ for disk in volumes {
 
 `disks()` devuelve una lista de `Disk` con sistema de archivos, capacidad, espacio libre y espacio disponible para el usuario. En Windows consulta volúmenes fijos locales. En Linux incluye el montaje raíz y los montajes bajo `/dev/`. Los valores faltantes se representan con texto vacío, lista vacía o `-1`. Los registros de CPU y RAM proporcionan `valid()`. / `disks()` returns a list of `Disk` records with filesystem, capacity, free, and user-available space. Windows queries local fixed volumes. Linux includes the root mount and mounts backed by `/dev/`. Missing values use empty text, an empty list, or `-1`. CPU and RAM records expose `valid()`.
 
+## Inventario de hardware / Hardware inventory
+
+`hardware()` expone el proveedor y modelo de CPU x86-64, núcleos lógicos, tamaño de página y disponibilidad de AES, SSE4.2 y AVX2. `memory_details()` añade datos del intercambio o límite de compromiso y memoria en caché según la plataforma. `disk_space(path)` mide la unidad o filesystem que contiene la ruta, con espacio disponible para el llamador. / `hardware()` provides the x86-64 CPU vendor, model, logical cores, page size, and enabled instruction sets. `memory_details()` adds platform-specific swap or commit data and caching information. `disk_space(path)` measures the volume that contains a path, including bytes available to the caller.
+
 <!-- Generated development signatures -->
 
 ## Firmas públicas / Public signatures
@@ -66,3 +70,6 @@ for disk in volumes {
 - `func ram() ->RamInfo`
 - `func Disk.used(self:Disk) ->int`
 - `func disks() ->list[Disk]`
+- `func hardware() ->Hardware`
+- `func memory_details() ->MemoryDetails`
+- `func disk_space(path:string) ->Disk`

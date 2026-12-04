@@ -1,6 +1,7 @@
 #include "system.hpp"
 
 #include <nlohmann/json.hpp>
+#include <cpuid.h>
 
 #include <algorithm>
 #include <array>
@@ -19,6 +20,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <psapi.h>
 #else
 #include <mntent.h>
 #include <pwd.h>
@@ -130,6 +132,69 @@ Json memory() {
 }
 #endif
 
+Json hardware() {
+    unsigned a = 0, b = 0, c = 0, d = 0;
+    std::array<char, 13> vendor{};
+    if (__get_cpuid(0, &a, &b, &c, &d)) {
+        std::memcpy(vendor.data(), &b, 4);
+        std::memcpy(vendor.data() + 4, &d, 4);
+        std::memcpy(vendor.data() + 8, &c, 4);
+    }
+    bool sse42 = false, aes = false;
+    if (__get_cpuid(1, &a, &b, &c, &d)) {
+        sse42 = (c & bit_SSE4_2) != 0;
+        aes = (c & bit_AES) != 0;
+    }
+    std::array<char, 49> model{};
+    if (__get_cpuid_max(0x80000000, nullptr) >= 0x80000004) {
+        for (unsigned i = 0; i < 3; ++i) {
+            std::array<unsigned, 4> part{};
+            __cpuid(0x80000002 + i, part[0], part[1], part[2], part[3]);
+            std::memcpy(model.data() + i * 16, part.data(), 16);
+        }
+    }
+    std::string label(model.data());
+    auto start = label.find_first_not_of(' ');
+    if (start != label.npos) label.erase(0,start);
+    auto end = label.find_last_not_of(' ');
+    if (end != label.npos) label.erase(end + 1);
+#ifdef _WIN32
+    SYSTEM_INFO info{};
+    GetNativeSystemInfo(&info);
+    const auto page = info.dwPageSize;
+#else
+    const auto page = sysconf(_SC_PAGESIZE);
+#endif
+    return {{"vendor", vendor.data()}, {"model", label}, {"page", page}, {"cores", cores()},
+            {"aes", aes}, {"sse42", sse42}, {"avx2", bool(__builtin_cpu_supports("avx2"))}};
+}
+
+Json memory_detail() {
+#ifdef _WIN32
+    PERFORMANCE_INFORMATION info{};
+    if (!GetPerformanceInfo(&info, sizeof info)) return {{"error", "memory_query"}};
+    return {{"page", info.PageSize}, {"committed", uint64_t(info.CommitTotal) * info.PageSize},
+            {"commit_limit", uint64_t(info.CommitLimit) * info.PageSize},
+            {"cache", uint64_t(info.SystemCache) * info.PageSize}};
+#else
+    auto values = Json{{"page", sysconf(_SC_PAGESIZE)}};
+    std::ifstream stats("/proc/meminfo");
+    for (std::string line; std::getline(stats, line);) {
+        auto colon = line.find(':');
+        if (colon == line.npos) continue;
+        auto name = line.substr(0, colon);
+        char const* key = nullptr;
+        if (name == "Committed_AS") key = "committed";
+        if (name == "CommitLimit") key = "commit_limit";
+        if (name == "Cached") key = "cache";
+        if (name == "SwapTotal") key = "swap_total";
+        if (name == "SwapFree") key = "swap_free";
+        if (key) values[key] = std::stoull(line.substr(colon + 1)) * 1024;
+    }
+    return values;
+#endif
+}
+
 Json cpu(std::string_view request) {
     unsigned interval = 100;
     {
@@ -193,9 +258,15 @@ std::string system_info(std::string_view request) {
     try {
         Json value;
         if (request == "identity") value = identity();
+        else if (request == "epoch") value = {{"milliseconds", std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count()}};
         else if (request == "uptime") value = {{"seconds", uptime()}};
         else if (request == "memory") value = memory();
         else if (request == "disks") value = disks();
+        else if (request == "hardware") value = hardware();
+        else if (request == "memdetail") value = memory_detail();
+        else if (request.substr(0,5) == "disk:" && request.size() > 5 && request.size() <= 4101)
+            value = disk(fs::u8path(request.substr(5)), "", "");
         else if (request.substr(0, 4) == "cpu:") value = cpu(request);
         else return R"({"error":"unknown_operation"})";
         auto result = value.dump(-1, ' ', false, Json::error_handler_t::replace);

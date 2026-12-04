@@ -26,7 +26,7 @@ The optional `tripol-net-run` binary uses [libcurl](https://curl.se/libcurl/) an
 
 [nlohmann JSON](https://github.com/nlohmann/json) is an MIT-licensed header-only build dependency for the transport. [License](native/transport/nlohmann-json-LICENSE.txt) · [curl license](https://curl.se/docs/copyright.html)
 
-The development launcher links [OpenSSL](https://www.openssl.org/) for CRYPTO R2 and [PCRE2](https://www.pcre.org/) for REGEX R2. On Linux both are provided by system packages. The Windows staging script includes the required DLLs and the applicable MSYS2 package notices.
+The development launcher links [OpenSSL](https://www.openssl.org/) for CRYPTO R2 and [PCRE2](https://www.pcre.org/) for REGEX R2. The launcher also links [Argon2](https://github.com/P-H-C/phc-winner-argon2) for Argon2id and [c-ares](https://c-ares.org/) for asynchronous DNS. In the Linux development package Argon2 and c-ares are linked statically and ship with their notices. OpenSSL and PCRE2 are provided by system packages. The Windows staging script includes the required DLLs and the applicable MSYS2 package notices.
 
 ## Development and benchmark dependencies
 

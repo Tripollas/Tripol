@@ -20,8 +20,11 @@ assert server.error==""
 show server.port
 wrong=server.websocket("/events",3000,"https://client.test")
 assert not wrong.open() and wrong.error=="handshake"
-session=server.websocket("/events",3000,"https://client.test")
-assert session.open()
+protocols=string_list(["chat.v2","chat.v1"])
+unsupported=server.websocket("/events",protocols,3000,"https://client.test")
+assert not unsupported.open() and unsupported.error=="handshake"
+session=server.websocket("/events",protocols,3000,"https://client.test")
+assert session.open() and session.protocol=="chat.v2"
 message=session.receive()
 assert message.error=="" and message.text()=="東京"
 assert session.send_text(message.text())
@@ -38,15 +41,17 @@ show "WEB R3 WebSocket verified"
 '''
 
 
-def handshake(port, origin="https://client.test"):
+def handshake(port, origin="https://client.test", protocol="", extra=b""):
     stream = socket.create_connection(("127.0.0.1",port),timeout=8)
     nonce = b64encode(b"the sample nonce").decode("ascii")  # RFC 6455 section 1.3
     headers = (
         "GET /events HTTP/1.1\r\nHost: loopback\r\nUpgrade: websocket\r\n"
         "Connection: keep-alive, Upgrade\r\nSec-WebSocket-Version: 13\r\n"
-        f"Sec-WebSocket-Key: {nonce}\r\nOrigin: {origin}\r\n\r\n"
+        f"Sec-WebSocket-Key: {nonce}\r\nOrigin: {origin}\r\n"
     )
-    stream.sendall(headers.encode())
+    if protocol:
+        headers += f"Sec-WebSocket-Protocol: {protocol}\r\n"
+    stream.sendall((headers + "\r\n").encode() + extra)
     response = http.client.HTTPResponse(stream)
     response.begin()
     return stream, response
@@ -82,12 +87,16 @@ def verify(launcher,binary,work):
             with stream:
                 assert response.status == 400
                 response.read()
-            stream, response = handshake(port)
+            stream, response = handshake(port, protocol="unknown")
+            with stream:
+                assert response.status == 400
+                response.read()
+            text = "東京".encode()
+            stream, response = handshake(port, protocol="chat.v1, chat.v2", extra=encode_frame(1,text[:2],False))
             with stream, response.fp as frames:
                 assert response.status == 101
                 assert response.getheader("Sec-WebSocket-Accept") == "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
-                text = "東京".encode()
-                stream.sendall(encode_frame(1,text[:2],False))
+                assert response.getheader("Sec-WebSocket-Protocol") == "chat.v2"
                 stream.sendall(encode_frame(9,b"ping"))
                 assert read_frame(frames) == (10,b"ping")
                 stream.sendall(encode_frame(0,text[2:]))

@@ -63,7 +63,8 @@
       ],
       "requires": [
         "network",
-        "crypto"
+        "crypto",
+        "json"
       ]
     }
   }

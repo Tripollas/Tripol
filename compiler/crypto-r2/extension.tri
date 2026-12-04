@@ -97,11 +97,14 @@ func aes_gcm_encrypt(key:ints,nonce:ints,data:ints,aad:ints)->Ciphertext {return
 func aes_gcm_encrypt(key:ints,nonce:ints,data:ints)->Ciphertext {return aes_gcm_encrypt(key,nonce,data,ints(0))}
 
 func open(key:ints,message:Ciphertext,aad:ints)->CryptoResult {
+    return __open("open",key,message,aad)
+}
+func __open(operation:string,key:ints,message:Ciphertext,aad:ints)->CryptoResult {
     if not message.success or not __valid(key) or len(key)>32 or not __valid(aad) or len(message.hex)>16384 or len(message.nonce)!=24 or len(message.tag)!=32 {
         return CryptoResult(false,"","invalid_data")
     }
     fields=__argument("key",__pack(key))+__argument("nonce",message.nonce)+__argument("tag",message.tag)+__argument("data",message.hex)+__argument("aad",__pack(aad))
-    return __decode_result(__invoke("open",fields))
+    return __decode_result(__invoke(operation,fields))
 }
 func open(key:ints,message:Ciphertext)->CryptoResult {return open(key,message,ints(0))}
 func aes_gcm_decrypt(key:ints,nonce:ints,cipher:ints,tag:ints,aad:ints)->CryptoResult {
@@ -122,4 +125,63 @@ func ed25519_sign(seed:ints,data:ints)->CryptoResult {
 func ed25519_verify(public_key:ints,data:ints,signature:ints)->bool {
     if len(public_key)!=32 or len(signature)!=64 or not binary.valid(public_key) or not binary.valid(signature) or not __valid(data) {return false}
     return __decode_result(__invoke("verify",__argument("key",__pack(public_key))+__argument("data",__pack(data))+__argument("signature",__pack(signature)))).success
+}
+
+func sha3_256(data:ints)->CryptoResult {
+    if not __valid(data) {return CryptoResult(false,"","invalid_data")}
+    return __decode_result(__invoke("sha3_256",__argument("data",__pack(data))))
+}
+func sha3_512(data:ints)->CryptoResult {
+    if not __valid(data) {return CryptoResult(false,"","invalid_data")}
+    return __decode_result(__invoke("sha3_512",__argument("data",__pack(data))))
+}
+func sha3_256_text(value:string)->CryptoResult {
+    if len(value)>8192 {return CryptoResult(false,"","invalid_data")}
+    return sha3_256(__text_bytes(value))
+}
+func hkdf_sha256(key:ints,salt:ints,info:ints,count=32)->CryptoResult {
+    if not __valid(key) or not __valid(salt) or not __valid(info) or count<1 or count>1024 {
+        return CryptoResult(false,"","invalid_data")
+    }
+    fields=__argument("key",__pack(key))+__argument("salt",__pack(salt))+__argument("info",__pack(info))+",\"count\":"+text(count)
+    return __decode_result(__invoke("hkdf",fields))
+}
+func chacha_seal(key:ints,data:ints,aad:ints)->Ciphertext {
+    return __encrypt("chacha_seal",key,ints(0),data,aad)
+}
+func chacha_encrypt(key:ints,nonce:ints,data:ints,aad:ints)->Ciphertext {
+    return __encrypt("chacha_encrypt",key,nonce,data,aad)
+}
+func chacha_open(key:ints,message:Ciphertext,aad:ints)->CryptoResult {
+    return __open("chacha_open",key,message,aad)
+}
+func x25519_public_key(key:ints)->CryptoResult {
+    if len(key)!=32 or not binary.valid(key) {return CryptoResult(false,"","invalid_key")}
+    return __decode_result(__invoke("x25519_public",__argument("key",__pack(key))))
+}
+func x25519_shared_secret(key:ints,peer:ints)->CryptoResult {
+    if len(key)!=32 or len(peer)!=32 or not binary.valid(key) or not binary.valid(peer) {
+        return CryptoResult(false,"","invalid_key")
+    }
+    return __decode_result(__invoke("x25519_derive",__argument("key",__pack(key))+__argument("peer",__pack(peer))))
+}
+struct PasswordHash {
+    encoded:string
+    error:string
+}
+func PasswordHash.ok(self:PasswordHash)->bool {return self.encoded!="" and self.error==""}
+func password_hash(password:string,memory_kib=65536,passes=3,lanes=1)->PasswordHash {
+    if len(password)<1 or len(password)>1024 {return PasswordHash("","password_size")}
+    params=",\"memory\":"+text(memory_kib)+",\"time\":"+text(passes)+",\"lanes\":"+text(lanes)
+    result=__decode_result(__invoke("password_hash",__argument("password",__pack(__text_bytes(password)))+params))
+    return PasswordHash(result.hex,result.error)
+}
+func password_verify(password:string,encoded:string)->bool {
+    if len(password)<1 or len(password)>1024 or len(encoded)>256 {return false}
+    fields=__argument("password",__pack(__text_bytes(password)))+",\"encoded\":"+json.quote(encoded)
+    return __decode_result(__invoke("password_verify",fields)).success
+}
+func token(size=32)->CryptoResult {
+    if size<16 {return CryptoResult(false,"","token_size")}
+    return random_bytes(size)
 }

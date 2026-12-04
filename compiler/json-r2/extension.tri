@@ -228,3 +228,63 @@ func write_value(path:string,document:Value)->bool {
     if not document.ok() {return false}
     return write_text(path,document.__raw)==len(document.__raw)
 }
+
+func Value.select(self:Value,paths:string_list)->list[Value] {
+    let results:list[Value]=list()
+    for path in paths {results.add(self.pointer(path))}
+    return results
+}
+
+func Value.compact(self:Value)->string {
+    if not self.ok() {return ""}
+    raw=self.__raw
+    result=""
+    begin=0
+    i=0
+    while i<len(raw) {
+        b=byte_at(raw,i)
+        if b==34 {i=quoted(raw,i,len(raw));continue}
+        if b==32 or b==9 or b==10 or b==13 {
+            result+=slice(raw,begin,i)
+            i=ws(raw,i,len(raw))
+            begin=i
+        } else {i+=1}
+    }
+    return result+slice(raw,begin,len(raw))
+}
+
+func Array.map(self:Array,transform:func(Value)->Value)->Array {
+    result=array()
+    items=self.__items
+    for item in items {
+        value=transform(Value(item,""))
+        if value.ok() {result.add(value)}
+        else {result.add_null()}
+    }
+    return result
+}
+
+func merge_patch(target:Value,patch:Value)->Value {
+    if not patch.ok() {return patch}
+    if patch.kind()!="object" {return patch}
+    source=patch.as_object()
+    if source.error!="" {return Value("",source.error)}
+    result=object()
+    if target.kind()=="object" {
+        original=target.as_object()
+        if original.error!="" {return Value("",original.error)}
+        result=original.object
+    }
+    edits=source.object
+    keys=edits.keys()
+    for key in keys {
+        replacement=edits.get(key)
+        if replacement.is_null() {result.remove(key)}
+        else {
+            merged=merge_patch(result.get(key),replacement)
+            if not merged.ok() {return merged}
+            result.set(key,merged)
+        }
+    }
+    return Value(result.encode(),"")
+}

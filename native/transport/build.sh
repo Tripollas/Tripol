@@ -6,11 +6,13 @@ if [[ $# != 1 ]]; then
     exit 2
 fi
 pkg-config --atleast-version=7.87.0 libcurl
-pkg_flags=()
-if [[ ${TRIPOL_CURL_STATIC:-0} == 1 ]]; then
-    pkg_flags+=(--static)
+if [[ ${TRIPOL_CURL_STATIC:-0} == 1 && $(uname -s) == Linux ]]; then
+    read -r -a dependency_flags <<<"$(pkg-config --static --cflags --libs libcurl zlib openssl libpcre2-8)"
+    read -r -a extra_flags <<<"$(pkg-config --cflags --libs-only-L libargon2 libcares)"
+    dependency_flags+=("${extra_flags[@]}" -Wl,-Bstatic -largon2 -lcares -Wl,-Bdynamic)
+else
+    read -r -a dependency_flags <<<"$(pkg-config --cflags --libs libcurl zlib openssl libpcre2-8 libargon2 libcares)"
 fi
-read -r -a dependency_flags <<<"$(pkg-config "${pkg_flags[@]}" --cflags --libs libcurl zlib openssl libpcre2-8)"
 system_flags=()
 if [[ $(uname -s) == MINGW* || $(uname -s) == MSYS* || $(uname -s) == UCRT* ]]; then
     system_flags+=(-municode)

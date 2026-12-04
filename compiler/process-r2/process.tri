@@ -188,6 +188,7 @@ struct ProcessCommand {
     __args:string_list
     __env:json.Object
     __inherit:bool
+    __tree:bool=false
 }
 
 func command(path:string)->ProcessCommand {
@@ -216,6 +217,10 @@ func ProcessCommand.inherit_environment(self:ProcessCommand,enabled=true)->bool 
     self.__inherit=enabled
     return true
 }
+func ProcessCommand.tree(self:ProcessCommand,enabled=true)->bool {
+    self.__tree=enabled
+    return true
+}
 func ProcessCommand.start(self:ProcessCommand)->ChildProcess {
     child=ChildProcess(0,false,-3,"","",false,0,"invalid_options",0)
     if not gw_host_available() {child.error="native_launcher_required";return child}
@@ -233,7 +238,7 @@ func ProcessCommand.start(self:ProcessCommand)->ChildProcess {
     path=json.quote(self.path)
     directory=json.quote(self.workdir)
     if len(environment)+len(path)+len(directory)+len(values)>65000 {child.error="argument_limit";return child}
-    payload="{\"op\":\"start\",\"args\":"+values+"],\"path\":"+path+",\"directory\":"+directory+",\"env\":"+environment+",\"inherit\":"+json.boolean(self.__inherit)+",\"timeout\":"+text(self.timeout_ms)+"}"
+    payload="{\"op\":\"start\",\"args\":"+values+"],\"path\":"+path+",\"directory\":"+directory+",\"env\":"+environment+",\"inherit\":"+json.boolean(self.__inherit)+",\"timeout\":"+text(self.timeout_ms)+",\"tree\":"+json.boolean(self.__tree)+"}"
     reply=http_exchange("proc",payload)
     fields=json.fields(reply,list(["id","pid","error"]))
     child.__id=errors.int_or(fields.raw(0),0)
@@ -266,4 +271,48 @@ func run(path:string,directory=".",timeout=10000)->ProcessResult {
 }
 func capture(path:string,directory=".",timeout=10000)->ProcessResult {
     return run(path,directory,timeout)
+}
+
+func ProcessCommand.run_async(self:ProcessCommand)->task[ProcessResult] {
+    return async {self.run()}
+}
+
+struct BinaryProcessResult {
+    exit_code:int
+    output_hex:string
+    stderr_hex:string
+    truncated:bool
+    error:string
+}
+func BinaryProcessResult.ok(self:BinaryProcessResult)->bool {return self.exit_code==0 and self.error==""}
+func ChildProcess.read_hex(self:ChildProcess)->string {return self.__receive("read_hex")}
+func ChildProcess.read_error_hex(self:ChildProcess)->string {return self.__receive("stderr_hex")}
+func ChildProcess.wait_binary(self:ChildProcess)->BinaryProcessResult {
+    output=""
+    errors_hex=""
+    truncated=false
+    self.close_stdin()
+    while self.active {
+        running=self.running()
+        out=self.read_hex()
+        err=self.read_error_hex()
+        if out=="" and err=="" {
+            if not running {break}
+            stepped=false
+            try {stepped=task_step()} catch code {if code!=123 {throw code}}
+            if not stepped {sleep_ms(2)}
+        }
+        out_room=65534-len(output)
+        error_room=65534-len(errors_hex)
+        if len(out)>out_room or len(err)>error_room {truncated=true}
+        if out_room>0 {output+=slice(out,0,min(out_room,len(out)))}
+        if error_room>0 {errors_hex+=slice(err,0,min(error_room,len(err)))}
+    }
+    self.close()
+    ended=self.result()
+    return BinaryProcessResult(ended.exit_code,output,errors_hex,truncated,ended.error)
+}
+func ProcessCommand.run_binary(self:ProcessCommand)->BinaryProcessResult {
+    child=self.start()
+    return child.wait_binary()
 }

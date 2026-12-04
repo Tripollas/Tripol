@@ -32,6 +32,13 @@ for d in volumes {
     assert d.name!="" and d.mount!="" and d.total>0
     assert d.free>=d.available and d.used()+d.free==d.total
 }
+hw=system.hardware()
+assert hw.vendor!="" and hw.logical_cores==cpu.cores and hw.page_size>=4096
+detail=system.memory_details()
+assert detail.page_size==hw.page_size and detail.cached>=0 and detail.commit_limit>0 and detail.committed>0
+current_disk=system.disk_space(".")
+assert current_disk.total>0 and current_disk.total>current_disk.available
+assert system.disk_space("").total==-1
 show who.hostname
 show memory.total
 show "SYSTEM R2 verified"

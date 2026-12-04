@@ -2,6 +2,10 @@
 
 ## v0.32 development
 
+- Expand the native development catalog with process trees, binary capture, cooperative process waits, CPU and memory details, Argon2id, SHA-3, HKDF, ChaCha20-Poly1305, X25519, pattern builders, and JSON transformations.
+- Add cancellable asynchronous DNS, TCP socket options, direct TLS, HTTP keep-alive, dynamic routes, persistent session snapshots, and WebSocket subprotocol negotiation.
+- Include the development catalog in the native package and expose it through `tripol-net-run --tripc-dev` and the VS Code development mode.
+
 - Add native PROCESS R2, SYSTEM R2, CRYPTO R2, REGEX R2, JSON R2, NETWORK R2 and WEB R3 candidates with four-profile regression tests. FILES R2 remains covered on both native hosts.
 - Add a separate, opt-in development library tree and matching VS Code completions. Publish bilingual previews linked to the native development inventory.
 - Preserve published v0.31 references and the browser Playground while auditing all candidate signatures separately.

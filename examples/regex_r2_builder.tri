@@ -1,0 +1,7 @@
+import tripol.regex
+
+pattern = regex.pattern()
+pattern.digits(min: 3, max: 6)
+
+show pattern.matches("12345")
+show pattern.matches("12")
