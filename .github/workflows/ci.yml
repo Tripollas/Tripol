@@ -217,6 +217,12 @@ jobs:
             TRIPOL-v0.31-Setup-x64.exe
             tripol-v0.31.vsix
             setup-reports/
+      - uses: actions/upload-artifact@v4
+        if: failure() && runner.os == 'Windows'
+        with:
+          name: windows-setup-diagnostics
+          path: setup-reports/
+          if-no-files-found: ignore
       - name: Include transport notices in the portable artifact
         shell: bash
         run: cp LICENSE THIRD_PARTY_NOTICES.md native/transport/nlohmann-json-LICENSE.txt transport-dist/

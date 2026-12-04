@@ -33,6 +33,9 @@ try {
     if (@(Get-ChildItem -LiteralPath (Join-Path $destination 'stdlib') -Filter '*.tri').Count -ne 56) {
         throw 'Invalid installed library count'
     }
+    if (!(Test-Path -LiteralPath (Join-Path $destination 'libstdc++-6.dll') -PathType Leaf)) {
+        throw 'Setup omitted the native C++ runtime'
+    }
     if ((& $launcher --tripc --version) -ne 'TRIPOL 0.31.0' -or $LASTEXITCODE -ne 0) { throw 'Native launcher failed' }
     InvokeSetup 'reinstall' ('--quiet'+$common)
     if ([Environment]::GetEnvironmentVariable('Path','User') -cne $installedPath) { throw 'Reinstall changed PATH' }
@@ -42,7 +45,7 @@ try {
     InvokeSetup 'repair' ('--quiet --repair'+$common)
     if ((& $compiler --version) -ne 'TRIPOL 0.31.0' -or $LASTEXITCODE -ne 0) { throw 'Repair failed' }
     InvokeSetup 'uninstall' ('--quiet --uninstall'+$common)
-    foreach ($file in 'tripc.exe','tripol-net-run.exe','.tripol-setup.json') {
+    foreach ($file in 'tripc.exe','tripol-net-run.exe','libstdc++-6.dll','.tripol-setup.json') {
         if (Test-Path -LiteralPath (Join-Path $destination $file)) { throw "Uninstallation did not remove $file" }
     }
     foreach ($file in 'tripol.exe','project.tri','examples/hello.tri') {

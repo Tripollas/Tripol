@@ -34,7 +34,11 @@ function SafeRoot([string]$p) {
  return $full
 }
 function SafeFile([string]$base,[string]$relative) {
- if($relative -notmatch '^[A-Za-z0-9._/-]+$' -or $relative -match '(^|/)\.\.?(/|$)' -or $relative.StartsWith('/')){throw "Invalid package entry: $relative"}
+ if($relative -notmatch '\A[A-Za-z0-9._+-]+(?:/[A-Za-z0-9._+-]+)*\z' -or
+    $relative -match '\.(?:/|\z)' -or
+    $relative -match '(?:\A|/)(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:[./]|\z)'){
+  throw "Invalid package entry: $relative"
+ }
  $target=[IO.Path]::GetFullPath((Join-Path $base ($relative.Replace('/','\'))))
  if(-not $target.StartsWith($base+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Package path escaped destination.'}
  $p=$target
