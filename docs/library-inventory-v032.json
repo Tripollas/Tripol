@@ -1,0 +1,346 @@
+{
+  "release": "0.32.0",
+  "libraries": 56,
+  "functions": 856,
+  "methods": 484,
+  "entries": 1340,
+  "signatures": 1521,
+  "modules": [
+    {
+      "name": "arrays",
+      "functions": 50,
+      "methods": 0,
+      "signatures": 52
+    },
+    {
+      "name": "atomic",
+      "functions": 4,
+      "methods": 0,
+      "signatures": 4
+    },
+    {
+      "name": "audio",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "binary",
+      "functions": 8,
+      "methods": 0,
+      "signatures": 8
+    },
+    {
+      "name": "bits",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "bitset",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "buffer",
+      "functions": 8,
+      "methods": 0,
+      "signatures": 8
+    },
+    {
+      "name": "checksum",
+      "functions": 3,
+      "methods": 0,
+      "signatures": 3
+    },
+    {
+      "name": "cli",
+      "functions": 5,
+      "methods": 0,
+      "signatures": 5
+    },
+    {
+      "name": "collections",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "colors",
+      "functions": 8,
+      "methods": 0,
+      "signatures": 8
+    },
+    {
+      "name": "compression",
+      "functions": 3,
+      "methods": 0,
+      "signatures": 3
+    },
+    {
+      "name": "console",
+      "functions": 3,
+      "methods": 0,
+      "signatures": 3
+    },
+    {
+      "name": "convert",
+      "functions": 60,
+      "methods": 0,
+      "signatures": 97
+    },
+    {
+      "name": "crypto",
+      "functions": 27,
+      "methods": 5,
+      "signatures": 35
+    },
+    {
+      "name": "csv",
+      "functions": 3,
+      "methods": 0,
+      "signatures": 3
+    },
+    {
+      "name": "datetime",
+      "functions": 18,
+      "methods": 20,
+      "signatures": 41
+    },
+    {
+      "name": "dictionary",
+      "functions": 8,
+      "methods": 0,
+      "signatures": 8
+    },
+    {
+      "name": "discord",
+      "functions": 99,
+      "methods": 206,
+      "signatures": 325
+    },
+    {
+      "name": "encoding",
+      "functions": 4,
+      "methods": 0,
+      "signatures": 4
+    },
+    {
+      "name": "env",
+      "functions": 1,
+      "methods": 0,
+      "signatures": 1
+    },
+    {
+      "name": "errors",
+      "functions": 7,
+      "methods": 0,
+      "signatures": 7
+    },
+    {
+      "name": "events",
+      "functions": 14,
+      "methods": 0,
+      "signatures": 14
+    },
+    {
+      "name": "files",
+      "functions": 47,
+      "methods": 33,
+      "signatures": 80
+    },
+    {
+      "name": "geometry",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "heap",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "image",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "io",
+      "functions": 2,
+      "methods": 0,
+      "signatures": 2
+    },
+    {
+      "name": "json",
+      "functions": 24,
+      "methods": 33,
+      "signatures": 72
+    },
+    {
+      "name": "math",
+      "functions": 70,
+      "methods": 0,
+      "signatures": 78
+    },
+    {
+      "name": "matrix",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "memory",
+      "functions": 4,
+      "methods": 0,
+      "signatures": 4
+    },
+    {
+      "name": "network",
+      "functions": 14,
+      "methods": 36,
+      "signatures": 50
+    },
+    {
+      "name": "path",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "process",
+      "functions": 17,
+      "methods": 30,
+      "signatures": 49
+    },
+    {
+      "name": "profiler",
+      "functions": 2,
+      "methods": 0,
+      "signatures": 2
+    },
+    {
+      "name": "queue",
+      "functions": 7,
+      "methods": 0,
+      "signatures": 7
+    },
+    {
+      "name": "random",
+      "functions": 41,
+      "methods": 6,
+      "signatures": 66
+    },
+    {
+      "name": "regex",
+      "functions": 6,
+      "methods": 17,
+      "signatures": 23
+    },
+    {
+      "name": "search",
+      "functions": 4,
+      "methods": 0,
+      "signatures": 4
+    },
+    {
+      "name": "sequences",
+      "functions": 4,
+      "methods": 0,
+      "signatures": 4
+    },
+    {
+      "name": "simd",
+      "functions": 1,
+      "methods": 0,
+      "signatures": 1
+    },
+    {
+      "name": "sort",
+      "functions": 4,
+      "methods": 0,
+      "signatures": 4
+    },
+    {
+      "name": "stack",
+      "functions": 7,
+      "methods": 0,
+      "signatures": 7
+    },
+    {
+      "name": "stats",
+      "functions": 61,
+      "methods": 11,
+      "signatures": 136
+    },
+    {
+      "name": "stream",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "system",
+      "functions": 22,
+      "methods": 5,
+      "signatures": 27
+    },
+    {
+      "name": "testing",
+      "functions": 4,
+      "methods": 0,
+      "signatures": 4
+    },
+    {
+      "name": "text",
+      "functions": 50,
+      "methods": 0,
+      "signatures": 50
+    },
+    {
+      "name": "thread",
+      "functions": 3,
+      "methods": 0,
+      "signatures": 3
+    },
+    {
+      "name": "time",
+      "functions": 17,
+      "methods": 10,
+      "signatures": 28
+    },
+    {
+      "name": "ui",
+      "functions": 7,
+      "methods": 0,
+      "signatures": 7
+    },
+    {
+      "name": "utf8",
+      "functions": 5,
+      "methods": 0,
+      "signatures": 5
+    },
+    {
+      "name": "validate",
+      "functions": 6,
+      "methods": 0,
+      "signatures": 6
+    },
+    {
+      "name": "vector",
+      "functions": 7,
+      "methods": 0,
+      "signatures": 7
+    },
+    {
+      "name": "web",
+      "functions": 27,
+      "methods": 72,
+      "signatures": 106
+    }
+  ]
+}

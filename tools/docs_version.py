@@ -214,6 +214,45 @@ def main():
                 if cards_by_category.get(group["id"]) != group["ids"]:
                     problems.append(name + ": category function inventory mismatch: " + group["id"])
     print(f"Checked dropdowns for {len(names)} libraries and {category_total} categories")
+    # Derive inventory from the reviewed browser catalog and the released native references.
+    inventory = json.loads((ROOT / "docs/library-inventory-v032.json").read_text(encoding="utf-8"))
+    derived = []
+    for module in catalog:
+        name = module["name"]
+        if name in native_entries:
+            rel = "docs/" + name + ("-r3.html" if name == "web" else "-r2.html")
+            body = (ROOT / rel).read_text(encoding="utf-8")
+            members = re.findall(r'<section class="function-card" id="([^"]+)"', body)
+            functions = sum("." not in member for member in members)
+            methods = len(members) - functions
+            signatures = len(re.findall(r'data-copy="func ', body))
+        else:
+            functions, methods = len(module["functions"]), len(module["methods"])
+            signatures = sum(len([line for line in entry["signature"].splitlines() if line.strip()]) for entry in module["functions"] + module["methods"])
+        derived.append(dict(name=name, functions=functions, methods=methods, signatures=signatures))
+    totals = {key: sum(module[key] for module in derived) for key in ("functions", "methods", "signatures")}
+    totals.update(libraries=len(derived), entries=totals["functions"] + totals["methods"])
+    if inventory != dict(release=versions["published"], **totals, modules=derived):
+        problems.append("Native library inventory differs from the reference")
+    sidebar_counts = json.loads(re.search(r"const LIBRARY_COUNTS=(\{[^\n]+\});", js)[1])
+    for block in re.findall(r"Object\.assign\(LIBRARY_COUNTS,(\{[^\n]+\})\);", js):
+        sidebar_counts.update(json.loads(block))
+    expected_counts = {module["name"]: module["functions"] + module["methods"] for module in derived}
+    if sidebar_counts != expected_counts:
+        problems.append("Sidebar library counters differ from the native inventory")
+    app = (ROOT / "app.js").read_text(encoding="utf-8")
+    home_modules = json.loads(re.search(r"const modules = (\[[^\n]+\]);", app)[1])
+    if {m["name"]: m["count"] for m in home_modules} != expected_counts:
+        problems.append("Homepage library counters differ from the native inventory")
+    for rel in ("docs/index.html", "docs/libraries-v032.html"):
+        body = (ROOT / rel).read_text(encoding="utf-8")
+        labels = re.findall(r'<strong data-library-count="([^"]+)" data-es="([^"]+)">([^<]+)</strong>', body)
+        displayed = {key: int(en.replace(",", "")) for key, es, en in labels}
+        displayed_es = {key: int(es.replace(".", "")) for key, es, en in labels}
+        if len(labels) != len(totals) or displayed != totals or displayed_es != totals:
+            problems.append(rel + ": library counters differ from the native inventory")
+    print(f"Native inventory: {totals['libraries']} libraries, {totals['functions']} functions, {totals['methods']} methods, {totals['signatures']} signatures")
+
     lessons = json.loads(re.search(r"const LEARN_LESSONS=(\[[^\n]+\]);", js)[1])
     lesson_files = [item["file"] for item in lessons]
     if len(lesson_files) != len(set(lesson_files)) or [item["num"] for item in lessons] != list(range(1, len(lessons) + 1)):
