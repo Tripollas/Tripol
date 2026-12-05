@@ -44,6 +44,29 @@ async function main() {
             passed++;
         }
     }
+    const language=fs.readFileSync(path.join(root,'docs/language.html'),'utf8');
+    const syntax=language.slice(language.indexOf('<h2 id="syntax-r4">'),language.indexOf('<h2 id="source">'));
+    const syntaxExamples=[...syntax.matchAll(/<pre([^>]*)><code class="language-tripol">([\s\S]*?)<\/code><\/pre>/g)];
+    assert.equal(syntaxExamples.length,5,'SYNTAX R4 reference must contain four portable examples and one native example');
+    const outputs=['[60, 80]','10 42\n10 60','80\nAna true 1 2','Unknown\nUser: Unknown\n0'];
+    let syntaxPassed=0;
+    for (const match of syntaxExamples) {
+        if(match[1].includes('data-native-only')) continue;
+        const files=new Map(Object.entries(library).map(([n,s])=>['/stdlib/'+n,s]));
+        files.set('/project/main.tri',decode(match[2]));
+        let binary,diagnostics='',output='';
+        await runTripolWasm(compiler,chunk=>diagnostics+=chunk,{
+            readLine:()=> 'build',files,
+            writeFile(name,bytes){assert.equal(name,'/output/program.wasm');binary=bytes.slice();}
+        });
+        assert.ok(binary,'SYNTAX R4 example '+(syntaxPassed+1)+': '+diagnostics);
+        assert.ok(WebAssembly.validate(binary));
+        await runTripolWasm(binary,chunk=>output+=chunk,{readLine:()=>null});
+        assert.equal(output.trimEnd(),outputs[syntaxPassed],'SYNTAX R4 example '+(syntaxPassed+1));
+        syntaxPassed++;
+    }
+    assert.equal(syntaxPassed,4);
+    console.log('SYNTAX R4 language reference: 4 real WebAssembly examples passed; 1 native-only example excluded.');
     assert.equal(passed,10);
     assert.equal(native,2);
     console.log('Advanced learning: '+passed+' real WebAssembly examples passed; '+native+' native-only examples excluded.');
