@@ -17,7 +17,7 @@ func cli_error(message:string)->int {
 func cli_help()->int {
     show "tripc — TRIPOL "+compiler_version()+" (native)"
     show "tripc check [FILE.tri] [--target linux|windows|wasm] [--stdlib DIR]"
-    show "tripc build [FILE.tri] [-o OUTPUT] [--target linux|windows|wasm] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
+    show "tripc build [FILE.tri] [-o OUTPUT] [--target linux|windows|wasm] [--profile compact|balanced|fast|debug] [--stdlib DIR] [--quiet | --verbose] [--no-color]"
     show "tripc run [FILE.tri] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
     show "tripc compile-report [FILE.tri] [--target linux|windows|wasm] [--profile compact|balanced|fast|debug] [--json]"
     show "tripc bench [FILE.tri] [--runs COUNT] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
@@ -144,6 +144,103 @@ func cli_report(target:string,profile:string,load_ns:int,validation_ns:int,emit_
     return 0
 }
 
+
+// The presentation layer is deliberately outside the measured compiler stages.
+// If the console cannot be positively identified, preserve the plain CLI output.
+struct CliProgress {
+    enabled:bool=false
+    color:bool=false
+    library:int=0
+    console:int=0
+    attribute:int=-1
+    set_color:int=0
+}
+
+func cli_progress_open(verbose:bool,quiet:bool,no_color:bool)->CliProgress {
+    p=CliProgress()
+    if quiet {return p}
+    p.enabled=verbose
+    if env_get("CI")!="" or env_get("TERM")=="dumb" {return p}
+    allow_color=not no_color and env_get("NO_COLOR")==""
+    if platform_name()=="linux" {
+        library=ffi_open("/lib/x86_64-linux-gnu/libc.so.6")
+        if library==0 {library=ffi_open("/lib64/libc.so.6")}
+        if library==0 {library=ffi_open("/usr/lib64/libc.so.6")}
+        if library==0 {return p}
+        tty=ffi_symbol(library,"isatty")
+        if tty!=0 {
+            if ffi_call(tty,"i32(i32)",1)==1 and ffi_call(tty,"i32(i32)",2)==1 {
+                p.enabled=true
+                p.color=allow_color
+            }
+        }
+        ffi_close(library)
+        return p
+    }
+    if platform_name()!="windows" {return p}
+    root=env_get("SystemRoot")
+    if root=="" {return p}
+    library=ffi_open(root+"\\System32\\kernel32.dll")
+    if library==0 {return p}
+    std_handle=ffi_symbol(library,"GetStdHandle")
+    get_mode=ffi_symbol(library,"GetConsoleMode")
+    alloc=ffi_symbol(library,"LocalAlloc")
+    free=ffi_symbol(library,"LocalFree")
+    if std_handle==0 or get_mode==0 or alloc==0 or free==0 {ffi_close(library);return p}
+    buffer=ffi_call(alloc,"ptr(u32,u64)",64,64)
+    if buffer==0 {ffi_close(library);return p}
+    out=ffi_call(std_handle,"ptr(i32)",-11)
+    err=ffi_call(std_handle,"ptr(i32)",-12)
+    if ffi_call(get_mode,"i32(ptr,ptr)",out,buffer)!=0 and ffi_call(get_mode,"i32(ptr,ptr)",err,buffer)!=0 {
+        p.enabled=true
+        if allow_color {
+            info=ffi_symbol(library,"GetConsoleScreenBufferInfo")
+            set_color=ffi_symbol(library,"SetConsoleTextAttribute")
+            if info!=0 and set_color!=0 {
+                if ffi_call(info,"i32(ptr,ptr)",out,buffer)!=0 {
+                    // CONSOLE_SCREEN_BUFFER_INFO.wAttributes is at byte offset 8.
+                    // Accept ordinary console attributes; otherwise leave the theme alone.
+                    raw=ffi_read_utf16(buffer+8,1)
+                    attribute=-1
+                    if len(raw)==1 {attribute=byte_at(raw,0)}
+                    else if len(raw)==2 {attribute=(byte_at(raw,0)-192)*64+byte_at(raw,1)-128}
+                    if attribute>=0 and attribute<=255 {
+                        p.color=true
+                        p.library=library
+                        p.console=out
+                        p.attribute=attribute
+                        p.set_color=set_color
+                    }
+                }
+            }
+        }
+    }
+    ffi_call(free,"ptr(ptr)",buffer)
+    if p.library==0 {ffi_close(library)}
+    return p
+}
+
+func cli_progress_line(p:CliProgress,message:string)->int {
+    if not p.enabled {return 0}
+    if p.color and platform_name()=="linux" {
+        escape=utf8_char(27)
+        show escape+"[90m"+message+escape+"[0m"
+    } else if p.color and p.set_color!=0 {
+        // Keep the user's background color and restore the original attributes.
+        gray=(p.attribute/16)*16+8
+        if gray/16==8 {gray=gray-8+7}
+        changed=ffi_call(p.set_color,"i32(ptr,u16)",p.console,gray)
+        show message
+        if changed!=0 {ffi_call(p.set_color,"i32(ptr,u16)",p.console,p.attribute)}
+    } else {show message}
+    return 0
+}
+
+func cli_progress_close(p:CliProgress)->int {
+    if p.library!=0 {ffi_close(p.library)}
+    return 0
+}
+
 func cli_compile(command:string,total:int)->int {
     host=platform_name()
     target=host
@@ -154,11 +251,19 @@ func cli_compile(command:string,total:int)->int {
     library=cli_library()
     runs=5
     as_json=false
+    quiet=false
+    verbose=false
+    no_color=false
     i=2
     while i<=total {
         argument=native_arg_at(i)
         i+=1
         if argument=="--json" and command=="compile-report" {as_json=true;continue}
+        if command=="build" {
+            if argument=="--quiet" {quiet=true;continue}
+            if argument=="--verbose" {verbose=true;continue}
+            if argument=="--no-color" {no_color=true;continue}
+        }
         if not has_prefix(argument,"-") {
             if seen_source or argument=="" {return cli_error("Expected one source file")}
             source=argument
@@ -187,12 +292,18 @@ func cli_compile(command:string,total:int)->int {
     if profile!="compact" and profile!="balanced" and profile!="fast" and profile!="debug" {return cli_error("Unknown profile "+profile)}
     if target=="wasm" and profile!="compact" {return cli_error("WebAssembly currently uses the compact profile")}
     if (command=="run" or command=="bench") and target!=host {return cli_error("Execution requires the host target")}
+    if quiet and verbose {return cli_error("--quiet and --verbose cannot be combined")}
+    progress=CliProgress()
+    if command=="build" {progress=cli_progress_open(verbose,quiet,no_color)}
+    cli_progress_line(progress,"[1/4] Loading and parsing source")
     started=monotonic_ns()
     unit=self_load(source,library)
     parsed=monotonic_ns()
+    cli_progress_line(progress,"[2/4] Analyzing and checking types")
     self_check(unit)
     checked=monotonic_ns()
     if command=="check" and target!="wasm" {show "OK";return 0}
+    cli_progress_line(progress,"[3/4] Generating code and linking ("+target+", "+profile+")")
     image=ints(0)
     if target=="wasm" {image=gen_wasm_module(unit)}
     else {image=gen_program(unit,target,profile)}
@@ -211,10 +322,14 @@ func cli_compile(command:string,total:int)->int {
         if target=="windows" {output+=".exe"}
         else if target=="wasm" {output+=".wasm"}
     }
+    cli_progress_line(progress,"[4/4] Writing output")
     size=0
     if target=="wasm" {size=write_new_bytes(output,image)}
     else {size=native_write_image(output,image)}
-    show "Built "+output+" ("+text(size)+" bytes)"
+    elapsed=monotonic_ns()-started
+    if not quiet {show "Built "+output+" ("+text(size)+" bytes)"}
+    cli_progress_line(progress,"Finished in "+text(elapsed/1000000)+" ms ("+text(elapsed)+" ns)")
+    cli_progress_close(progress)
     return 0
 }
 
