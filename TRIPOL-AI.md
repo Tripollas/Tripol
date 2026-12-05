@@ -1,14 +1,14 @@
-# TRIPOL v0.31.0 — AI Reference
+# TRIPOL — AI Reference
 
 **Official reference for AI assistants / Referencia oficial para asistentes de IA**
 
 A programming language for building native applications, automation tools and modern software with clear syntax.
 
-TRIPOL is a free and open-source, statically checked programming language under Apache 2.0. This document describes the **published v0.31.0 preview only**. It is not a roadmap, changelog, benchmark archive or collection of historical syntax.
+TRIPOL is a free and open-source, statically checked programming language under Apache 2.0. The current public release is **v0.32.0**. The detailed signatures and examples below retain the v0.31 compatibility catalog; for the expanded native v0.32 libraries, use the [official v0.32 reference](https://github.com/tripollang/Tripol/blob/v0.32.0/docs/standard-library-v032.md). The separately labeled v0.32.1 CLI section describes a development candidate, not the public release.
 
-TRIPOL es un lenguaje gratuito y de código abierto con comprobación estática de tipos. Esta referencia describe exclusivamente las capacidades publicadas de v0.31.0.
+TRIPOL es un lenguaje gratuito y de código abierto con comprobación estática de tipos. La versión pública es v0.32.0. El catálogo detallado de firmas y ejemplos conserva la base de compatibilidad v0.31; consulta la referencia oficial v0.32 para las bibliotecas nativas ampliadas. La sección de CLI v0.32.1 identifica funciones de desarrollo, no publicadas.
 
-[Release and downloads](https://github.com/tripollang/Tripol/releases/tag/v0.31.0) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Library catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
+[Release and downloads](https://github.com/tripollang/Tripol/releases/tag/v0.32.0) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Library catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
 
 ## 1. Instructions for AI assistants / Instrucciones para asistentes de IA
 
@@ -77,6 +77,33 @@ Use a new output path for each build. The native distribution searches for the s
 | `tripc libs` | List libraries / Listar bibliotecas |
 | `tripc docs math` | Inspect library documentation / Consultar biblioteca |
 | `tripc lsp` | Native JSON-RPC language server / Servidor de lenguaje |
+
+### Terminal customization / Personalización de la terminal (v0.32.1 development)
+
+The native CLI candidate adds a gray animated spinner, real build-stage progress, success indicators and source diagnostics. These options are **not available in the published v0.32.0 package**. Use them only with a verified v0.32.1 development build or release that explicitly supports them. Keep the bundled presentation module beside the compiler; if it is absent, the CLI uses static progress.
+
+La CLI nativa candidata incorpora un indicador animado gris, etapas reales de compilación, indicadores de éxito y diagnósticos de código. Las siguientes opciones requieren una compilación verificada de v0.32.1; no están disponibles en la versión pública v0.32.0.
+
+| Option / Opción | Behavior / Comportamiento | Commands / Comandos |
+| --- | --- | --- |
+| Default / Predeterminado | Animations and colors in supported interactive terminals / Animaciones y colores en terminales interactivas compatibles | `build`, `check`, `test` |
+| `--no-animation` | Static progress / Progreso estático | `build`, `check`, `test` |
+| `--no-color` | No colors / Sin colores | `build`, `check`, `test` |
+| `--quiet` | Minimal output; retains errors / Salida mínima; conserva errores | `build`, `check` |
+| `--verbose` | Detailed progress, also for redirected output / Progreso detallado, también con salida redirigida | `build`, `check` |
+
+```sh
+tripc build main.tri --no-animation
+tripc build main.tri --no-color
+tripc build main.tri --quiet
+tripc build main.tri --verbose
+tripc check main.tri --no-color
+tripc test --no-animation
+```
+
+`--quiet` and `--verbose` are mutually exclusive. CI and redirected streams disable animation by default; `NO_COLOR` disables color. Do not rely on animated terminal output for machine parsing; use `compile-report --json` for structured measurements. The `run`, `update` and package commands retain their ordinary presentation.
+
+[CLI documentation / Documentación de la CLI](https://tripollang.github.io/Tripol/docs/build.html#terminal-customization)
 
 ### Native compilation profiles / Perfiles
 
