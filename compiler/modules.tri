@@ -110,11 +110,12 @@ func self_visit(unit:SelfProgram,depth:int)->int {
     return 0
 }
 
-func self_load(path:string,library_path="")->SelfProgram {
+func self_load(path:string,library_path="",capture:SelfDiagnostic?=null)->SelfProgram {
     canonical=native_source_path(path)
-    if canonical=="" {self_error_at("",path,0,"Unable to resolve the source file")}
+    if canonical=="" {self_error_at("",path,0,"Unable to resolve the source file",capture)}
     source=native_read_source(canonical)
     project=self_project()
+    project.diagnostic=capture
     project.root=self_dir(canonical)
     self_set_library(project,library_path)
     project.total=len(source)

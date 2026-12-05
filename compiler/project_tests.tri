@@ -100,12 +100,13 @@ func cli_test_process(executable:string,directory:string,deadline:int,output:Cli
     return status
 }
 
-func cli_test_file(source:string,library:string,suite_deadline:int)->int {
-    unit=self_load(source,library)
+func cli_test_file(source:string,library:string,suite_deadline:int,progress:CliProgress,capture:SelfDiagnostic?)->int {
+    unit=self_load(source,library,capture)
     self_check(unit)
     target=platform_name()
     image=gen_program(unit,target,"balanced")
     if monotonic_ms()>=suite_deadline {
+        cli_progress_stop(progress)
         show "FAIL "+source+": test suite timed out"
         return 1
     }
@@ -116,7 +117,12 @@ func cli_test_file(source:string,library:string,suite_deadline:int)->int {
     output=CliTestOutput()
     status=cli_test_process(executable,directory,min(suite_deadline,monotonic_ms()+10000),output)
     cleaned=cli_remove_test_tree(directory)
-    if status==0 and cleaned {show "PASS "+source;return 0}
+    cli_progress_stop(progress)
+    if status==0 and cleaned {
+        if progress.interactive {cli_tone(progress,"✓ "+cli_safe_text(source),92)}
+        else {show "PASS "+source}
+        return 0
+    }
     label="exit status "+text(status)
     if status==-1 {label="test timed out"}
     else if status==-3 {label="could not start or wait for test"}
@@ -131,9 +137,20 @@ func cli_test_file(source:string,library:string,suite_deadline:int)->int {
 }
 
 func cli_project_test(total:int)->int {
-    if total>2 {return cli_error("Usage: tripc test [FILE.tri|DIRECTORY]")}
     path="."
-    if total==2 {path=native_arg_at(2)}
+    seen_path=false
+    no_color=false
+    no_animation=false
+    i=2
+    while i<=total {
+        arg=native_arg_at(i)
+        i+=1
+        if arg=="--no-color" {no_color=true;continue}
+        if arg=="--no-animation" {no_animation=true;continue}
+        if seen_path or has_prefix(arg,"-") {return cli_error("Usage: tripc test [FILE.tri|DIRECTORY] [--no-color] [--no-animation]")}
+        path=arg
+        seen_path=true
+    }
     minimum=1
     windows=platform_name()=="windows"
     if windows and find_bytes(path,":")==1 {minimum=3}
@@ -142,6 +159,9 @@ func cli_project_test(total:int)->int {
     }
     files=cli_test_files(path)
     library=cli_library()
+    progress=cli_progress_open(false,false,no_color)
+    cli_animation_open(progress,no_animation)
+    if progress.interactive {show "TRIPOL "+compiler_version()}
     passed=0
     failed=0
     deadline=monotonic_ms()+120000
@@ -152,14 +172,23 @@ func cli_project_test(total:int)->int {
             continue
         }
         status=1
+        let capture:SelfDiagnostic?=null
+        if progress.interactive {capture=some(SelfDiagnostic())}
+        cli_stage(progress,"Running "+cli_safe_text(source),passed+failed+1,len(files))
         try {
-            scratch {status=cli_test_file(source,library,deadline)}
+            scratch {status=cli_test_file(source,library,deadline,progress,capture)}
         } catch code {
-            show "FAIL "+source+": compilation failed ("+text(code)+")"
+            cli_progress_stop(progress)
+            if capture.has() {cli_diagnostic(progress,capture.unwrap())}
+            cli_tone(progress,"FAIL "+cli_safe_text(source)+": compilation failed ("+text(code)+")",91)
         }
         if status==0 {passed+=1} else {failed+=1}
     }
-    show text(passed)+" passed, "+text(failed)+" failed"
+    cli_progress_stop(progress)
+    tone=92
+    if failed!=0 {tone=91}
+    cli_tone(progress,text(passed)+" passed, "+text(failed)+" failed",tone)
+    cli_progress_close(progress)
     if failed!=0 {return process_exit(1)}
     return 0
 }

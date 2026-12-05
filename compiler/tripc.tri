@@ -16,8 +16,8 @@ func cli_error(message:string)->int {
 
 func cli_help()->int {
     show "tripc — TRIPOL "+compiler_version()+" (native)"
-    show "tripc check [FILE.tri] [--target linux|windows|wasm] [--stdlib DIR]"
-    show "tripc build [FILE.tri] [-o OUTPUT] [--target linux|windows|wasm] [--profile compact|balanced|fast|debug] [--stdlib DIR] [--quiet | --verbose] [--no-color]"
+    show "tripc check [FILE.tri] [--target linux|windows|wasm] [--stdlib DIR] [--quiet | --verbose] [--no-color] [--no-animation]"
+    show "tripc build [FILE.tri] [-o OUTPUT] [--target linux|windows|wasm] [--profile compact|balanced|fast|debug] [--stdlib DIR] [--quiet | --verbose] [--no-color] [--no-animation]"
     show "tripc run [FILE.tri] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
     show "tripc compile-report [FILE.tri] [--target linux|windows|wasm] [--profile compact|balanced|fast|debug] [--json]"
     show "tripc bench [FILE.tri] [--runs COUNT] [--profile compact|balanced|fast|debug] [--stdlib DIR]"
@@ -28,7 +28,7 @@ func cli_help()->int {
     show "tripc update [--check] [--version X.Y.Z] [--bundle DIR | --feed HTTPS_URL] [--key FILE] [--to DIR]"
     show "tripol-net-run --tripc update --rollback"
     show "tripc ir [FILE.tri] [--stdlib DIR]"
-    show "tripc test [FILE.tri|DIRECTORY]"
+    show "tripc test [FILE.tri|DIRECTORY] [--no-color] [--no-animation]"
     show "tripc pkg list | tripc pkg verify [--stdlib DIR]"
     show "tripc pkg add NAME FILE.tri --version X.Y.Z | tripc pkg remove NAME"
     show "tripc pkg install [--from DIR] | tripc pkg update NAME FILE.tri --version X.Y.Z"
@@ -149,7 +149,12 @@ func cli_report(target:string,profile:string,load_ns:int,validation_ns:int,emit_
 // If the console cannot be positively identified, preserve the plain CLI output.
 struct CliProgress {
     enabled:bool=false
+    interactive:bool=false
     color:bool=false
+    allow_color:bool=false
+    animation_library:int=0
+    animation_stage:int=0
+    animation_stop:int=0
     library:int=0
     console:int=0
     attribute:int=-1
@@ -162,6 +167,7 @@ func cli_progress_open(verbose:bool,quiet:bool,no_color:bool)->CliProgress {
     p.enabled=verbose
     if env_get("CI")!="" or env_get("TERM")=="dumb" {return p}
     allow_color=not no_color and env_get("NO_COLOR")==""
+    p.allow_color=allow_color
     if platform_name()=="linux" {
         library=ffi_open("/lib/x86_64-linux-gnu/libc.so.6")
         if library==0 {library=ffi_open("/lib64/libc.so.6")}
@@ -171,6 +177,7 @@ func cli_progress_open(verbose:bool,quiet:bool,no_color:bool)->CliProgress {
         if tty!=0 {
             if ffi_call(tty,"i32(i32)",1)==1 and ffi_call(tty,"i32(i32)",2)==1 {
                 p.enabled=true
+                p.interactive=true
                 p.color=allow_color
             }
         }
@@ -193,6 +200,7 @@ func cli_progress_open(verbose:bool,quiet:bool,no_color:bool)->CliProgress {
     err=ffi_call(std_handle,"ptr(i32)",-12)
     if ffi_call(get_mode,"i32(ptr,ptr)",out,buffer)!=0 and ffi_call(get_mode,"i32(ptr,ptr)",err,buffer)!=0 {
         p.enabled=true
+        p.interactive=true
         if allow_color {
             info=ffi_symbol(library,"GetConsoleScreenBufferInfo")
             set_color=ffi_symbol(library,"SetConsoleTextAttribute")
@@ -236,7 +244,124 @@ func cli_progress_line(p:CliProgress,message:string)->int {
     return 0
 }
 
+
+func cli_animation_open(p:CliProgress,no_animation:bool)->int {
+    if not p.interactive or no_animation {return 0}
+    name="libtripol-cli.so"
+    if platform_name()=="windows" {name="tripol-cli.dll"}
+    executable=native_executable_path()
+    if executable=="" {return 0}
+    path=cli_subpath(self_dir(executable),name)
+    if native_file_kind(path)!=2 {return 0}
+    library=ffi_open(path)
+    if library==0 {return 0}
+    stage=ffi_symbol(library,"tripol_cli_stage")
+    stop=ffi_symbol(library,"tripol_cli_stop")
+    if stage==0 or stop==0 {ffi_close(library);return 0}
+    p.animation_library=library
+    p.animation_stage=stage
+    p.animation_stop=stop
+    return 0
+}
+
+func cli_progress_stop(p:CliProgress)->int {
+    if p.animation_stop!=0 {ffi_call(p.animation_stop,"i32()")}
+    return 0
+}
+
+func cli_stage(p:CliProgress,message:string,index:int,total:int)->int {
+    if p.animation_stage!=0 {
+        color=0
+        if p.allow_color {color=1}
+        if ffi_call(p.animation_stage,"i32(utf8,i32,i32,i32)",message,index,total,color)!=0 {return 0}
+        cli_progress_stop(p)
+    }
+    if total>1 {return cli_progress_line(p,"["+text(index)+"/"+text(total)+"] "+message)}
+    return cli_progress_line(p,message)
+}
+
+func cli_tone(p:CliProgress,message:string,tone:int)->int {
+    if p.color and platform_name()=="linux" {
+        escape=utf8_char(27)
+        show escape+"["+text(tone)+"m"+message+escape+"[0m"
+    } else if p.color and p.set_color!=0 {
+        foreground=8
+        if tone==91 {foreground=12}
+        else if tone==92 {foreground=10}
+        else if tone==93 {foreground=14}
+        changed=ffi_call(p.set_color,"i32(ptr,u16)",p.console,(p.attribute/16)*16+foreground)
+        show message
+        if changed!=0 {ffi_call(p.set_color,"i32(ptr,u16)",p.console,p.attribute)}
+    } else {show message}
+    return 0
+}
+
+func cli_safe_text(value:string)->string {
+    result=""
+    start=0
+    for i in range(len(value)) {
+        b=byte_at(value,i)
+        if b<32 or b==127 {
+            result+=slice(value,start,i)+" "
+            start=i+1
+        }
+    }
+    return result+slice(value,start,len(value))
+}
+
+func cli_diagnostic(p:CliProgress,detail:SelfDiagnostic)->int {
+    if detail.message=="" or not p.interactive {return 0}
+    cli_tone(p,"error: "+cli_safe_text(detail.message),91)
+    line=1
+    column=1
+    source=""
+    if native_file_kind(detail.path)==2 {source=native_read_source(detail.path)}
+    if source!="" and native_utf8_error(source)<0 {
+        offset=min(max(detail.offset,0),len(source))
+        start=0
+        chunks=self_chunks(source)
+        first=0
+        if has_prefix(source,"﻿") {first=3;start=3}
+        for i in range(first,max(first,offset)) {
+            b=self_char(chunks,i)
+            if b==10 {line+=1;column=1;start=i+1}
+            else if b<128 or b>=192 {column+=1}
+        }
+        cli_tone(p,"  "+cli_safe_text(detail.path)+":"+text(line)+":"+text(column),90)
+        end=start
+        while end<len(source) and end-start<=512 {
+            b=self_char(chunks,end)
+            if b==10 or b==13 {break}
+            end+=1
+        }
+        if end-start<=512 and offset>=start and offset<=end {
+            show "  "+text(line)+" │ "+cli_safe_text(slice(source,start,end))
+            indent="  "
+            for i in range(len(text(line))) {indent+=" "}
+            indent+=" │ "
+            for i in range(start,offset) {
+                b=self_char(chunks,i)
+                if b<128 or b>=192 {indent+=" "}
+            }
+            count=0
+            at=offset
+            while at<end and count<48 {
+                b=self_char(chunks,at)
+                if not boot_identifier(b) and not (b>=48 and b<=57) {break}
+                count+=1
+                at+=1
+            }
+            caret=""
+            for i in range(max(1,count)) {caret+="^"}
+            cli_tone(p,indent+caret,91)
+        }
+    } else {cli_tone(p,"  "+cli_safe_text(detail.path),90)}
+    return 0
+}
+
 func cli_progress_close(p:CliProgress)->int {
+    cli_progress_stop(p)
+    if p.animation_library!=0 {ffi_close(p.animation_library)}
     if p.library!=0 {ffi_close(p.library)}
     return 0
 }
@@ -254,12 +379,14 @@ func cli_compile(command:string,total:int)->int {
     quiet=false
     verbose=false
     no_color=false
+    no_animation=false
     i=2
     while i<=total {
         argument=native_arg_at(i)
         i+=1
         if argument=="--json" and command=="compile-report" {as_json=true;continue}
-        if command=="build" {
+        if command=="build" or command=="check" {
+            if argument=="--no-animation" {no_animation=true;continue}
             if argument=="--quiet" {quiet=true;continue}
             if argument=="--verbose" {verbose=true;continue}
             if argument=="--no-color" {no_color=true;continue}
@@ -294,20 +421,43 @@ func cli_compile(command:string,total:int)->int {
     if (command=="run" or command=="bench") and target!=host {return cli_error("Execution requires the host target")}
     if quiet and verbose {return cli_error("--quiet and --verbose cannot be combined")}
     progress=CliProgress()
-    if command=="build" {progress=cli_progress_open(verbose,quiet,no_color)}
-    cli_progress_line(progress,"[1/4] Loading and parsing source")
+    if command=="build" or command=="check" {progress=cli_progress_open(verbose,quiet,no_color)}
+    cli_animation_open(progress,no_animation)
+    if progress.interactive {show "TRIPOL "+compiler_version()}
+    let capture:SelfDiagnostic?=null
+    if progress.interactive {capture=some(SelfDiagnostic())}
+    stages=4
+    if command=="check" {stages=2;if target=="wasm" {stages=3}}
+    try {
+    cli_stage(progress,"Loading and parsing source",1,stages)
     started=monotonic_ns()
-    unit=self_load(source,library)
+    unit=self_load(source,library,capture)
     parsed=monotonic_ns()
-    cli_progress_line(progress,"[2/4] Analyzing and checking types")
+    cli_stage(progress,"Analyzing and checking types",2,stages)
     self_check(unit)
     checked=monotonic_ns()
-    if command=="check" and target!="wasm" {show "OK";return 0}
-    cli_progress_line(progress,"[3/4] Generating code and linking ("+target+", "+profile+")")
+    if command=="check" and target!="wasm" {
+        cli_progress_stop(progress)
+        if not quiet {
+            if progress.interactive {cli_tone(progress,"✓ No errors found",92)}
+            else {show "OK"}
+        }
+        cli_progress_close(progress)
+        return 0
+    }
+    cli_stage(progress,"Generating code and linking ("+target+", "+profile+")",3,stages)
     image=ints(0)
     if target=="wasm" {image=gen_wasm_module(unit)}
     else {image=gen_program(unit,target,profile)}
-    if command=="check" {show "OK";return 0}
+    if command=="check" {
+        cli_progress_stop(progress)
+        if not quiet {
+            if progress.interactive {cli_tone(progress,"✓ No errors found",92)}
+            else {show "OK"}
+        }
+        cli_progress_close(progress)
+        return 0
+    }
     if command=="compile-report" {
         return cli_report(target,profile,parsed-started,checked-parsed,monotonic_ns()-checked,len(unit.project.modules),len(image),as_json)
     }
@@ -322,14 +472,30 @@ func cli_compile(command:string,total:int)->int {
         if target=="windows" {output+=".exe"}
         else if target=="wasm" {output+=".wasm"}
     }
-    cli_progress_line(progress,"[4/4] Writing output")
+    cli_stage(progress,"Writing output",4,stages)
     size=0
     if target=="wasm" {size=write_new_bytes(output,image)}
     else {size=native_write_image(output,image)}
     elapsed=monotonic_ns()-started
-    if not quiet {show "Built "+output+" ("+text(size)+" bytes)"}
+    cli_progress_stop(progress)
+    if not quiet {
+        if progress.interactive {cli_tone(progress,"✓ Build successful",92)}
+        show "Built "+output+" ("+text(size)+" bytes)"
+        if progress.interactive {
+            architecture="x86-64"
+            if target=="wasm" {architecture="wasm32"}
+            cli_tone(progress,"Target: "+target+" "+architecture,90)
+        }
+    }
     cli_progress_line(progress,"Finished in "+text(elapsed/1000000)+" ms ("+text(elapsed)+" ns)")
     cli_progress_close(progress)
+    return 0
+    } catch code {
+        cli_progress_stop(progress)
+        if capture.has() {cli_diagnostic(progress,capture.unwrap())}
+        cli_progress_close(progress)
+        throw code
+    }
     return 0
 }
 
