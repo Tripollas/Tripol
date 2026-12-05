@@ -1,9 +1,14 @@
 (function ui(){
 'use strict';
+const r4Catalog={
+ examples:[...TripolCandidateExamples,TripolSyntaxR4Example.example],
+ metadata:[...TripolCandidateExampleMeta,TripolSyntaxR4Example.metadata],
+ libraries:TripolCandidateLibraries
+};
 const stableCatalog={examples:TripolExamples,metadata:TripolExampleMeta,libraries:TripolLibraries};
 let {examples,metadata,libraries}=stableCatalog;
 const $=id=>document.getElementById(id),editor=$('code'),stdin=$('stdin'),output=$('output'),status=$('status');
-let wasmBinary=null,engineReady=false,engineChecked=false,engineVersion=0,independentReady=false,independentCatalog=false;
+let wasmBinary=null,engineReady=false,engineChecked=false,engineVersion=0,independentReady=false,independentCatalog=false,syntaxR4=false;
 let lang='en',active=0,worker=null,timer=null,started=0,completionIndex=0,completionItems=[],completionPrefix='',lastSource=null,errorLine=null,errorColumn=null,engineChosen=false,completionInfo={},completionLibrary=null,exampleTab='examples',librarySelected=null,loadedLibraryExample=null;
 const preview=TripolGraphics.create($('graphics-preview'),()=>lang);
 const tools=TripolEditor,highlight=$('highlight'),completion=$('completion');
@@ -16,7 +21,7 @@ function engineLabel(){
  const e=$('engine-state'),select=$('engine-select'),development=$('engine-independent');
  e.textContent=engineReady?say('WASM R'+engineVersion+' available','WASM R'+engineVersion+' disponible'):engineChecked?say('WASM pending publication','WASM pendiente de publicación'):say('Checking WASM…','Comprobando WASM…');
  select.options[1].textContent='Web Engine R'+(engineVersion||3)+' (WASM beta)';select.options[1].disabled=!engineReady;
- development.textContent=say('TRIPOL v0.31','TRIPOL v0.31');development.disabled=!independentReady;
+ development.textContent=syntaxR4?say('SYNTAX R4 (development)','SYNTAX R4 (desarrollo)'):'TRIPOL v0.32.1';development.disabled=!independentReady;
  $('wasm-compile').disabled=!engineReady&&!independentReady;
  if(select.selectedOptions[0]?.disabled)select.value='interpreter';
 }
@@ -27,10 +32,14 @@ async function checkIndependentEngine(){
   const manifest=await response.json();
   independentReady=manifest.engine==='tripol-development'&&manifest.abi===1&&/^[a-f0-9]{40}$/.test(manifest.commit);
   independentCatalog=manifest.library_count===56;
+  syntaxR4=independentReady&&manifest.features?.syntaxR4===true;
   if(independentReady&&!engineChosen&&!['wasm','interpreter'].includes(new URL(location.href).searchParams.get('engine'))){
    engineChosen=true;$('engine-select').value='independent';
   }
   syncCatalog();engineLabel();updateHelp();
+  if(syntaxR4&&$('engine-select').value==='independent'&&new URLSearchParams(location.search).get('example')==='syntax-r4'){
+   load(examples.length-1);
+  }
  }catch{}
 }
 async function checkEngine(){for(const version of [3,2,1]){try{const base='engine-r'+version+'/',r=await fetch(base+'manifest.json?refresh='+Date.now(),{cache:'no-store'});if(!r.ok)continue;const m=await r.json();if(m.verified!==true||m.abi!==version||!/^[0-9a-f]{40}$/.test(m.commit))continue;const names=['wasm_exec.js','tripol-compiler.wasm'];if(version>=2)names.push('host-r'+version+'.js');const files=await Promise.all(names.map(p=>fetch(base+p,{method:'HEAD',cache:'no-store'})));if(files.every(r=>r.ok)){engineReady=true;engineVersion=version;break}}catch{}}engineChecked=true;engineLabel();if(!engineChosen&&engineReady&&new URL(location.href).searchParams.get('engine')!=='interpreter')$('engine-select').value='wasm';updateHelp()}
@@ -38,12 +47,13 @@ const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const levelName=i=>say(['Beginner','Intermediate','Advanced'][i],['Principiante','Intermedio','Avanzado'][i]);
 function syncCatalog(){
  const candidate=independentCatalog&&$('engine-select').value==='independent';
- const next=candidate?TripolCandidateExamples:stableCatalog.examples;
- if(examples===next)return;
- const current=selectedExample();
- ({examples,metadata,libraries}=candidate?{
+ const selected=candidate?(syntaxR4?r4Catalog:{
   examples:TripolCandidateExamples,metadata:TripolCandidateExampleMeta,libraries:TripolCandidateLibraries
- }:stableCatalog);
+ }):stableCatalog;
+ if(examples===selected.examples)return;
+ const current=selectedExample();
+ ({examples,metadata,libraries}=selected);
+ globalThis.TripolSyntaxR4Enabled=candidate&&syntaxR4;
  globalThis.TripolLibraries=libraries;
  active=current?examples.findIndex(row=>row[2]===current.source):-1;
  loadedLibraryExample=null;

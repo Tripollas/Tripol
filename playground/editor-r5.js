@@ -1,10 +1,10 @@
 (function editorTools(root){
 'use strict';
 const keywords=new Set('show let const func return if else while for in repeat break continue assert and or not import struct try catch finally throw scratch async await'.split(' '));
-const types=new Set('int bool float string ints list task string_list bool_list float_list'.split(' '));
+const types=new Set('int bool float string ints list dict task string_list bool_list float_list'.split(' '));
 const builtins=new Set('input input_int len sum range ints abs min max sqrt float text parse_int slice some task_step task_limit'.split(' '));
 const reserved=new Set([...keywords,...types,...builtins,'true','false','null']);
-function tokenize(src){const pattern=/(\/\/[^\n]*|#[^\n]*|f?"(?:\\.|[^"\\\n])*"?|\b\d+(?:\.\d+)?\b|[A-Za-z_][A-Za-z_0-9]*|==|!=|<=|>=|=>|->|\+=|-=|\*=|\/=|%=|&&|\|\||[+\-*/%=<>!]|[{}()[\],.:;]|\s+|.)/gu;let out=[];for(const m of src.matchAll(pattern)){const v=m[0];let kind='plain';if(v.startsWith('//')||v.startsWith('#'))kind='comment';else if(v.startsWith('"')||v.startsWith('f"'))kind='string';else if(/^\d/.test(v))kind='number';else if(v==='true'||v==='false'||v==='null')kind='literal';else if(keywords.has(v))kind='keyword';else if(types.has(v))kind='type';else if(builtins.has(v)||/^[A-Za-z_]/.test(v)&&/^\s*\(/.test(src.slice(m.index+v.length)))kind='function';else if(/^[A-Za-z_]/.test(v)&&/^\s*\./.test(src.slice(m.index+v.length)))kind='namespace';else if(/^[+\-*/%=<>!&|]/.test(v))kind='operator';else if(/^[{}()[\],.:;]$/.test(v))kind='punct';out.push({v,kind})}return out}
+function tokenize(src){const pattern=/(\/\/[^\n]*|#[^\n]*|f?"(?:\\.|[^"\\\n])*"?|\b\d+(?:\.\d+)?\b|[A-Za-z_][A-Za-z_0-9]*|==|!=|<=|>=|=>|->|\?\?|\?\.|\.\.\.|\+=|-=|\*=|\/=|%=|&&|\|\||[+\-*/%=<>!]|[{}()[\],.:;]|\s+|.)/gu;let out=[];for(const m of src.matchAll(pattern)){const v=m[0];let kind='plain';if(v.startsWith('//')||v.startsWith('#'))kind='comment';else if(v.startsWith('"')||v.startsWith('f"'))kind='string';else if(/^\d/.test(v))kind='number';else if(v==='true'||v==='false'||v==='null')kind='literal';else if(keywords.has(v))kind='keyword';else if(types.has(v))kind='type';else if(builtins.has(v)||/^[A-Za-z_]/.test(v)&&/^\s*\(/.test(src.slice(m.index+v.length)))kind='function';else if(/^[A-Za-z_]/.test(v)&&/^\s*\./.test(src.slice(m.index+v.length)))kind='namespace';else if(/^[+\-*/%=<>!&|?]/.test(v))kind='operator';else if(/^[{}()[\],.:;]$/.test(v))kind='punct';out.push({v,kind})}return out}
 function recordOwner(libs,source,name){
  const annotated=[...source.matchAll(/\b([A-Za-z_]\w*)\s*:\s*(\w+)\.(\w+)\b/g)].reverse().find(m=>m[1]===name);
  if(annotated){
@@ -31,7 +31,7 @@ function suggestions(src,pos){
  if(namespace&&'tripol'.startsWith(namespace[1]))return {prefix:namespace[1],items:['tripol.'],details:{},member:true};
  const imp=line.match(/^\s*import\s+tripol\.([A-Za-z_0-9]*)$/);
  if(imp){const prefix=imp[1];return {prefix,items:libs.map(l=>l.name).filter(n=>n.startsWith(prefix)&&n!==prefix).sort().slice(0,12),details:{}}}
- const member=gatewayArgument||line.match(/\b([A-Za-z_]\w*)\.([A-Za-z_0-9]*)$/);
+ const member=gatewayArgument||line.match(/\b([A-Za-z_]\w*)\??\.([A-Za-z_0-9]*)$/);
  if(member){
   const [,name,prefix]=member;
   const lib=libs.find(l=>l.name===name);
@@ -39,7 +39,14 @@ function suggestions(src,pos){
   if(name==='json'&&lib)functions=[...functions,{name:'decode',signature:'json.decode(YourStruct, jsonText) -> YourStruct',en:'Decode JSON into a user-defined structure.',es:'Decodifica JSON a una estructura definida por el usuario.'},{name:'encode',signature:'json.encode(YourStruct, value) -> string',en:'Serialize a user-defined structure.',es:'Serializa una estructura definida por el usuario.'}];
   if(!lib){
    const owner=recordOwner(libs,before,name);
-   functions=(owner?.lib?.methods||[]).filter(m=>m.receiver===owner.type);
+   functions=(owner?.lib?.methods||[]).filter(m=>m.receiver===owner?.type);
+   if(!functions.length&&root.TripolSyntaxR4Enabled){
+    const declaration=[...before.matchAll(/^\s*(?:let\s+|const\s+)?(\w+)\s*(?::\s*(\w+)[^=\n]*)?=\s*(\[|\w+\s*\()/gm)]
+     .reverse().find(row=>row[1]===name);
+    const names=declaration?.[2]==='dict'?['get','set','has','remove','size','keys']:
+     declaration?.[2]==='list'||declaration?.[3]==='['?['map','filter']:[];
+    functions=names.map(name=>({name,signature:name+'(...)'}));
+   }
   }
   if(gatewayArgument){
    const [, ,method,choicePrefix]=gatewayArgument;
@@ -57,7 +64,7 @@ function suggestions(src,pos){
  const local=tokenize(src).filter(t=>t.kind==='plain'||t.kind==='function').map(t=>t.v).filter(v=>/^[A-Za-z_][A-Za-z_0-9]*$/.test(v)&&!reserved.has(v));
  return {prefix,items:[...new Set([...known,...local])].filter(v=>v.startsWith(prefix)&&v!==prefix).slice(0,12),details:{}}
 }
-function format(src){let depth=0;return src.split('\n').map(line=>{const trimmed=line.trim();if(!trimmed)return '';const tokens=tokenize(trimmed).filter(t=>t.kind!=='string'&&t.kind!=='comment'&&t.v.trim());let lead=0;while(tokens[lead]?.v==='}')lead++;const indent=Math.max(0,depth-lead);for(const t of tokens){if(t.v==='{')depth++;if(t.v==='}')depth=Math.max(0,depth-1)}return '    '.repeat(Math.min(indent,128))+trimmed}).join('\n')}
+function format(src){let depth=0;return src.split('\n').map(line=>{const trimmed=line.trim();if(!trimmed)return '';const tokens=tokenize(trimmed).filter(t=>t.kind!=='string'&&t.kind!=='comment'&&t.v.trim());let lead=0;while(tokens[lead]?.v==='}')lead++;const indent=Math.max(0,depth-lead)+(['.','?.'].includes(tokens[0]?.v)?1:0);for(const t of tokens){if(t.v==='{')depth++;if(t.v==='}')depth=Math.max(0,depth-1)}return '    '.repeat(Math.min(indent,128))+trimmed}).join('\n')}
 function location(src,offset){const a=src.slice(0,offset).split('\n');return {line:a.length,column:a.at(-1).length+1}}
 function lineRange(src,line){const lines=src.split('\n');const i=Math.max(0,Math.min(lines.length-1,line-1));const start=lines.slice(0,i).reduce((n,s)=>n+s.length+1,0);return[start,start+lines[i].length]}
 const api={tokenize,suggestions,format,location,lineRange};root.TripolEditor=api;if(typeof module!=='undefined')module.exports=api;
