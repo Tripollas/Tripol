@@ -13,6 +13,84 @@ import zipfile
 from test_lsp import verify_lsp
 
 
+
+def verify_terminal_presentation(compiler, helper, sandbox, env, platform):
+    import ctypes
+    loaded = ctypes.CDLL(str(helper))
+    stage = loaded.tripol_cli_stage
+    stage.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
+    stage.restype = ctypes.c_int
+    stop = loaded.tripol_cli_stop
+    stop.argtypes = []
+    stop.restype = ctypes.c_int
+    assert stop() == 1
+    assert stage(b"invalid", 0, 4, 1) == 0
+
+    if platform != "linux":
+        return {"helper_loaded": True, "interactive": "not exercised on Windows CI"}
+    import errno
+    import pty
+    import select
+    import time
+
+    def terminal(arguments):
+        master, slave = pty.openpty()
+        child = None
+        result = bytearray()
+        try:
+            clean = dict(env, TERM="xterm")
+            clean.pop("CI", None)
+            clean.pop("NO_COLOR", None)
+            child = subprocess.Popen([compiler, *arguments], cwd=sandbox, env=clean,
+                                     stdout=slave, stderr=slave)
+            os.close(slave)
+            slave = -1
+            deadline = time.monotonic() + 30
+            while True:
+                remaining = deadline - time.monotonic()
+                assert remaining > 0, "terminal presentation timed out"
+                ready, _, _ = select.select([master], [], [], remaining)
+                assert ready, "terminal presentation timed out"
+                try:
+                    chunk = os.read(master, 8192)
+                except OSError as error:
+                    if error.errno != errno.EIO:
+                        raise
+                    break
+                if not chunk:
+                    break
+                result.extend(chunk)
+            return child.wait(timeout=5), bytes(result).decode("utf-8")
+        finally:
+            if child is not None and child.poll() is None:
+                child.kill()
+                child.wait()
+            os.close(master)
+            if slave != -1:
+                os.close(slave)
+
+    source = sandbox / "terminal.tri"
+    source.write_text("show 42\n", encoding="utf-8")
+    code, display = terminal(["build", source, "-o", sandbox / "terminal-bin"])
+    assert code == 0, display
+    assert "⠋" in display and "\x1b[90m" in display and "─" in display, display
+    assert "✓ Build successful" in display and "Finished in " in display, display
+    code, display = terminal(["check", source, "--no-animation"])
+    assert code == 0 and "✓ No errors found" in display and "⠋" not in display, display
+    code, display = terminal(["check", source, "--no-color"])
+    assert code == 0 and "⠋" in display and "\x1b[90m" not in display and "\x1b[92m" not in display, display
+    source.write_text("show missing_name\n", encoding="utf-8")
+    code, display = terminal(["build", source, "-o", sandbox / "terminal-invalid"])
+    assert code == 101 and "error:" in display and "missing_name" in display and "^" in display, display
+    assert "\x1b[91m" in display and "✓ Build successful" not in display, display
+    fixture = sandbox / "animation.test.tri"
+    fixture.write_text("import tripol.time\ntime.sleep(350)\nassert 2+2==4\n", encoding="utf-8")
+    code, display = terminal(["test", fixture])
+    assert code == 0 and "1 passed, 0 failed" in display, display
+    assert sum(symbol in display for symbol in "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏") >= 3, display
+    return {"helper_loaded": True, "interactive": "verified on Linux PTY"}
+
+
 def test_distribution(tree, sandbox):
     manifest = json.loads((tree / "manifest.json").read_bytes())
     for name, entry in manifest["files"].items():
@@ -49,7 +127,9 @@ def test_distribution(tree, sandbox):
     run(compiler, "build", candidate, "-o", image)
     assert run(launcher, image) == "true\n"
     lsp = verify_lsp(compiler, sandbox, tree / "stdlib")
-    return {"platform": manifest["platform"], "files": len(manifest["files"]), "path_empty": True, "lsp": lsp}
+    helper = tree / ("tripol-cli.dll" if extension else "libtripol-cli.so")
+    terminal = verify_terminal_presentation(compiler, helper, sandbox, env, manifest["platform"])
+    return {"platform": manifest["platform"], "files": len(manifest["files"]), "path_empty": True, "lsp": lsp, "terminal": terminal}
 
 
 def main():
