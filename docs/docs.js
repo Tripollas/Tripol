@@ -9,13 +9,10 @@ for(const link of document.querySelectorAll('link[rel="stylesheet"]')){const u=n
 function localLinks(){for(const a of selectAll('a[href]')){const raw=a.getAttribute('href');if(!raw||raw.startsWith('#')||/^(https?:|mailto:)/i.test(raw)&&a.origin!==location.origin)continue;const u=new URL(raw,location.href);if(!u.pathname.endsWith('.html'))continue;const currentModule=u.pathname.match(/\/docs\/libraries\/([^/]+)\.html$/)?.[1];const archive=/(?:libraries-v031|libraries)\.html$/.test(location.pathname);if(currentModule&&NATIVE_032_REFERENCES[currentModule]&&!archive&&!u.searchParams.has('archive')){u.pathname=u.pathname.replace(/\/libraries\/[^/]+\.html$/,'/'+NATIVE_032_REFERENCES[currentModule])}u.searchParams.set('lang',lang);a.href=u.href;}}
 // Shared navigation and current release label on all reference pages.
 const side=document.querySelector('#doc-side');
-const meta=document.querySelector('.lib-meta > span:first-child');if(meta)meta.textContent='Standard library';
+const meta=document.querySelector('.lib-meta > span:first-child');if(meta&&!document.querySelector('.docs-article.api-reference'))meta.textContent='Standard library';
 const guide=side.querySelector('nav[aria-label="Guides"]');
 // Keep v0.30 reference pages visibly historical rather than relabeling their API.
 const sidebarVersion=side.querySelector('.side-kicker')?.textContent||'';
-// A single release label for all guide and library sidebars.
-const releaseSidebar=side.querySelector('.side-kicker');if(releaseSidebar)releaseSidebar.textContent='TRIPOL / 0.32.0';
-for(const label of document.querySelectorAll('[data-tripol-version="published"]'))label.textContent='0.32.0';
 if(!Array.isArray(globalThis.TripolCandidateLibraries)&&sidebarVersion.includes('/')){
  const note=document.createElement('p');note.className='doc-note';
  const label=document.createElement('span');label.textContent='Historical reference. For new projects, use the current compiler and standard library. ';label.dataset.es='Referencia histórica. Para proyectos nuevos, utiliza el compilador y la biblioteca estándar actuales. ';

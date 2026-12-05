@@ -16,6 +16,13 @@ class VersionTests(unittest.TestCase):
         future = normalize(result, {"published":"0.31.0","development":"0.32.0"})
         self.assertIn("TRIPOL / 0.31.0", future)
         self.assertIn('data-tripol-version="published">0.31.0', future)
+    def test_archive_sidebar_uses_current_release(self):
+        old = '<aside id="doc-side"><div class="side-kicker">TRIPOL / 0.30.0</div></aside><div class="crumb">Docs / <span>0.30.0</span></div>'
+        result = normalize(old, {"published":"0.30.0","development":"0.32.0"}, sidebar_release="0.32.0")
+        self.assertIn("TRIPOL / 0.32.0", result)
+        self.assertIn('data-tripol-version="published">0.30.0', result)
+        self.assertEqual(validate_page(result), [])
+
     def test_development_and_release_link(self):
         source = '<strong data-tripol-version="development">0.31.0</strong><a data-tripol-release-link="docs/build.md" href="https://github.com/tripollang/Tripol/blob/v0.30.0/docs/build.md">build</a>'
         result = normalize(source, {"published":"0.31.0","development":"0.32.0"})

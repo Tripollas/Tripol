@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'TRIPOL requires Windows x64 PowerShell.' }
 $name = 'TRIPOL-v0.32-Setup-x64.exe'
-$expected = '4a67afb44efb423f3b9a2af8efbcd7b38cbea0be475149e557764f15013ab8cb'
+$expected = '7329adfe64c0dee5982752154684fdbefa5a3d51ac0a5439743946098d237852'
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('tripol-' + [Guid]::NewGuid())
 New-Item -ItemType Directory -Path $temp | Out-Null
 try {

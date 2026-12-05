@@ -21,15 +21,15 @@ CLI_DIALECTS = {
 
 def load_versions(root=ROOT):
     versions = json.loads((root / "docs/version.json").read_text(encoding="utf-8"))
-    if set(versions) not in ({"published", "development"}, {"published", "development", "historical"}) or any(not isinstance(v, str) or not re.fullmatch(VERSION, v) for v in versions.values()):
+    if not {"published", "development"} <= set(versions) <= {"published", "development", "historical", "browser_catalog"} or any(not isinstance(v, str) or not re.fullmatch(VERSION, v) for v in versions.values()):
         raise ValueError("Expected published and development semantic versions")
     if tuple(map(int, versions["development"].split("."))) < tuple(map(int, versions["published"].split("."))):
         raise ValueError("Development version precedes published release")
     return versions
 
-def normalize(text, versions, cache_revision="docs-version-r1"):
+def normalize(text, versions, cache_revision="docs-version-r1", sidebar_release=None):
     published = versions["published"]
-    values = dict(versions, sidebar="TRIPOL / " + published)
+    values = dict(versions, sidebar="TRIPOL / " + (sidebar_release or published))
     text = SIDEBAR.sub(lambda m: m[1] + '<div class="side-kicker" data-tripol-version="sidebar">' + values["sidebar"] + '</div>', text)
     text = CRUMB.sub(lambda m: m[1] + '<span data-tripol-version="published">' + published + '</span>', text)
     text = SLOT.sub(lambda m: m[1] + values[m[3]] + m[4], text)
@@ -115,7 +115,25 @@ def main():
         actual = re.findall(r'<section class="function-card" id="([^"]+)"', ref_text)
         if len(actual) != len(expected) or set(actual) != expected:
             problems.append(rel + ": function reference does not match published catalog")
-    current_pages.update(current_api_pages)
+    native_entries = {"files": 80, "process": 47, "system": 27, "crypto": 32, "regex": 23, "json": 57, "network": 50, "web": 99}
+    native_pages = {"docs/" + name + ("-r3.html" if name == "web" else "-r2.html") for name in native_entries}
+    current_pages.update(current_api_pages | native_pages | {"docs/libraries-v032.html"})
+    # Preserve the reviewed compatibility catalog while validating the expanded native references.
+    for name, count in native_entries.items():
+        suffix = "-r3.html" if name == "web" else "-r2.html"
+        ref_text = (ROOT / "docs" / (name + suffix)).read_text(encoding="utf-8")
+        archived = (ROOT / "preview" / (name + suffix)).read_text(encoding="utf-8")
+        cards = re.findall(r'<section class="function-card" id="([^"]+)"', ref_text)
+        sigs = lambda body: sorted(unescape(sig) for sig in re.findall(r'data-copy="(func [^"]+)"', body))
+        ids = re.findall(r'\bid="([^"]+)"', ref_text)
+        if len(cards) != count or len(set(cards)) != count or sigs(ref_text) != sigs(archived) or len(ids) != len(set(ids)):
+            problems.append(name + ": native reference inventory or anchors differ")
+        categories = re.findall(r'<section class="library-api-category" aria-labelledby="([^"]+)"', ref_text)
+        if not categories or any(category not in ids for category in categories):
+            problems.append(name + ": native category headings missing")
+    new_catalog = (ROOT / "docs/libraries-v032.html").read_text(encoding="utf-8")
+    if len(re.findall(r'class="reference-card library-card"', new_catalog)) != len(catalog):
+        problems.append("Current standard library catalog must contain all modules")
     for path in paths:
         text = path.read_bytes().decode("utf-8")
         rel = path.relative_to(ROOT).as_posix()
@@ -123,12 +141,19 @@ def main():
         page_versions = dict(versions)
         if "historical" in versions and not is_current:
             page_versions["published"] = versions["historical"]
-        updated = normalize(text, page_versions, "docs-current-r2" if is_current else "docs-version-r1")
+        if rel == "docs/libraries-v031.html":
+            page_versions["published"] = versions["browser_catalog"]
+        updated = normalize(text, page_versions, "official-v032-r4", sidebar_release=versions["published"])
         if updated != text:
             changed.append(str(path.relative_to(ROOT)))
             if not args.check:
                 path.write_bytes(updated.encode("utf-8"))
-        issues = validate_page(updated) + review_issues(updated, page_versions) + cli_issues(updated) + repository_issues(updated)
+        # Lessons and the archived browser catalog retain their explicitly reviewed browser release.
+        review_versions = dict(page_versions)
+        if rel.startswith("docs/learn-") or rel == "docs/libraries-v031.html":
+            review_versions["published"] = versions["browser_catalog"]
+            review_versions["development"] = versions["browser_catalog"]
+        issues = validate_page(updated) + review_issues(updated, review_versions) + cli_issues(updated) + repository_issues(updated)
         if is_current or rel in CURRENT_CLI_GUIDES:
             issues += current_cli_issues(updated)
         if is_current:

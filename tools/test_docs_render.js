@@ -55,7 +55,7 @@ for (const values of fixtures) {
  const holder=new Element('article');const codes=values.map(value=>{const pre=new Element('pre'),code=new Element('code',value);pre.append(code);holder.append(pre);return code;});
  const context={LIBRARY_COUNTS:ctx.LIBRARY_COUNTS,document:{createElement:t=>new Element(t),querySelectorAll:()=>codes}};
  vm.runInNewContext(normalizer+'\nnormalizeLibraryCLI();',context);
- const expected=values.map(value=>value==='tripol docs discord'?'tripc docs discord':value==='tripol.exe docs math'?'tripc docs math':value==='tripol docs http'||value==='tripol docs https'?'tripc docs web':value==='tripol docs game'?'This module belongs to the historical catalog and is not part of the current v0.31 distribution.':value);
+ const expected=values.map(value=>value==='tripol docs discord'?'tripc docs discord':value==='tripol.exe docs math'?'tripc docs math':value==='tripol docs http'||value==='tripol docs https'?'tripc docs web':value==='tripol docs game'?'This module belongs to the historical catalog and is not part of the current native distribution.':value);
  assert.equal(JSON.stringify(holder.children.map(e=>e.textContent)),JSON.stringify(expected));
 }
 console.log('CLI normalization: zero, single and multiple blocks passed; imports preserved');

@@ -2,8 +2,8 @@
 set -eu
 [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || { echo 'TRIPOL requires Linux x86-64' >&2; exit 1; }
 name='TRIPOL-v0.32-Linux-x64.tar.gz'
-expected='f266cfb5cdd6dea9ce16800fb8eb38db82d6f71c05dc42ae443e8efc36052d85'
-installer_hash='748d2b7e21e2c5e71df19db9e6cb262d3bc3d443c5a37a33c5fdee726996a2a6'
+expected='ee5820516e2480f9951032bd99a05bde14ef3a7591ca379364c33bbcc1908670'
+installer_hash='2a76b932dd408bc378e7ed59213bcd6bd088ccbd4c690c370e9239ea10fe6bbb'
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 curl --fail --location --proto '=https' -o "$tmp/$name" "https://github.com/tripollang/Tripol/releases/download/v0.32.0/$name"
