@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish verified assets using an authorized release credential'
+        description: 'Publish verified assets from the current main commit'
         type: boolean
         required: true
         default: false
@@ -20,14 +20,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
-    name: Verify release packages and documentation
+    name: Verify current main and publish release
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      SOURCE_SHA: f9b2269153f0092b16727acdd034dd65207f1518
+      SOURCE_SHA: ${{ github.sha }}
       EXPECTED_MAIN: ${{ github.sha }}
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -152,19 +152,17 @@ jobs:
           path: dist/
           if-no-files-found: error
       - name: Record validation without publication
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.publish }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
         shell: bash
         run: |
           {
             echo '## TRIPOL v0.33.0 — verified release candidate'
             echo 'All exact-commit CI checks, package hashes and documentation checks passed.'
             echo 'The verified bundle is available as an Actions artifact. No release was published.'
-            echo 'A repository maintainer must explicitly dispatch this workflow with publish=true and an authorized token (repository Contents: write; Actions and Pages as needed).'
+            echo 'To publish, dispatch this workflow with publish=true from the current main commit.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish verified release
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
-        env:
-          GH_TOKEN: ${{ secrets.TRIPOL_RELEASE_TOKEN || github.token }}
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -181,10 +179,12 @@ jobs:
           
           Download Windows Setup or the portable ZIP; Linux users can use the archive and install.sh. Verify SHA256SUMS.txt and run tripc --version. Windows Setup is unsigned, the production signed update feed is not active, and live Discord validation remains pending (local TLS REST/Gateway tests are included).
           
-          [SYNTAX R4](https://github.com/tripollang/Tripol/blob/main/docs/syntax-r4.md) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
+          [SYNTAX R4](https://tripollang.github.io/Tripol/docs/language.html#syntax-r4) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
           EOF
+          # Only tag the exact, independently validated current main revision.
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$SOURCE_SHA"
           if ! gh release create v0.33.0 --target "$SOURCE_SHA" --draft --title '0.33.0 — SYNTAX R4' --notes-file release-notes.md dist/*; then
-            echo "::error::Release creation failed. Confirm that the repository permits the workflow token to publish releases, or configure an explicitly authorized TRIPOL_RELEASE_TOKEN repository secret. The verified artifact remains available; no public version metadata was changed."
+            echo "::error::Release creation failed. Confirm that the repository permits the built-in workflow token to publish releases. The verified artifact remains available; no public version metadata was changed."
             exit 1
           fi
           # Compare all uploaded asset bytes via GitHub's recorded digests before publication.
@@ -208,9 +208,7 @@ jobs:
           gh release edit v0.33.0 --draft=false --latest
           gh release view v0.33.0 --json url,isDraft,isPrerelease,tagName
       - name: Synchronize public documentation after verified publication
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
-        env:
-          GH_TOKEN: ${{ secrets.TRIPOL_RELEASE_TOKEN || github.token }}
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
         shell: bash
         run: |
           set -euo pipefail
