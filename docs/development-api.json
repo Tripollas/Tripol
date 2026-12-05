@@ -1,5 +1,6 @@
 {
   "published": "0.32.0",
+  "candidate": "0.32.1",
   "modules": {
     "files": {
       "reference": "docs/files-r2.md",

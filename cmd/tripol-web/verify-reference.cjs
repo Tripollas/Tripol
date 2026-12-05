@@ -65,7 +65,11 @@ async function main() {
     const development = JSON.parse(fs.readFileSync('docs/development-api.json','utf8'));
     const version = native(['--version'],dir);
     assert.equal(version.status,0,error(version));
-    assert.ok(version.stdout.includes(development.published), 'Published version and development manifest disagree');
+    // A patch under development need not be the currently published release.
+    // Keep checking the exact compiler version and all documented API signatures.
+    const expectedVersion = development.candidate || development.published;
+    assert.match(expectedVersion, /^\d+\.\d+\.\d+$/);
+    assert.equal(version.stdout.trim(), 'TRIPOL ' + expectedVersion, 'Compiler version and development manifest disagree');
     const readSite = file => cp.execFileSync('git', ['show', `${siteRef}:${file}`], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
     const reference = siteRef ? readSite('TRIPOL-AI.md') : null;
     if (reference !== null) assert.equal(reference, fs.readFileSync('TRIPOL-AI.md', 'utf8'), 'TRIPOL-AI.md differs between branches');
