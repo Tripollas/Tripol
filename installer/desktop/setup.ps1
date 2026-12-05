@@ -203,7 +203,7 @@ function InstallTransaction {
    $stage=Join-Path $work 'package'
    ExtractBundle (Join-Path $root 'bundle.zip') $stage
    $pkg=Get-Content -LiteralPath (Join-Path $stage 'manifest.json') -Raw | ConvertFrom-Json
-   if($pkg.schema -ne 1 -or $pkg.product -ne 'TRIPOL' -or $pkg.version -ne '0.32.0'){throw 'Invalid package manifest.'}
+   if($pkg.schema -ne 1 -or $pkg.product -ne 'TRIPOL' -or $pkg.version -ne '0.32.1'){throw 'Invalid package manifest.'}
    $selected=@($pkg.files | Where-Object {$_.component -eq 'compiler' -or ($_.component -eq 'examples' -and !$NoExamples)})
    $seen=@{}
    foreach($f in $pkg.files){

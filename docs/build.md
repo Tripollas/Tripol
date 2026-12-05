@@ -112,3 +112,9 @@ tripol build examples/bench_compiler_revolution.tri --profile fast --pgo profile
 ```
 
 The CI matrix checks ordinary debug, turbo and PGO output equality and cache byte-equivalence on native Windows/Linux. These are proposed automated acceptance gates until the corresponding CI runs pass. Compiler optimization R1 is scoped to the implemented conservative optimization subsets; general vectorization, full CFG SSA, function-level incremental builds and richer PGO remain research work.
+
+## CLI Experience R1 (v0.32.1 development)
+
+`tripc build main.tri` displays the real load/parse, analysis, code generation/link and write stages in an interactive terminal, with a measured elapsed time and the executable size. There is no animation timer, invented percentage or artificial delay. The compiler emits separate lines so errors cannot overwrite the progress display. Gray coloring is used when supported; otherwise the output is plain. Redirected output and CI retain the original `Built ... (N bytes)` line. `--verbose` requests phase details even when redirected, `--quiet` suppresses successful build output without suppressing diagnostics, and `--no-color` or `NO_COLOR=1` disables color. Quiet and verbose are mutually exclusive. Other commands, including JSON reports and program output from `run`, retain their existing behavior.
+
+En la terminal interactiva, `tripc build main.tri` muestra cuatro etapas reales y el tiempo transcurrido, sin retrasos artificiales. La salida redirigida conserva el formato anterior. `--verbose` muestra detalles, `--quiet` oculta la salida de una compilación exitosa y `--no-color` elimina los colores. Los errores y sus códigos de salida se conservan.

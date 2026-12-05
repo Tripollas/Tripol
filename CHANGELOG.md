@@ -1,4 +1,11 @@
-# TRIPOL v0.32.0
+# TRIPOL v0.32.1
+
+## 0.32.1 — CLI Experience R1 (development)
+
+- Show four real build phases in interactive terminals with gray accents and measured elapsed time; do not delay a build for presentation.
+- Add `--quiet`, `--verbose` and `--no-color` to the native build command. Keep ordinary redirected output and error exit codes compatible; honor `NO_COLOR`, `CI` and `TERM=dumb`.
+- Add native regression coverage for quiet and verbose builds, identical executable bytes, failure diagnostics and Linux pseudo-terminal color handling.
+
 
 ## 0.32
 

@@ -99,7 +99,7 @@ def main():
     parser.add_argument("tree", type=Path)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--target", choices=("linux", "windows"), required=True)
-    parser.add_argument("--version", default="0.32.0")
+    parser.add_argument("--version", default="0.32.1")
     parser.add_argument("--public-key", type=Path, help="trusted Ed25519 public key for the distribution")
     args = parser.parse_args()
     report = assemble(args.compiler, args.transport, args.target, args.version, args.tree, args.public_key)
