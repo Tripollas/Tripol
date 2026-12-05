@@ -1,6 +1,12 @@
-name: Publish TRIPOL v0.33.0
+name: TRIPOL v0.33.0 release validation and publication
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish verified assets using an authorized release credential'
+        type: boolean
+        required: true
+        default: false
   push:
     branches: [main]
     paths:
@@ -13,7 +19,8 @@ concurrency:
   group: release-v0.33.0
   cancel-in-progress: false
 jobs:
-  publish:
+  validate:
+    name: Verify release packages and documentation
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
@@ -126,19 +133,38 @@ jobs:
           set -euo pipefail
           git fetch origin refs/heads/main:refs/remotes/origin/main refs/heads/gh-pages:refs/remotes/origin/gh-pages
           test "$(git rev-parse origin/main)" = "$EXPECTED_MAIN"
-          git diff --exit-code "$SOURCE_SHA" origin/main -- . ':(exclude).github/workflows/publish-v0.33.0.yml' ':(exclude)docs/*.md' ':(exclude)vscode/README.md' ':(exclude)installer/desktop/README.md'
+          git diff --exit-code "$SOURCE_SHA" origin/main -- . ':(exclude).github/workflows/publish-v0.33.0.yml' ':(exclude)compiler/publish_033_site.py' ':(exclude)docs/*.md' ':(exclude)vscode/README.md' ':(exclude)installer/desktop/README.md'
           git worktree add --detach /tmp/tripol-release-main refs/remotes/origin/main
           git worktree add --detach /tmp/tripol-release-pages refs/remotes/origin/gh-pages
           gh run download "$WEB_RUN" -n tripol-web-independent -D verified/web-independent
           gh run download "$WEB_RUN" -n tripol-web-engine -D verified/web-engine
           cp -a verified/web-independent/. /tmp/tripol-release-pages/playground/engine-native-dev/
           cp -a verified/web-engine/. /tmp/tripol-release-pages/playground/engine-r3/
-          python3 compiler/publish_033_site.py /tmp/tripol-release-main /tmp/tripol-release-pages "$PWD/dist"
+          python3 /tmp/tripol-release-main/compiler/publish_033_site.py /tmp/tripol-release-main /tmp/tripol-release-pages "$PWD/dist"
           cd /tmp/tripol-release-pages
           python3 tools/docs_version.py
           python3 tools/docs_version.py --check
           python3 -m unittest discover -s tools -p 'test_docs_version.py'
+      - name: Upload verified release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: TRIPOL-v0.33.0-verified-release
+          path: dist/
+          if-no-files-found: error
+      - name: Record validation without publication
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.publish }}
+        shell: bash
+        run: |
+          {
+            echo '## TRIPOL v0.33.0 — verified release candidate'
+            echo 'All exact-commit CI checks, package hashes and documentation checks passed.'
+            echo 'The verified bundle is available as an Actions artifact. No release was published.'
+            echo 'A repository maintainer must explicitly dispatch this workflow with publish=true and an authorized token (repository Contents: write; Actions and Pages as needed).'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish verified release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+        env:
+          GH_TOKEN: ${{ secrets.TRIPOL_RELEASE_TOKEN || github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -157,7 +183,10 @@ jobs:
           
           [SYNTAX R4](https://github.com/tripollang/Tripol/blob/main/docs/syntax-r4.md) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
           EOF
-          gh release create v0.33.0 --target "$SOURCE_SHA" --draft --title '0.33.0 — SYNTAX R4' --notes-file release-notes.md dist/*
+          if ! gh release create v0.33.0 --target "$SOURCE_SHA" --draft --title '0.33.0 — SYNTAX R4' --notes-file release-notes.md dist/*; then
+            echo "::error::Release creation failed. Confirm that the repository permits the workflow token to publish releases, or configure an explicitly authorized TRIPOL_RELEASE_TOKEN repository secret. The verified artifact remains available; no public version metadata was changed."
+            exit 1
+          fi
           # Compare all uploaded asset bytes via GitHub's recorded digests before publication.
           gh release view v0.33.0 --json assets > uploaded.json
           python3 - <<'PY'
@@ -179,6 +208,9 @@ jobs:
           gh release edit v0.33.0 --draft=false --latest
           gh release view v0.33.0 --json url,isDraft,isPrerelease,tagName
       - name: Synchronize public documentation after verified publication
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+        env:
+          GH_TOKEN: ${{ secrets.TRIPOL_RELEASE_TOKEN || github.token }}
         shell: bash
         run: |
           set -euo pipefail

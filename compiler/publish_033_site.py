@@ -49,6 +49,11 @@ change(main, "CHANGELOG.md", lambda s: s.replace("# TRIPOL v0.32.1", "# TRIPOL v
 change(main, "docs/syntax-r4.md", lambda s: s.replace("TRIPOL v0.33 en desarrollo / TRIPOL v0.33 development", "TRIPOL v0.33.0")
        .replace("Prueba estos ejemplos con un compilador autoalojado construido desde "+chr(96)+"main"+chr(96)+". El paquete publicado v0.32.1 conserva su catálogo y su sintaxis. / Try these examples with a self-hosted compiler built from "+chr(96)+"main"+chr(96)+". The published v0.32.1 package retains its catalog and syntax.",
                 "Prueba estos ejemplos con TRIPOL v0.33.0. La versión anterior v0.32.1 conserva su catálogo y su sintaxis. / Try these examples with TRIPOL v0.33.0. The previous v0.32.1 release retains its catalog and syntax."))
+change(main, "docs/language.md", lambda s: s.replace("## SYNTAX R4 (v0.33 development / en desarrollo)", "## SYNTAX R4 (v0.33.0)")
+       .replace("The new language syntax is available in the self-hosted v0.33 development compiler.", "The new language syntax is available in TRIPOL v0.33.0.")
+       .replace("The public v0.32.1 release retains its earlier syntax.", "The previous v0.32.1 release retains its earlier syntax.")
+       .replace("La sintaxis nueva está disponible en el compilador autoalojado v0.33 en desarrollo.", "La sintaxis nueva está disponible en TRIPOL v0.33.0.")
+       .replace("La v0.32.1 publicada conserva la sintaxis anterior.", "La versión anterior v0.32.1 conserva la sintaxis anterior."))
 change(main, "docs/discord-r4.md", lambda s: s.replace("Esta candidata del compilador autoalojado", "TRIPOL v0.33.0")
        .replace("This self-hosted compiler candidate", "TRIPOL v0.33.0"))
 change(main, "TRIPOL-AI.md", lambda s: links(s)
@@ -114,6 +119,8 @@ def html(s):
     s = s.replace("Versión experimental gratuita.", "Versión pública gratuita (pre-1.0).")
     s = s.replace("compilador independiente de desarrollo", "compilador independiente").replace("independent development compiler", "independent compiler")
     s = s.replace("API de desarrollo de TRIPOL v0.33.", "API nativa de TRIPOL v0.33.0.").replace("TRIPOL v0.33 development API.", "TRIPOL v0.33.0 native API.")
+    s = s.replace("Available in the v0.33 development compiler and the independent Playground for portable features. The published v0.32.1 package retains its previous syntax.", "Available in TRIPOL v0.33.0 and the independent Playground for portable features. The previous v0.32.1 package retains its earlier syntax.")
+    s = s.replace("Disponible en el compilador v0.33 en desarrollo y en el Playground independiente para las características portables. El paquete público v0.32.1 conserva su sintaxis anterior.", "Disponible en TRIPOL v0.33.0 y en el Playground independiente para las características portables. El paquete anterior v0.32.1 conserva su sintaxis anterior.")
     return s
 
 for path in [site / "index.html", * (site / "docs").rglob("*.html"), * (site / "preview").glob("*.html"), site / "playground/index.html"]:
