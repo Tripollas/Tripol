@@ -90,6 +90,94 @@ def verify_project_runner(compiler, sandbox, library, target):
     assert not any(temp.iterdir())
 
 
+
+def verify_build_progress(compiler, sandbox, library, extension, target):
+    source = sandbox / "progress.tri"
+    source.write_text("show 42\n", encoding="utf-8")
+    env = dict(os.environ, PATH="", TERM="xterm")
+    for name in ("CI", "NO_COLOR", "TRIPOL_STDLIB"):
+        env.pop(name, None)
+
+    def build(name, *flags, environment=env):
+        output = sandbox / (name + extension)
+        result = subprocess.run(
+            [compiler, "build", source, "-o", output, "--stdlib", library, *flags],
+            cwd=sandbox, env=environment, capture_output=True, timeout=30,
+        )
+        return result, output
+
+    plain, first = build("progress-plain")
+    assert plain.returncode == 0 and plain.stdout.decode().strip() == (
+        f"Built {first} ({first.stat().st_size} bytes)"
+    ), plain
+    verbose, second = build("progress-verbose", "--verbose")
+    assert verbose.returncode == 0 and b"\x1b" not in verbose.stdout, verbose
+    phases = [b"[1/4]", b"[2/4]", b"[3/4]", b"[4/4]", b"Built ", b"Finished in "]
+    positions = [verbose.stdout.index(phase) for phase in phases]
+    assert positions == sorted(positions)
+    quiet, third = build("progress-quiet", "--quiet")
+    assert quiet.returncode == 0 and quiet.stdout == b"" and quiet.stderr == b"", quiet
+    assert first.read_bytes() == second.read_bytes() == third.read_bytes()
+    ci, _ = build("progress-ci", environment=dict(env, CI="true"))
+    assert ci.returncode == 0 and b"[1/4]" not in ci.stdout and b"\x1b" not in ci.stdout
+    conflict, _ = build("progress-conflict", "--quiet", "--verbose")
+    assert conflict.returncode == 101 and b"cannot be combined" in conflict.stdout
+    if target == "linux":
+        import errno
+        import pty
+        import select
+        import time
+
+        def terminal(name, flags=(), environment=env):
+            master, slave = pty.openpty()
+            try:
+                output = sandbox / name
+                child = subprocess.Popen(
+                    [compiler, "build", source, "-o", output, "--stdlib", library, *flags],
+                    cwd=sandbox, env=environment, stdout=slave, stderr=slave,
+                )
+                os.close(slave)
+                slave = -1
+                result = bytearray()
+                deadline = time.monotonic() + 30
+                try:
+                    while True:
+                        remaining = deadline - time.monotonic()
+                        assert remaining > 0, "PTY build timed out"
+                        ready, _, _ = select.select([master], [], [], remaining)
+                        assert ready, "PTY build timed out"
+                        try:
+                            chunk = os.read(master, 4096)
+                        except OSError as error:
+                            if error.errno != errno.EIO:
+                                raise
+                            break
+                        if not chunk:
+                            break
+                        result.extend(chunk)
+                    assert child.wait(timeout=5) == 0, result
+                finally:
+                    if child.poll() is None:
+                        child.kill()
+                        child.wait()
+                return bytes(result)
+            finally:
+                os.close(master)
+                if slave != -1:
+                    os.close(slave)
+
+        interactive = terminal("progress-terminal")
+        assert b"\x1b[90m[1/4]" in interactive and b"\x1b[0m" in interactive, interactive
+        no_color = terminal("progress-no-color", ("--no-color",))
+        assert b"[1/4]" in no_color and b"\x1b" not in no_color, no_color
+        env_no_color = terminal("progress-env-no-color", environment=dict(env, NO_COLOR="1"))
+        assert b"[1/4]" in env_no_color and b"\x1b" not in env_no_color, env_no_color
+    source.write_text("func broken()->int {return false}\n", encoding="utf-8")
+    failed, missing = build("progress-failed", "--quiet")
+    assert failed.returncode == 101 and b"progress.tri:1:" in failed.stdout and not missing.exists(), failed
+    assert b"Built " not in failed.stdout and b"Finished in " not in failed.stdout
+
+
 def verify_cli(stage0, stage2, directory, extension, target, library):
     compiler = directory / ("tripc-native" + extension)
     source = Path(__file__).with_name("tripc.tri")
@@ -237,6 +325,7 @@ def verify_cli(stage0, stage2, directory, extension, target, library):
     assert outcome.returncode == 101 and "Add explicit callback parameter types" in outcome.stdout
     optimization = Path(__file__).with_name("stdlib_optimization.tri")
     assert cli("run", optimization, "--stdlib", library) == "range and text verified\n"
+    verify_build_progress(compiler, sandbox, library, extension, target)
     verify_project_runner(compiler, sandbox, library, target)
     result = {
         "commands": ["build", "check", "run", "compile-report", "bench", "new basic", "libs", "docs", "fmt",
