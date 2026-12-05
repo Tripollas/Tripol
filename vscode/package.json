@@ -2,7 +2,7 @@
   "name": "tripol-language",
   "displayName": "TRIPOL Language",
   "description": "Official TRIPOL highlighting, snippets, completion and compiler diagnostics",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "publisher": "tripol",
   "engines": {
     "vscode": "^1.70.0"
@@ -67,7 +67,7 @@
         "tripol.nativeCompilerPath": {
           "type": "string",
           "default": "tripc",
-          "description": "Absolute path or command name for the development tripc executable."
+          "description": "Absolute path or command name for the native tripc executable."
         },
         "tripol.checkOnSave": {
           "type": "boolean",
@@ -76,8 +76,8 @@
         },
         "tripol.developmentMode": {
           "type": "boolean",
-          "default": false,
-          "description": "Use the development catalog and diagnostics from the installed native launcher."
+          "default": true,
+          "description": "Use the TRIPOL 0.32 native catalog and installed launcher. Disable for the historical reference compiler."
         },
         "tripol.nativeLauncherPath": {
           "type": "string",

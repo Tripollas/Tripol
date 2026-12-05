@@ -25,7 +25,7 @@ function activate(context) {
  };
  const packagedDevelopment = doc => configuration(doc).get("developmentMode", false) && !developmentRoot(doc);
  const nativeEnabled = doc => configuration(doc).get("nativeLanguageServer", false) || !!developmentRoot(doc) || packagedDevelopment(doc);
- const compilerPrefix = doc => packagedDevelopment(doc) ? ["--tripc-dev"] : [];
+ const compilerPrefix = doc => packagedDevelopment(doc) ? ["--tripc"] : [];
  const compilerEnvironment = doc => {
   const env = { ...process.env, TRIPOL_NO_UPDATE: "1" };
   const root = developmentRoot(doc);

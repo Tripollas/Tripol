@@ -42,9 +42,11 @@ def test_distribution(tree, sandbox):
     candidate = sandbox / "development.tri"
     candidate.write_text('import tripol.regex\npattern=regex.pattern()\npattern.digits(min:3,max:6)\nshow pattern.matches("12345")\n',
                          encoding="utf-8")
+    assert run(compiler, "check", candidate).strip() == "OK"
+    assert run(launcher, "--tripc", "check", candidate).strip() == "OK"
     assert run(launcher, "--tripc-dev", "check", candidate).strip() == "OK"
     image = sandbox / ("compiled development" + extension)
-    run(launcher, "--tripc-dev", "build", candidate, "-o", image)
+    run(compiler, "build", candidate, "-o", image)
     assert run(launcher, image) == "true\n"
     lsp = verify_lsp(compiler, sandbox, tree / "stdlib")
     return {"platform": manifest["platform"], "files": len(manifest["files"]), "path_empty": True, "lsp": lsp}

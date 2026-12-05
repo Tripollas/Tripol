@@ -1,13 +1,13 @@
-# TRIPOL v0.32 · Biblioteca estándar en desarrollo / Development standard library
+# TRIPOL 0.32 · Biblioteca estándar nativa / Native standard library
 
-Las candidatas de v0.32 se prueban con el compilador nativo de desarrollo. La versión pública 0.31.0 conserva su documentación y su Playground. / The v0.32 candidates use the development native compiler. Public v0.31.0 retains its documentation and Playground.
+La distribución nativa 0.32 contiene las ocho bibliotecas ampliadas por defecto. El Playground conserva el catálogo compatible de v0.31. / The native 0.32 distribution includes all eight expanded modules by default. The Playground retains the compatible v0.31 catalog.
 
 ## Preparar un proyecto / Prepare a project
 
-El paquete nativo de desarrollo incluye las API candidatas. Úsalas con el lanzador. En VS Code activa `tripol.developmentMode` y usa `tripol.nativeLauncherPath` si el lanzador está fuera de PATH. / The native development package includes the candidate APIs. Use the launcher to select them. Enable `tripol.developmentMode` in VS Code and configure the launcher path if necessary.
+El paquete nativo 0.32 incluye estas API sin activar opciones. Usa el lanzador para programas que requieren servicios nativos. En VS Code el catálogo nativo está activo por defecto. / The native 0.32 package includes these APIs without opt-in. Run programs requiring native services through the launcher. The VS Code native catalog is enabled by default.
 
 ```sh
-tripol-net-run --tripc-dev build examples/web_r3_server.tri -o server
+tripc build examples/web_r3_server.tri -o server
 tripol-net-run ./server
 ```
 

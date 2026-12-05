@@ -46,7 +46,7 @@ def verify_updates(compiler, launcher, workspace):
     sign_command("pkey", "-in", key, "-pubout", "-out", public)
 
     source = workspace / "fixture.tri"
-    source.write_text('show "TRIPOL 0.31.1"\n', encoding="utf-8")
+    source.write_text('show "TRIPOL 0.32.1"\n', encoding="utf-8")
     fixture = bundle / ("tripc" + extension)
     subprocess.run([compiler, "build", source, "-o", fixture], check=True, capture_output=True)
     shutil.copy2(launcher, bundle / ("tripol-net-run" + extension))
@@ -65,7 +65,7 @@ def verify_updates(compiler, launcher, workspace):
         if file.is_file():
             data = file.read_bytes()
             entries[file.relative_to(bundle).as_posix()] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-    payload = {"format": 1, "version": "0.31.1", "platform": target, "arch": "x86_64", "files": entries}
+    payload = {"format": 1, "version": "0.32.1", "platform": target, "arch": "x86_64", "files": entries}
 
     def publish():
         manifest.write_text(json.dumps(payload) + "\n", encoding="utf-8")
@@ -98,8 +98,8 @@ def verify_updates(compiler, launcher, workspace):
         assert result.returncode == 101 and message in result.stdout, result
         assert not list(installed.iterdir())
 
-    assert "Verified update available: 0.31.1" in local("--check").stdout
-    fail(local("--check", "--version", "0.31.2"), "requested version")
+    assert "Verified update available: 0.32.1" in local("--check").stdout
+    fail(local("--check", "--version", "0.32.2"), "requested version")
     signature.write_text("0" * 128 + "\n")
     fail(local("--check"), "signature verification failed")
     publish()
@@ -114,11 +114,11 @@ def verify_updates(compiler, launcher, workspace):
     fixture.write_bytes(preserved[:-1])
     fail(local(), "Update integrity check failed")
     fixture.write_bytes(preserved)
-    options = local("--version", "0.31.1")
+    options = local("--version", "0.32.1")
     assert options.returncode == 0, options
-    assert "Installed TRIPOL 0.31.1" in options.stdout
-    activated = installed / "0.31.1" / ("tripc" + extension)
-    assert subprocess.check_output([activated, "--version"], env=clean).strip() == b"TRIPOL 0.31.1"
+    assert "Installed TRIPOL 0.32.1" in options.stdout
+    activated = installed / "0.32.1" / ("tripc" + extension)
+    assert subprocess.check_output([activated, "--version"], env=clean).strip() == b"TRIPOL 0.32.1"
     assert activated.read_bytes() == preserved
     assert (activated.parent / "large-asset.bin").read_bytes() == large_asset
     assert (activated.parent / "stdlib" / "math.tri").read_bytes() == library_source
@@ -137,8 +137,8 @@ def verify_updates(compiler, launcher, workspace):
             destination = workspace / "network installation"
             result = run("--feed", feed, "--to", destination, feed=True, env=network)
             assert result.returncode == 0, result
-            assert (destination / "0.31.1" / ("tripc" + extension)).read_bytes() == preserved
-            assert (destination / "0.31.1" / "stdlib" / "math.tri").read_bytes() == library_source
+            assert (destination / "0.32.1" / ("tripc" + extension)).read_bytes() == preserved
+            assert (destination / "0.32.1" / "stdlib" / "math.tri").read_bytes() == library_source
         finally:
             server.shutdown()
             thread.join()
@@ -162,7 +162,7 @@ def verify_updates(compiler, launcher, workspace):
         publish()
 
     current = managed / "updates" / "current"
-    assert manage("--version").stdout.strip() == "TRIPOL 0.31.0"
+    assert manage("--version").stdout.strip() == "TRIPOL 0.32.0"
     bad_source = workspace / "fail-startup.tri"
     bad_source.write_text("throw 125\n", encoding="utf-8")
     bad_binary = workspace / ("fail-startup" + extension)
@@ -170,20 +170,20 @@ def verify_updates(compiler, launcher, workspace):
     change_signed_compiler(bad_binary.read_bytes())
     rejected = manage("update", "--bundle", bundle)
     assert rejected.returncode == 101 and "startup check" in rejected.stdout, rejected
-    assert not current.exists() and manage("--version").stdout.strip() == "TRIPOL 0.31.0"
+    assert not current.exists() and manage("--version").stdout.strip() == "TRIPOL 0.32.0"
     change_signed_compiler(preserved)
     deployed = manage("update", "--bundle", bundle)
-    assert deployed.returncode == 0 and "Activated TRIPOL 0.31.1" in deployed.stdout, deployed
-    assert current.read_bytes() == b"0.31.1\nbundled\n"
-    assert manage("--version").stdout.strip() == "TRIPOL 0.31.1"
-    active = managed / "updates" / "0.31.1" / fixture.name
+    assert deployed.returncode == 0 and "Activated TRIPOL 0.32.1" in deployed.stdout, deployed
+    assert current.read_bytes() == b"0.32.1\nbundled\n"
+    assert manage("--version").stdout.strip() == "TRIPOL 0.32.1"
+    active = managed / "updates" / "0.32.1" / fixture.name
     parked = active.with_name("temporary compiler")
     active.rename(parked)
-    assert manage("--version").stdout.strip() == "TRIPOL 0.31.0"
+    assert manage("--version").stdout.strip() == "TRIPOL 0.32.0"
     parked.rename(active)
     restored = manage("update", "--rollback")
-    assert restored.returncode == 0 and current.read_bytes() == b"bundled\n0.31.1\n", restored
-    assert manage("--version").stdout.strip() == "TRIPOL 0.31.0" and active.read_bytes() == preserved
+    assert restored.returncode == 0 and current.read_bytes() == b"bundled\n0.32.1\n", restored
+    assert manage("--version").stdout.strip() == "TRIPOL 0.32.0" and active.read_bytes() == preserved
     return {"ed25519": True, "sha256": True, "wrong_version": True, "unsafe_route": True,
             "truncated_asset": True, "large_asset_bytes": len(large_asset), "nested_library_asset": True,
             "unchanged_installed_version": True, "managed_activation": True, "rollback": True,

@@ -181,7 +181,7 @@ jobs:
           format=tar.gz
           target=linux
           if [ "$RUNNER_OS" = Windows ]; then suffix=.exe; format=zip; target=windows; fi
-          archive="tripol-v0.31-rc-$target-x64.$format"
+          archive="tripol-v0.32-rc-$target-x64.$format"
           python native/package_native.py "native-dist/tripc$suffix" transport-dist dev-package "$archive" --target "$target" | tee "distribution-$RUNNER_OS.json"
           python compiler/test_native_distribution.py "$archive" | tee "distribution-test-$RUNNER_OS.json"
           python compiler/test_update.py "dev-package/tripc$suffix" "dev-package/tripol-net-run$suffix" | tee "native-update-$RUNNER_OS.json"
@@ -189,7 +189,7 @@ jobs:
         with:
           name: native-development-${{ runner.os }}
           path: |
-            tripol-v0.31-rc-*
+            tripol-v0.32-rc-*
             installer/install.sh
             distribution-${{ runner.os }}.json
             distribution-test-${{ runner.os }}.json
@@ -198,16 +198,19 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
-          package=tripol-v0.31-rc-linux-x64.tar.gz
+          package=tripol-v0.32-rc-linux-x64.tar.gz
           digest=$(sha256sum "$package" | cut -d' ' -f1)
           docker run --rm -v "$PWD:/candidate:ro" ubuntu:24.04 sh -ec '
             apt-get update -qq
-            apt-get install -y -qq --no-install-recommends ca-certificates libssl3t64 libpcre2-8-0 libnghttp2-14 libstdc++6 zlib1g
+            apt-get install -y -qq --no-install-recommends ca-certificates libssl3t64 libpcre2-8-0 libargon2-1 libnghttp2-14 libstdc++6 zlib1g
             test -z "$(command -v go)"
             prefix="/tmp/TRIPOL instalación"
             sh /candidate/installer/install.sh "/candidate/$1" "$2" "$prefix"
             sh /candidate/installer/install.sh "/candidate/$1" "$2" "$prefix"
             env PATH= "$prefix/bin/tripc" libs | grep "^tripol.web"
+            printf "%s\n" "import tripol.regex" "show regex.matches(\"[0-9]+\",\"123\")" > /tmp/release-smoke.tri
+            env PATH= "$prefix/bin/tripc" build /tmp/release-smoke.tri -o /tmp/release-smoke
+            test "$(env PATH= "$prefix/bin/tripol-net-run" /tmp/release-smoke)" = true
           ' -- "$package" "$digest" | tee linux-installation.log
       - name: Build the offline Windows Setup from the verified native distribution
         if: runner.os == 'Windows'
@@ -219,21 +222,21 @@ jobs:
           try {
             node generate-catalog.js
             if ($LASTEXITCODE -ne 0) { throw 'Catalog generation failed' }
-            npx --yes @vscode/vsce@3 package --no-dependencies --out ../tripol-v0.31.vsix
+            npx --yes @vscode/vsce@3 package --no-dependencies --out ../tripol-v0.32.vsix
             if ($LASTEXITCODE -ne 0) { throw 'VSIX packaging failed' }
           } finally { Pop-Location }
           python -m pip install Pillow==11.3.0
           if ($LASTEXITCODE -ne 0) { throw 'Pillow build dependency failed' }
           Copy-Item -LiteralPath (Join-Path (go env GOROOT) LICENSE) -Destination GO-LICENSE.txt
-          python installer/desktop/package.py dev-package --go-license GO-LICENSE.txt --vsix tripol-v0.31.vsix
+          python installer/desktop/package.py dev-package --go-license GO-LICENSE.txt --vsix tripol-v0.32.vsix
           if ($LASTEXITCODE -ne 0) { throw 'Setup payload packaging failed' }
           $env:CGO_ENABLED='0'
           go run github.com/akavel/rsrc@v0.10.2 -ico installer/desktop/tripol.ico -o installer/desktop/rsrc_windows_amd64.syso
           if ($LASTEXITCODE -ne 0) { throw 'Windows icon generation failed' }
-          go build -tags desktopsetup -trimpath -ldflags '-s -w -H windowsgui' -o TRIPOL-v0.31-Setup-x64.exe ./installer/desktop
+          go build -tags desktopsetup -trimpath -ldflags '-s -w -H windowsgui' -o TRIPOL-v0.32-Setup-x64.exe ./installer/desktop
           if ($LASTEXITCODE -ne 0) { throw 'Setup build failed' }
-          ./installer/desktop/test_setup.ps1 -Installer TRIPOL-v0.31-Setup-x64.exe -Reports setup-reports
-          foreach ($file in 'TRIPOL-v0.31-Setup-x64.exe','tripol-v0.31-rc-windows-x64.zip','tripol-v0.31.vsix') {
+          ./installer/desktop/test_setup.ps1 -Installer TRIPOL-v0.32-Setup-x64.exe -Reports setup-reports
+          foreach ($file in 'TRIPOL-v0.32-Setup-x64.exe','tripol-v0.32-rc-windows-x64.zip','tripol-v0.32.vsix') {
             $hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $file" | Add-Content -LiteralPath setup-reports/SHA256SUMS.txt -Encoding ascii
           }
@@ -243,8 +246,8 @@ jobs:
           name: release-candidate-setup-Windows
           if-no-files-found: error
           path: |
-            TRIPOL-v0.31-Setup-x64.exe
-            tripol-v0.31.vsix
+            TRIPOL-v0.32-Setup-x64.exe
+            tripol-v0.32.vsix
             GO-LICENSE.txt
             setup-reports/
       - uses: actions/upload-artifact@v4

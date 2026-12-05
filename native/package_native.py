@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble an unsigned development distribution from native CI outputs."""
+"""Assemble an unsigned native distribution from native CI outputs."""
 
 import argparse
 import base64
@@ -22,10 +22,9 @@ def assemble(compiler, launcher, target, version, destination, public_key=None):
     extension = ".exe" if target == "windows" else ""
     destination.mkdir()
     library = destination / "stdlib"
-    library.mkdir()
-    for source in sorted((ROOT / "stdlib").glob("*.tri")):
-        shutil.copy2(source, library / source.name)
-    stage(destination / "stdlib-development", published_only_layout=True)
+    stage(library, published_only_layout=True)
+    # Keep the old opt-in launcher path as a compatibility alias.
+    shutil.copytree(library, destination / "stdlib-development")
     shutil.copy2(compiler, destination / ("tripc" + extension))
     for asset in sorted(launcher.iterdir()):
         if asset.is_file() and (asset.name == "tripol-net-run" + extension or
@@ -100,7 +99,7 @@ def main():
     parser.add_argument("tree", type=Path)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--target", choices=("linux", "windows"), required=True)
-    parser.add_argument("--version", default="0.31.0")
+    parser.add_argument("--version", default="0.32.0")
     parser.add_argument("--public-key", type=Path, help="trusted Ed25519 public key for the distribution")
     args = parser.parse_args()
     report = assemble(args.compiler, args.transport, args.target, args.version, args.tree, args.public_key)

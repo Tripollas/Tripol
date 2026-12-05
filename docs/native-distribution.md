@@ -1,4 +1,8 @@
-# Distribución candidata v0.31 / v0.31 candidate distribution
+# Distribución nativa 0.32 / 0.32 native distribution
+
+El paquete 0.32 incluye las ocho bibliotecas ampliadas por defecto. / The 0.32 package includes all eight expanded libraries by default.
+
+Use `tripc build app.tri` and `tripol-net-run ./app` for programs requiring the native launcher.
 
 Usa `tripol-net-run --tripc` para iniciar la CLI administrada desde el directorio del paquete. `tripol-net-run --tripc update` instala y activa una versión firmada desde la fuente configurada. Ejecuta `tripol-net-run --tripc update --rollback` para restaurar la selección anterior. [Actualizador](update.md)
 
@@ -19,8 +23,8 @@ On x86-64 Linux, the development CLI requires glibc 2.34 or later. The candidate
 Descarga `release-candidate-setup-Windows` desde Compiler CI. Comprueba la huella del EXE contra `setup-reports/SHA256SUMS.txt` mediante `Get-FileHash`. Abre el instalador y elige instalación, reparación o desinstalación. La instalación se realiza por usuario. La descarga de CI es un candidato y el EXE carece de firma Authenticode. / Download `release-candidate-setup-Windows` from Compiler CI. Compare the EXE digest against `setup-reports/SHA256SUMS.txt` with `Get-FileHash`. Open Setup and choose install, repair or uninstall. Setup runs per user. The CI candidate EXE does not carry an Authenticode signature.
 
 ```powershell
-Get-FileHash ./TRIPOL-v0.31-Setup-x64.exe -Algorithm SHA256
-Start-Process ./TRIPOL-v0.31-Setup-x64.exe -Wait
+Get-FileHash ./TRIPOL-v0.32-Setup-x64.exe -Algorithm SHA256
+Start-Process ./TRIPOL-v0.32-Setup-x64.exe -Wait
 tripc --version
 ```
 
@@ -31,7 +35,7 @@ Extrae el ZIP de `native-development-Windows` para usarlo de forma portátil. Co
 Descarga el archivo `native-development-Linux`. Usa el SHA-256 de su informe `distribution-Linux.json`. Ejecuta desde la raíz de la descarga. / Download the `native-development-Linux` artifact. Use the SHA-256 stated in `distribution-Linux.json`. Run these commands from the extracted artifact directory.
 
 ```sh
-sh installer/install.sh tripol-v0.31-rc-linux-x64.tar.gz SHA256_FROM_REPORT
+sh installer/install.sh tripol-v0.32-rc-linux-x64.tar.gz SHA256_FROM_REPORT
 "$HOME/.local/bin/tripc" --version
 ```
 

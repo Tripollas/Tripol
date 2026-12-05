@@ -8,15 +8,15 @@
 
 A programming language for building native applications, automation tools and modern software with clear syntax.
 
-![Release](https://img.shields.io/badge/version-0.31.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
+![Release](https://img.shields.io/badge/version-0.32.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
 [Website](https://tripollang.github.io/Tripol/) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) · [Download](https://github.com/tripollang/Tripol/releases)
 
 </div>
 
-## v0.32 development
+## TRIPOL 0.32
 
-Use `tripol-net-run --tripc-dev build app.tri` to select the candidate catalog from an installed development package. VS Code can select the same catalog with `tripol.developmentMode`. [Development guide](docs/standard-library-v032.md) · [Published v0.31 API](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
+The 0.32 native distribution includes the expanded standard library by default. Use `tripc build app.tri` and run programs using native services with `tripol-net-run`. The VS Code extension selects the native catalog by default. [0.32 library guide](docs/standard-library-v032.md) · [Historical v0.31 browser API](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
 
 ## What is TRIPOL?
 
@@ -57,9 +57,9 @@ tripc build
 
 Explore the [language documentation](https://tripollang.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent).
 
-The v0.31 public preview includes the self-hosted `tripc`, its language server, offline Vault, the offline Windows Setup and a terminal installer for Linux. [Download v0.31.0](https://github.com/tripollang/Tripol/releases/tag/v0.31.0) · [Installation](docs/native-distribution.md)
+The 0.32 distribution includes the self-hosted `tripc`, its language server, Vault, the Windows Setup and Linux installer. [Releases](https://github.com/tripollang/Tripol/releases) · [Installation](docs/native-distribution.md)
 
-La versión preliminar pública v0.31 incluye `tripc`, el servidor de lenguaje, Vault sin conexión, el instalador de Windows y la instalación por terminal en Linux.
+La distribución 0.32 incluye `tripc`, el servidor de lenguaje, Vault sin conexión, el instalador de Windows y la instalación por terminal en Linux.
 
 The independent [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) compiles and executes TRIPOL in the browser using the compiler written in TRIPOL. The v0.30 engine remains available for historical compatibility.
 
@@ -67,7 +67,7 @@ Verify the release checksums before installing. Windows Setup is unsigned; the o
 
 ## Standard library
 
-The v0.31 public preview includes **56 standard libraries, 733 public functions and 307 methods**. Overloads are counted separately. [v0.31 catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
+TRIPOL 0.32 includes **56 standard libraries**. Eight expanded native modules provide **415 unique functions and methods** (442 signature variants). The historical browser catalog remains available. [v0.31 catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
 
 | Area | Selected modules |
 | --- | --- |
