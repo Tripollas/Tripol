@@ -6,12 +6,10 @@
 <p><a class="button primary" href="../playground/?engine=independent&amp;example=syntax-r4"><span data-es="Ejecutar el ejemplo">Run the example</span> ↗</a></p>
 <h2 id="collections"><span data-es="Colecciones, genéricos y opcionales">Collections, generics, and optional values</span></h2>
 <p><span data-es="Usa un tipo list[T] para una lista dinámica. Los literales de enteros sin anotación conservan el comportamiento de arreglo fijo.">Use a list[T] annotation for a dynamic list. Unannotated integer literals remain fixed arrays.</span></p>
-<pre><code class="language-tripol">func double(n) =&gt; n * 2
-
-numbers = [10, 20, 30, 40]
+<pre><code class="language-tripol">numbers = [10, 20, 30, 40]
 result = numbers
     .filter(n =&gt; n &gt; 20)
-    .map(n =&gt; double(n))
+    .map(n =&gt; n * 2)
 show result
 
 func first[T](items:list[T])-&gt;T =&gt; items[0]
@@ -34,6 +32,15 @@ Ana
 Email: Not set
 96 88
 </code></pre>
+<h2 id="inference"><span data-es="Inferencia y rendimiento">Inference and performance</span></h2>
+<p><span data-es="Una cadena escalar filter().map() puede ejecutarse en un solo recorrido. El compilador usa dos pasadas cuando el filtro puede fallar o cuando hay efectos que deben ejecutarse en su orden original.">A scalar filter().map() chain can run in one pass. The compiler uses two passes when the filter may fail or when effects must run in their original order.</span></p>
+<p><span data-es="Un argumento posterior puede dar tipo a una lambda anterior. El tipo del resultado también puede resolver un genérico al crear una lista vacía.">A later argument can supply the type of an earlier lambda. The expected result type can also resolve a generic when creating an empty list.</span></p>
+<pre><code class="language-tripol">func apply[T,U](action:func(T)-&gt;U,value:T)-&gt;U =&gt; action(value)
+func empty[T]()-&gt;list[T] =&gt; []
+let names:list[string] = empty()
+show apply(n =&gt; text(n * 2), 21)
+</code></pre>
+<p><a href="https://github.com/tripollang/Tripol/blob/main/docs/syntax-r4.md#fusión-de-colecciones--collection-fusion"><span data-es="Mediciones nativas reproducibles y casos de prueba">Reproducible native measurements and test cases</span></a></p>
 <h2 id="discord"><span data-es="Discord nativo">Native Discord</span></h2>
 <p><span data-es="El ejemplo userinfo registra un comando con opciones encadenadas y responde con Components V2. Requiere el lanzador nativo.">The userinfo example uses chained slash options, typed user and member data, and Components V2. Run it with the native launcher.</span></p>
 <p><a href="../preview/discord-r4.html"><span data-es="Referencia de Discord R4">Discord R4 reference</span></a> · <a href="https://github.com/tripollang/Tripol/blob/main/docs/syntax-r4.md"><span data-es="Guía completa y resultados">Full guide and results</span></a></p>
