@@ -43,13 +43,16 @@ jobs:
           cp cmd/tripol-web/host-r3.js web-dist/host-r3.js
           test -s web-dist/wasm_exec.js
           test -s web-dist/tripol-compiler.wasm
+      - name: Pin documentation revision for all audits
+        run: |
+          git fetch origin "refs/heads/$DOCS_BRANCH:refs/remotes/origin/$DOCS_BRANCH"
+          echo "DOCS_REVISION=$(git rev-parse origin/$DOCS_BRANCH)" >> "$GITHUB_ENV"
       - name: Audit public library documentation
         id: docs_audit
         continue-on-error: true
         run: |
-          git fetch origin "refs/heads/$DOCS_BRANCH:refs/remotes/origin/$DOCS_BRANCH"
           cp cmd/tripol-web/audit-docs.cjs web-dist/audit-docs.cjs
-          node --experimental-global-webcrypto web-dist/audit-docs.cjs "origin/$DOCS_BRANCH"
+          node --experimental-global-webcrypto web-dist/audit-docs.cjs "$DOCS_REVISION"
           rm web-dist/audit-docs.cjs
       - name: Test real compiler and generated WebAssembly
         id: wasm_tests
@@ -57,13 +60,12 @@ jobs:
         run: |
           cp cmd/tripol-web/test-r3.cjs web-dist/test-r3.cjs
           go build -trimpath -o web-dist/tripol-native .
-          git fetch origin "refs/heads/$DOCS_BRANCH:refs/remotes/origin/$DOCS_BRANCH"
-          git show "origin/$DOCS_BRANCH":playground/examples-r3.js > web-dist/examples-r3.js
+          git show "$DOCS_REVISION":playground/examples-r3.js > web-dist/examples-r3.js
           node --experimental-global-webcrypto web-dist/test-r3.cjs web-dist/examples-r3.js "$(pwd)/web-dist/tripol-native"
           cp cmd/tripol-web/{verify-reference,api-signatures}.cjs web-dist/
-          git show "origin/$DOCS_BRANCH":playground/library-catalog-v031.js > web-dist/library-catalog.js
-          git show "origin/$DOCS_BRANCH":playground/examples-v031.js > web-dist/examples-v031.js
-          node --experimental-global-webcrypto web-dist/verify-reference.cjs web-dist/library-catalog.js "$(pwd)/web-dist/tripol-native" web-dist/examples-v031.js "origin/$DOCS_BRANCH"
+          git show "$DOCS_REVISION":playground/library-catalog-v031.js > web-dist/library-catalog.js
+          git show "$DOCS_REVISION":playground/examples-v031.js > web-dist/examples-v031.js
+          node --experimental-global-webcrypto web-dist/verify-reference.cjs web-dist/library-catalog.js "$(pwd)/web-dist/tripol-native" web-dist/examples-v031.js "$DOCS_REVISION"
           rm web-dist/tripol-native web-dist/examples-r3.js web-dist/examples-v031.js web-dist/test-r3.cjs web-dist/library-catalog.js web-dist/verify-reference.cjs web-dist/api-signatures.cjs
       - name: Upload diagnostic reports even on failed tests
         if: always()

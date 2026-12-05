@@ -60,6 +60,12 @@ def html(s):
     s = s.replace("Disponible en TRIPOL 0.32.1 en desarrollo. El paquete público 0.32.0 todavía no incluye este motor visual.", "Disponible en TRIPOL 0.32.1. El paquete anterior 0.32.0 no incluye este motor visual.")
     return s.replace("Available in TRIPOL 0.32.1 development. The published 0.32.0 package does not yet include this renderer.", "Available in TRIPOL 0.32.1. The older 0.32.0 package does not include this renderer.")
 
+site_manifest = site / "docs/version.json"
+site_versions = json.loads(site_manifest.read_text(encoding="utf-8"))
+site_versions["published"] = "0.32.1"
+site_versions["development"] = "0.32.1"
+site_manifest.write_text(json.dumps(site_versions, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
 for name in ("index.html", "install.sh", "install.ps1"):
     change(site, name, html)
 for p in (site / "docs").rglob("*.html"):
