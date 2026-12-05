@@ -8,13 +8,13 @@
 
 A programming language for building native applications, automation tools and modern software with clear syntax.
 
-![Release](https://img.shields.io/badge/version-0.32.1-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
+![Release](https://img.shields.io/badge/version-0.33.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
 [Website](https://tripollang.github.io/Tripol/) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) · [Download](https://github.com/tripollang/Tripol/releases)
 
 </div>
 
-## v0.33 development
+## TRIPOL 0.33.0 — SYNTAX R4
 
 SYNTAX R4 adds statically specialized generic functions, lambdas, typed dictionaries, destructuring, and optional access to the self-hosted compiler. The independent Playground supports the portable examples. [SYNTAX R4 guide](docs/syntax-r4.md) · [Discord example](examples/discord_userinfo_r4.tri)
 
@@ -63,13 +63,13 @@ tripc build
 
 Explore the [language documentation](https://tripollang.github.io/Tripol/docs/) or try TRIPOL in the [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent).
 
-The 0.32 distribution includes the self-hosted `tripc`, its language server, Vault, the Windows Setup and Linux installer. [Releases](https://github.com/tripollang/Tripol/releases) · [Installation](docs/native-distribution.md)
+The 0.33 distribution includes the self-hosted `tripc`, its language server, Vault, the Windows Setup and Linux installer. [Releases](https://github.com/tripollang/Tripol/releases) · [Installation](docs/native-distribution.md)
 
-La distribución 0.32 incluye `tripc`, el servidor de lenguaje, Vault sin conexión, el instalador de Windows y la instalación por terminal en Linux.
+La distribución 0.33 incluye `tripc`, el servidor de lenguaje, Vault sin conexión, el instalador de Windows y la instalación por terminal en Linux.
 
 The independent [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) compiles and executes TRIPOL in the browser using the compiler written in TRIPOL. The v0.30 engine remains available for historical compatibility.
 
-Verify the release checksums before installing. Windows Setup is unsigned; the official Ed25519 update feed is not active yet. Live Discord validation remains pending.
+Verify the release checksums before installing. Windows Setup is unsigned; the official Ed25519 update feed is not active yet. Local REST/Gateway TLS tests cover Discord R4; live Discord validation remains pending.
 
 ## Standard library
 

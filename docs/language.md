@@ -1,10 +1,10 @@
 # Language reference
 
-## SYNTAX R4 (v0.33 development / en desarrollo)
+## SYNTAX R4 (v0.33.0)
 
-The new language syntax is available in the self-hosted v0.33 development compiler. Portable examples run in the independent WebAssembly Playground; native tasks and Discord require the native toolchain. The public v0.32.1 release retains its earlier syntax.
+The new language syntax is available in TRIPOL v0.33.0. Portable examples run in the independent WebAssembly Playground; native tasks and Discord require the native toolchain. The previous v0.32.1 release retains its earlier syntax.
 
-La sintaxis nueva está disponible en el compilador autoalojado v0.33 en desarrollo. Los ejemplos portables se ejecutan en el Playground independiente de WebAssembly; las tareas nativas y Discord requieren la cadena de herramientas nativa. La v0.32.1 publicada conserva la sintaxis anterior.
+La sintaxis nueva está disponible en TRIPOL v0.33.0. Los ejemplos portables se ejecutan en el Playground independiente de WebAssembly; las tareas nativas y Discord requieren la cadena de herramientas nativa. La versión anterior v0.32.1 conserva la sintaxis anterior.
 
 ### Colecciones y lambdas / Collections and lambdas
 

@@ -1,6 +1,6 @@
-# SYNTAX R4 · TRIPOL v0.33 en desarrollo / TRIPOL v0.33 development
+# SYNTAX R4 · TRIPOL v0.33.0
 
-Prueba estos ejemplos con un compilador autoalojado construido desde `main`. El paquete publicado v0.32.1 conserva su catálogo y su sintaxis. / Try these examples with a self-hosted compiler built from `main`. The published v0.32.1 package retains its catalog and syntax.
+Prueba estos ejemplos con TRIPOL v0.33.0. La versión anterior v0.32.1 conserva su catálogo y su sintaxis. / Try these examples with TRIPOL v0.33.0. The previous v0.32.1 release retains its catalog and syntax.
 
 ## Colecciones y lambdas / Collections and lambdas
 

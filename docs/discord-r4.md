@@ -1,6 +1,6 @@
 # Discord con SYNTAX R4 / Discord with SYNTAX R4
 
-Esta candidata del compilador autoalojado utiliza el transporte nativo de TRIPOL y conserva los métodos anteriores de Discord. / This self-hosted compiler candidate uses the existing native transport and keeps the existing Discord methods.
+TRIPOL v0.33.0 utiliza el transporte nativo de TRIPOL y conserva los métodos anteriores de Discord. / TRIPOL v0.33.0 uses the existing native transport and keeps the existing Discord methods.
 
 ## Usuarios y comandos / Users and commands
 

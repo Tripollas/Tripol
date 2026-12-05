@@ -1,5 +1,5 @@
 {
-  "published": "0.32.1",
+  "published": "0.33.0",
   "modules": {
     "files": {
       "reference": "docs/files-r2.md",
@@ -73,6 +73,5 @@
       "source": "stdlib/discord.tri",
       "published_ref": "v0.32.1"
     }
-  },
-  "candidate": "0.33.0"
+  }
 }
