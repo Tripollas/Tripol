@@ -358,6 +358,43 @@ func wasm_list(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,init
     return 0
 }
 
+func wasm_pipeline_list(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,id:int,kind:int)->int {
+    tree=unit.expressions
+    saved=wasm_save_temp(frame)
+    wasm_expression(image,frame,out,unit,ast_field(tree,id,1))
+    if kind==33 {
+        wasm_tee(out,saved)
+        out.add(167)
+        wasm_get(out,saved)
+        wasm_i64_load(out,8)
+        wasm_i64_load(out)
+        wasm_i64_store(out)
+        wasm_get(out,saved)
+    } else {
+        length=wasm_save_temp(frame)
+        wasm_i64_load(out,8)
+        wasm_tee(out,saved)
+        wasm_i64_load(out)
+        wasm_tee(out,length)
+        wasm_i64(out,8)
+        out.add(126)
+        wasm_get(out,saved)
+        wasm_bytes(out,"7ca7")
+        wasm_expression(image,frame,out,unit,ast_field(tree,ast_field(tree,id,2),1))
+        wasm_i64_store(out,8)
+        wasm_get(out,saved)
+        out.add(167)
+        wasm_get(out,length)
+        wasm_i64(out,1)
+        out.add(124)
+        wasm_tee(out,length)
+        wasm_i64_store(out)
+        wasm_get(out,length)
+    }
+    frame.used=saved
+    return 0
+}
+
 func wasm_list_method(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,receiver:int,head:int,kind:int)->int {
     if kind==40 or kind==41 {
         wasm_expression(image,frame,out,unit,receiver)
@@ -487,6 +524,7 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
         return wasm_private_call(out,6)
     }
     if kind==30 {return wasm_list(image,frame,out,unit,left,right)}
+    if kind==32 or kind==33 {return wasm_pipeline_list(image,frame,out,unit,id,kind)}
     if kind>=40 and kind<=49 {return wasm_list_method(image,frame,out,unit,left,right,kind)}
     if kind==27 {
         wasm_expression(image,frame,out,unit,left)

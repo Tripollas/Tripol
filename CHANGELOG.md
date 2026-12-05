@@ -2,6 +2,8 @@
 
 ## v0.33 development
 
+- Fuse eligible scalar `filter().map()` chains in the native and WebAssembly backends, preserving collection capacity and callback order where observable.
+- Infer generic specializations from expected result types and later arguments, including contextual callbacks and nested collection literals.
 - Add contextual lambdas, static generic specialization, collection pipelines, typed dictionary literals, destructuring, variadic arguments, optional access and coalescing, typed catch expressions, and native expression tasks.
 - Add typed Discord interaction projections, chained slash command options, thumbnail accessories, and the native user information example.
 - Verify the portable SYNTAX R4 example with the independent browser compiler and retain the published v0.32.1 catalog.

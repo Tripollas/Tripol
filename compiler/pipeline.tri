@@ -1,0 +1,150 @@
+// Inline scalar expressions from a filter/map pair only after proving that
+// advancing the mapper ahead of the remaining predicate evaluations is safe.
+func self_pipeline_scalar(kind:int)->bool {return kind==1 or kind==2 or kind==5}
+
+func self_pipeline_safe(tree:list,id:int,parameter:int,total:bool,depth:int)->bool {
+    if depth>32 or not self_pipeline_scalar(ast_field(tree,id,4)) {return false}
+    kind=ast_field(tree,id,0)
+    left=ast_field(tree,id,1)
+    if kind==1 or kind==11 or kind==26 {return true}
+    if kind==2 {return self_slot_index(left)==parameter or self_captured_slot(left)}
+    if kind==3 or kind==18 or kind==27 {
+        if total and kind==3 and ast_field(tree,id,4)==1 {return false}
+        return self_pipeline_safe(tree,left,parameter,total,depth+1)
+    }
+    if not ((kind>=4 and kind<=8) or (kind>=12 and kind<=20 and kind!=18)) {return false}
+    right=ast_field(tree,id,2)
+    if total and kind<=8 and ast_field(tree,id,4)==1 {
+        // Checked signed division and remainder can fail only for zero or
+        // min_int / -1. A literal divisor other than either keeps it total.
+        if kind<7 or ast_field(tree,right,0)!=1 {return false}
+        divisor=ast_field(tree,right,1)
+        if divisor==0 or divisor== -1 {return false}
+    }
+    return self_pipeline_safe(tree,left,parameter,total,depth+1) and self_pipeline_safe(tree,right,parameter,total,depth+1)
+}
+
+func self_pipeline_body(unit:SelfProgram,fn:SelfFunction,total:bool)->int {
+    if fn.state!=2 or fn.body==0 {return 0}
+    params=fn.types
+    if len(params)!=1 or not self_pipeline_scalar(params[0]) {return 0}
+    row=self_stmt(unit,fn.body)
+    if row.kind!=5 or row.next!=0 {return 0}
+    parameter=1
+    if fn.anonymous {parameter=2}
+    if not self_pipeline_safe(unit.expressions,row.value,parameter,total,0) {return 0}
+    return row.value
+}
+
+func self_pipeline_clone(source:list,helper:SelfProgram,id:int,offset:int,token:int)->int {
+    tree=helper.expressions
+    kind=ast_field(source,id,0)
+    left=ast_field(source,id,1)
+    right=ast_field(source,id,2)
+    if kind==2 {
+        name="value"
+        if self_captured_slot(left) {name="capture"+text(offset+self_slot_index(left)-self_frame_limit()-1)}
+        left=self_synthetic(helper.parser,name)
+    } else if kind!=1 and kind!=11 and kind!=26 {
+        left=self_pipeline_clone(source,helper,left,offset,token)
+        if kind!=3 and kind!=18 and kind!=27 {right=self_pipeline_clone(source,helper,right,offset,token)}
+        // int-to-float conversion normally has already been lowered to 27.
+        if kind==27 {
+            argument=ast_node(tree,10,left,0,token)
+            return ast_node(tree,9,self_synthetic(helper.parser,"float"),argument,token)
+        }
+    }
+    return ast_node(tree,kind,left,right,token)
+}
+
+func self_pipeline_captures(fn:SelfFunction)->list {
+    if not fn.captures.has() {return list(0)}
+    return fn.captures.unwrap().slots
+}
+
+func self_fuse_filter_map(context:SelfAnalysis,id:int,receiver:int,mapper:int,result:int,token:int)->bool {
+    unit=context.unit
+    tree=unit.expressions
+    if ast_field(tree,receiver,0)!=9 or ast_field(tree,mapper,0)!=77 {return false}
+    filter_fn=self_fn(unit,ast_field(tree,receiver,1))
+    if not has_prefix(filter_fn.name,"@syntax_r4.apply_filter_") {return false}
+    args=ast_field(tree,receiver,2)
+    predicate=ast_field(tree,ast_field(tree,args,2),1)
+    if ast_field(tree,predicate,0)!=77 {return false}
+    filter=self_fn(unit,ast_field(tree,predicate,1))
+    map=self_fn(unit,ast_field(tree,mapper,1))
+    filter_module=self_module(unit,filter.module)
+    map_module=self_module(unit,map.module)
+    condition=self_pipeline_body(filter_module,filter,true)
+    action=self_pipeline_body(map_module,map,false)
+    if condition==0 or action==0 {return false}
+
+    first=self_pipeline_captures(filter)
+    second=self_pipeline_captures(map)
+    if len(first)+len(second)>255 {return false}
+    slots=list(len(first)+len(second))
+    for binding in first {slots.add(binding)}
+    for binding in second {slots.add(binding)}
+    name="filter_map_"+text(unit.module)+"_"+text(id)
+    source="func "+name+"(items"
+    for i in range(len(slots)) {source+=",capture"+text(i)}
+    source+=") {\nlet output=list(len(items))\n"
+    source+="for value in items {if true {output.add(value)}}\nreturn output\n}\n"
+    project=unit.project
+    helper=self_parse_unit(source,unit.parser.path,project,"@syntax_r4")
+    target=self_value(project.names,"@syntax_r4."+name)
+    fn=self_fn(unit,target)
+    input=ast_field(tree,args,1)
+    kinds=fn.types
+    kinds[0]=ast_field(tree,input,4)
+    for i in range(len(slots)) {kinds[i+1]=self_slot_type(slots[i])}
+    fn.result=result
+    output=self_stmt(helper,fn.body)
+    output.declared=result
+    loop=self_stmt(helper,output.next)
+    item=self_stmt(helper,loop.body)
+    select=self_stmt(helper,item.next)
+    append=self_stmt(helper,select.body)
+    body=helper.expressions
+    select.value=self_pipeline_clone(filter_module.expressions,helper,condition,0,select.token)
+    arguments=ast_field(body,append.value,2)
+    ast_set(body,arguments,1,self_pipeline_clone(map_module.expressions,helper,action,len(first),append.token))
+    self_analyze_function(helper,fn,context.depth+1)
+
+    // The new result is private until the return. Its backing store has
+    // len(items) slots and the loop writes at most one result per input.
+    ast_set(body,append.value,0,32)
+    returned=self_stmt(helper,loop.next)
+    returned.value=ast_node(body,33,returned.value,0,returned.token)
+    ast_set(body,returned.value,4,result)
+
+    head=ast_node(tree,10,input,0,token)
+    ast_set(tree,head,4,1)
+    tail=head
+    for i in range(len(slots)) {
+        value=ast_node(tree,2,slots[i],0,token)
+        ast_set(tree,value,4,self_slot_type(slots[i]))
+        argument=ast_node(tree,10,value,0,token)
+        ast_set(tree,argument,4,i+2)
+        ast_set(tree,tail,2,argument)
+        tail=argument
+    }
+    ast_set(tree,id,0,9)
+    ast_set(tree,id,1,target)
+    ast_set(tree,id,2,head)
+    return true
+}
+
+func gen_pipeline_list(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
+    tree=unit.expressions
+    code=image.code
+    gen_expression(image,unit,ast_field(tree,id,1))
+    if kind==33 {
+        // Keep the same visible capacity as map() over the filtered list.
+        return gen_bytes(code,"488b4808488b09488908")
+    }
+    gen_bytes(code,"50")
+    gen_expression(image,unit,ast_field(tree,ast_field(tree,id,2),1))
+    // Append directly to the preallocated private backing store.
+    return gen_bytes(code,"59488b4908488b11488944d10848ffc24889114889d0")
+}

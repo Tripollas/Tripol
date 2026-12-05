@@ -1,9 +1,7 @@
-func double(n) => n * 2
-
 numbers = [10, 20, 30, 40]
 result = numbers
     .filter(n => n > 20)
-    .map(n => double(n))
+    .map(n => n * 2)
 show result
 
 func first[T](items:list[T])->T => items[0]

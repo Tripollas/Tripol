@@ -23,6 +23,12 @@ func recur[T](value:T,ready:bool)->T {
     if ready {return value}
     return recur(value,true)
 }
+func apply[T,U](action:func(T)->U,value:T)->U => action(value)
+func format_count(n) => "Count "+text(n)
+func cascade[T,U,V](finish:func(U)->V,start:func(T)->U,value:T)->V => finish(start(value))
+func first_item[T](items:list[T])->T => items[0]
+func empty_list[T]()->list[T] => []
+func missing[T]()->T? => null
 func totals(base:int,...values:int)->int {
     sum=base
     for n in values {sum+=n}
@@ -47,6 +53,23 @@ assert a==9 and b==8 and fixed[0]==7
 assert same(4)==4 and same("text")=="text"
 assert use_or(fallback:"bad",value:some("ok"))=="ok"
 assert recur(7,false)==7
+assert recur("again",false)=="again"
+assert use_or(null,"default")=="default"
+assert apply(n => text(n),42)=="42"
+assert apply(format_count,42)=="Count 42"
+assert apply(&format_count,7)=="Count 7"
+assert cascade(s => len(s),n => text(n),42)==2
+assert apply(value:"text",action:s => len(s))==4
+assert first_item(["one","two"])=="one"
+assert first_item([[],[2]]).size()==0
+assert first_item([[1,2]]).map(n => n*2)[1]==4
+nested=list([[],[2,3]])
+assert len(nested[0])==0 and nested[1][1]==3
+let from_context:list[string]=empty_list()
+let absent:string?=missing()
+assert len(from_context)==0 and not absent.has()
+let flags:list[string?]=list([1]).map(n => null)
+assert len(flags)==1 and not flags[0].has()
 assert totals(8)==8 and totals(1,2,3)==6
 assert (try choose(false) catch code => text(code))=="141"
 assert (try choose(true) catch code => "unexpected")=="success"
@@ -69,14 +92,110 @@ keys.clear()
 assert map.size()==140
 func fetch[T](dict_value:dict[T],key:string)->T? => dict_value[key]
 assert (fetch(map,"139") ?? 0)==139
+assert (fetch({"a":9},"a") ?? 0)==9
+let records:dict[Item]={"x":Item("item")}
+assert (fetch(records,"x")?.name ?? "")=="item"
+assert (fetch(records,"absent")?.name ?? "")==""
+let collided:dict[list[int]]=dict()
+collision_keys=string_list(["a","q","A","Q","1"])
+for key in collision_keys {collided.set(key,list([byte_at(key,0)]))}
+assert collided.remove("a") and collided.remove("A")
+assert not collided.remove("a")
+for n in range(140) {collided.set(text(n+100),list([n]))}
+for n in range(140) {assert (collided[text(n+100)] ?? list())[0]==n}
+assert (collided["q"] ?? list())[0]==113
+assert (collided["Q"] ?? list())[0]==81
+assert (collided["1"] ?? list())[0]==49
+for n in range(140) {assert collided.remove(text(n+100))}
+assert collided.size()==3 and not collided.has("a")
+transformed=apply(d => fetch(d,"q") ?? list(),collided).map(n => n*2)
+assert transformed[0]==226
 show "extended R4"
 '''
+
+PIPELINES = r'''
+func values_once(log:list[int])->list[int] {
+    log.add(1)
+    return [0,1,2,3,4,5,6,7,8]
+}
+func greater(n:int)->bool => n>1
+func times_two(n:int)->int => n*2
+let events:list[int]=[]
+limit=3
+factor=10
+fused_values=values_once(events).filter(n => n>limit and n%2==0).map(n => n*factor)
+assert len(events)==1 and fused_values.capacity()==3
+assert fused_values[0]==40 and fused_values[1]==60 and fused_values[2]==80
+fused_values.add(100)
+assert fused_values[3]==100 and fused_values.size()==4
+selected=list([0,1,2,3,4]).filter(greater).map(times_two)
+assert selected.capacity()==3 and selected[0]==4 and selected[2]==8
+none=list([1,2]).filter(n => n<0).map(n => n*2)
+assert none.capacity()==0 and len(none)==0
+none.add(12)
+assert none[0]==12
+let source:list[float]=[0.5,1.5,2.5]
+scale=2.0
+scaled=source.filter(n => n/scale>0.5).map(n => n*scale)
+assert scaled.capacity()==2 and scaled[0]==3.0 and scaled[1]==5.0
+assert source[1]==1.5
+bools=list([1,2,3]).filter(n => n>1).map(n => n==3)
+assert not bools[0] and bools[1]
+floats=list([1,2,3]).filter(n => float(n)>1.0).map(n => float(n)/2.0)
+assert floats[0]==1.0 and floats[1]==1.5
+events.clear()
+ordered=list([1,2,3]).filter(func(n) {
+    events.add(n)
+    return n>1
+}).map(func(n) {
+    events.add(n+10)
+    return n*2
+})
+assert events[0]==1 and events[1]==2 and events[2]==3
+assert events[3]==12 and events[4]==13 and len(events)==5
+assert ordered[0]==4 and ordered[1]==6
+func record(n:int)->int {show "map entered";return n}
+fault=try list([1,2,3]).filter(func(n) {
+    if n==3 {throw 162}
+    return true
+}).map(record)[0] catch code => code
+assert fault==162
+'''
+
+
+FALLIBLE_PREDICATE = r'''
+func record(n:int)->int {show "map entered";return n}
+overflow=list([1,9223372036854775807]).filter(n => n+1>0).map(record)
+show overflow[0]
+'''
+
+
+ARENA = r'''
+let values:list[int]=[]
+for n in range(1000) {values.add(n)}
+first=arena_used()
+fused=values.filter(n => n%2==0).map(n => n*2)
+fused_bytes=arena_used()-first
+second=arena_used()
+filtered=values.filter(n => n%2==0)
+staged=filtered.map(n => n*2)
+staged_bytes=arena_used()-second
+assert len(fused)==len(staged) and fused.capacity()==staged.capacity()
+assert fused[499]==staged[499]
+assert fused_bytes+4000<=staged_bytes
+'''
+
 
 ERRORS = (
     ('show 1 ?? 0\n', '?? needs an optional value on its left'),
     ('struct A {name:string}\na=A("x")\nshow a?.name\n', '?. needs an optional record'),
     ('func same[T](a:T,b:T)->T => a\nshow same(1,"x")\n', 'does not match the inferred types'),
     ('func factory[T]()->int => 1\nshow factory()\n', 'Cannot infer type parameter T'),
+    ('func apply[T,U](f:func(T)->U)->U {throw 1}\nshow apply(n => n)\n', 'Cannot infer the type of argument f'),
+    ('func first[T](items:list[T])->T => items[0]\nshow first([])\n', 'Cannot infer the type of argument items'),
+    ('func fetch[T](items:dict[T])->T? => items["x"]\nshow fetch({"x":1,"y":"wrong"})\n', 'Expected int, found string'),
+    ('let result:list[string]=list([1]).map(n => n*2)\n', 'Expected string, found int'),
+    ('value=list([[],[]])\n', 'Cannot infer list element type'),
     ('func wrong(...items:int,tail:int)->int => 0\n', 'Expected )'),
     ('let x:dict[int]={"z":1}\nx["z"]=2\n', 'Use dict.set'),
     ('let x:list[int]=["bad"]\n', 'Expected int, found string'),
@@ -144,9 +263,19 @@ def main():
     with tempfile.TemporaryDirectory(prefix="tripol-syntax-r4-") as tmp:
         work = Path(tmp)
         source = work / "syntax.tri"
-        portable = (EXAMPLES / "syntax_r4.tri").read_text(encoding="utf-8") + EXTENDED
-        source.write_text(portable + 'job=async => 6*7\nassert (await job)==42\n', encoding="utf-8")
+        portable = (EXAMPLES / "syntax_r4.tri").read_text(encoding="utf-8") + EXTENDED + PIPELINES
+        source.write_text(portable + ARENA + """
+job=async => 6*7
+assert (await job)==42
+let pending:task[string?]=async => null
+let missing_value:string?=await pending
+assert not missing_value.has()
+let empty_result:list[int]=await (async => [])
+assert len(empty_result)==0
+""", encoding="utf-8")
         discord = discord_fixture(work)
+        fallible = work / "fallible.tri"
+        fallible.write_text(FALLIBLE_PREDICATE, encoding="utf-8")
         expected = ["[60, 80]", "Ana Ana Luz", "Ana", "Email: Not set", "96 88",
                     "one evaluation", "extended R4"]
         for profile in PROFILES:
@@ -154,6 +283,10 @@ def main():
             flags = ["--stdlib", STDLIB, "--profile", profile]
             run([compiler, "build", source, *flags, "-o", target], isolated=True)
             assert run([target], isolated=True).splitlines() == expected
+            trap = work / ("fallible-" + profile + EXTENSION)
+            run([compiler, "build", fallible, *flags, "-o", trap], isolated=True)
+            failed = invoke([trap], isolated=True)
+            assert failed.returncode != 0 and "map entered" not in failed.stdout, failed.stdout
             discord_target = work / ("discord-" + profile + EXTENSION)
             run([compiler, "build", discord, *flags, "-o", discord_target], isolated=True)
             verify_discord(run([discord_target], isolated=True))

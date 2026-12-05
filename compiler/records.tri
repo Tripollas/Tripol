@@ -162,7 +162,7 @@ func self_require_vault_import(unit:SelfProgram,token:int,name:string)->int {
     return self_error(unit.parser,token,"Vault package must declare an import for "+name)
 }
 
-func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
+func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int,expected:int)->int {
     unit=context.unit
     tree=unit.expressions
     p=unit.parser
@@ -176,14 +176,17 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
                 return self_bind_typed_json(context,id,name=="json.encode",token,depth)
             }
             ast_set(tree,id,0,9)
-            return self_bind_call(context,tree,id,name,token,depth)
+            return self_bind_call(context,tree,id,name,token,depth,expected)
         }
     }
     member=self_word_at(p,token)
     transform=member=="map" or member=="filter"
-    expected=0
-    if transform {expected=7}
-    parent=self_check_expr(context,receiver,depth+1,expected)
+    receiver_type=0
+    if transform and ast_field(tree,receiver,0)==2 and ast_field(tree,receiver,4)==0 {
+        name=self_word_at(p,ast_field(tree,receiver,1))
+        if self_slot_type(self_value(context.locals,name))==6 {receiver_type=7}
+    }
+    parent=self_check_expr(context,receiver,depth+1,receiver_type)
     task_result=self_task_result(p.types,parent)
     if task_result!=0 {return self_task_method(context,id,token,depth,task_result)}
     optional=self_optional_element(p.types,parent)
@@ -194,7 +197,7 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     element=self_element(p.types,parent)
     if transform {
         if parent==7 {element=1}
-        if element!=0 {return self_collection_transform(context,id,parent,element,member,token,depth)}
+        if element!=0 {return self_collection_transform(context,id,parent,element,member,token,depth,expected)}
     }
     if element!=0 {
         if self_word_at(p,token)=="join" {
@@ -213,7 +216,7 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     head=ast_node(tree,10,receiver,ast_field(tree,id,2),token)
     ast_set(tree,id,0,9)
     ast_set(tree,id,2,head)
-    return self_bind_call(context,tree,id,name,token,depth)
+    return self_bind_call(context,tree,id,name,token,depth,expected)
 }
 
 func gen_record(image:SelfImage,fn:SelfFunction)->int {

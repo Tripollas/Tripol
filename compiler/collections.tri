@@ -63,22 +63,54 @@ func self_check_list(context:SelfAnalysis,id:int,kind:int,expected:int,depth:int
     return chosen
 }
 
+// Discover a concrete element without binding ambiguous nulls or empty
+// literals. Once selected, use that type to check every item, in source order.
+func self_items_evidence(context:SelfAnalysis,head:int,depth:int)->int {
+    tree=context.unit.expressions
+    link=head
+    while link!=0 {
+        kind=self_list_evidence(context,ast_field(tree,link,1),depth+1)
+        if kind!=0 {return kind}
+        link=ast_field(tree,link,2)
+    }
+    return 0
+}
+
+func self_list_evidence(context:SelfAnalysis,id:int,depth:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    if depth>1024 {return self_error(p,ast_field(tree,id,3),"Collection initializer is too deeply nested")}
+    bound=ast_field(tree,id,4)
+    if bound!=0 {return bound}
+    kind=ast_field(tree,id,0)
+    if kind==70 {return 0}
+    if kind==23 {
+        element=self_items_evidence(context,ast_field(tree,id,1),depth)
+        if element==0 {return 0}
+        if element==4 or element==6 {return self_error(p,ast_field(tree,id,3),"A list requires a storable element type")}
+        return self_list_type(p.types,element)
+    }
+    return self_check_expr(context,id,depth)
+}
+
 func self_list_initializer(context:SelfAnalysis,id:int,head:int,chosen:int,infer:bool,depth:int)->int {
     tree=context.unit.expressions
     p=context.unit.parser
     types=p.types
     result=chosen
+    if infer and head!=0 {
+        element=self_items_evidence(context,head,depth)
+        if element==0 {self_error(p,ast_field(tree,id,3),"Cannot infer list element type. Add a list[T] annotation")}
+        if element==4 or element==6 {self_error(p,ast_field(tree,id,3),"A list requires a storable element type")}
+        result=self_list_type(types,element)
+    }
+    wanted=self_element(types,result)
     link=head
-    position=0
     while link!=0 {
         elem=ast_field(tree,link,1)
-        wanted=self_element(types,result)
-        if infer and position==0 {wanted=0}
         typ=self_check_expr(context,elem,depth+1,wanted)
-        if typ==4 or typ==6 {self_error(p,ast_field(tree,elem,3),"A list requires a storable element type")}
-        if wanted==0 {result=self_list_type(types,typ)}
-        else {self_require(p,ast_field(tree,elem,3),typ,wanted)}
-        position+=1
+        self_require(p,ast_field(tree,elem,3),typ,wanted)
         link=ast_field(tree,link,2)
     }
     ast_set(tree,id,0,30)
@@ -111,7 +143,7 @@ func self_transform_function(unit:SelfProgram,method:string,input:int,callback:i
     return target
 }
 
-func self_collection_transform(context:SelfAnalysis,id:int,parent:int,element:int,member:string,token:int,depth:int)->int {
+func self_collection_transform(context:SelfAnalysis,id:int,parent:int,element:int,member:string,token:int,depth:int,expected:int)->int {
     unit=context.unit
     tree=unit.expressions
     p=unit.parser
@@ -119,7 +151,7 @@ func self_collection_transform(context:SelfAnalysis,id:int,parent:int,element:in
     if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {
         return self_error(p,token,member+" needs one positional callback")
     }
-    result=0
+    result=self_element(p.types,expected)
     if member=="filter" {result=2}
     argument=ast_field(tree,link,1)
     hint=self_callback_type(p.types,list([element]),result)
@@ -137,6 +169,7 @@ func self_collection_transform(context:SelfAnalysis,id:int,parent:int,element:in
     else {output=signature.result}
     if output==4 or output==6 {return self_error(p,token,"map callback must return a storable value")}
     collection=self_list_type(p.types,output)
+    if member=="map" and self_fuse_filter_map(context,id,ast_field(tree,id,1),argument,collection,token) {return collection}
     target=self_transform_function(unit,member,parent,callback,collection,context.depth)
     args=ast_node(tree,10,ast_field(tree,id,1),link,token)
     ast_set(tree,args,4,1)

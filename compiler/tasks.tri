@@ -128,7 +128,7 @@ func self_adopt_task(unit:SelfProgram,id:int,call:int)->int {
     return ast_field(tree,call,4)
 }
 
-func self_bind_async(context:SelfAnalysis,id:int,depth:int,token:int)->int {
+func self_bind_async(context:SelfAnalysis,id:int,depth:int,token:int,expected:int)->int {
     unit=context.unit
     tree=unit.expressions
     block=ast_field(tree,id,1)
@@ -146,18 +146,24 @@ func self_bind_async(context:SelfAnalysis,id:int,depth:int,token:int)->int {
     }
     if len(context.scratch_scopes)!=0 {self_error(unit.parser,token,"Create a local task after leaving scratch")}
     callback=ast_node(tree,79,block,0,token)
-    signature=self_check_expr(context,callback,depth+1)
+    types=unit.parser.types
+    result=self_task_result(types,expected)
+    hint=0
+    if result!=0 {hint=self_callback_type(types,list(0),result)}
+    signature=self_check_expr(context,callback,depth+1,hint)
     ast_set(tree,id,1,callback)
-    return self_task_type(unit.parser.types,self_signature(unit.parser.types,signature).result)
+    return self_task_type(types,self_signature(types,signature).result)
 }
 
-func self_bind_await(context:SelfAnalysis,id:int,value:int,depth:int,token:int)->int {
+func self_bind_await(context:SelfAnalysis,id:int,value:int,depth:int,token:int,expected:int)->int {
     unit=context.unit
     tree=unit.expressions
     types=unit.parser.types
     receiver=self_http_task(context,value,depth+1,token)
     if receiver==0 {receiver=value}
-    typ=self_check_expr(context,receiver,depth+1)
+    hint=0
+    if expected!=0 and ast_field(tree,receiver,0)==84 {hint=self_task_type(types,expected)}
+    typ=self_check_expr(context,receiver,depth+1,hint)
     result=self_task_result(types,typ)
     ast_set(tree,id,1,receiver)
     if result!=0 {

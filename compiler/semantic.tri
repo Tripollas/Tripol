@@ -35,10 +35,10 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,ex
     p=unit.parser
     name=self_word_at(p,ast_field(tree,id,1))
     if p.namespace!="" and self_value(unit.project.names,p.namespace+"."+name)!=0 {
-        return self_bind_call(context,tree,id,p.namespace+"."+name,token,depth)
+        return self_bind_call(context,tree,id,p.namespace+"."+name,token,depth,expected)
     }
     if p.namespace=="" and self_value(unit.project.names,name)!=0 {
-        return self_bind_call(context,tree,id,name,token,depth)
+        return self_bind_call(context,tree,id,name,token,depth,expected)
     }
     if name=="float" {
         link=ast_field(tree,id,2)
@@ -85,16 +85,16 @@ func self_call_type(context:SelfAnalysis,tree:list,id:int,token:int,depth:int,ex
         ast_set(tree,callee,4,kind)
         return self_bind_invocation(context,id,callee,kind,token,depth)
     }
-    return self_bind_call(context,tree,id,name,token,depth)
+    return self_bind_call(context,tree,id,name,token,depth,expected)
 }
 
-func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,depth:int)->int {
+func self_bind_call(context:SelfAnalysis,tree:list,id:int,name:string,token:int,depth:int,expected=0)->int {
     unit=context.unit
     p=unit.parser
     first=self_value(unit.project.names,name)
     if first==0 {return self_error(p,token,"Unknown function "+name+self_spelling_hint(name,unit.project.names.names))}
     candidate=self_fn(unit,first)
-    if candidate.generic.has() {return self_generic_call(context,id,candidate,token,depth)}
+    if candidate.generic.has() {return self_generic_call(context,id,candidate,token,depth,expected)}
     head=ast_field(tree,id,2)
     if candidate.variadic {head=self_pack_variadic(p,tree,id,candidate,token,head)}
     if self_positional(tree,head) {
@@ -221,7 +221,113 @@ func self_unify_types(types:SelfTypes,ids:list,inferred:ints,formal:int,actual:i
     return self_unify_types(types,ids,inferred,wanted.result,provided.result)
 }
 
-func self_generic_call(context:SelfAnalysis,id:int,fn:SelfFunction,token:int,depth:int)->int {
+func self_substitute_type(types:SelfTypes,ids:list,inferred:ints,formal:int)->int {
+    for i in range(len(ids)) {if ids[i]==formal {return inferred[i]}}
+    element=self_element(types,formal)
+    if element!=0 {
+        actual=self_substitute_type(types,ids,inferred,element)
+        if actual!=0 {return self_list_type(types,actual)}
+        return 0
+    }
+    element=self_optional_element(types,formal)
+    if element!=0 {return self_optional_type(types,self_substitute_type(types,ids,inferred,element))}
+    element=self_dynamic_dict_element(types,formal)
+    if element!=0 {
+        actual=self_substitute_type(types,ids,inferred,element)
+        if actual!=0 {return self_dynamic_dict_type(types,actual)}
+        return 0
+    }
+    element=self_task_result(types,formal)
+    if element!=0 {
+        actual=self_substitute_type(types,ids,inferred,element)
+        if actual!=0 {return self_task_type(types,actual)}
+        return 0
+    }
+    if self_signature_id(types,formal)!=0 {
+        signature=self_signature(types,formal)
+        values=signature.params
+        params=list(len(values))
+        for value in values {
+            actual=self_substitute_type(types,ids,inferred,value)
+            if actual==0 {return 0}
+            params.add(actual)
+        }
+        return self_callback_type(types,params,self_substitute_type(types,ids,inferred,signature.result))
+    }
+    return formal
+}
+
+func self_generic_reference(unit:SelfProgram,id:int)->int {
+    p=unit.parser
+    name=self_word_at(p,ast_field(unit.expressions,id,1))
+    if p.namespace!="" {
+        target=self_value(unit.project.names,p.namespace+"."+name)
+        if target!=0 {return target}
+    }
+    return self_value(unit.project.names,name)
+}
+
+func self_generic_contextual(context:SelfAnalysis,id:int,formal:int)->bool {
+    unit=context.unit
+    tree=unit.expressions
+    kind=ast_field(tree,id,0)
+    if kind==70 or kind==79 or kind==80 or kind==23 or kind==75 {return true}
+    if kind==2 and self_signature_id(unit.parser.types,formal)!=0 and self_generic_reference(unit,id)!=0 {
+        name=self_word_at(unit.parser,ast_field(tree,id,1))
+        return self_binding(context,name,ast_field(tree,id,3))==0
+    }
+    return kind==9 and self_dynamic_dict_element(unit.parser.types,formal)!=0 and self_word_at(unit.parser,ast_field(tree,id,1))=="dict" and self_generic_reference(unit,id)==0
+}
+
+func self_generic_evidence(context:SelfAnalysis,id:int,formal:int,depth:int)->bool {
+    unit=context.unit
+    tree=unit.expressions
+    kind=ast_field(tree,id,0)
+    if kind==79 {
+        fn=self_fn(unit,ast_field(tree,id,1))
+        return self_parameters_resolved(fn)
+    }
+    if kind==2 or kind==80 {
+        target=self_generic_reference(unit,id)
+        if target==0 {return true}
+        fn=self_fn(unit,target)
+        return fn.overload==0 and self_parameters_resolved(fn)
+    }
+    if kind==23 and self_element(unit.parser.types,formal)!=0 {
+        return self_list_evidence(context,id,depth)!=0
+    }
+    if kind==75 and self_dynamic_dict_element(unit.parser.types,formal)!=0 {
+        return self_items_evidence(context,ast_field(tree,id,1),depth)!=0
+    }
+    return kind!=70 and kind!=23 and kind!=9
+}
+
+func self_generic_argument(context:SelfAnalysis,id:int,fn:SelfFunction,index:int,ids:list,inferred:ints,depth:int)->int {
+    unit=context.unit
+    p=unit.parser
+    kinds=fn.types
+    formal=kinds[index]
+    wanted=self_substitute_type(p.types,ids,inferred,formal)
+    token=ast_field(unit.expressions,id,3)
+    kind=ast_field(unit.expressions,id,0)
+    if wanted==0 and kind==23 and self_element(p.types,formal)!=0 {
+        wanted=self_list_evidence(context,id,depth+1)
+    }
+    if wanted==0 and kind==75 and self_dynamic_dict_element(p.types,formal)!=0 {
+        item=self_items_evidence(context,ast_field(unit.expressions,id,1),depth+1)
+        if item!=0 {wanted=self_dynamic_dict_type(p.types,item)}
+    }
+    actual=self_check_expr(context,id,depth+1,wanted)
+    if not self_unify_types(p.types,ids,inferred,formal,actual) {
+        params=fn.params
+        hint=""
+        if self_type_exists(p.types,wanted) {hint=". Expected "+self_type_label(p.types,wanted)+", found "+self_type_label(p.types,actual)}
+        self_error(p,token,"Generic argument "+params[index]+" does not match the inferred types of "+fn.name+hint)
+    }
+    return 0
+}
+
+func self_generic_call(context:SelfAnalysis,id:int,fn:SelfFunction,token:int,depth:int,expected:int)->int {
     unit=context.unit
     tree=unit.expressions
     p=unit.parser
@@ -230,7 +336,14 @@ func self_generic_call(context:SelfAnalysis,id:int,fn:SelfFunction,token:int,dep
     parameters=fn.params
     types=fn.types
     inferred=ints(len(ids))
+    if fn.result!=0 and self_type_exists(p.types,expected) {
+        if not self_unify_types(p.types,ids,inferred,fn.result,expected) {
+            self_error(p,token,"Result of "+fn.name+" cannot match "+self_type_label(p.types,expected))
+        }
+    }
     used=ints(len(parameters))
+    arguments=list()
+    order=list()
     link=ast_field(tree,id,2)
     position=0
     while link!=0 {
@@ -241,22 +354,42 @@ func self_generic_call(context:SelfAnalysis,id:int,fn:SelfFunction,token:int,dep
             name=self_word_at(p,label-1)
             index=-1
             for i in range(len(parameters)) {if parameters[i]==name {index=i;break}}
-            if index<0 {self_error(p,at,"Unknown parameter "+name)}
+            if index<0 {self_error(p,at,"Unknown parameter "+name+self_spelling_hint(name,parameters))}
         }
         if index>=len(parameters) {self_error(p,token,"Too many arguments for "+fn.name)}
         if used[index]!=0 {self_error(p,at,"Repeated argument "+parameters[index])}
-        value=ast_field(tree,link,1)
-        want=0
-        if self_type_exists(p.types,types[index]) {want=types[index]}
-        actual=self_check_expr(context,value,depth+1,want)
-        if not self_unify_types(p.types,ids,inferred,types[index],actual) {
-            self_error(p,at,"Generic argument "+parameters[index]+" does not match the inferred types of "+fn.name)
-        }
+        arguments.add(ast_field(tree,link,1))
+        order.add(index)
         used[index]=1
         position+=1
         link=ast_field(tree,link,2)
     }
     if position!=len(parameters) {self_error(p,token,"Missing arguments for "+fn.name)}
+    // Solve concrete arguments first. Deferred expressions can supply new
+    // constraints to each other. The original links still set runtime order.
+    pending=list()
+    for i in range(len(arguments)) {
+        value=arguments[i]
+        index=order[i]
+        if self_generic_contextual(context,value,types[index]) {pending.add(i)}
+        else {self_generic_argument(context,value,fn,index,ids,inferred,depth)}
+    }
+    while len(pending)!=0 {
+        next=list()
+        for i in pending {
+            index=order[i]
+            value=arguments[i]
+            wanted=self_substitute_type(p.types,ids,inferred,types[index])
+            if wanted!=0 or self_generic_evidence(context,value,types[index],depth+1) {
+                self_generic_argument(context,value,fn,index,ids,inferred,depth)
+            } else {next.add(i)}
+        }
+        if len(next)==len(pending) {
+            i=next[0]
+            self_error(p,ast_field(tree,arguments[i],3),"Cannot infer the type of argument "+parameters[order[i]]+" of "+fn.name+". Add a type or pass a value that fixes its type")
+        }
+        pending=next
+    }
     names=template.names
     name=fn.name+"@types"
     for i in range(len(names)) {
@@ -424,9 +557,9 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
             ast_set(tree,id,1,slot)
         }
     } else if kind==84 {
-        typ=self_bind_async(context,id,depth,token)
+        typ=self_bind_async(context,id,depth,token,expected)
     } else if kind==85 {
-        typ=self_bind_await(context,id,ast_field(tree,id,1),depth,token)
+        typ=self_bind_await(context,id,ast_field(tree,id,1),depth,token,expected)
     } else if kind==79 {
         typ=self_bind_anonymous(context,id,expected,token)
     } else if kind==80 {
@@ -468,7 +601,7 @@ func self_check_expr(context:SelfAnalysis,id:int,depth:int,expected=0)->int {
             self_require(p,token,self_check_expr(context,right,depth+1),1)
         }
     } else if kind==29 {
-        typ=self_check_method(context,id,token,depth)
+        typ=self_check_method(context,id,token,depth,expected)
     } else if kind==98 {
         typ=self_check_try_value(context,id,token,depth,expected)
     } else if kind==94 {
