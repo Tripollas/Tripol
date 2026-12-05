@@ -113,7 +113,7 @@ tripol build examples/bench_compiler_revolution.tri --profile fast --pgo profile
 
 The CI matrix checks ordinary debug, turbo and PGO output equality and cache byte-equivalence on native Windows/Linux. These are proposed automated acceptance gates until the corresponding CI runs pass. Compiler optimization R1 is scoped to the implemented conservative optimization subsets; general vectorization, full CFG SSA, function-level incremental builds and richer PGO remain research work.
 
-## CLI Experience R1 (v0.32.1 development)
+## CLI Experience R1 (v0.32.1)
 
 `tripc build main.tri` displays the real load/parse, analysis, code generation/link and write stages in an interactive terminal, with a measured elapsed time and the executable size. In a supported interactive terminal the bundled presentation helper renders a gray Braille spinner every 85 ms and a real four-stage bar. It stops before results and expected source diagnostics. No artificial wait or invented percentage is used. If the helper is missing or the console cannot support the display, the compiler emits separate stage lines. Gray coloring is used when supported; otherwise the output is plain. Redirected output and CI retain the original `Built ... (N bytes)` line. `--verbose` requests phase details even when redirected, `--quiet` suppresses successful build output without suppressing diagnostics, and `--no-color` or `NO_COLOR=1` disables color. Quiet and verbose are mutually exclusive. Other commands, including JSON reports and program output from `run`, retain their existing behavior.
 
@@ -142,6 +142,6 @@ tripc check main.tri --no-color
 tripc test --no-animation
 ```
 
-These are 0.32.1 development options; the published 0.32.0 package does not include the new renderer. `--quiet` and `--verbose` cannot be combined. Animation is automatically disabled for redirected streams or CI, and `NO_COLOR` disables color without disabling animation.
+These options are available in v0.32.1; the older v0.32.0 package does not include the new renderer. `--quiet` and `--verbose` cannot be combined. Animation is automatically disabled for redirected streams or CI, and `NO_COLOR` disables color without disabling animation.
 
-Estas opciones pertenecen a la versión 0.32.1 en desarrollo; el paquete publicado 0.32.0 no incluye el nuevo motor visual. `--quiet` y `--verbose` son mutuamente excluyentes. La animación se desactiva automáticamente en CI o al redirigir la salida, y `NO_COLOR` desactiva los colores sin desactivar la animación.
+Estas opciones están disponibles en v0.32.1; el paquete anterior 0.32.0 no incluye el nuevo motor visual. `--quiet` y `--verbose` son mutuamente excluyentes. La animación se desactiva automáticamente en CI o al redirigir la salida, y `NO_COLOR` desactiva los colores sin desactivar la animación.

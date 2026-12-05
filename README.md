@@ -8,13 +8,15 @@
 
 A programming language for building native applications, automation tools and modern software with clear syntax.
 
-![Release](https://img.shields.io/badge/version-0.32.0-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
+![Release](https://img.shields.io/badge/version-0.32.1-111827) ![License](https://img.shields.io/badge/license-Apache%202.0-2563eb) ![Targets](https://img.shields.io/badge/targets-Windows%20%7C%20Linux-64748b)
 
 [Website](https://tripollang.github.io/Tripol/) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent) · [Download](https://github.com/tripollang/Tripol/releases)
 
 </div>
 
-## TRIPOL 0.32
+## TRIPOL 0.32.1
+
+CLI Experience R1 adds animated build, check and test progress, source diagnostics and terminal customization. [CLI reference](docs/build.md#customization--personalización).
 
 The 0.32 native distribution includes the expanded standard library by default. Use `tripc build app.tri` and run programs using native services with `tripol-net-run`. The VS Code extension selects the native catalog by default. [0.32 library guide](docs/standard-library-v032.md) · [Historical v0.31 browser API](https://tripollang.github.io/Tripol/docs/libraries-v031.html)
 

@@ -1,6 +1,6 @@
 # TRIPOL v0.32.1
 
-## 0.32.1 — CLI Experience R1 (development)
+## 0.32.1 — CLI Experience R1
 
 - Add a bundled native terminal renderer with a Braille spinner, stage bar, animated checks and test cases, and highlighted source diagnostics. Preserve the static fallback, exit codes and machine output. Add `--no-animation`.
 

@@ -23,8 +23,8 @@ On x86-64 Linux, the development CLI requires glibc 2.34 or later. The candidate
 Descarga `release-candidate-setup-Windows` desde Compiler CI. Comprueba la huella del EXE contra `setup-reports/SHA256SUMS.txt` mediante `Get-FileHash`. Abre el instalador y elige instalación, reparación o desinstalación. La instalación se realiza por usuario. La descarga de CI es un candidato y el EXE carece de firma Authenticode. / Download `release-candidate-setup-Windows` from Compiler CI. Compare the EXE digest against `setup-reports/SHA256SUMS.txt` with `Get-FileHash`. Open Setup and choose install, repair or uninstall. Setup runs per user. The CI candidate EXE does not carry an Authenticode signature.
 
 ```powershell
-Get-FileHash ./TRIPOL-v0.32-Setup-x64.exe -Algorithm SHA256
-Start-Process ./TRIPOL-v0.32-Setup-x64.exe -Wait
+Get-FileHash ./TRIPOL-v0.32.1-Setup-x64.exe -Algorithm SHA256
+Start-Process ./TRIPOL-v0.32.1-Setup-x64.exe -Wait
 tripc --version
 ```
 
