@@ -4,16 +4,16 @@
 
 A programming language for building native applications, automation tools and modern software with clear syntax.
 
-TRIPOL is a free and open-source, statically checked programming language under Apache 2.0. The current public release is **v0.32.1**. The detailed signatures and examples below retain the v0.31 compatibility catalog; for the expanded native v0.32 libraries, use the [official v0.32 reference](https://github.com/tripollang/Tripol/blob/v0.32.1/docs/standard-library-v032.md). The v0.32.1 CLI section describes the published terminal customization options.
+TRIPOL is a free and open-source, statically checked programming language under Apache 2.0. The current public release is **v0.33.0 (SYNTAX R4)**. The detailed signatures and examples below retain the v0.31 compatibility catalog; for the expanded native v0.32 libraries, use the [official v0.32 reference](https://github.com/tripollang/Tripol/blob/v0.33.0/docs/standard-library-v032.md). The v0.32.1 CLI section describes the published terminal customization options.
 
-TRIPOL es un lenguaje gratuito y de código abierto con comprobación estática de tipos. La versión pública es v0.32.1. El catálogo detallado de firmas y ejemplos conserva la base de compatibilidad v0.31; consulta la referencia oficial v0.32 para las bibliotecas nativas ampliadas. La sección de CLI v0.32.1 documenta las opciones publicadas de personalización.
+TRIPOL es un lenguaje gratuito y de código abierto con comprobación estática de tipos. La versión pública es v0.33.0 (SYNTAX R4). El catálogo detallado de firmas y ejemplos conserva la base de compatibilidad v0.31; consulta la referencia oficial v0.32 para las bibliotecas nativas ampliadas. La sección de CLI v0.32.1 documenta las opciones publicadas de personalización.
 
-[Release and downloads](https://github.com/tripollang/Tripol/releases/tag/v0.32.1) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Library catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
+[Release and downloads](https://github.com/tripollang/Tripol/releases/tag/v0.33.0) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Library catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
 
 ## 1. Instructions for AI assistants / Instrucciones para asistentes de IA
 
 - Generate readable TRIPOL code using only documented syntax, module names, functions, methods and overloads. Treat the signatures in this document as API declarations, not source code to paste into a program.
-- Use `tripc` for compilation, checking and execution; use `tripol.web` for HTTP and HTTPS. Do not assume libraries, general generics, parallel execution, automatic garbage collection or platform capabilities that are not documented here.
+- Use `tripc` for compilation, checking and execution; use `tripol.web` for HTTP and HTTPS. Do not assume undocumented libraries or generic capabilities beyond SYNTAX R4, parallel execution, automatic garbage collection or platform capabilities that are not documented here.
 - Prefer the simplest correct code. Use annotations when inference is ambiguous. Put imports at the beginning of a source file.
 - Distinguish native execution, browser compilation, offline fixtures and connected integrations. Do not claim execution or production readiness without evidence.
 - Use the bundled `tripol-net-run` launcher for native networking and Discord. Never put tokens or other credentials in source, logs or shared binaries.
@@ -27090,9 +27090,9 @@ Las ocho bibliotecas nativas ampliadas se incluyen por defecto en la distribuci�
 
 Las guías bilingües documentan las firmas, ejemplos y límites de cada módulo ampliado. / The bilingual guides document signatures, examples, and limits for each expanded module. [Guía v0.32 / v0.32 guide](https://github.com/tripollang/Tripol/blob/main/docs/standard-library-v032.md)
 
-## SYNTAX R4 en desarrollo / SYNTAX R4 development
+## SYNTAX R4 — v0.33.0
 
-El compilador autoalojado de `main` incluye genéricos `func first[T](items:list[T])->T`, lambdas `n => n * 2`, listas explícitas `let rows:list[int] = [1, 2]`, diccionarios `dict[T]`, desestructuración, `??`, `?.`, colas variádicas y `try … catch … => …`. Los arreglos de enteros sin anotación conservan su comportamiento fijo. / The self-hosted compiler includes static generics, contextual lambdas, explicit dynamic list literals, typed dictionaries, destructuring, optional operators, variadic tails, and catch expressions. Unannotated integer array literals keep their fixed behavior.
+TRIPOL v0.33.0 incluye genéricos `func first[T](items:list[T])->T`, lambdas `n => n * 2`, listas explícitas `let rows:list[int] = [1, 2]`, diccionarios `dict[T]`, desestructuración, `??`, `?.`, colas variádicas y `try … catch … => …`. Los arreglos de enteros sin anotación conservan su comportamiento fijo. / The self-hosted compiler includes static generics, contextual lambdas, explicit dynamic list literals, typed dictionaries, destructuring, optional operators, variadic tails, and catch expressions. Unannotated integer array literals keep their fixed behavior.
 
 Una cadena directa `filter(n => n > 20).map(n => n * 2)` admite fusión de un recorrido cuando el compilador comprueba que la evaluación conserva sus efectos y errores. Los genéricos pueden deducir tipos a partir de argumentos posteriores y del tipo de resultado esperado. Una lista anidada como `list([[], [2, 3]])` adopta el tipo de la fila que contiene elementos. / A direct scalar filter/map chain can run in one pass when the compiler proves that it preserves effects and errors. Generic inference uses later arguments and the expected result type. Nested lists can infer their element type from a later populated row.
 

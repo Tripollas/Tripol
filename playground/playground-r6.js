@@ -21,7 +21,7 @@ function engineLabel(){
  const e=$('engine-state'),select=$('engine-select'),development=$('engine-independent');
  e.textContent=engineReady?say('WASM R'+engineVersion+' available','WASM R'+engineVersion+' disponible'):engineChecked?say('WASM pending publication','WASM pendiente de publicación'):say('Checking WASM…','Comprobando WASM…');
  select.options[1].textContent='Web Engine R'+(engineVersion||3)+' (WASM beta)';select.options[1].disabled=!engineReady;
- development.textContent=syntaxR4?say('SYNTAX R4 (development)','SYNTAX R4 (desarrollo)'):'TRIPOL v0.32.1';development.disabled=!independentReady;
+ development.textContent=syntaxR4?say('SYNTAX R4 (0.33.0)','SYNTAX R4 (0.33.0)'):'TRIPOL v0.33.0';development.disabled=!independentReady;
  $('wasm-compile').disabled=!engineReady&&!independentReady;
  if(select.selectedOptions[0]?.disabled)select.value='interpreter';
 }

@@ -1,130 +1,61 @@
 {
-  "commit": "30d5ed14d0b81bd66b32a6aa9d3a973755457d94",
-  "pagesRef": "origin/gh-pages",
-  "pages": 95,
-  "total": 149,
+  "commit": "f4b0d65be8054b4cf59e646fdee8044a24ae139f",
+  "pagesRef": "033c53673e0ec627f86445b93116632156e9ca9d",
+  "pages": 111,
+  "total": 112,
   "counts": {
-    "executed": 127,
-    "native-only": 22
+    "executed": 98,
+    "native-only": 14
   },
   "rows": [
     {
       "file": "docs/discord.html",
       "index": 1,
-      "source": "import tripol.discord\n\nbot = discord.bot()\n\nfunc info(ctx) {\n    panel = discord.container(\"#FFFFFF\")\n    panel.text(\"# TRIPOL\")\n    panel.text(\"Mi lenguaje de programacion\")\n    panel.separator()\n    panel.button(\"Aceptar\", \"accept\", \"primary\")\n    panel.link(\"GitHub\", \"https://github.com/tripollang/Tripol\")\n    ctx.reply(panel)\n}\n\nbot.slash(\"info\", \"Informacion del bot\", info)\n\nbot.on_button(\"accept\", func(ctx) {\n    ctx.reply(\"Gracias!\", true)\n})\n\nshow bot.preview_interaction(\"{\\\"op\\\":0,\\\"t\\\":\\\"INTERACTION_CREATE\\\",\\\"d\\\":{\\\"type\\\":2,\\\"data\\\":{\\\"type\\\":1,\\\"name\\\":\\\"info\\\"}}}\")",
-      "status": "executed",
-      "output": "{\"type\":4,\"data\":{\"flags\":32768,\"components\":[{\"type\":17,\"accent_color\":16777215,\"components\":[{\"type\":10,\"content\":\"# TRIPOL\"},{\"type\":10,\"content\":\"Mi lenguaje de programacion\"},{\"type\":14,\"divider\":true,\"spacing\":1},{\"type\":1,\"components\":[{\"type\":2,\"style\":1,\"label\":\"Aceptar\",\"custom_id\":\"accept\"}]},{\"type\":1,\"components\":[{\"type\":2,\"style\":5,\"label\":\"GitHub\",\"url\":\"https://github.com/tripollang/Tripol\"}]}]}],\"allowed_mentions\":{\"parse\":[]}}}\n"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 2,
-      "source": "import tripol.discord\n\nbot = discord.bot()\nbot.prefix(\"!\")\nbot.command(\"hola\", \"¡Hola, compañero!\")\nbot.command(\"ping\", \"Pong!\")\nshow bot.preview(\"!hola\")\n\nembed = discord.embed()\nembed.title(\"DISCORD REVOLUTION\")\nembed.description(\"Un embed de TRIPOL\")\nembed.color(\"#00A0FF\")\nembed.field(\"Versión\", \"0.28.0\", true)\nshow embed.payload()",
-      "status": "executed",
-      "output": "¡Hola, compañero!\n{\"embeds\":[{\"title\":\"DISCORD REVOLUTION\",\"description\":\"Un embed de TRIPOL\",\"color\":41215,\"fields\":[{\"name\":\"Versión\",\"value\":\"0.28.0\",\"inline\":true}]}],\"allowed_mentions\":{\"parse\":[]}}\n"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 3,
-      "source": "import tripol.discord\n\nbot = discord.bot()\nbot.command(\"hola\", \"¡Hola, compañero!\")\nbot.start()",
-      "status": "native-only"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 4,
-      "source": "import tripol.discord\n\nfunc answer(m:discord.Message)->string {\n    if m.matches(\"hola\") {return m.reply(\"¡Hola, \" + m.author_id + \"!\")}\n    return \"\"\n}\nbot = discord.bot()\nbot.on_message(&answer)\nshow bot.preview_event(\"{\\\"op\\\":0,\\\"t\\\":\\\"MESSAGE_CREATE\\\",\\\"d\\\":{\\\"channel_id\\\":\\\"123\\\",\\\"content\\\":\\\"hola\\\",\\\"author\\\":{\\\"id\\\":\\\"456\\\"}}}\")",
-      "status": "executed",
-      "output": "¡Hola, 456!\n"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 5,
-      "source": "import tripol.discord\n\nfunc joined(event:discord.GatewayEvent)->bool {\n    show \"Nuevo miembro\", event.guild_id, event.user_id\n    return true\n}\n\nregistry = discord.events()\nregistry.intent(\"GUILD_MEMBERS\")\nregistry.on(\"member_join\", &joined)\nshow registry.preview(\"{\\\"op\\\":0,\\\"t\\\":\\\"GUILD_MEMBER_ADD\\\",\\\"s\\\":9,\\\"d\\\":{\\\"guild_id\\\":\\\"321\\\",\\\"user\\\":{\\\"id\\\":\\\"567\\\"}}}\")",
-      "status": "executed",
-      "output": "Nuevo miembro 321 567\ntrue\n"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 6,
       "source": "import tripol.discord\n\nfunc answer(ctx:discord.Interaction)->string {return ctx.reply(\"Hola, \"+ctx.option_text(\"text\"),true)}\nb=discord.bot()\nb.slash(\"hola\",\"Saluda\",&answer)\nshow b.preview_interaction(\"{\\\"op\\\":0,\\\"t\\\":\\\"INTERACTION_CREATE\\\",\\\"d\\\":{\\\"id\\\":\\\"123\\\",\\\"token\\\":\\\"fixture-token\\\",\\\"type\\\":2,\\\"data\\\":{\\\"type\\\":1,\\\"name\\\":\\\"hola\\\",\\\"options\\\":[{\\\"type\\\":3,\\\"name\\\":\\\"text\\\",\\\"value\\\":\\\"Ana\\\"}]}}}\")",
       "status": "executed",
+      "engine": "reference",
       "output": "{\"type\":4,\"data\":{\"content\":\"Hola, Ana\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
     },
     {
       "file": "docs/discord.html",
-      "index": 7,
-      "source": "import tripol.discord\n\nfunc report(ctx:discord.Interaction)->string {\n    if ctx.respond(ctx.defer(true)) {\n        if ctx.edit_reply(\"Informe listo\") {\n            ctx.followup(\"Consulta el resultado arriba\", true)\n        }\n    }\n    return \"\"\n}\n\nbot = discord.bot()\nbot.slash(\"informe\", \"Prepara un informe\", &report)\nbot.start()",
-      "status": "native-only"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 8,
-      "source": "import tripol.discord\n\nfunc selected(ctx) { ctx.reply(\"ID: \"+ctx.target_id(),true) }\nbot=discord.bot()\nbot.user_menu(\"Ver perfil\",selected)\nshow bot.preview_interaction(\"{\\\"op\\\":0,\\\"t\\\":\\\"INTERACTION_CREATE\\\",\\\"d\\\":{\\\"type\\\":2,\\\"data\\\":{\\\"type\\\":2,\\\"name\\\":\\\"Ver perfil\\\",\\\"target_id\\\":\\\"42\\\"}}}\")",
+      "index": 2,
+      "source": "import tripol.discord\n\nbot = discord.bot()\nbot.command(\"ping\", \"Pong!\")\nshow bot.preview(\"ping\"), bot.preview(\"other\") == \"\"",
       "status": "executed",
-      "output": "{\"type\":4,\"data\":{\"content\":\"ID: 42\",\"flags\":64,\"allowed_mentions\":{\"parse\":[]}}}\n"
+      "engine": "reference",
+      "output": "Pong! true\n"
     },
     {
       "file": "docs/discord.html",
-      "index": 9,
-      "source": "import tripol.discord\n\nfunc search(ctx:discord.Interaction)->string {\n    return ctx.reply(\"Busca \" + ctx.option_text(\"query\"), true)\n}\n\nfunc suggest(ctx:discord.Interaction)->string {\n    choices = discord.command_choices()\n    if ctx.focused()==\"query\" and ctx.option_text(\"query\")==\"ca\" {\n        choices.add(\"Café\", \"cafe\")\n    }\n    return ctx.autocomplete(choices)\n}\n\narguments = discord.slash_options()\narguments.add(\"query\", \"Qué buscar\", \"string\", true, true)\nlimits = discord.command_choices()\nlimits.integer(\"Diez\", 10)\narguments.choose(\"limit\", \"Resultados máximos\", limits)\ncommands = discord.slash_options()\ncommands.subcommand(\"find\", \"Busca una bebida\", arguments)\nroot = discord.slash_options()\nroot.group(\"drinks\", \"Bebidas\", commands)\nbot = discord.bot()\nbot.slash_with_options(\"order\", \"Haz tu pedido\", &search, root)\nbot.on_autocomplete(\"order\", &suggest)\nshow bot.preview_interaction(\"{\\\"op\\\":0,\\\"t\\\":\\\"INTERACTION_CREATE\\\",\\\"d\\\":{\\\"type\\\":4,\\\"data\\\":{\\\"type\\\":1,\\\"name\\\":\\\"order\\\",\\\"options\\\":[{\\\"type\\\":2,\\\"name\\\":\\\"drinks\\\",\\\"options\\\":[{\\\"type\\\":1,\\\"name\\\":\\\"find\\\",\\\"options\\\":[{\\\"name\\\":\\\"query\\\",\\\"type\\\":3,\\\"value\\\":\\\"ca\\\",\\\"focused\\\":true}]}]}]}}}\")",
+      "index": 3,
+      "source": "import tripol.discord\n\nlayout = discord.components()\nshow layout.text(\"Bienvenido\")",
       "status": "executed",
-      "output": "{\"type\":8,\"data\":{\"choices\":[{\"name\":\"Café\",\"value\":\"cafe\"}]}}\n"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 10,
-      "source": "import tripol.discord\n\npanel = discord.components()\npanel.text(\"## Bienvenido\")\npanel.separator()\npanel.link(\"Docs\", \"https://example.org/docs\")\nmessage = discord.components()\nmessage.container(panel, 41215)\nshow message.payload()",
-      "status": "executed",
-      "output": "{\"flags\":32768,\"components\":[{\"type\":17,\"components\":[{\"type\":10,\"content\":\"## Bienvenido\"},{\"type\":14,\"divider\":true,\"spacing\":1},{\"type\":1,\"components\":[{\"type\":2,\"style\":5,\"label\":\"Docs\",\"url\":\"https://example.org/docs\"}]}],\"spoiler\":false,\"accent_color\":41215}],\"allowed_mentions\":{\"parse\":[]}}\n"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 11,
-      "source": "import tripol.discord\n\nserver = discord.guild(\"123\")\nmember = server.member(\"456\")\nshow member.read()",
-      "status": "native-only"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 12,
-      "source": "import tripol.discord\n\nroom = discord.channel_ref(\"123\")\nshow room.read()",
-      "status": "native-only"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 13,
-      "source": "import tripol.discord\n\npanel = discord.container(\"#FFFFFF\")\npanel.text(\"# Panel de control\")\npanel.separator()\n\nrow = discord.button_row()\nrow.button(\"Inicio\", \"home\", \"primary\")\nrow.button(\"Cancelar\", \"cancel\", \"secondary\", true)\nrow.button(\"Aceptar\", \"accept\", \"success\", false, \"✅\")\nrow.button(\"\", \"delete\", \"danger\", false, \"🗑️\")\nrow.link(\"GitHub\", \"https://github.com/tripollang/Tripol\", false, \"🔗\")\npanel.row(row)\n\npanel.premium(\"123456789012345678\")\npanel.button(\"Aprueba\", \"approve\", \"success\", \"<:check:234567890123456789>\")\npanel.button(\"Celebra\", \"celebrate\", \"primary\", \"<a:party:345678901234567890>\")\n\nmenu = discord.select(\"state\")\nmenu.option(\"Listo\", \"ready\", \"Disponible\", false, \"✅\")\npanel.select(menu)\n\nshow panel.payload()",
-      "status": "executed",
-      "output": "{\"flags\":32768,\"components\":[{\"type\":17,\"accent_color\":16777215,\"components\":[{\"type\":10,\"content\":\"# Panel de control\"},{\"type\":14,\"divider\":true,\"spacing\":1},{\"type\":1,\"components\":[{\"type\":2,\"style\":1,\"label\":\"Inicio\",\"custom_id\":\"home\"},{\"type\":2,\"style\":2,\"label\":\"Cancelar\",\"custom_id\":\"cancel\",\"disabled\":true},{\"type\":2,\"style\":3,\"label\":\"Aceptar\",\"custom_id\":\"accept\",\"emoji\":{\"name\":\"✅\"}},{\"type\":2,\"style\":4,\"custom_id\":\"delete\",\"emoji\":{\"name\":\"🗑️\"}},{\"type\":2,\"style\":5,\"label\":\"GitHub\",\"url\":\"https://github.com/tripollang/Tripol\",\"emoji\":{\"name\":\"🔗\"}}]},{\"type\":1,\"components\":[{\"type\":2,\"style\":6,\"sku_id\":\"123456789012345678\"}]},{\"type\":1,\"components\":[{\"type\":2,\"style\":3,\"label\":\"Aprueba\",\"custom_id\":\"approve\",\"emoji\":{\"id\":\"234567890123456789\",\"name\":\"check\",\"animated\":false}}]},{\"type\":1,\"components\":[{\"type\":2,\"style\":1,\"label\":\"Celebra\",\"custom_id\":\"celebrate\",\"emoji\":{\"id\":\"345678901234567890\",\"name\":\"party\",\"animated\":true}}]},{\"type\":1,\"components\":[{\"type\":3,\"custom_id\":\"state\",\"min_values\":1,\"max_values\":1,\"options\":[{\"label\":\"Listo\",\"value\":\"ready\",\"default\":false,\"description\":\"Disponible\",\"emoji\":{\"name\":\"✅\"}}]}]}]}],\"allowed_mentions\":{\"parse\":[]}}\n"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 14,
-      "source": "import tripol.discord\n\npanel=discord.container()\npanel.file(\"report.txt\")\nshow panel.send_files(\"123\",list([\"./report.txt\"]))",
-      "status": "native-only"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 15,
-      "source": "import tripol.discord\nimport tripol.env\n\nfunc form(ctx) {\n    feedback = discord.modal(\"feedback\", \"Comentarios\")\n    feedback.text(\"topic\", \"Tema\", 1, true, 1, 100)\n    choices = discord.select(\"features\", \"string\", 0, 2)\n    choices.option(\"Formularios\", \"forms\")\n    choices.option(\"Comandos\", \"commands\")\n    feedback.checkbox_group(\"Funciones que usaste\", choices, false)\n    feedback.file(\"file\", \"Archivo opcional\", list([\".txt\", \".pdf\"]), 0, 1, false)\n    ctx.open_modal(feedback)\n}\n\nfunc submitted(ctx) {\n    choices = ctx.field_values(\"features\")\n    file = ctx.field_attachment(\"file\")\n    note = ctx.field(\"topic\") + \" · opciones: \" + text(choices.size())\n    if file.id != \"\" {note += \" · archivo: \" + file.filename}\n    ctx.reply(note, true)\n}\n\nfunc rating(ctx) {\n    ctx.reply(\"Valoración: \" + ctx.option(\"score\"), true)\n}\n\nfunc report(ctx) {\n    panel = discord.components()\n    panel.file(\"report.txt\")\n    show ctx.reply_files(panel, list([\"report.txt\"]), true)\n    \"\"\n}\n\nguild = env.get(\"DISCORD_GUILD_ID\")\nassert guild != \"\", \"Configura DISCORD_GUILD_ID\"\nscores = discord.command_choices()\nscores.number(\"Uno con cinco\", \"1.5\")\nscores.number(\"Dos con cinco\", \"2.5\")\narguments = discord.slash_options()\narguments.choose(\"score\", \"Puntuación\", scores, true)\nbot = discord.bot()\nbot.slash(\"feedback\", \"Abre el formulario\", form, guild)\nbot.on_modal(\"feedback\", submitted)\nbot.slash_with_options(\"rating\", \"Elige una puntuación\", rating, arguments, guild)\nbot.slash(\"report\", \"Envía un archivo de prueba\", report, guild)\nbot.user_menu(\"Ver usuario\", func(ctx) {\n    name = ctx.target_username()\n    if name == \"\" {name = \"Usuario seleccionado: \" + ctx.target_id()}\n    ctx.reply(name, true)\n}, guild)\nbot.message_menu(\"Ver mensaje\", func(ctx) {\n    body = discord.embed()\n    body.title(\"Mensaje seleccionado\")\n    content = ctx.target_content()\n    if content == \"\" {content = \"El mensaje no tiene texto visible.\"}\n    body.description(content)\n    ctx.reply(body, true)\n}, guild)\nbot.start()",
-      "status": "native-only"
-    },
-    {
-      "file": "docs/discord.html",
-      "index": 16,
-      "source": "import tripol.discord\n\nbot=discord.bot()\nbot.slash(\"work\",\"Earn points\",func(ctx) {ctx.reply(\"Done\",true)})\nshow bot.cooldown(\"work\",60,\"user\",\"Try again in\")",
-      "status": "executed",
+      "engine": "reference",
       "output": "true\n"
     },
     {
       "file": "docs/discord.html",
-      "index": 17,
-      "source": "import tripol.discord\n\ndiscord.login_env()\ndiscord.activity(\"Programming in TRIPOL\")\ndiscord.reply(\"!hello\", \"Hello, friend!\")\ndiscord.reply(\"!ping\", \"Pong!\")\ndiscord.run()\n",
-      "status": "native-only"
+      "index": 4,
+      "source": "import tripol.discord\n\nlayout = discord.components()\nshow layout.separator(2,false)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "true\n"
     },
     {
       "file": "docs/discord.html",
-      "index": 18,
-      "source": "import tripol.discord\nimport tripol.http\n\nfunc dashboard(status:int)->discord.Components {\n    panel=discord.components()\n    panel.text(\"# Panel de TRIPOL\")\n    panel.text(\"Estado HTTP: \"+text(status))\n    panel.button(\"Actualizar\",\"dash-refresh\",\"primary\")\n    panel.button(\"Abrir formulario\",\"dash-form\",\"secondary\")\n    menu=discord.select(\"dash-provider\")\n    menu.placeholder(\"Selecciona una consulta\")\n    menu.option(\"Página de ejemplo\",\"example\")\n    menu.option(\"httpbin\",\"httpbin\")\n    panel.select(menu)\n    return panel\n}\n\nbot=discord.bot()\n\nbot.slash(\"panel\",\"Abre el panel interactivo\",func(ctx) {\n    ctx.reply(dashboard(200),true)\n})\n\nbot.slash(\"estado\",\"Comprueba una página\",func(ctx) {\n    ctx.respond(ctx.defer(true))\n    response=await http.get(\"https://example.com\")\n    ctx.edit_reply(\"Estado: \"+text(response.status))\n})\n\nbot.on_button(\"dash-refresh\",func(ctx) {\n    ctx.respond(ctx.ack())\n    response=await http.get(\"https://example.com\")\n    ctx.edit_reply(dashboard(response.status))\n})\n\nbot.on_select(\"dash-provider\",func(ctx) {\n    choices=ctx.values()\n    url=\"https://example.com\"\n    if choices.size()>0 and choices[0]==\"httpbin\" {url=\"https://httpbin.org/status/200\"}\n    request=http.request(\"GET\",url)\n    request.timeout(5000)\n    ctx.respond(ctx.defer(true))\n    response=await request.send()\n    ctx.edit_reply(\"Consulta completada con estado \"+text(response.status))\n})\n\nbot.on_button(\"dash-form\",func(ctx) {\n    form=discord.modal(\"dash-notes\",\"Prueba de formulario\")\n    form.text(\"notes\",\"Notas\",2,true,1,250)\n    ctx.open_modal(form)\n})\n\nbot.on_modal(\"dash-notes\",func(ctx) {\n    ctx.respond(ctx.defer(true))\n    response=await http.get(\"https://example.com\")\n    ctx.edit_reply(\"Formulario recibido. Estado del servicio: \"+text(response.status))\n})\n\nbot.start()\n",
-      "status": "native-only"
+      "index": 5,
+      "source": "import tripol.discord\n\nfunc ready(event:discord.GatewayEvent)->bool {return event.name==\"READY\"}\nregistry=discord.events()\nshow registry.on(\"READY\",&ready)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "true\n"
+    },
+    {
+      "file": "docs/errors.html",
+      "index": 1,
+      "source": "try {\n    throw 101\n} catch code {\n    show code\n}",
+      "status": "executed",
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1000: Web Engine R3: statement try is not supported at line 1",
+      "output": "101\n"
     },
     {
       "file": "docs/graphics.html",
@@ -137,6 +68,7 @@
       "index": 1,
       "source": "name = input(\"Your name? \")\nshow \"Hello\", name",
       "status": "executed",
+      "engine": "reference",
       "output": "Your name? \nHello Ada\n"
     },
     {
@@ -144,25 +76,128 @@
       "index": 2,
       "source": "func greet(name=\"Guest\", score=10)->string {\n    return f\"Hello {name}, your score is {score}\"\n}\nshow greet()\nshow greet(\"Alice\", 25)",
       "status": "executed",
+      "engine": "reference",
       "output": "Hello Guest, your score is 10\nHello Alice, your score is 25\n"
     },
     {
       "file": "docs/language.html",
       "index": 1,
-      "source": "total=0\nrepeat 1000 {\n    scratch {\n        values=ints(65535)\n        values[0]=7\n        total+=values[0]\n    }\n}\nshow total\n",
-      "status": "native-only"
+      "source": "numbers = [10, 20, 30, 40]\nresult = numbers\n    .filter(n => n > 20)\n    .map(n => n * 2)\n\nshow result",
+      "status": "executed",
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1000: Line 3: expected expression",
+      "output": "[60, 80]\n"
     },
     {
       "file": "docs/language.html",
       "index": 2,
-      "source": "import tripol.buffer\nb = buffer.create()\nb = buffer.push(b, 10)\nb = buffer.push(b, 20)\nshow buffer.values(b)\n",
+      "source": "func first[T](items:list[T])->T => items[0]\nfunc apply[T,U](action:func(T)->U,value:T)->U => action(value)\nfunc empty[T]()->list[T] => []\nlet names:list[string] = empty()\nshow first([10, 20]), apply(n => text(n * 2), 21)\n\nfunc total(base:int, ...values:int)->int {\n    result = base\n    for n in values {result += n}\n    return result\n}\nshow total(10), total(10, 20, 30)",
       "status": "executed",
-      "output": "[10, 20]\n"
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1002: Line 1:11: expected ( (got \"[\")",
+      "output": "10 42\n10 60\n"
     },
     {
       "file": "docs/language.html",
       "index": 3,
-      "source": "struct Counter {\n    value:int\n}\n\nasync func process(counter:Counter, step:int) {\n    counter.value=counter.value+step\n    counter.value\n}\n\ncounter=Counter(10)\nfirst=process(counter,2)\nsecond=async {\n    value=await first\n    value*2\n}\n\nshow \"Procesando...\"\njobs=list([first,second])\nresults=await jobs\nshow results[0],results[1],counter.value\n",
+      "source": "let scores:dict[int] = {\"Ana\": 80}\nscores.set(\"Luz\", 99)\nshow scores[\"Ana\"] ?? 0\n\nstruct Profile {name:string;active:bool}\nlet {name:label,active} = Profile(\"Ana\", true)\nlet [first, second] = [1, 2]\nshow label, active, first, second",
+      "status": "executed",
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1002: Line 1:16: expected = (got \"[\")",
+      "output": "80\nAna true 1 2\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 4,
+      "source": "struct User {name:string}\nlet user:User? = null\nshow user?.name ?? \"Unknown\"\nshow f\"User: {user?.name ?? \"Unknown\"}\"\n\nfunc read_count()->int {throw 141;return 0}\ncount = try read_count() catch code => 0\nshow count",
+      "status": "executed",
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1002: Line 3:10: expected statement separator (got \"?\")",
+      "output": "Unknown\nUser: Unknown\n0\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 5,
+      "source": "let pending:task[string?] = async => null\nlet missing_value:string? = await pending\nshow missing_value ?? \"Not set\"",
+      "status": "native-only"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 6,
+      "source": "import tripol.math\n\nshow math.factorial(5)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "120\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 7,
+      "source": "name = \"Ada\"\nscore = 10\nshow name, score",
+      "status": "executed",
+      "engine": "reference",
+      "output": "Ada 10\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 8,
+      "source": "total = 0\nfor n in range(1, 6) {\n    total += n\n}\nshow total",
+      "status": "executed",
+      "engine": "reference",
+      "output": "15\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 9,
+      "source": "func add(a:int, b:int)->int {\n    return a + b\n}\nshow add(4, 5)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "9\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 10,
+      "source": "func format_name(name:string)->string {\n    return \"Hello, \" + name\n}\nfunc welcome(render:func(string)->string,name:string)->string {\n    return render(name)\n}\nshow welcome(&format_name, \"Ada\")",
+      "status": "executed",
+      "engine": "reference",
+      "output": "Hello, Ada\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 11,
+      "source": "name = \"Ada\"\nshow f\"Hello {name}\"",
+      "status": "executed",
+      "engine": "reference",
+      "output": "Hello Ada\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 12,
+      "source": "import tripol.datetime\n\nd = datetime.create(2024,2,29,hour:12)\nshow d.iso()",
+      "status": "executed",
+      "engine": "reference",
+      "output": "2024-02-29T12:00:00Z\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 13,
+      "source": "struct Point { x:int; y:int }\np = Point(2, 3)\nshow p.x + p.y",
+      "status": "executed",
+      "engine": "reference",
+      "output": "5\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 14,
+      "source": "try {\n    throw 101\n} catch code {\n    show code\n} finally {\n    show \"done\"\n}",
+      "status": "executed",
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1000: Web Engine R3: statement try is not supported at line 1",
+      "output": "101\ndone\n"
+    },
+    {
+      "file": "docs/language.html",
+      "index": 15,
+      "source": "total=0\nrepeat 1000 {\n    scratch {\n        values=ints(65535)\n        values[0]=7\n        total+=values[0]\n    }\n}\nshow total",
       "status": "native-only"
     },
     {
@@ -170,6 +205,7 @@
       "index": 1,
       "source": "a = [10, 20, 30]\nshow a[0], len(a)\na[1] += 5\nshow a",
       "status": "executed",
+      "engine": "reference",
       "output": "10 3\n[10, 25, 30]\n"
     },
     {
@@ -177,6 +213,7 @@
       "index": 2,
       "source": "a = ints(3)\nfor i in range(3) {\n    a[i] = i * 2\n}\nshow a, sum(a)",
       "status": "executed",
+      "engine": "reference",
       "output": "[0, 2, 4] 6\n"
     },
     {
@@ -184,13 +221,43 @@
       "index": 3,
       "source": "import tripol.collections\n\na = [1, 2]\nb = collections.append(a, 3)\nshow a\nshow b",
       "status": "executed",
+      "engine": "reference",
       "output": "[1, 2]\n[1, 2, 3]\n"
+    },
+    {
+      "file": "docs/learn-async.html",
+      "index": 1,
+      "source": "async func double(value:int) { value*2 }\n\nfirst=double(21)\nsecond=async {\n    value=await first\n    value+1\n}\nshow \"Processing...\"\nresults=await list([first,second])\nshow results[0],results[1]",
+      "status": "native-only"
+    },
+    {
+      "file": "docs/learn-async.html",
+      "index": 2,
+      "source": "job=async {42}\nshow job.cancel()\ntry {\n    show await job\n} catch caught {\n    show caught\n}",
+      "status": "native-only"
+    },
+    {
+      "file": "docs/learn-closures.html",
+      "index": 1,
+      "source": "func apply(action:func(int)->int) {action(21)}\nfunc twice(x) {x*2}\nshow apply(twice)\nshow apply(func(x) {x+1})",
+      "status": "executed",
+      "engine": "reference",
+      "output": "42\n22\n"
+    },
+    {
+      "file": "docs/learn-closures.html",
+      "index": 2,
+      "source": "bonus = 3\nadjusted = func(points:int) { points + bonus }\nbonus = 10\nshow adjusted(7)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "10\n"
     },
     {
       "file": "docs/learn-conditions.html",
       "index": 1,
       "source": "score = 80\nif score >= 60 {\n    show \"Passed\"\n}",
       "status": "executed",
+      "engine": "reference",
       "output": "Passed\n"
     },
     {
@@ -198,6 +265,7 @@
       "index": 2,
       "source": "score = 75\nif score >= 90 {\n    show \"Excellent\"\n} else if score >= 60 {\n    show \"Passed\"\n} else {\n    show \"Try again\"\n}",
       "status": "executed",
+      "engine": "reference",
       "output": "Passed\n"
     },
     {
@@ -205,6 +273,7 @@
       "index": 3,
       "source": "age = 16\nallowed = true\nif age >= 13 and allowed {\n    show \"Welcome\"\n} else {\n    show \"Unavailable\"\n}",
       "status": "executed",
+      "engine": "reference",
       "output": "Welcome\n"
     },
     {
@@ -217,13 +286,17 @@
       "file": "docs/learn-exceptions.html",
       "index": 2,
       "source": "try {\n    throw 101\n} catch code {\n    show code\n} finally {\n    show \"Finished\"\n}",
-      "status": "native-only"
+      "status": "executed",
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1000: Web Engine R3: statement try is not supported at line 1",
+      "output": "101\nFinished\n"
     },
     {
       "file": "docs/learn-exceptions.html",
       "index": 3,
       "source": "import tripol.errors\n\nshow errors.div_or(10, 0, -1)\nshow errors.int_or(\"abc\", 7)",
       "status": "executed",
+      "engine": "reference",
       "output": "-1\n7\n"
     },
     {
@@ -231,6 +304,7 @@
       "index": 1,
       "source": "func add(a:int, b:int)->int {\n    return a + b\n}\nshow add(4, 5)",
       "status": "executed",
+      "engine": "reference",
       "output": "9\n"
     },
     {
@@ -238,6 +312,7 @@
       "index": 2,
       "source": "func greet(name=\"Guest\")->string {\n    return \"Hello \" + name\n}\nshow greet()\nshow greet(\"Ada\")",
       "status": "executed",
+      "engine": "reference",
       "output": "Hello Guest\nHello Ada\n"
     },
     {
@@ -245,6 +320,7 @@
       "index": 3,
       "source": "func twice(n:int)->int => n * 2\nshow twice(21)",
       "status": "executed",
+      "engine": "reference",
       "output": "42\n"
     },
     {
@@ -252,6 +328,7 @@
       "index": 4,
       "source": "func greet(name:string)->string {\n    return \"Hola, \" + name\n}\n\nfunc apply(handler:func(string)->string,name:string)->string {\n    return handler(name)\n}\n\nshow apply(&greet, \"Ada\")",
       "status": "executed",
+      "engine": "reference",
       "output": "Hola, Ada\n"
     },
     {
@@ -259,6 +336,7 @@
       "index": 5,
       "source": "func apply(action:func(int)->int) { action(21) }\nfunc twice(x) { x*2 }\nshow apply(twice)\nshow apply(func(x) { x+1 })",
       "status": "executed",
+      "engine": "reference",
       "output": "42\n22\n"
     },
     {
@@ -266,6 +344,7 @@
       "index": 1,
       "source": "show \"Hello, TRIPOL!\"",
       "status": "executed",
+      "engine": "reference",
       "output": "Hello, TRIPOL!\n"
     },
     {
@@ -273,6 +352,7 @@
       "index": 2,
       "source": "// My first program\nshow \"TRIPOL\", 42\n# Another line\nshow \"Ready\"",
       "status": "executed",
+      "engine": "reference",
       "output": "TRIPOL 42\nReady\n"
     },
     {
@@ -280,6 +360,7 @@
       "index": 1,
       "source": "numbers = list([10, 20, 30])\nnumbers.add(40)\nshow numbers\nshow numbers.get(3), len(numbers)",
       "status": "executed",
+      "engine": "reference",
       "output": "[10, 20, 30, 40]\n40 4\n"
     },
     {
@@ -287,6 +368,7 @@
       "index": 2,
       "source": "numbers = list([10, 20, 30])\nnumbers[0] += 5\nshow numbers.remove_at(1)\nshow numbers",
       "status": "executed",
+      "engine": "reference",
       "output": "20\n[15, 30]\n"
     },
     {
@@ -294,13 +376,23 @@
       "index": 3,
       "source": "names = list([\"Ada\", \"Alex\"])\nnames.add(\"Sam\")\nshow names[2]",
       "status": "executed",
+      "engine": "reference",
       "output": "Sam\n"
+    },
+    {
+      "file": "docs/learn-lists.html",
+      "index": 4,
+      "source": "struct Point {x:int}\npoints=list([Point(1),Point(2)])\nshow points.get(0).x\nlet more:list[Point]=list()\nmore.add(Point(3))\nshow more.get(0).x",
+      "status": "executed",
+      "engine": "reference",
+      "output": "1\n3\n"
     },
     {
       "file": "docs/learn-loops.html",
       "index": 1,
       "source": "for i in range(1, 4) {\n    show i\n}",
       "status": "executed",
+      "engine": "reference",
       "output": "1\n2\n3\n"
     },
     {
@@ -308,6 +400,7 @@
       "index": 2,
       "source": "numbers = [10, 20, 30]\nfor i, value in numbers {\n    show i, value\n}",
       "status": "executed",
+      "engine": "reference",
       "output": "0 10\n1 20\n2 30\n"
     },
     {
@@ -315,6 +408,7 @@
       "index": 3,
       "source": "n = 0\nwhile n < 3 {\n    n += 1\n}\nshow n",
       "status": "executed",
+      "engine": "reference",
       "output": "3\n"
     },
     {
@@ -322,6 +416,7 @@
       "index": 4,
       "source": "total = 0\nrepeat 3 {\n    total += 2\n}\nshow total",
       "status": "executed",
+      "engine": "reference",
       "output": "6\n"
     },
     {
@@ -329,6 +424,7 @@
       "index": 5,
       "source": "for i in range(5) {\n    if i == 2 {continue}\n    if i == 4 {break}\n    show i\n}",
       "status": "executed",
+      "engine": "reference",
       "output": "0\n1\n3\n"
     },
     {
@@ -336,6 +432,7 @@
       "index": 1,
       "source": "import tripol.memory\n\nshow memory.capacity()\nshow memory.used()\nshow memory.available()",
       "status": "executed",
+      "engine": "reference",
       "output": "6291456\n0\n6291456\n"
     },
     {
@@ -345,10 +442,27 @@
       "status": "native-only"
     },
     {
+      "file": "docs/learn-methods.html",
+      "index": 1,
+      "source": "struct Box {prefix:string}\n\nfunc Box.read(self:Box,value:int)->string {\n    return self.prefix + text(value)\n}\nfunc Box.read(self:Box,value:string)->string {\n    return self.prefix + value\n}\n\nbox=Box(\"s=\")\nshow box.read(\"ok\"), Box(\"x=\").read(5)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "s=ok x=5\n"
+    },
+    {
+      "file": "docs/learn-methods.html",
+      "index": 2,
+      "source": "struct Point {x:int}\nstruct Payload {point:Point}\n\nx=Payload(Point(42))\nshow x.point.x",
+      "status": "executed",
+      "engine": "reference",
+      "output": "42\n"
+    },
+    {
       "file": "docs/learn-modules.html",
       "index": 1,
       "source": "import tripol.math\n\nshow math.square(7)",
       "status": "executed",
+      "engine": "reference",
       "output": "49\n"
     },
     {
@@ -370,10 +484,27 @@
       "status": "native-only"
     },
     {
+      "file": "docs/learn-named-arguments.html",
+      "index": 1,
+      "source": "struct Player {\n    name:string\n    health:int = 100\n    speed:float = 1.5\n    points:int? = null\n}\n\nplayer = Player(speed: 2.75, name: \"Lina\", points: some(7))\nshow player.name, player.health, player.points.or_else(0)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "Lina 100 7\n"
+    },
+    {
+      "file": "docs/learn-named-arguments.html",
+      "index": 2,
+      "source": "func pick(x:int)->int {return x+1}\nfunc pick(x:string)->string {return x+\"!\"}\nshow pick(3), pick(\"yes\")",
+      "status": "executed",
+      "engine": "reference",
+      "output": "4 yes!\n"
+    },
+    {
       "file": "docs/learn-operators.html",
       "index": 1,
       "source": "show 7 + 3, 7 - 3, 7 * 3\nshow 7 / 3, 7 % 3",
       "status": "executed",
+      "engine": "reference",
       "output": "10 4 21\n2 1\n"
     },
     {
@@ -381,6 +512,7 @@
       "index": 2,
       "source": "show -7 / 3, -7 % 3\nshow 7 / -3, 7 % -3\nshow -7 / -3, -7 % -3",
       "status": "executed",
+      "engine": "reference",
       "output": "-2 -1\n-2 1\n2 -1\n"
     },
     {
@@ -388,6 +520,7 @@
       "index": 3,
       "source": "show 7.0 / 3.0\nshow float(7) / 3.0",
       "status": "executed",
+      "engine": "reference",
       "output": "2.333333\n2.333333\n"
     },
     {
@@ -395,6 +528,7 @@
       "index": 4,
       "source": "show 7 == 7, 7 != 3\nshow 7 > 3, 7 < 3\nshow 7 >= 7, 3 <= 7\nshow true and false, true or false, not true",
       "status": "executed",
+      "engine": "reference",
       "output": "true true\ntrue false\ntrue true\nfalse true false\n"
     },
     {
@@ -402,6 +536,7 @@
       "index": 5,
       "source": "show 2 + 3 * 4\nshow (2 + 3) * 4",
       "status": "executed",
+      "engine": "reference",
       "output": "14\n20\n"
     },
     {
@@ -409,13 +544,31 @@
       "index": 6,
       "source": "n = 10\nn += 5\nn -= 2\nn *= 3\nn /= 2\nn %= 4\nshow n",
       "status": "executed",
+      "engine": "reference",
       "output": "3\n"
+    },
+    {
+      "file": "docs/learn-optionals.html",
+      "index": 1,
+      "source": "let score:int?=some(100)\nshow score.has(), score.unwrap()\n\nlet missing:int?=null\nshow missing.has(), missing.or_else(0)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "true 100\nfalse 0\n"
+    },
+    {
+      "file": "docs/learn-optionals.html",
+      "index": 2,
+      "source": "struct Box {value:string}\nlet saved:Box?=some(Box(\"Ready\"))\nif saved.has() {\n    show saved.unwrap().value\n}",
+      "status": "executed",
+      "engine": "reference",
+      "output": "Ready\n"
     },
     {
       "file": "docs/learn-strings.html",
       "index": 1,
       "source": "name = \"TRIPOL\"\nshow \"Hello \" + name",
       "status": "executed",
+      "engine": "reference",
       "output": "Hello TRIPOL\n"
     },
     {
@@ -423,6 +576,7 @@
       "index": 2,
       "source": "show \"Line 1\\nLine 2\"",
       "status": "executed",
+      "engine": "reference",
       "output": "Line 1\nLine 2\n"
     },
     {
@@ -430,6 +584,7 @@
       "index": 3,
       "source": "name = \"Alex\"\nscore = 42\nshow f\"{name}: {score}\"\nshow f\"Total: {2 + 3}\"",
       "status": "executed",
+      "engine": "reference",
       "output": "Alex: 42\nTotal: 5\n"
     },
     {
@@ -437,13 +592,23 @@
       "index": 4,
       "source": "import tripol.text\n\nshow len(\"á\")\nshow text.part(\"TRIPOL\", 0, 3)\nshow text.contains(\"TRIPOL\", \"POL\")",
       "status": "executed",
+      "engine": "reference",
       "output": "2\nTRI\ntrue\n"
+    },
+    {
+      "file": "docs/learn-strings.html",
+      "index": 5,
+      "source": "import tripol.utf8\nshow len(\"á\"), utf8.count(\"á\")",
+      "status": "executed",
+      "engine": "reference",
+      "output": "2 1\n"
     },
     {
       "file": "docs/learn-structs.html",
       "index": 1,
       "source": "struct Player {name:string;score:int}\np = Player(\"Alex\", 10)\np.score = 20\nshow p.name, p.score",
       "status": "executed",
+      "engine": "reference",
       "output": "Alex 20\n"
     },
     {
@@ -451,6 +616,7 @@
       "index": 2,
       "source": "struct Player {name:string=\"Alex\";score:int=0}\np = Player()\np.score = 100\nshow f\"{p.name}: {p.score}\"",
       "status": "executed",
+      "engine": "reference",
       "output": "Alex: 100\n"
     },
     {
@@ -458,13 +624,57 @@
       "index": 3,
       "source": "struct Counter {value:int}\na = Counter(1)\nb = a\nb.value = 7\nshow a.value",
       "status": "executed",
+      "engine": "reference",
       "output": "7\n"
+    },
+    {
+      "file": "docs/learn-structs.html",
+      "index": 4,
+      "source": "struct Box {prefix:string}\nfunc Box.read(self:Box,value:int)->string {\n    return self.prefix + text(value)\n}\nbox=Box(\"n=\")\nshow box.read(7)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "n=7\n"
+    },
+    {
+      "file": "docs/learn-syntax-r4.html",
+      "index": 1,
+      "source": "numbers = [10, 20, 30, 40]\nresult = numbers\n    .filter(n => n > 20)\n    .map(n => n * 2)\nshow result\n\nfunc first[T](items:list[T])->T => items[0]\nlet names:list[string] = [\"Ana\", \"Luz\"]\nlet [primary, backup] = names\nshow first(names), primary, backup\n\nstruct Profile {nickname:string; email:string?=null}\nlet profile:Profile?=some(Profile(primary))\nshow profile?.nickname ?? \"Unknown\"\nshow f\"Email: {profile?.email ?? \"Not set\"}\"\n\nlet grades:dict[int] = {\"Ana\": 96}\ngrades.set(backup, 88)\nshow grades[primary] ?? 0, grades[backup] ?? 0\n",
+      "status": "executed",
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1000: Line 3: expected expression",
+      "output": "[60, 80]\nAna Ana Luz\nAna\nEmail: Not set\n96 88\n"
+    },
+    {
+      "file": "docs/learn-syntax-r4.html",
+      "index": 2,
+      "source": "func apply[T,U](action:func(T)->U,value:T)->U => action(value)\nfunc empty[T]()->list[T] => []\nlet names:list[string] = empty()\nshow apply(n => text(n * 2), 21)\n",
+      "status": "executed",
+      "engine": "published-independent",
+      "legacyDiagnostic": "TP1002: Line 1:11: expected ( (got \"[\")",
+      "output": "42\n"
+    },
+    {
+      "file": "docs/learn-typed-json.html",
+      "index": 1,
+      "source": "import tripol.json\n\nstruct Row {\n    title:string\n    values:list[int]\n}\nstruct Report {\n    ready:bool\n    rows:list[Row]\n}\nreport=json.decode(Report, \"{\\\"ready\\\":true,\\\"rows\\\":[{\\\"title\\\":\\\"Temperatura\\\",\\\"values\\\":[20,21]}]}\")\nrows=report.rows\nfor row in rows {\n    show row.title,row.values.get(0),row.values.get(1)\n}",
+      "status": "executed",
+      "engine": "reference",
+      "output": "Temperatura 20 21\n"
+    },
+    {
+      "file": "docs/learn-typed-json.html",
+      "index": 2,
+      "source": "import tripol.json\n\nstruct Player {\n    name:string\n    health:int = 100\n    points:int? = null\n}\nplayer=json.decode(Player, \"{\\\"name\\\":\\\"Alex\\\"}\")\nshow player.name,player.health\nshow player.points.or_else(0)\nshow json.encode(Player,player)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "Alex 100\n0\n{\"name\":\"Alex\",\"health\":100,\"points\":null}\n"
     },
     {
       "file": "docs/learn-types.html",
       "index": 1,
       "source": "age = 16\nprice = 2.5\nactive = true\nname = \"TRIPOL\"\nshow age, price, active, name",
       "status": "executed",
+      "engine": "reference",
       "output": "16 2.500000 true TRIPOL\n"
     },
     {
@@ -472,6 +682,7 @@
       "index": 2,
       "source": "show float(9) / 2.0\nshow \"Score: \" + text(42)\nshow parse_int(\"42\") + 1",
       "status": "executed",
+      "engine": "reference",
       "output": "4.500000\nScore: 42\n43\n"
     },
     {
@@ -479,13 +690,23 @@
       "index": 3,
       "source": "numbers = [10, 20, 30]\nshow numbers[0]",
       "status": "executed",
+      "engine": "reference",
       "output": "10\n"
+    },
+    {
+      "file": "docs/learn-types.html",
+      "index": 4,
+      "source": "let score:int?=some(100)\nshow score.or_else(0)",
+      "status": "executed",
+      "engine": "reference",
+      "output": "100\n"
     },
     {
       "file": "docs/learn-variables.html",
       "index": 1,
       "source": "score = 10\nlet bonus = 5\nscore = score + bonus\nshow score",
       "status": "executed",
+      "engine": "reference",
       "output": "15\n"
     },
     {
@@ -493,6 +714,7 @@
       "index": 2,
       "source": "health = 100\nhealth -= 20\nhealth += 5\nshow health",
       "status": "executed",
+      "engine": "reference",
       "output": "85\n"
     },
     {
@@ -500,6 +722,7 @@
       "index": 3,
       "source": "const max_health = 100\nhealth = 75\nshow health, max_health",
       "status": "executed",
+      "engine": "reference",
       "output": "75 100\n"
     },
     {
@@ -507,6 +730,7 @@
       "index": 1,
       "source": "import tripol.animation\n\nshow animation.smoothstep(0.5)",
       "status": "executed",
+      "engine": "reference",
       "output": "0.500000\n"
     },
     {
@@ -514,62 +738,15 @@
       "index": 2,
       "source": "import tripol.game\nimport tripol.canvas\nimport tripol.animation\n\nw = 96\nh = 64\ngame.window(\"Animation\", w, h)\npixels = canvas.create(w, h)\nfor i in range(0, 40) {\n    frame = animation.frame(i * 25, 250, 4)\n    canvas.clear(pixels, 1052688)\n    canvas.rectangle(pixels, w, h, 8 + frame * 20, 24, 12, 12, 65535)\n    game.present(pixels, w, h)\n    game.wait(25)\n}\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
-    },
-    {
-      "file": "docs/libraries/arrays.html",
-      "index": 1,
-      "source": "import tripol.arrays\nnumbers=[5,2,8,1,3]\nshow arrays.sorted(numbers)\nshow arrays.filter(numbers,func(n) {return n>=3})\nshow arrays.map(numbers,func(n) {return n*2})",
-      "status": "executed",
-      "output": "[1, 2, 3, 5, 8]\n[5, 8, 3]\n[10, 4, 16, 2, 6]\n"
-    },
-    {
-      "file": "docs/libraries/atomic.html",
-      "index": 1,
-      "source": "import tripol.atomic\n\na=ints(1)\na[0]=7\nshow atomic.load(a,0)",
-      "status": "executed",
-      "output": "7\n"
-    },
-    {
-      "file": "docs/libraries/audio.html",
-      "index": 1,
-      "source": "import tripol.audio\n\na=ints(1)\nshow len(audio.wav_mono(a))",
-      "status": "executed",
-      "output": "46\n"
-    },
-    {
-      "file": "docs/libraries/binary.html",
-      "index": 1,
-      "source": "import tripol.binary\n\ndata = binary.u16_le(4660)\nshow data\nshow binary.read_u16_le(data, 0)",
-      "status": "executed",
-      "output": "[52, 18]\n4660\n"
-    },
-    {
-      "file": "docs/libraries/bits.html",
-      "index": 1,
-      "source": "import tripol.bits\n\nflags = bits.set(0, 3)\nshow bits.test(flags, 3)",
-      "status": "executed",
-      "output": "true\n"
-    },
-    {
-      "file": "docs/libraries/bitset.html",
-      "index": 1,
-      "source": "import tripol.bitset\n\nb = bitset.create(130)\nshow bitset.add(b, 63)\nshow bitset.contains(b, 63)\nshow bitset.count(b)",
-      "status": "executed",
-      "output": "true\ntrue\n1\n"
-    },
-    {
-      "file": "docs/libraries/buffer.html",
-      "index": 1,
-      "source": "import tripol.buffer\n\nitems = buffer.create()\nitems = buffer.push(items, 42)\nshow buffer.values(items)",
-      "status": "executed",
-      "output": "[42]\n"
     },
     {
       "file": "docs/libraries/camera.html",
       "index": 1,
       "source": "import tripol.camera\n\nshow camera.screen(120, 100, 2)",
       "status": "executed",
+      "engine": "reference",
       "output": "40\n"
     },
     {
@@ -577,6 +754,7 @@
       "index": 2,
       "source": "import tripol.game\nimport tripol.canvas\nimport tripol.camera\n\nw = 96\nh = 64\ngame.window(\"Camera\", w, h)\npixels = canvas.create(w, h)\ncanvas.clear(pixels, 1052688)\nx = camera.screen(50, 20)\ncanvas.rectangle(pixels, w, h, x, 20, 18, 18, 65535)\ngame.present(pixels, w, h)\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
     },
     {
@@ -584,6 +762,7 @@
       "index": 1,
       "source": "import tripol.canvas\n\npixels = canvas.create(4, 4)\ncanvas.clear(pixels, 0)\ncanvas.pixel(pixels, 4, 4, 1, 1, 16777215)\nshow canvas.get(pixels, 4, 4, 1, 1)",
       "status": "executed",
+      "engine": "reference",
       "output": "16777215\n"
     },
     {
@@ -591,97 +770,15 @@
       "index": 2,
       "source": "import tripol.game\nimport tripol.canvas\nimport tripol.colors\n\nw = 160\nh = 90\ngame.window(\"TRIPOL Canvas\", w, h)\npixels = canvas.create(w, h)\ncanvas.clear(pixels, colors.rgb(22, 28, 45))\ncanvas.rectangle(pixels, w, h, 20, 20, 55, 35, colors.rgb(75, 180, 230))\ncanvas.circle(pixels, w, h, 110, 45, 20, colors.rgb(255, 170, 70))\ngame.present(pixels, w, h)\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
-    },
-    {
-      "file": "docs/libraries/checksum.html",
-      "index": 1,
-      "source": "import tripol.checksum\n\nshow checksum.adler32(\"Hello\")",
-      "status": "executed",
-      "output": "93061621\n"
-    },
-    {
-      "file": "docs/libraries/cli.html",
-      "index": 1,
-      "source": "import tripol.cli\n\nshow cli.option_name(\"retries\")",
-      "status": "executed",
-      "output": "true\n"
-    },
-    {
-      "file": "docs/libraries/collections.html",
-      "index": 1,
-      "source": "import tripol.collections\n\nitems = [1, 2]\nvalues = collections.append(items, 3)\nshow values\n",
-      "status": "executed",
-      "output": "[1, 2, 3]\n"
-    },
-    {
-      "file": "docs/libraries/colors.html",
-      "index": 1,
-      "source": "import tripol.colors\n\ncolor = colors.rgb(255, 128, 0)\nshow colors.green(color)",
-      "status": "executed",
-      "output": "128\n"
-    },
-    {
-      "file": "docs/libraries/colors.html",
-      "index": 2,
-      "source": "import tripol.game\nimport tripol.canvas\nimport tripol.colors\n\nw = 96\nh = 64\ngame.window(\"Colors\", w, h)\npixels = canvas.create(w, h)\ncanvas.rectangle(pixels, w, h, 0, 0, 32, h, colors.rgb(255, 0, 0))\ncanvas.rectangle(pixels, w, h, 32, 0, 32, h, colors.rgb(0, 255, 0))\ncanvas.rectangle(pixels, w, h, 64, 0, 32, h, colors.rgb(0, 0, 255))\ngame.present(pixels, w, h)\ngame.close()",
-      "status": "executed",
-      "output": ""
-    },
-    {
-      "file": "docs/libraries/compression.html",
-      "index": 1,
-      "source": "import tripol.compression\n\nitems = [4, 4, 4, 9]\nencoded = compression.rle_encode(items)\nshow compression.rle_decode(encoded)\n",
-      "status": "executed",
-      "output": "[4, 4, 4, 9]\n"
-    },
-    {
-      "file": "docs/libraries/console.html",
-      "index": 1,
-      "source": "import tripol.console\n\nconsole.line(\"Hello from TRIPOL\")",
-      "status": "executed",
-      "output": "Hello from TRIPOL\n"
-    },
-    {
-      "file": "docs/libraries/convert.html",
-      "index": 1,
-      "source": "import tripol.convert\nshow convert.to_int(\"150\")\nshow convert.try_int(\"bad\").or_else(0)\nshow convert.to_hex(255)\nshow convert.storage(5,\"GiB\",\"MiB\")",
-      "status": "executed",
-      "output": "150\n0\nFF\n5120.000000\n"
-    },
-    {
-      "file": "docs/libraries/crypto.html",
-      "index": 1,
-      "source": "import tripol.crypto\n\ndata=ints(1)\ndata[0]=97\nshow len(crypto.sha256_bytes(data))",
-      "status": "executed",
-      "output": "32\n"
-    },
-    {
-      "file": "docs/libraries/csv.html",
-      "index": 1,
-      "source": "import tripol.csv\n\nshow csv.escape(\"a,b\")",
-      "status": "executed",
-      "output": "\"a,b\"\n"
-    },
-    {
-      "file": "docs/libraries/datetime.html",
-      "index": 1,
-      "source": "import tripol.datetime\n\nfecha = datetime.create(2024, 1, 31, hour:18)\nshow fecha.add_months(1).format(\"DD/MM/YYYY\")\nshow datetime.now(\"America/Bogota\").iso()",
-      "status": "executed",
-      "output": "29/02/2024\n2026-12-04T09:13:15-05:00\n"
-    },
-    {
-      "file": "docs/libraries/dictionary.html",
-      "index": 1,
-      "source": "import tripol.dictionary\n\nscores = dictionary.create()\nassert dictionary.set(scores, \"Alice\", 100)\nshow dictionary.get(scores, \"Alice\")",
-      "status": "executed",
-      "output": "100\n"
     },
     {
       "file": "docs/libraries/discord.html",
       "index": 1,
       "source": "import tripol.discord\n\nbot = discord.bot()\nbot.prefix(\"!\")\nbot.command(\"hola\", \"¡Hola, compañero!\")\nbot.command(\"ping\", \"Pong!\")\nshow bot.preview(\"!hola\")\n\nembed = discord.embed()\nembed.title(\"DISCORD REVOLUTION\")\nembed.description(\"Un embed de TRIPOL\")\nembed.color(\"#00A0FF\")\nembed.field(\"Versión\", \"0.28.0\", true)\nshow embed.payload()",
       "status": "executed",
+      "engine": "reference",
       "output": "¡Hola, compañero!\n{\"embeds\":[{\"title\":\"DISCORD REVOLUTION\",\"description\":\"Un embed de TRIPOL\",\"color\":41215,\"fields\":[{\"name\":\"Versión\",\"value\":\"0.28.0\",\"inline\":true}]}],\"allowed_mentions\":{\"parse\":[]}}\n"
     },
     {
@@ -691,44 +788,11 @@
       "status": "native-only"
     },
     {
-      "file": "docs/libraries/encoding.html",
-      "index": 1,
-      "source": "import tripol.encoding\n\nshow encoding.hex_text(\"Hi\")",
-      "status": "executed",
-      "output": "4869\n"
-    },
-    {
-      "file": "docs/libraries/env.html",
-      "index": 1,
-      "source": "import tripol.env\n\nshow env.get(\"TEMP\")",
-      "status": "native-only"
-    },
-    {
-      "file": "docs/libraries/errors.html",
-      "index": 1,
-      "source": "import tripol.errors\n\nshow errors.int_or(\"invalid\", 0)",
-      "status": "executed",
-      "output": "0\n"
-    },
-    {
-      "file": "docs/libraries/events.html",
-      "index": 1,
-      "source": "import tripol.events\n\nshow events.space()",
-      "status": "executed",
-      "output": "32\n"
-    },
-    {
-      "file": "docs/libraries/files.html",
-      "index": 1,
-      "source": "import tripol.files\n\nshow files.write_line(\"hello.txt\", \"Hello\")\nshow files.read(\"hello.txt\")",
-      "status": "executed",
-      "output": "6\nHello\n\n"
-    },
-    {
       "file": "docs/libraries/game.html",
       "index": 1,
       "source": "import tripol.game\nimport tripol.canvas\nimport tripol.colors\n\nw = 160\nh = 90\ngame.window(\"TRIPOL Canvas\", w, h)\npixels = canvas.create(w, h)\ncanvas.clear(pixels, colors.rgb(22, 28, 45))\ncanvas.rectangle(pixels, w, h, 20, 20, 55, 35, colors.rgb(75, 180, 230))\ncanvas.circle(pixels, w, h, 110, 45, 20, colors.rgb(255, 170, 70))\ngame.present(pixels, w, h)\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
     },
     {
@@ -736,6 +800,7 @@
       "index": 2,
       "source": "import tripol.game\nimport tripol.canvas\nimport tripol.colors\n\nw = 160\nh = 90\ngame.window(\"TRIPOL Canvas\", w, h)\npixels = canvas.create(w, h)\ncanvas.clear(pixels, colors.rgb(22, 28, 45))\ncanvas.rectangle(pixels, w, h, 20, 20, 55, 35, colors.rgb(75, 180, 230))\ncanvas.circle(pixels, w, h, 110, 45, 20, colors.rgb(255, 170, 70))\ngame.present(pixels, w, h)\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
     },
     {
@@ -743,6 +808,7 @@
       "index": 3,
       "source": "import tripol.game\n\ngame.window(\"RGB Triangle\", 160, 120)\nv = ints(9)\nv[0] = -800\nv[1] = -800\nv[2] = 16711680\nv[3] = 800\nv[4] = -800\nv[5] = 65280\nv[6] = 0\nv[7] = 800\nv[8] = 255\ngame.gl_frame(v)\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
     },
     {
@@ -750,21 +816,8 @@
       "index": 4,
       "source": "import tripol.game\nimport tripol.canvas\n\nw = 96\nh = 64\ngame.window(\"Moving square\", w, h)\npixels = canvas.create(w, h)\nfor x in range(0, 40) {\n    canvas.clear(pixels, 1052688)\n    canvas.rectangle(pixels, w, h, x * 2, 24, 12, 12, 65535)\n    game.present(pixels, w, h)\n    game.wait(25)\n}\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
-    },
-    {
-      "file": "docs/libraries/geometry.html",
-      "index": 1,
-      "source": "import tripol.geometry\n\nshow geometry.circle(2.0)",
-      "status": "executed",
-      "output": "12.566371\n"
-    },
-    {
-      "file": "docs/libraries/heap.html",
-      "index": 1,
-      "source": "import tripol.heap\n\nh=heap.create(3)\nshow heap.size(h)",
-      "status": "executed",
-      "output": "0\n"
     },
     {
       "file": "docs/libraries/https.html",
@@ -773,66 +826,11 @@
       "status": "native-only"
     },
     {
-      "file": "docs/libraries/image.html",
-      "index": 1,
-      "source": "import tripol.image\n\npixels = [16777215, 0]\nshow image.flip_x(pixels, 2, 1)",
-      "status": "executed",
-      "output": "[0, 16777215]\n"
-    },
-    {
-      "file": "docs/libraries/image.html",
-      "index": 2,
-      "source": "import tripol.game\nimport tripol.canvas\nimport tripol.image\n\nw = 64\nh = 48\ngame.window(\"Flipped image\", w, h)\npixels = canvas.create(w, h)\ncanvas.clear(pixels, 1052688)\ncanvas.rectangle(pixels, w, h, 4, 8, 20, 32, 16753920)\nflipped = image.flip_x(pixels, w, h)\ngame.present(flipped, w, h)\ngame.close()",
-      "status": "executed",
-      "output": ""
-    },
-    {
-      "file": "docs/libraries/io.html",
-      "index": 1,
-      "source": "import tripol.io\n\ndata=ints(2)\ndata[0]=255\nio.write(\"data.bin\",data)\nshow io.read(\"data.bin\",2)",
-      "status": "executed",
-      "output": "[255, 0]\n"
-    },
-    {
-      "file": "docs/libraries/json.html",
-      "index": 1,
-      "source": "import tripol.json\n\ndata = json.pair(\"name\", \"Alice\")\nshow json.valid(data)\nshow json.get_raw(data, \"name\")",
-      "status": "executed",
-      "output": "true\n\"Alice\"\n"
-    },
-    {
-      "file": "docs/libraries/math.html",
-      "index": 1,
-      "source": "import tripol.math\nshow math.factorial(5)\nshow math.lerp(0.0,100.0,0.5)\nshow math.approximately(math.sin(math.pi()/6.0),0.5)",
-      "status": "executed",
-      "output": "120\n50.000000\ntrue\n"
-    },
-    {
-      "file": "docs/libraries/matrix.html",
-      "index": 1,
-      "source": "import tripol.matrix\n\nshow matrix.identity(3)",
-      "status": "executed",
-      "output": "[1, 0, 0, 0, 1, 0, 0, 0, 1]\n"
-    },
-    {
-      "file": "docs/libraries/memory.html",
-      "index": 1,
-      "source": "import tripol.memory\n\nshow memory.used()\nshow memory.capacity()",
-      "status": "executed",
-      "output": "0\n6291456\n"
-    },
-    {
-      "file": "docs/libraries/network.html",
-      "index": 1,
-      "source": "import tripol.network\n\nshow network.ipv4(127, 0, 0, 1)",
-      "status": "executed",
-      "output": "2130706433\n"
-    },
-    {
       "file": "docs/libraries/particles.html",
       "index": 1,
       "source": "import tripol.particles\n\np = particles.create(3)\nshow particles.count(p)",
       "status": "executed",
+      "engine": "reference",
       "output": "3\n"
     },
     {
@@ -840,20 +838,15 @@
       "index": 2,
       "source": "import tripol.game\nimport tripol.canvas\nimport tripol.particles\n\nw = 96\nh = 64\ngame.window(\"Particles\", w, h)\npixels = canvas.create(w, h)\np = particles.create(28)\nparticles.burst(p, 48, 32, 12)\nrepeat 12 {\n    canvas.clear(pixels, 1052688)\n    particles.draw(p, pixels, w, h, 0, 0, 16753920)\n    game.present(pixels, w, h)\n    particles.step(p)\n    game.wait(50)\n}\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
-    },
-    {
-      "file": "docs/libraries/path.html",
-      "index": 1,
-      "source": "import tripol.path\n\nshow path.basename(\"src/main.tri\")",
-      "status": "executed",
-      "output": "main.tri\n"
     },
     {
       "file": "docs/libraries/physics.html",
       "index": 1,
       "source": "import tripol.physics\n\nshow physics.overlap(0, 0, 10, 10, 5, 5, 10, 10)",
       "status": "executed",
+      "engine": "reference",
       "output": "true\n"
     },
     {
@@ -861,76 +854,15 @@
       "index": 2,
       "source": "import tripol.game\nimport tripol.canvas\nimport tripol.physics\n\nw = 96\nh = 64\ngame.window(\"Overlap\", w, h)\npixels = canvas.create(w, h)\ncanvas.clear(pixels, 1052688)\ncolor = 65280\nif physics.overlap(20, 20, 24, 24, 32, 28, 24, 24) {\n    color = 16711680\n}\ncanvas.rectangle(pixels, w, h, 20, 20, 24, 24, 65535)\ncanvas.rectangle(pixels, w, h, 32, 28, 24, 24, color)\ngame.present(pixels, w, h)\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
-    },
-    {
-      "file": "docs/libraries/process.html",
-      "index": 1,
-      "source": "import tripol.process\n\nshow process.platform()!=\"unknown\"",
-      "status": "executed",
-      "output": "true\n"
-    },
-    {
-      "file": "docs/libraries/profiler.html",
-      "index": 1,
-      "source": "import tripol.profiler\n\nstarted = profiler.start()\nshow profiler.elapsed(started) >= 0",
-      "status": "executed",
-      "output": "true\n"
-    },
-    {
-      "file": "docs/libraries/queue.html",
-      "index": 1,
-      "source": "import tripol.queue\n\nitems = queue.create(8)\nassert queue.push(items, 10)\nassert queue.push(items, 20)\nshow queue.pop(items)\nshow queue.pop(items)",
-      "status": "executed",
-      "output": "10\n20\n"
-    },
-    {
-      "file": "docs/libraries/random.html",
-      "index": 1,
-      "source": "import tripol.random\nrandom.seed(2026)\nshow random.int(1,100)\nshow random.choice(list([\"Carlos\",\"Pedro\",\"Alex\"]))\ng=random.generator(42)\nshow g.int(1,6)",
-      "status": "executed",
-      "output": "32\nCarlos\n4\n"
-    },
-    {
-      "file": "docs/libraries/regex.html",
-      "index": 1,
-      "source": "import tripol.regex\n\nshow regex.valid(\"ab.*\")",
-      "status": "executed",
-      "output": "true\n"
-    },
-    {
-      "file": "docs/libraries/search.html",
-      "index": 1,
-      "source": "import tripol.search\n\nitems = [1, 3, 5]\nshow search.binary(items, 3)\n",
-      "status": "executed",
-      "output": "1\n"
-    },
-    {
-      "file": "docs/libraries/sequences.html",
-      "index": 1,
-      "source": "import tripol.sequences\n\nshow sequences.fibonacci(10)",
-      "status": "executed",
-      "output": "[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]\n"
-    },
-    {
-      "file": "docs/libraries/simd.html",
-      "index": 1,
-      "source": "import tripol.simd\n\nleft = [1, 2]\nright = [1, 2]\nshow simd.equal(left, right)\n",
-      "status": "executed",
-      "output": "true\n"
-    },
-    {
-      "file": "docs/libraries/sort.html",
-      "index": 1,
-      "source": "import tripol.sort\n\nitems = [4, 1, 3, 2]\nshow sort.ascending(items)\n",
-      "status": "executed",
-      "output": "[1, 2, 3, 4]\n"
     },
     {
       "file": "docs/libraries/sprite.html",
       "index": 1,
       "source": "import tripol.sprite\n\nshow sprite.solid(2, 2, 16777215)",
       "status": "executed",
+      "engine": "reference",
       "output": "[16777215, 16777215, 16777215, 16777215]\n"
     },
     {
@@ -938,95 +870,19 @@
       "index": 2,
       "source": "import tripol.game\nimport tripol.canvas\nimport tripol.sprite\n\nw = 96\nh = 64\ngame.window(\"Sprite\", w, h)\npixels = canvas.create(w, h)\ncanvas.clear(pixels, 1052688)\nicon = sprite.solid(16, 16, 16753920)\nsprite.draw(pixels, w, h, icon, 16, 16, 40, 24)\ngame.present(pixels, w, h)\ngame.close()",
       "status": "executed",
+      "engine": "reference",
       "output": ""
-    },
-    {
-      "file": "docs/libraries/stack.html",
-      "index": 1,
-      "source": "import tripol.stack\n\nitems = stack.create(8)\nassert stack.push(items, 10)\nassert stack.push(items, 20)\nshow stack.pop(items)\nshow stack.pop(items)",
-      "status": "executed",
-      "output": "20\n10\n"
-    },
-    {
-      "file": "docs/libraries/stats.html",
-      "index": 1,
-      "source": "import tripol.stats\na=[1,2,3,4,5]\nb=[10,20,30,40,50]\nshow stats.mean(a),stats.median(a)\nm=stats.linear_regression(a,b)\nshow m.predict(6)\ns=stats.accumulator()\ns.add(10)\ns.add(20)\nshow s.mean()",
-      "status": "executed",
-      "output": "3.000000 3.000000\n60.000000\n15.000000\n"
-    },
-    {
-      "file": "docs/libraries/stream.html",
-      "index": 1,
-      "source": "import tripol.stream\n\ncursor=stream.create()\nshow stream.position(cursor)",
-      "status": "executed",
-      "output": "0\n"
-    },
-    {
-      "file": "docs/libraries/system.html",
-      "index": 1,
-      "source": "import tripol.system\n\nshow system.platform()\nshow system.compiler()",
-      "status": "executed",
-      "output": "web\n0.31.0\n"
-    },
-    {
-      "file": "docs/libraries/testing.html",
-      "index": 1,
-      "source": "import tripol.testing\n\nassert testing.equal_int(2 + 2, 4)\nshow \"Passed\"",
-      "status": "executed",
-      "output": "Passed\n"
-    },
-    {
-      "file": "docs/libraries/text.html",
-      "index": 1,
-      "source": "import tripol.text\nmessage = \"  hola mundo  \"\nshow message.trim().upper()\nshow text.slug(\"Mi canción\")",
-      "status": "executed",
-      "output": "HOLA MUNDO\nmi-cancion\n"
-    },
-    {
-      "file": "docs/libraries/thread.html",
-      "index": 1,
-      "source": "import tripol.thread\n\nshow thread.supported()",
-      "status": "executed",
-      "output": "false\n"
-    },
-    {
-      "file": "docs/libraries/time.html",
-      "index": 1,
-      "source": "import tripol.time\n\nstart = time.now_ns()\nshow time.elapsed_ns(start)",
-      "status": "executed",
-      "output": "8593\n"
-    },
-    {
-      "file": "docs/libraries/ui.html",
-      "index": 1,
-      "source": "import tripol.ui\n\nui.message(\"TRIPOL\", \"Hello!\")",
-      "status": "native-only"
-    },
-    {
-      "file": "docs/libraries/utf8.html",
-      "index": 1,
-      "source": "import tripol.utf8\n\nshow utf8.continuation(169)",
-      "status": "executed",
-      "output": "true\n"
-    },
-    {
-      "file": "docs/libraries/validate.html",
-      "index": 1,
-      "source": "import tripol.validate\n\nshow validate.identifier(\"hello_world\")",
-      "status": "executed",
-      "output": "true\n"
-    },
-    {
-      "file": "docs/libraries/vector.html",
-      "index": 1,
-      "source": "import tripol.vector\n\nshow vector.length2(3.0, 4.0)",
-      "status": "executed",
-      "output": "5.000000\n"
     },
     {
       "file": "docs/libraries/web.html",
       "index": 1,
       "source": "import tripol.web\n\nresponse = web.get(\"https://example.com\")\nshow response.status\nshow response.text",
+      "status": "native-only"
+    },
+    {
+      "file": "docs/web-r3.html",
+      "index": 1,
+      "source": "import tripol.web\nfunc health(request:web.Incoming)->web.ServerReply {\n    return web.text_response(\"ok\")\n}\napp = web.router()\napp.route(\"GET\", \"/health\", health)\nserver = web.listen(3000)\nassert server.error == \"\", \"Unable to start the server\"\nwhile true {\n    scratch {server.serve_once(app)}\n}",
       "status": "native-only"
     }
   ]
