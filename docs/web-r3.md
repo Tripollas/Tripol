@@ -1,6 +1,8 @@
-# WEB R3 · Servidor nativo en desarrollo / Native development server
+# WEB R3 · Referencia nativa / Native reference
 
 Genera el catálogo con <code>python compiler/development_stdlib.py /ruta/stdlib --modules web</code>, compila con <code>--stdlib /ruta/stdlib</code> y usa el lanzador nativo de la misma revisión. Conserva las funciones cliente publicadas de v0.31. / Stage the development library, build with its standard-library path, and run with the matching launcher. The existing v0.31 client functions remain available.
+
+Incluido por defecto en el paquete nativo desde 0.32.0, también en 0.33.0. Solo necesitas preparar el catálogo aparte si compilas desde el código fuente. / Bundled by default since native 0.32.0, including 0.33.0. Stage a separate catalog only when building from source.
 
 ## Servidor, rutas y filtros / Server, routes, and middleware
 

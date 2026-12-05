@@ -1,9 +1,8 @@
-# FILES R2 — Development preview / Vista previa de desarrollo
+# FILES R2 — Referencia nativa / Native reference
 
-**47 functions · 33 methods · 80 API entries.** The five original functions remain unchanged. This candidate is not part of the published 0.31.0 package.
+**47 functions · 33 methods · 80 API entries.** The five original functions remain unchanged. This API is included in native releases from 0.32.0 onward, including 0.33.0; it is not part of the historical 0.31.0 package.
 
-**47 funciones · 33 métodos.** Las cinco funciones anteriores mantienen sus firmas. Esta biblioteca es candidata para la próxima versión.
-
+**47 funciones · 33 métodos.** Las cinco funciones anteriores mantienen sus firmas. Esta API está incluida en las versiones nativas desde 0.32.0, incluida 0.33.0.
 ## Quick start / Inicio rápido
 
 ```tripol

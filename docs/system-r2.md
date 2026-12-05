@@ -1,8 +1,10 @@
-# SYSTEM R2 · Candidata nativa / Native candidate
+# SYSTEM R2 · Referencia nativa / Native reference
 
-Prepara el catálogo con `python compiler/development_stdlib.py /ruta/stdlib --modules system`. Compila con `tripc build ejemplo.tri --stdlib /ruta/stdlib`. / Stage the candidate catalog with the development library script and pass it to the native compiler with `--stdlib`.
+Prepara el catálogo con `python compiler/development_stdlib.py /ruta/stdlib --modules system`. Compila con `tripc build ejemplo.tri --stdlib /ruta/stdlib`. / Stage the native catalog with the development library script and pass it to the native compiler with `--stdlib`.
 
-Compila con la candidata `compiler/system-r2/extension.tri` como reemplazo en un árbol temporal de bibliotecas. Ejecuta con `tripol-net-run` de la misma revisión. La referencia pública v0.31 conserva su API. / Build with the candidate `compiler/system-r2/extension.tri` overlaid onto a temporary library tree. Run with the matching `tripol-net-run`. The public v0.31 reference retains its API.
+Compila con la biblioteca `compiler/system-r2/extension.tri` como reemplazo en un árbol temporal de bibliotecas. Ejecuta con `tripol-net-run` de la misma revisión. La referencia pública v0.31 conserva su API. / Build with the native `compiler/system-r2/extension.tri` overlaid onto a temporary library tree. Run with the matching `tripol-net-run`. The public v0.31 reference retains its API.
+
+Incluido por defecto en el paquete nativo desde 0.32.0, también en 0.33.0. Solo necesitas preparar el catálogo aparte si compilas desde el código fuente. / Bundled by default since native 0.32.0, including 0.33.0. Stage a separate catalog only when building from source.
 
 ## Identidad y directorios / Identity and directories
 

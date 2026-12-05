@@ -1,6 +1,6 @@
 # TRIPOL Setup
 
-Offline Windows x64 setup for the TRIPOL v0.31 release candidate. The published v0.30 installer remains available from its release.
+Offline Windows x64 Setup for the TRIPOL 0.33.0 native distribution. Previous installers remain available from their respective releases.
 
 ## Design
 
@@ -10,7 +10,7 @@ Design reference: [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-
 
 ## Build and validate
 
-Compiler CI on main builds the strictly bootstrapped native `tripc.exe`, packages the 56 libraries and the native launcher and DLLs, and embeds the offline bundle and optional editor into the Setup executable. Generated bundle.zip and pol.png are build inputs, not source files. The package records SHA-256 for every file and the setup validates those hashes before writing. ZIP extraction uses the Windows .NET Framework API directly, validates each destination and rejects duplicate entries; Windows PowerShell 5.1 runs with its own inbox module path. The artifact is unsigned: verify its checksum through the trusted Actions run. A portable archive is also produced.
+Compiler CI on main builds the strictly bootstrapped native `tripc.exe`, packages the 56 libraries and the native launcher and DLLs, and embeds the offline bundle and optional editor into the Setup executable. Generated bundle.zip and pol.png are build inputs, not source files. The package records SHA-256 for every file and the setup validates those hashes before writing. ZIP extraction uses the Windows .NET Framework API directly, validates each destination and rejects duplicate entries; Windows PowerShell 5.1 runs with its own inbox module path. The artifact is unsigned: verify its checksum against SHA256SUMS.txt in the official release (or the matching trusted Actions run for a CI build). A portable archive is also produced.
 
 Run the executable to open the bilingual wizard. Command line options:
 - --quiet --dir "C:\Users\User\AppData\Local\Programs\TRIPOL"

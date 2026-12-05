@@ -1,6 +1,8 @@
-# NETWORK R2 · Candidata nativa / Native candidate
+# NETWORK R2 · Referencia nativa / Native reference
 
 Prepara la biblioteca con <code>python compiler/development_stdlib.py /ruta/stdlib --modules network</code>. Compila con <code>--stdlib /ruta/stdlib</code> y ejecuta con el lanzador de la misma revisión. / Stage the development library, build with its standard-library path, and run with the matching launcher.
+
+Incluido por defecto en el paquete nativo desde 0.32.0, también en 0.33.0. Solo necesitas preparar el catálogo aparte si compilas desde el código fuente. / Bundled by default since native 0.32.0, including 0.33.0. Stage a separate catalog only when building from source.
 
 ## DNS y conexión / DNS and connection
 

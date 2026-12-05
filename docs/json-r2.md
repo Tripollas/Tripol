@@ -1,6 +1,8 @@
-# JSON R2 · Candidata / Development candidate
+# JSON R2 · Referencia nativa / Native reference
 
-Genera el catálogo con `python compiler/development_stdlib.py /ruta/stdlib --modules json` y compila con `tripc build ejemplo.tri --stdlib /ruta/stdlib`. La candidata extiende las operaciones publicadas de v0.31. / Stage the catalog with the development library script and pass it to the native compiler with `--stdlib`. The candidate extends the published v0.31 API.
+Genera el catálogo con `python compiler/development_stdlib.py /ruta/stdlib --modules json` y compila con `tripc build ejemplo.tri --stdlib /ruta/stdlib`. La biblioteca extiende las operaciones publicadas de v0.31. / Stage the catalog with the development library script and pass it to the native compiler with `--stdlib`. The module extends the published v0.31 API.
+
+Incluido por defecto en el paquete nativo desde 0.32.0, también en 0.33.0. Solo necesitas preparar el catálogo aparte si compilas desde el código fuente. / Bundled by default since native 0.32.0, including 0.33.0. Stage a separate catalog only when building from source.
 
 ## Lectura y consultas / Reading and queries
 
