@@ -10,6 +10,7 @@ on:
       - 'stdlib/**'
       - 'cmd/tripol-web/**'
       - '.github/workflows/web-engine.yml'
+      - '.github/workflows/publish-v0.33.0.yml'
 permissions:
   contents: write
   pages: write
