@@ -27,7 +27,7 @@ def assemble(compiler, launcher, target, version, destination, public_key=None):
     shutil.copytree(library, destination / "stdlib-development")
     shutil.copy2(compiler, destination / ("tripc" + extension))
     for asset in sorted(launcher.iterdir()):
-        if asset.is_file() and (asset.name == "tripol-net-run" + extension or
+        if asset.is_file() and (asset.name in ("tripol-net-run" + extension, "libtripol-cli.so") or
                                 asset.suffix.lower() in (".dll", ".txt", ".md") or asset.name == "LICENSE"):
             shutil.copy2(asset, destination / asset.name)
     for license_path in sorted((launcher / "licenses").rglob("*")):
@@ -41,7 +41,8 @@ def assemble(compiler, launcher, target, version, destination, public_key=None):
                    "docs/lsp.md", "native/transport/nlohmann-json-LICENSE.txt", "compiler/wasm-host.js", "compiler/wasm-worker.js", "compiler/wasm-worker-host.js"):
         filename = ROOT / source
         shutil.copy2(filename, destination / filename.name)
-    required = [destination / ("tripc" + extension), destination / ("tripol-net-run" + extension)]
+    required = [destination / ("tripc" + extension), destination / ("tripol-net-run" + extension),
+                destination / ("tripol-cli.dll" if target == "windows" else "libtripol-cli.so")]
     missing = [file.name for file in required if not file.is_file()]
     if missing:
         raise ValueError("The distribution is missing " + ", ".join(missing))
