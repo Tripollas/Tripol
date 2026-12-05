@@ -134,9 +134,14 @@ def main():
                 }
                 target.unlink()
 
-        for case in ("filter_map", "2500_functions"):
+        for case in ("filter_map", "250_composed_chains", "2500_functions"):
             if case == "filter_map":
                 source.write_text(SETUP + PIPELINE + FINISH, encoding="utf-8")
+            elif case == "250_composed_chains":
+                chains = ["values=list([1,2,3,4,5,6])\n"]
+                chains.extend(f"answer{i}=values.filter(n => n%2==0).map(n => n*2+{i})\n" for i in range(250))
+                chains.append("show answer249[2]\n")
+                source.write_text("".join(chains), encoding="utf-8")
             else:
                 workload(source, 2500)
             rows = {name: [] for name in compilers}
@@ -150,6 +155,9 @@ def main():
                 name: {**summarize(rows[name]), "executable_bytes": targets[name].stat().st_size}
                 for name in compilers
             }
+            if case == "250_composed_chains":
+                for target in targets.values():
+                    assert output(target) == ["261"]
     print(json.dumps(report, indent=2))
 
 

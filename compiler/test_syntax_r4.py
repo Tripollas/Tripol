@@ -130,6 +130,12 @@ fused_values.add(100)
 assert fused_values[3]==100 and fused_values.size()==4
 selected=list([0,1,2,3,4]).filter(greater).map(times_two)
 assert selected.capacity()==3 and selected[0]==4 and selected[2]==8
+other=list([0,1,2,3,4]).filter(item => item>2).map(item => item*5)
+assert other.capacity()==2 and other[0]==15 and other[1]==20
+let data:list[int]=[1,2,3,4,5]
+one=data.filter(n => n%2==0).map(n => n*3+10)
+two=data.filter(n => n%3==0).map(n => n*4+20)
+assert one[0]==16 and one[1]==22 and two.capacity()==1 and two[0]==32
 none=list([1,2]).filter(n => n<0).map(n => n*2)
 assert none.capacity()==0 and len(none)==0
 none.add(12)

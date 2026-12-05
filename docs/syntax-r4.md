@@ -15,7 +15,7 @@ show result
 
 El compilador deduce el parámetro de cada lambda a partir de los elementos y comprueba su retorno. `filter` exige un booleano y `map` deduce el nuevo tipo. Ambos métodos devuelven listas nuevas. Las líneas que comienzan con `.` continúan la expresión anterior. / The element type determines each lambda parameter. Filter callbacks must return a Boolean, and map infers the resulting element type. Both methods return new lists. A leading dot continues the preceding expression.
 
-El compilador puede fusionar `filter().map()` en un recorrido para callbacks escalares con una sola expresión, incluidas capturas de enteros, booleanos y decimales. El filtro debe ser puro y seguro para todos los valores de entrada. Si el compilador no puede comprobarlo o la transformación tiene efectos observables, evalúa primero todo el filtro y luego la transformación. La lista resultante conserva su orden, longitud y capacidad visibles. / The compiler can fuse `filter().map()` for single-expression scalar callbacks, including integer, Boolean, and floating-point captures. It requires a pure, total predicate and a mapper without side effects. Other pipelines evaluate the entire filter before mapping. The result preserves its visible order, length, and capacity.
+El compilador puede fusionar `filter().map()` en un recorrido para callbacks escalares con una sola expresión, incluidas capturas de enteros, booleanos y decimales. El filtro debe ser puro y seguro para todos los valores de entrada. Si el compilador no puede comprobarlo o la transformación tiene efectos observables, evalúa primero todo el filtro y luego la transformación. Las cadenas con la misma estructura y los mismos tipos comparten código, incluso con distintos literales. La lista resultante conserva su orden, longitud y capacidad visibles. / The compiler can fuse `filter().map()` for single-expression scalar callbacks, including integer, Boolean, and floating-point captures. It requires a pure, total predicate and a mapper without side effects. Other pipelines evaluate the entire filter before mapping. Chains with the same structure and types share code, including across different literal values. The result preserves its visible order, length, and capacity.
 
 `numbers = [10, 20]` conserva un arreglo fijo. Usa `let numbers:list[int] = [10, 20]` para obtener una lista dinámica o `let names:list[string] = []` para una lista vacía de texto. `list([...])` sigue disponible. / An unannotated integer literal keeps its fixed-array behavior. A list annotation selects a dynamic list, also for an empty initializer.
 
@@ -93,17 +93,19 @@ Medianas de 25 muestras intercaladas en Linux x86-64 con AMD EPYC 9V74, perfil `
 
 | Ejecución / Execution | `abed74e` | Fusión / Fusion |
 | --- | ---: | ---: |
-| `filter().map()` | 15.835 ms | 7.800 ms |
-| Bucles explícitos, dos pasadas / Explicit two-pass | 13.928 ms | 13.860 ms |
-| Bucle explícito, una pasada / Explicit single-pass | 8.173 ms | 8.035 ms |
+| `filter().map()` | 15.534 ms | 7.927 ms |
+| Bucles explícitos, dos pasadas / Explicit two-pass | 13.566 ms | 13.579 ms |
+| Bucle explícito, una pasada / Explicit single-pass | 8.106 ms | 7.913 ms |
 | RSS pico de `filter().map()` / Peak RSS | 11,776 KiB | 7,936 KiB |
 | Arena del programa / Program arena | 12,146,836 B | 8,137,436 B |
-| ELF de `filter().map()` | 2,337 B | 1,942 B |
+| ELF de `filter().map()` | 2,337 B | 1,989 B |
 
 | Compilación / Compilation | `abed74e` | Fusión / Fusion |
 | --- | ---: | ---: |
-| Caso de `filter().map()` / Pipeline workload | 1.339 ms, 1,060 KiB | 1.329 ms, 1,076 KiB |
-| 2.500 funciones / 2,500 functions | 29.289 ms, 9,764 KiB | 28.763 ms, 9,780 KiB |
+| Caso de `filter().map()` / Pipeline workload | 1.241 ms, 1,060 KiB | 1.245 ms, 1,076 KiB |
+| 250 cadenas con literales distintos / 250 chains with different literals | 7.431 ms, 3,876 KiB | 6.473 ms, 3,252 KiB |
+| ELF de las 250 cadenas / ELF for 250 chains | 63,426 B | 15,553 B |
+| 2.500 funciones / 2,500 functions | 28.008 ms, 9,764 KiB | 28.323 ms, 9,780 KiB |
 | Binario del compilador `fast` / Compiler binary | 602,552 B | 618,936 B |
 
 Usa los dos compiladores con las bibliotecas estándar de sus revisiones. El guion incluye los tres programas, valida la suma de control y genera JSON. Los casos de listas vacías, capturas, orden de efectos y capacidad visible se comprueban en las pruebas de regresión. / Build both compilers against the standard library for their revisions. The script includes all three programs, validates the checksum, and emits JSON. Regression tests cover empty results, captures, effect order, and visible capacity.

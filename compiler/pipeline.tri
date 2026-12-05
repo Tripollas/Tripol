@@ -36,18 +36,47 @@ func self_pipeline_body(unit:SelfProgram,fn:SelfFunction,total:bool)->int {
     return row.value
 }
 
-func self_pipeline_clone(source:list,helper:SelfProgram,id:int,offset:int,token:int)->int {
+func self_pipeline_capture_index(slot:int)->int {return self_slot_index(slot)-self_frame_limit()-1}
+
+// Encode the checked expression independent of source locations and local
+// slots. Scalar literals are passed by value so the same loop can serve
+// pipelines with different thresholds and factors.
+func self_pipeline_key(tree:list,id:int,caller:list,constants:list,token:int)->string {
+    kind=ast_field(tree,id,0)
+    left=ast_field(tree,id,1)
+    label=text(kind)+":"
+    if kind==1 or kind==11 or kind==26 {
+        value=ast_node(caller,kind,left,0,token)
+        ast_set(caller,value,4,ast_field(tree,id,4))
+        constants.add(value)
+        return label
+    }
+    if kind==2 {
+        if self_captured_slot(left) {return label+text(self_pipeline_capture_index(left))+";"}
+        return label+"value;"
+    }
+    label+=self_pipeline_key(tree,left,caller,constants,token)
+    if kind==3 or kind==18 or kind==27 {return label}
+    return label+self_pipeline_key(tree,ast_field(tree,id,2),caller,constants,token)
+}
+
+func self_pipeline_clone(source:list,helper:SelfProgram,id:int,offset:int,literal:ints,token:int)->int {
     tree=helper.expressions
     kind=ast_field(source,id,0)
     left=ast_field(source,id,1)
     right=ast_field(source,id,2)
+    if kind==1 or kind==11 or kind==26 {
+        name="argument"+text(literal[0])
+        literal[0]+=1
+        return ast_node(tree,2,self_synthetic(helper.parser,name),0,token)
+    }
     if kind==2 {
         name="value"
-        if self_captured_slot(left) {name="capture"+text(offset+self_slot_index(left)-self_frame_limit()-1)}
+        if self_captured_slot(left) {name="argument"+text(offset+self_pipeline_capture_index(left))}
         left=self_synthetic(helper.parser,name)
-    } else if kind!=1 and kind!=11 and kind!=26 {
-        left=self_pipeline_clone(source,helper,left,offset,token)
-        if kind!=3 and kind!=18 and kind!=27 {right=self_pipeline_clone(source,helper,right,offset,token)}
+    } else {
+        left=self_pipeline_clone(source,helper,left,offset,literal,token)
+        if kind!=3 and kind!=18 and kind!=27 {right=self_pipeline_clone(source,helper,right,offset,literal,token)}
         // int-to-float conversion normally has already been lowered to 27.
         if kind==27 {
             argument=ast_node(tree,10,left,0,token)
@@ -81,50 +110,65 @@ func self_fuse_filter_map(context:SelfAnalysis,id:int,receiver:int,mapper:int,re
 
     first=self_pipeline_captures(filter)
     second=self_pipeline_captures(map)
-    if len(first)+len(second)>255 {return false}
-    slots=list(len(first)+len(second))
-    for binding in first {slots.add(binding)}
-    for binding in second {slots.add(binding)}
-    name="filter_map_"+text(unit.module)+"_"+text(id)
-    source="func "+name+"(items"
-    for i in range(len(slots)) {source+=",capture"+text(i)}
-    source+=") {\nlet output=list(len(items))\n"
-    source+="for value in items {if true {output.add(value)}}\nreturn output\n}\n"
+    bindings=list(len(first)+len(second))
+    for binding in first {bindings.add(binding)}
+    for binding in second {bindings.add(binding)}
+    values=list(len(bindings))
+    for binding in bindings {
+        value=ast_node(tree,2,binding,0,token)
+        ast_set(tree,value,4,self_slot_type(binding))
+        values.add(value)
+    }
     project=unit.project
-    helper=self_parse_unit(source,unit.parser.path,project,"@syntax_r4")
-    target=self_value(project.names,"@syntax_r4."+name)
-    fn=self_fn(unit,target)
     input=ast_field(tree,args,1)
-    kinds=fn.types
-    kinds[0]=ast_field(tree,input,4)
-    for i in range(len(slots)) {kinds[i+1]=self_slot_type(slots[i])}
-    fn.result=result
-    output=self_stmt(helper,fn.body)
-    output.declared=result
-    loop=self_stmt(helper,output.next)
-    item=self_stmt(helper,loop.body)
-    select=self_stmt(helper,item.next)
-    append=self_stmt(helper,select.body)
-    body=helper.expressions
-    select.value=self_pipeline_clone(filter_module.expressions,helper,condition,0,select.token)
-    arguments=ast_field(body,append.value,2)
-    ast_set(body,arguments,1,self_pipeline_clone(map_module.expressions,helper,action,len(first),append.token))
-    self_analyze_function(helper,fn,context.depth+1)
+    input_type=ast_field(tree,input,4)
+    key="@syntax_r4.pipeline:"+text(input_type)+":"+text(result)+":"+text(len(first))
+    for binding in bindings {key+=":"+text(self_slot_type(binding))}
+    key+="|"+self_pipeline_key(filter_module.expressions,condition,tree,values,token)
+    key+="|"+self_pipeline_key(map_module.expressions,action,tree,values,token)
+    if len(values)>255 {return false}
+    target=self_value(project.names,key)
+    if target==0 {
+        name="filter_map_"+text(unit.module)+"_"+text(id)
+        source="func "+name+"(items"
+        for i in range(len(values)) {source+=",argument"+text(i)}
+        source+=") {\nlet output=list(len(items))\n"
+        source+="for value in items {if true {output.add(value)}}\nreturn output\n}\n"
+        helper=self_parse_unit(source,unit.parser.path,project,"@syntax_r4")
+        target=self_value(project.names,"@syntax_r4."+name)
+        fn=self_fn(unit,target)
+        kinds=fn.types
+        kinds[0]=input_type
+        for i in range(len(values)) {kinds[i+1]=ast_field(tree,values[i],4)}
+        fn.result=result
+        output=self_stmt(helper,fn.body)
+        output.declared=result
+        loop=self_stmt(helper,output.next)
+        item=self_stmt(helper,loop.body)
+        select=self_stmt(helper,item.next)
+        append=self_stmt(helper,select.body)
+        body=helper.expressions
+        literal=ints(1)
+        literal[0]=len(bindings)
+        select.value=self_pipeline_clone(filter_module.expressions,helper,condition,0,literal,select.token)
+        arguments=ast_field(body,append.value,2)
+        ast_set(body,arguments,1,self_pipeline_clone(map_module.expressions,helper,action,len(first),literal,append.token))
+        self_analyze_function(helper,fn,context.depth+1)
 
-    // The new result is private until the return. Its backing store has
-    // len(items) slots and the loop writes at most one result per input.
-    ast_set(body,append.value,0,32)
-    returned=self_stmt(helper,loop.next)
-    returned.value=ast_node(body,33,returned.value,0,returned.token)
-    ast_set(body,returned.value,4,result)
+        // The new result is private until the return. Its backing store has
+        // len(items) slots and the loop writes at most one result per input.
+        ast_set(body,append.value,0,32)
+        returned=self_stmt(helper,loop.next)
+        returned.value=ast_node(body,33,returned.value,0,returned.token)
+        ast_set(body,returned.value,4,result)
+        self_set(project.names,key,target)
+    }
 
     head=ast_node(tree,10,input,0,token)
     ast_set(tree,head,4,1)
     tail=head
-    for i in range(len(slots)) {
-        value=ast_node(tree,2,slots[i],0,token)
-        ast_set(tree,value,4,self_slot_type(slots[i]))
-        argument=ast_node(tree,10,value,0,token)
+    for i in range(len(values)) {
+        argument=ast_node(tree,10,values[i],0,token)
         ast_set(tree,argument,4,i+2)
         ast_set(tree,tail,2,argument)
         tail=argument
