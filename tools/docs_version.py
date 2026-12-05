@@ -176,6 +176,44 @@ def main():
         if not re.search(r"[0-9a-f]{64}", installer):
             problems.append(name + ": missing SHA-256 pin")
     js = (ROOT / "docs/docs.js").read_text(encoding="utf-8")
+    # Every public library has a real expandable menu with matching category anchors.
+    navigation = json.loads(re.search(r"const LIBRARY_CATEGORY_NAV=(\{[^\n]+\});", js)[1])
+    for block in re.findall(r"Object\.assign\(LIBRARY_CATEGORY_NAV,(\{[^\n]+\})\);", js):
+        navigation.update(json.loads(block))
+    names = {module["name"] for module in catalog}
+    levels = json.loads(re.search(r"const LIBRARY_LEVELS=(\[[^\n]+\]);", js)[1])
+    ordered = [name for level in levels for name in level["names"]]
+    if len(ordered) != len(names) or set(ordered) != names:
+        problems.append("Library sidebar inventory must match the public module catalog")
+    if not names <= set(navigation):
+        problems.append("Missing library dropdowns: " + ", ".join(sorted(names - set(navigation))))
+    manifest = json.loads((ROOT / "tools/library-sections-v032.json").read_text(encoding="utf-8"))
+    category_total = 0
+    for module in catalog:
+        name = module["name"]
+        if name in native_entries:
+            rel = "docs/" + name + ("-r3.html" if name == "web" else "-r2.html")
+            expected = native_entries[name]
+        else:
+            rel = "docs/libraries/" + ("discord-v031" if name == "discord" else name) + ".html"
+            expected = len(module["functions"]) + len(module["methods"])
+        body = (ROOT / rel).read_text(encoding="utf-8")
+        sections = navigation.get(name, [])
+        category_total += len(sections)
+        ids = [section["id"] for section in sections]
+        actual = re.findall(r'<section class="library-api-category" aria-labelledby="([^"]+)"', body)
+        if not ids or len(ids) != len(set(ids)) or ids != actual or sum(s["count"] for s in sections) != expected:
+            problems.append(name + ": dropdown categories or API totals do not match the reference")
+        for section in sections:
+            if not section["en"] or not section["es"] or not re.search(r'<h2 id="' + re.escape(section["id"]) + r'">', body):
+                problems.append(name + ": missing translated category or heading " + section["id"])
+        if name in manifest:
+            blocks = re.split(r'<section class="library-api-category" aria-labelledby="([^"]+)">', body)
+            cards_by_category = {blocks[i]: re.findall(r'<section class="function-card" id="([^"]+)"', blocks[i+1]) for i in range(1, len(blocks), 2)}
+            for group in manifest[name]:
+                if cards_by_category.get(group["id"]) != group["ids"]:
+                    problems.append(name + ": category function inventory mismatch: " + group["id"])
+    print(f"Checked dropdowns for {len(names)} libraries and {category_total} categories")
     lessons = json.loads(re.search(r"const LEARN_LESSONS=(\[[^\n]+\]);", js)[1])
     lesson_files = [item["file"] for item in lessons]
     if len(lesson_files) != len(set(lesson_files)) or [item["num"] for item in lessons] != list(range(1, len(lessons) + 1)):

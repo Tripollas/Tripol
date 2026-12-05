@@ -1,0 +1,1465 @@
+{
+  "arrays": [
+    {
+      "id": "module-functions",
+      "en": "Creation and copying",
+      "es": "Creación y copia",
+      "ids": [
+        "make",
+        "copy",
+        "copy_into",
+        "zeros",
+        "ones",
+        "range",
+        "repeat",
+        "from_list",
+        "to_list"
+      ]
+    },
+    {
+      "id": "api-inspect",
+      "en": "Inspection and search",
+      "es": "Consulta y búsqueda",
+      "ids": [
+        "length",
+        "is_empty",
+        "count",
+        "contains",
+        "index_of",
+        "last_index_of",
+        "find_all",
+        "first",
+        "last",
+        "min",
+        "max",
+        "binary_search",
+        "equal"
+      ]
+    },
+    {
+      "id": "api-edit",
+      "en": "Editing and slicing",
+      "es": "Edición y segmentos",
+      "ids": [
+        "concat",
+        "slice",
+        "fill",
+        "fill_range",
+        "swap",
+        "replace",
+        "replace_all",
+        "take",
+        "drop"
+      ]
+    },
+    {
+      "id": "api-order",
+      "en": "Ordering and rearrangement",
+      "es": "Orden y reorganización",
+      "ids": [
+        "reversed",
+        "reverse_in_place",
+        "rotate",
+        "sort",
+        "sorted",
+        "is_sorted",
+        "unique"
+      ]
+    },
+    {
+      "id": "api-compute",
+      "en": "Calculations and transformations",
+      "es": "Cálculos y transformaciones",
+      "ids": [
+        "total",
+        "add",
+        "subtract",
+        "multiply",
+        "dot",
+        "map",
+        "filter",
+        "reduce",
+        "any",
+        "all",
+        "prefix_sum",
+        "cumulative_product"
+      ]
+    }
+  ],
+  "atomic": [
+    {
+      "id": "module-functions",
+      "en": "Atomic operations",
+      "es": "Operaciones atómicas",
+      "ids": [
+        "load",
+        "exchange",
+        "compare_exchange",
+        "add"
+      ]
+    }
+  ],
+  "audio": [
+    {
+      "id": "module-functions",
+      "en": "Audio generation and files",
+      "es": "Generación de audio y archivos",
+      "ids": [
+        "wav_mono",
+        "square_wave",
+        "save_wav"
+      ]
+    },
+    {
+      "id": "api-play",
+      "en": "Playback",
+      "es": "Reproducción",
+      "ids": [
+        "playback_supported",
+        "play_file",
+        "beep"
+      ]
+    }
+  ],
+  "binary": [
+    {
+      "id": "module-functions",
+      "en": "Byte validation",
+      "es": "Validación de bytes",
+      "ids": [
+        "is_byte",
+        "valid"
+      ]
+    },
+    {
+      "id": "api-read",
+      "en": "Reading binary values",
+      "es": "Lectura de valores binarios",
+      "ids": [
+        "read_u16_le",
+        "read_u32_le",
+        "read_u16_be"
+      ]
+    },
+    {
+      "id": "api-write",
+      "en": "Encoding binary values",
+      "es": "Codificación de valores binarios",
+      "ids": [
+        "u16_le",
+        "u32_le",
+        "u16_be"
+      ]
+    }
+  ],
+  "bits": [
+    {
+      "id": "module-functions",
+      "en": "Bit operations",
+      "es": "Operaciones de bits",
+      "ids": [
+        "mask",
+        "test",
+        "set",
+        "clear",
+        "toggle",
+        "count"
+      ]
+    }
+  ],
+  "bitset": [
+    {
+      "id": "module-functions",
+      "en": "Creation and capacity",
+      "es": "Creación y capacidad",
+      "ids": [
+        "create",
+        "capacity"
+      ]
+    },
+    {
+      "id": "api-edit",
+      "en": "Membership and editing",
+      "es": "Pertenencia y edición",
+      "ids": [
+        "contains",
+        "add",
+        "remove",
+        "count"
+      ]
+    }
+  ],
+  "buffer": [
+    {
+      "id": "module-functions",
+      "en": "Creation and size",
+      "es": "Creación y tamaño",
+      "ids": [
+        "create",
+        "capacity",
+        "size"
+      ]
+    },
+    {
+      "id": "api-edit",
+      "en": "Reading and editing",
+      "es": "Lectura y edición",
+      "ids": [
+        "push",
+        "get",
+        "set",
+        "pop",
+        "values"
+      ]
+    }
+  ],
+  "checksum": [
+    {
+      "id": "module-functions",
+      "en": "Checksums",
+      "es": "Sumas de comprobación",
+      "ids": [
+        "adler32",
+        "sum8",
+        "sum16"
+      ]
+    }
+  ],
+  "cli": [
+    {
+      "id": "module-functions",
+      "en": "Command-line options",
+      "es": "Opciones de línea de comandos",
+      "ids": [
+        "option_name",
+        "find_option",
+        "has",
+        "value",
+        "integer"
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "id": "module-functions",
+      "en": "Collection operations",
+      "es": "Operaciones de colecciones",
+      "ids": [
+        "append",
+        "concat",
+        "part",
+        "remove_at",
+        "insert",
+        "equal"
+      ]
+    }
+  ],
+  "colors": [
+    {
+      "id": "module-functions",
+      "en": "Colors and channels",
+      "es": "Colores y canales",
+      "ids": [
+        "rgb",
+        "valid",
+        "red",
+        "green",
+        "blue"
+      ]
+    },
+    {
+      "id": "api-transform",
+      "en": "Color transformations",
+      "es": "Transformaciones de color",
+      "ids": [
+        "invert",
+        "gray",
+        "mix"
+      ]
+    }
+  ],
+  "compression": [
+    {
+      "id": "module-functions",
+      "en": "Run-length encoding",
+      "es": "Codificación por longitud de rachas",
+      "ids": [
+        "rle_encode",
+        "rle_valid",
+        "rle_decode"
+      ]
+    }
+  ],
+  "console": [
+    {
+      "id": "module-functions",
+      "en": "Console input and output",
+      "es": "Entrada y salida de consola",
+      "ids": [
+        "ask",
+        "ask_int",
+        "line"
+      ]
+    }
+  ],
+  "convert": [
+    {
+      "id": "module-functions",
+      "en": "Type conversions",
+      "es": "Conversión de tipos",
+      "ids": [
+        "try_int",
+        "to_int",
+        "try_float",
+        "to_float",
+        "to_string",
+        "try_bool",
+        "to_bool",
+        "type_of"
+      ]
+    },
+    {
+      "id": "api-bases",
+      "en": "Numeric bases",
+      "es": "Bases numéricas",
+      "ids": [
+        "to_base",
+        "from_base",
+        "to_binary",
+        "from_binary",
+        "to_hex",
+        "from_hex",
+        "to_octal",
+        "from_octal"
+      ]
+    },
+    {
+      "id": "api-temperature",
+      "en": "Temperature",
+      "es": "Temperatura",
+      "ids": [
+        "celsius_to_fahrenheit",
+        "fahrenheit_to_celsius",
+        "celsius_to_kelvin",
+        "kelvin_to_celsius",
+        "fahrenheit_to_kelvin",
+        "kelvin_to_fahrenheit",
+        "temperature"
+      ]
+    },
+    {
+      "id": "api-length",
+      "en": "Length and angles",
+      "es": "Longitud y ángulos",
+      "ids": [
+        "km_to_miles",
+        "miles_to_km",
+        "meters_to_feet",
+        "feet_to_meters",
+        "cm_to_inches",
+        "inches_to_cm",
+        "meters_to_km",
+        "km_to_meters",
+        "length",
+        "angle"
+      ]
+    },
+    {
+      "id": "api-mass",
+      "en": "Mass and volume",
+      "es": "Masa y volumen",
+      "ids": [
+        "kg_to_lb",
+        "lb_to_kg",
+        "grams_to_kg",
+        "kg_to_grams",
+        "liters_to_gallons",
+        "gallons_to_liters",
+        "mass",
+        "volume"
+      ]
+    },
+    {
+      "id": "api-storage",
+      "en": "Data storage",
+      "es": "Almacenamiento de datos",
+      "ids": [
+        "bytes_to_kb",
+        "kb_to_bytes",
+        "bytes_to_mb",
+        "mb_to_bytes",
+        "bytes_to_gb",
+        "gb_to_bytes",
+        "bytes_to_tb",
+        "tb_to_bytes",
+        "bytes_to_bits",
+        "bits_to_bytes",
+        "storage"
+      ]
+    },
+    {
+      "id": "api-speed",
+      "en": "Speed and duration",
+      "es": "Velocidad y duración",
+      "ids": [
+        "kmh_to_mph",
+        "mph_to_kmh",
+        "ms_to_kmh",
+        "kmh_to_ms",
+        "hours_to_seconds",
+        "seconds_to_hours",
+        "speed",
+        "duration"
+      ]
+    }
+  ],
+  "csv": [
+    {
+      "id": "module-functions",
+      "en": "CSV parsing and escaping",
+      "es": "Análisis y escape CSV",
+      "ids": [
+        "escape",
+        "fields",
+        "valid"
+      ]
+    }
+  ],
+  "datetime": [
+    {
+      "id": "module-functions",
+      "en": "Calendar and validation",
+      "es": "Calendario y validación",
+      "ids": [
+        "leap",
+        "days_in_month",
+        "valid",
+        "day_of_year",
+        "ordinal",
+        "weekday",
+        "days_between",
+        "valid_time",
+        "valid_offset"
+      ]
+    },
+    {
+      "id": "api-create",
+      "en": "Creation and parsing",
+      "es": "Creación y análisis",
+      "ids": [
+        "create",
+        "from_ordinal",
+        "from_unix",
+        "parse"
+      ]
+    },
+    {
+      "id": "api-clock",
+      "en": "Current time and time zones",
+      "es": "Hora actual y zonas horarias",
+      "ids": [
+        "timezone_offset",
+        "now",
+        "today",
+        "utc",
+        "unix"
+      ]
+    },
+    {
+      "id": "methods",
+      "en": "Date and time methods",
+      "es": "Métodos de fecha y hora",
+      "ids": [
+        "DateTime.to_unix",
+        "DateTime.format",
+        "DateTime.iso",
+        "DateTime.weekday",
+        "DateTime.day_of_year",
+        "DateTime.is_weekend",
+        "DateTime.is_leap_year",
+        "DateTime.add_days",
+        "DateTime.add_months",
+        "DateTime.add_years",
+        "DateTime.add_seconds",
+        "DateTime.add_minutes",
+        "DateTime.add_hours",
+        "DateTime.diff_days",
+        "DateTime.diff_seconds",
+        "DateTime.compare",
+        "DateTime.start_of_month",
+        "DateTime.end_of_month",
+        "DateTime.with_offset",
+        "DateTime.in_zone"
+      ]
+    }
+  ],
+  "dictionary": [
+    {
+      "id": "module-functions",
+      "en": "Creation and lookup",
+      "es": "Creación y consulta",
+      "ids": [
+        "create",
+        "capacity",
+        "locate",
+        "contains",
+        "get",
+        "size"
+      ]
+    },
+    {
+      "id": "api-edit",
+      "en": "Editing entries",
+      "es": "Edición de entradas",
+      "ids": [
+        "set",
+        "remove"
+      ]
+    }
+  ],
+  "encoding": [
+    {
+      "id": "module-functions",
+      "en": "Hexadecimal encoding",
+      "es": "Codificación hexadecimal",
+      "ids": [
+        "hex_digit",
+        "hex_byte",
+        "hex_int",
+        "hex_text"
+      ]
+    }
+  ],
+  "env": [
+    {
+      "id": "module-functions",
+      "en": "Environment variables",
+      "es": "Variables de entorno",
+      "ids": [
+        "get"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "id": "module-functions",
+      "en": "Safe operations",
+      "es": "Operaciones seguras",
+      "ids": [
+        "is_int",
+        "int_or",
+        "can_divide",
+        "div_or",
+        "get_or"
+      ]
+    },
+    {
+      "id": "api-messages",
+      "en": "Error messages",
+      "es": "Mensajes de error",
+      "ids": [
+        "message",
+        "message_es"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "module-functions",
+      "en": "Keyboard",
+      "es": "Teclado",
+      "ids": [
+        "pressed",
+        "left",
+        "right",
+        "up",
+        "down",
+        "escape",
+        "space"
+      ]
+    },
+    {
+      "id": "api-controller",
+      "en": "Controllers",
+      "es": "Mandos",
+      "ids": [
+        "pad_connected",
+        "pad_buttons",
+        "pad_axis",
+        "pad_trigger"
+      ]
+    },
+    {
+      "id": "api-mouse",
+      "en": "Mouse",
+      "es": "Ratón",
+      "ids": [
+        "mouse_x",
+        "mouse_y",
+        "mouse_left"
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "id": "module-functions",
+      "en": "Shapes",
+      "es": "Figuras",
+      "ids": [
+        "rectangle",
+        "circle",
+        "circumference",
+        "triangle"
+      ]
+    },
+    {
+      "id": "api-distance",
+      "en": "Distance and interpolation",
+      "es": "Distancia e interpolación",
+      "ids": [
+        "distance",
+        "lerp"
+      ]
+    }
+  ],
+  "heap": [
+    {
+      "id": "module-functions",
+      "en": "Creation and capacity",
+      "es": "Creación y capacidad",
+      "ids": [
+        "create",
+        "capacity",
+        "size"
+      ]
+    },
+    {
+      "id": "api-edit",
+      "en": "Heap operations",
+      "es": "Operaciones de montículo",
+      "ids": [
+        "push",
+        "peek",
+        "pop"
+      ]
+    }
+  ],
+  "image": [
+    {
+      "id": "module-functions",
+      "en": "Image transformations",
+      "es": "Transformaciones de imagen",
+      "ids": [
+        "flip_x",
+        "flip_y",
+        "crop",
+        "grayscale"
+      ]
+    },
+    {
+      "id": "api-files",
+      "en": "Image files",
+      "es": "Archivos de imagen",
+      "ids": [
+        "ppm",
+        "save_ppm"
+      ]
+    }
+  ],
+  "io": [
+    {
+      "id": "module-functions",
+      "en": "Reading and writing",
+      "es": "Lectura y escritura",
+      "ids": [
+        "read",
+        "write"
+      ]
+    }
+  ],
+  "math": [
+    {
+      "id": "module-functions",
+      "en": "Basic mathematics",
+      "es": "Matemática básica",
+      "ids": [
+        "square",
+        "cube",
+        "clamp",
+        "percent",
+        "absolute",
+        "minimum",
+        "maximum",
+        "sign",
+        "mod",
+        "reciprocal",
+        "fraction"
+      ]
+    },
+    {
+      "id": "api-constants",
+      "en": "Constants and numeric checks",
+      "es": "Constantes y comprobaciones",
+      "ids": [
+        "pi",
+        "e",
+        "tau",
+        "phi",
+        "epsilon",
+        "infinity",
+        "nan",
+        "is_nan",
+        "is_finite",
+        "approximately"
+      ]
+    },
+    {
+      "id": "api-rounding",
+      "en": "Rounding",
+      "es": "Redondeo",
+      "ids": [
+        "trunc",
+        "floor",
+        "ceil",
+        "round"
+      ]
+    },
+    {
+      "id": "api-powers",
+      "en": "Powers, roots and logarithms",
+      "es": "Potencias, raíces y logaritmos",
+      "ids": [
+        "power",
+        "root",
+        "sqrt_value",
+        "ln",
+        "log2",
+        "log10",
+        "log",
+        "exp",
+        "pow",
+        "nth_root",
+        "cbrt"
+      ]
+    },
+    {
+      "id": "api-trig",
+      "en": "Trigonometry",
+      "es": "Trigonometría",
+      "ids": [
+        "radians",
+        "degrees",
+        "sin",
+        "cos",
+        "tan",
+        "atan",
+        "atan2",
+        "asin",
+        "acos",
+        "sinh",
+        "cosh",
+        "tanh",
+        "hypot",
+        "angle"
+      ]
+    },
+    {
+      "id": "api-integers",
+      "en": "Integer mathematics",
+      "es": "Matemática de enteros",
+      "ids": [
+        "gcd",
+        "factorial",
+        "fibonacci",
+        "lcm",
+        "is_even",
+        "is_odd",
+        "is_prime",
+        "next_prime",
+        "divisors",
+        "combinations",
+        "permutations"
+      ]
+    },
+    {
+      "id": "api-interpolation",
+      "en": "Interpolation and geometry",
+      "es": "Interpolación y geometría",
+      "ids": [
+        "lerp",
+        "inverse_lerp",
+        "smoothstep",
+        "smootherstep",
+        "remap",
+        "distance",
+        "distance3d",
+        "wrap",
+        "move_toward"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "id": "module-functions",
+      "en": "Creation and dimensions",
+      "es": "Creación y dimensiones",
+      "ids": [
+        "size",
+        "zeros",
+        "identity"
+      ]
+    },
+    {
+      "id": "api-compute",
+      "en": "Matrix operations",
+      "es": "Operaciones de matrices",
+      "ids": [
+        "transpose",
+        "add",
+        "dot"
+      ]
+    }
+  ],
+  "memory": [
+    {
+      "id": "module-functions",
+      "en": "Memory information",
+      "es": "Información de memoria",
+      "ids": [
+        "capacity",
+        "used",
+        "committed",
+        "available"
+      ]
+    }
+  ],
+  "path": [
+    {
+      "id": "module-functions",
+      "en": "Path components",
+      "es": "Componentes de rutas",
+      "ids": [
+        "separator",
+        "last_separator",
+        "basename",
+        "dirname",
+        "extension"
+      ]
+    },
+    {
+      "id": "api-join",
+      "en": "Joining paths",
+      "es": "Unión de rutas",
+      "ids": [
+        "join"
+      ]
+    }
+  ],
+  "profiler": [
+    {
+      "id": "module-functions",
+      "en": "Timing measurements",
+      "es": "Medición de tiempos",
+      "ids": [
+        "start",
+        "elapsed"
+      ]
+    }
+  ],
+  "queue": [
+    {
+      "id": "module-functions",
+      "en": "Creation and size",
+      "es": "Creación y tamaño",
+      "ids": [
+        "create",
+        "capacity",
+        "size"
+      ]
+    },
+    {
+      "id": "api-edit",
+      "en": "Queue operations",
+      "es": "Operaciones de cola",
+      "ids": [
+        "push",
+        "peek",
+        "pop",
+        "clear"
+      ]
+    }
+  ],
+  "random": [
+    {
+      "id": "module-functions",
+      "en": "Generators and seeds",
+      "es": "Generadores y semillas",
+      "ids": [
+        "next",
+        "unit",
+        "bounded",
+        "seed",
+        "reset",
+        "generator"
+      ]
+    },
+    {
+      "id": "api-numbers",
+      "en": "Numbers and probability",
+      "es": "Números y probabilidad",
+      "ids": [
+        "int",
+        "float",
+        "bool",
+        "range",
+        "sign",
+        "digit",
+        "chance",
+        "bernoulli",
+        "uniform",
+        "normal",
+        "exponential",
+        "binomial",
+        "poisson",
+        "triangular"
+      ]
+    },
+    {
+      "id": "api-samples",
+      "en": "Sampling and shuffling",
+      "es": "Muestreo y mezclas",
+      "ids": [
+        "permutation",
+        "unique_ints",
+        "weighted_choice",
+        "choice",
+        "choices",
+        "shuffle",
+        "sample"
+      ]
+    },
+    {
+      "id": "api-text",
+      "en": "Text and games",
+      "es": "Texto y juegos",
+      "ids": [
+        "letter",
+        "lowercase",
+        "uppercase",
+        "string",
+        "alphanumeric",
+        "hex",
+        "dice",
+        "coin"
+      ]
+    },
+    {
+      "id": "api-geometry",
+      "en": "Colors and geometry",
+      "es": "Colores y geometría",
+      "ids": [
+        "color",
+        "angle",
+        "point2d",
+        "point3d",
+        "direction2d",
+        "direction3d"
+      ]
+    },
+    {
+      "id": "methods",
+      "en": "Generator methods",
+      "es": "Métodos del generador",
+      "ids": [
+        "Generator.seed",
+        "Generator.reset",
+        "Generator.int",
+        "Generator.unit",
+        "Generator.float",
+        "Generator.bool"
+      ]
+    }
+  ],
+  "search": [
+    {
+      "id": "module-functions",
+      "en": "Search algorithms",
+      "es": "Algoritmos de búsqueda",
+      "ids": [
+        "linear",
+        "lower_bound",
+        "binary",
+        "last"
+      ]
+    }
+  ],
+  "sequences": [
+    {
+      "id": "module-functions",
+      "en": "Numeric sequences",
+      "es": "Secuencias numéricas",
+      "ids": [
+        "arithmetic",
+        "fibonacci",
+        "factorial",
+        "triangular"
+      ]
+    }
+  ],
+  "simd": [
+    {
+      "id": "module-functions",
+      "en": "SIMD comparisons",
+      "es": "Comparaciones SIMD",
+      "ids": [
+        "equal"
+      ]
+    }
+  ],
+  "sort": [
+    {
+      "id": "module-functions",
+      "en": "Sorting algorithms",
+      "es": "Algoritmos de ordenación",
+      "ids": [
+        "sift",
+        "ascending",
+        "descending",
+        "sorted"
+      ]
+    }
+  ],
+  "stack": [
+    {
+      "id": "module-functions",
+      "en": "Creation and size",
+      "es": "Creación y tamaño",
+      "ids": [
+        "create",
+        "capacity",
+        "size"
+      ]
+    },
+    {
+      "id": "api-edit",
+      "en": "Stack operations",
+      "es": "Operaciones de pila",
+      "ids": [
+        "push",
+        "peek",
+        "pop",
+        "clear"
+      ]
+    }
+  ],
+  "stats": [
+    {
+      "id": "module-functions",
+      "en": "Descriptive statistics",
+      "es": "Estadística descriptiva",
+      "ids": [
+        "mean",
+        "total",
+        "minimum",
+        "maximum",
+        "median",
+        "mode",
+        "range",
+        "midrange",
+        "geometric_mean",
+        "harmonic_mean",
+        "weighted_mean",
+        "trimmed_mean",
+        "rms",
+        "summary"
+      ]
+    },
+    {
+      "id": "api-dispersion",
+      "en": "Dispersion and distribution",
+      "es": "Dispersión y distribución",
+      "ids": [
+        "variance",
+        "deviation",
+        "sample_variance",
+        "sample_deviation",
+        "quantile",
+        "percentile",
+        "mean_absolute_deviation",
+        "median_absolute_deviation",
+        "standard_error",
+        "coefficient_variation",
+        "skewness",
+        "kurtosis",
+        "z_score",
+        "z_scores",
+        "standardize",
+        "quartiles",
+        "iqr",
+        "frequency",
+        "relative_frequency",
+        "histogram",
+        "outliers"
+      ]
+    },
+    {
+      "id": "api-regression",
+      "en": "Correlation and regression",
+      "es": "Correlación y regresión",
+      "ids": [
+        "covariance",
+        "sample_covariance",
+        "correlation",
+        "spearman",
+        "linear_regression",
+        "predict",
+        "slope",
+        "intercept",
+        "r_squared",
+        "residuals"
+      ]
+    },
+    {
+      "id": "api-series",
+      "en": "Time series and normalization",
+      "es": "Series temporales y normalización",
+      "ids": [
+        "moving_average",
+        "weighted_moving_average",
+        "exponential_average",
+        "growth_rate",
+        "difference",
+        "cumulative_mean",
+        "normalize"
+      ]
+    },
+    {
+      "id": "api-metrics",
+      "en": "Evaluation metrics",
+      "es": "Métricas de evaluación",
+      "ids": [
+        "mae",
+        "mse",
+        "rmse",
+        "mape",
+        "accuracy",
+        "precision",
+        "recall",
+        "f1_score"
+      ]
+    },
+    {
+      "id": "api-accumulator",
+      "en": "Online accumulation",
+      "es": "Acumulación incremental",
+      "ids": [
+        "accumulator"
+      ]
+    },
+    {
+      "id": "methods",
+      "en": "Regression model",
+      "es": "Modelo de regresión",
+      "ids": [
+        "LinearModel.predict"
+      ]
+    },
+    {
+      "id": "api-statsaccumulator",
+      "en": "Accumulator methods",
+      "es": "Métodos del acumulador",
+      "ids": [
+        "StatsAccumulator.add",
+        "StatsAccumulator.count",
+        "StatsAccumulator.mean",
+        "StatsAccumulator.total",
+        "StatsAccumulator.variance",
+        "StatsAccumulator.sample_variance",
+        "StatsAccumulator.deviation",
+        "StatsAccumulator.minimum",
+        "StatsAccumulator.maximum",
+        "StatsAccumulator.reset"
+      ]
+    }
+  ],
+  "stream": [
+    {
+      "id": "module-functions",
+      "en": "Creation and positioning",
+      "es": "Creación y posición",
+      "ids": [
+        "create",
+        "position",
+        "remaining",
+        "seek"
+      ]
+    },
+    {
+      "id": "api-read",
+      "en": "Binary reading",
+      "es": "Lectura binaria",
+      "ids": [
+        "read_byte",
+        "read_u16"
+      ]
+    }
+  ],
+  "testing": [
+    {
+      "id": "module-functions",
+      "en": "Test assertions",
+      "es": "Comprobaciones de prueba",
+      "ids": [
+        "equal_int",
+        "equal_text",
+        "equal_bool",
+        "near"
+      ]
+    }
+  ],
+  "text": [
+    {
+      "id": "module-functions",
+      "en": "Text inspection and search",
+      "es": "Consulta y búsqueda",
+      "ids": [
+        "size",
+        "empty",
+        "length",
+        "valid_utf8",
+        "starts_with",
+        "ends_with",
+        "index_of",
+        "last_index_of",
+        "contains",
+        "count",
+        "is_blank",
+        "word_count",
+        "line_count"
+      ]
+    },
+    {
+      "id": "api-extract",
+      "en": "Extraction and splitting",
+      "es": "Extracción y división",
+      "ids": [
+        "part",
+        "before",
+        "after",
+        "between",
+        "split",
+        "join",
+        "words",
+        "lines"
+      ]
+    },
+    {
+      "id": "api-edit",
+      "en": "Editing and formatting",
+      "es": "Edición y formato",
+      "ids": [
+        "replace",
+        "replace_first",
+        "replace_last",
+        "remove",
+        "insert",
+        "trim_start",
+        "trim_end",
+        "trim",
+        "reverse",
+        "repeat_text",
+        "normalize_spaces",
+        "truncate",
+        "pad_start",
+        "pad_end",
+        "center"
+      ]
+    },
+    {
+      "id": "api-case",
+      "en": "Case and normalization",
+      "es": "Mayúsculas y normalización",
+      "ids": [
+        "upper",
+        "lower",
+        "capitalize",
+        "title",
+        "equals_ignore_case",
+        "remove_accents",
+        "slug"
+      ]
+    },
+    {
+      "id": "api-validate",
+      "en": "Validation and conversion",
+      "es": "Validación y conversión",
+      "ids": [
+        "from_int",
+        "to_int",
+        "is_numeric",
+        "is_alpha",
+        "is_alphanumeric",
+        "is_upper",
+        "is_lower"
+      ]
+    }
+  ],
+  "thread": [
+    {
+      "id": "module-functions",
+      "en": "Thread operations",
+      "es": "Operaciones de hilos",
+      "ids": [
+        "supported",
+        "sum",
+        "sleep"
+      ]
+    }
+  ],
+  "time": [
+    {
+      "id": "module-functions",
+      "en": "Clocks and elapsed time",
+      "es": "Relojes y tiempo transcurrido",
+      "ids": [
+        "now_ms",
+        "elapsed",
+        "sleep",
+        "now_ns",
+        "elapsed_ns"
+      ]
+    },
+    {
+      "id": "api-units",
+      "en": "Units and formatting",
+      "es": "Unidades y formato",
+      "ids": [
+        "seconds",
+        "to_ms",
+        "minutes",
+        "hours",
+        "days",
+        "convert",
+        "format"
+      ]
+    },
+    {
+      "id": "api-deadlines",
+      "en": "Deadlines and timers",
+      "es": "Plazos y temporizadores",
+      "ids": [
+        "deadline",
+        "remaining",
+        "expired",
+        "timer",
+        "countdown"
+      ]
+    },
+    {
+      "id": "methods",
+      "en": "Timer methods",
+      "es": "Métodos de temporizador",
+      "ids": [
+        "Timer.elapsed",
+        "Timer.seconds",
+        "Timer.running",
+        "Timer.pause",
+        "Timer.resume",
+        "Timer.reset"
+      ]
+    },
+    {
+      "id": "api-countdown",
+      "en": "Countdown methods",
+      "es": "Métodos de cuenta regresiva",
+      "ids": [
+        "Countdown.remaining",
+        "Countdown.finished",
+        "Countdown.elapsed",
+        "Countdown.reset"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "id": "module-functions",
+      "en": "Dialogs and messages",
+      "es": "Diálogos y mensajes",
+      "ids": [
+        "message",
+        "confirm",
+        "warning",
+        "error",
+        "retry",
+        "choose"
+      ]
+    },
+    {
+      "id": "api-forms",
+      "en": "Forms",
+      "es": "Formularios",
+      "ids": [
+        "form"
+      ]
+    }
+  ],
+  "utf8": [
+    {
+      "id": "module-functions",
+      "en": "UTF-8 validation",
+      "es": "Validación UTF-8",
+      "ids": [
+        "continuation",
+        "width_at",
+        "valid"
+      ]
+    },
+    {
+      "id": "api-inspect",
+      "en": "Unicode inspection",
+      "es": "Consulta Unicode",
+      "ids": [
+        "count",
+        "scalar_at"
+      ]
+    }
+  ],
+  "validate": [
+    {
+      "id": "module-functions",
+      "en": "Text and character validation",
+      "es": "Validación de texto y caracteres",
+      "ids": [
+        "digit",
+        "letter",
+        "whitespace",
+        "integer",
+        "ascii",
+        "identifier"
+      ]
+    }
+  ],
+  "vector": [
+    {
+      "id": "module-functions",
+      "en": "Vector operations",
+      "es": "Operaciones vectoriales",
+      "ids": [
+        "dot2",
+        "cross2",
+        "length2",
+        "distance2"
+      ]
+    },
+    {
+      "id": "api-normalize",
+      "en": "Normalization and scaling",
+      "es": "Normalización y escala",
+      "ids": [
+        "normalized_x",
+        "normalized_y",
+        "scale"
+      ]
+    }
+  ]
+}
