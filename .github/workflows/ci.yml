@@ -87,6 +87,7 @@ jobs:
           bin=tripc
           if [ "$RUNNER_OS" = Windows ]; then bin=tripc.exe; fi
           node compiler/test_wasm.cjs "native-dist/$bin"
+          python compiler/test_syntax_r4.py "native-dist/$bin"
           "./native-dist/$bin" build compiler/web_driver.tri --target wasm --stdlib stdlib -o browser-compiler.wasm
       - name: Install Linux native transport build dependencies
         if: runner.os == 'Linux'

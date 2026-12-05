@@ -177,3 +177,179 @@ func gen_show_dictionary(image:SelfImage,unit:SelfProgram,kind:int,delimiter:int
     gen_bytes(code,"58")
     return gen_raw_text(image,utf8_char(delimiter))
 }
+
+// Generate one typed, open-addressed table for each used value type.
+func self_map_name(kind:int)->string {return "@dictionary.Map"+text(kind)}
+
+func self_ensure_map(unit:SelfProgram,kind:int)->int {
+    types=unit.parser.types
+    name=self_map_name(kind)
+    if self_record_id(types,kind)!=0 {return 0}
+    box="Map"+text(kind)
+    method="create"+text(kind)
+    self_set(types.lookup,name,kind)
+    arguments=self_symbols()
+    self_set(arguments,"ITEM",self_dynamic_dict_element(types,kind))
+    source=""
+    source+="struct BOX {__keys:string_list; __values:list[ITEM]; __buckets:ints; __used:int}\n"
+    source+="func CONSTRUCTOR()->BOX {return BOX(string_list(),list(),ints(16),0)}\n"
+    source+="func BOX.__slot(self:BOX,key:string)->int {\n"
+    source+="    keys=self.__keys\n"
+    source+="    buckets=self.__buckets\n"
+    source+="    hash=0\n"
+    source+="    for i in range(len(key)) {hash=(hash*131+byte_at(key,i))%2147483647}\n"
+    source+="    at=hash%len(buckets)\n"
+    source+="    dead=-1\n"
+    source+="    for i in range(len(buckets)) {\n"
+    source+="        entry=buckets[at]\n"
+    source+="        if entry==0 {\n"
+    source+="            if dead>=0 {return dead}\n"
+    source+="            return at\n"
+    source+="        }\n"
+    source+="        if entry<0 {\n"
+    source+="            if dead<0 {dead=at}\n"
+    source+="        } else if keys[entry-1]==key {return at}\n"
+    source+="        at=(at+1)%len(buckets)\n"
+    source+="    }\n"
+    source+="    assert dead>=0,\"Dictionary index is full\"\n"
+    source+="    return dead\n"
+    source+="}\n"
+    source+="func BOX.__rebuild(self:BOX,capacity:int)->bool {\n"
+    source+="    if capacity==len(self.__buckets) {array_fill(self.__buckets,0)}\n"
+    source+="    else {self.__buckets=ints(capacity)}\n"
+    source+="    buckets=self.__buckets\n"
+    source+="    keys=self.__keys\n"
+    source+="    for i in range(len(keys)) {buckets[self.__slot(keys[i])]=i+1}\n"
+    source+="    self.__used=len(keys)\n"
+    source+="    return true\n"
+    source+="}\n"
+    source+="func BOX.set(self:BOX,key:string,value:ITEM)->bool {\n"
+    source+="    keys=self.__keys\n"
+    source+="    values=self.__values\n"
+    source+="    buckets=self.__buckets\n"
+    source+="    at=self.__slot(key)\n"
+    source+="    entry=buckets[at]\n"
+    source+="    if entry>0 {values.set(entry-1,value);return true}\n"
+    source+="    if self.__used+1>len(buckets)*2/3 {\n"
+    source+="        capacity=len(buckets)\n"
+    source+="        if len(keys)+1>capacity/2 {capacity*=2}\n"
+    source+="        self.__rebuild(capacity)\n"
+    source+="        buckets=self.__buckets\n"
+    source+="        at=self.__slot(key)\n"
+    source+="    }\n"
+    source+="    if buckets[at]==0 {self.__used+=1}\n"
+    source+="    keys.add(key)\n"
+    source+="    values.add(value)\n"
+    source+="    buckets[at]=len(keys)\n"
+    source+="    return true\n"
+    source+="}\n"
+    source+="func BOX.get(self:BOX,key:string)->ITEM? {\n"
+    source+="    buckets=self.__buckets\n"
+    source+="    entry=buckets[self.__slot(key)]\n"
+    source+="    if entry<=0 {return null}\n"
+    source+="    values=self.__values\n"
+    source+="    return some(values[entry-1])\n"
+    source+="}\n"
+    source+="func BOX.has(self:BOX,key:string)->bool {\n"
+    source+="    buckets=self.__buckets\n"
+    source+="    return buckets[self.__slot(key)]>0\n"
+    source+="}\n"
+    source+="func BOX.remove(self:BOX,key:string)->bool {\n"
+    source+="    buckets=self.__buckets\n"
+    source+="    at=self.__slot(key)\n"
+    source+="    entry=buckets[at]\n"
+    source+="    if entry<=0 {return false}\n"
+    source+="    keys=self.__keys\n"
+    source+="    values=self.__values\n"
+    source+="    last=len(keys)-1\n"
+    source+="    if entry!=last+1 {\n"
+    source+="        moved=keys[last]\n"
+    source+="        moved_slot=self.__slot(moved)\n"
+    source+="        keys.set(entry-1,moved)\n"
+    source+="        values.set(entry-1,values[last])\n"
+    source+="        buckets[moved_slot]=entry\n"
+    source+="    }\n"
+    source+="    keys.remove_at(last)\n"
+    source+="    values.remove_at(last)\n"
+    source+="    buckets[at]=-1\n"
+    source+="    return true\n"
+    source+="}\n"
+    source+="func BOX.size(self:BOX)->int {return len(self.__keys)}\n"
+    source+="func BOX.keys(self:BOX)->string_list {\n"
+    source+="    keys=self.__keys\n"
+    source+="    copy=string_list(len(keys))\n"
+    source+="    for key in keys {copy.add(key)}\n"
+    source+="    return copy\n"
+    source+="}\n"
+    source+="func BOX.__put(self:BOX,key:string,value:ITEM)->BOX {\n"
+    source+="    self.set(key,value)\n"
+    source+="    return self\n"
+    source+="}\n"
+    source=self_replace_all(source,"BOX",box)
+    source=self_replace_all(source,"CONSTRUCTOR",method)
+    helper=self_parse_unit(source,unit.parser.path,unit.project,"@dictionary",some(arguments))
+    self_check_record(helper,self_fn(unit,self_record_id(types,kind)),0)
+    return 0
+}
+
+func self_replace_all(source:string,needle:string,value:string)->string {
+    result=""
+    tail=source
+    at=find_bytes(tail,needle)
+    while at>=0 {
+        result+=slice(tail,0,at)+value
+        tail=slice(tail,at+len(needle),len(tail))
+        at=find_bytes(tail,needle)
+    }
+    return result+tail
+}
+
+func self_map_create(context:SelfAnalysis,id:int,kind:int,token:int,depth:int)->int {
+    unit=context.unit
+    if ast_field(unit.expressions,id,2)!=0 {self_error(unit.parser,token,"dict() does not take arguments")}
+    self_ensure_map(unit,kind)
+    return self_bind_call(context,unit.expressions,id,"@dictionary.create"+text(kind),token,depth)
+}
+
+func self_map_method(context:SelfAnalysis,id:int,kind:int,member:string,token:int,depth:int)->int {
+    unit=context.unit
+    p=unit.parser
+    tree=unit.expressions
+    if p.namespace!="@dictionary" and has_prefix(member,"__") {return self_error(p,token,"Private dictionary method "+member)}
+    self_ensure_map(unit,kind)
+    name=self_map_name(kind)+"."+member
+    if self_value(unit.project.names,name)==0 {return self_error(p,token,"Unknown dictionary method "+member+". Try get, set, has, remove, size or keys")}
+    args=ast_node(tree,10,ast_field(tree,id,1),ast_field(tree,id,2),token)
+    ast_set(tree,id,0,9)
+    ast_set(tree,id,2,args)
+    return self_bind_call(context,tree,id,name,token,depth)
+}
+
+func self_map_literal(context:SelfAnalysis,id:int,kind:int,token:int,depth:int)->int {
+    unit=context.unit
+    p=unit.parser
+    tree=unit.expressions
+    value=ast_node(tree,9,0,0,token)
+    self_map_create(context,value,kind,token,depth)
+    ast_set(tree,value,4,kind)
+    names=string_list()
+    entry=ast_field(tree,id,1)
+    while entry!=0 {
+        at=ast_field(tree,entry,3)
+        name=self_text_literal(p,at)
+        if names.contains(name) {self_error(p,at,"Duplicate dictionary key "+name)}
+        names.add(name)
+        payload=ast_node(tree,10,ast_field(tree,entry,1),0,at)
+        key=ast_node(tree,10,ast_node(tree,21,0,0,at),payload,at)
+        receiver=ast_node(tree,10,value,key,at)
+        next=ast_node(tree,9,0,receiver,at)
+        self_bind_call(context,tree,next,self_map_name(kind)+".__put",at,depth)
+        ast_set(tree,next,4,kind)
+        value=next
+        entry=ast_field(tree,entry,2)
+    }
+    ast_set(tree,id,0,9)
+    ast_set(tree,id,1,ast_field(tree,value,1))
+    ast_set(tree,id,2,ast_field(tree,value,2))
+    return kind
+}

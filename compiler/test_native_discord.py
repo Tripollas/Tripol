@@ -122,8 +122,15 @@ def gateway(tls, stream, headers, state):
         state["resume"] = True
         deliver(0, {}, 41, "GUILD_CREATE")
         deliver(0, {}, 42, "RESUMED")
-        deliver(0, {"id": "71", "application_id": "72", "token": "token", "type": 2,
-                    "data": {"type": 1, "name": "fixture"}}, 43, "INTERACTION_CREATE", fragment=True)
+        interaction = {"id": "71", "application_id": "72", "token": "token", "type": 2,
+                       "data": {"type": 1, "name": "fixture"}}
+        if state.get("syntax_r4"):
+            interaction["data"] = {"type": 1, "name": "userinfo",
+                                   "options": [{"type": 6, "name": "usuario", "value": "175928847299117063"}],
+                                   "resolved": {"users": {"175928847299117063": {
+                                       "id": "175928847299117063", "username": "Ana", "avatar": None,
+                                   }}}}
+        deliver(0, interaction, 43, "INTERACTION_CREATE", fragment=True)
         assert state["edit_received"].wait(8), "Queued REST edit never arrived"
         frame(tls, 8, struct.pack("!H", 4004))
 
@@ -219,7 +226,13 @@ def serve(tls_config, state):
                             response(tls, 200, [])
                         else:
                             payload = json.loads(exact(data, int(headers["content-length"])))
-                            assert method == "POST" and payload["name"] == "fixture"
+                            assert method == "POST"
+                            if state.get("syntax_r4"):
+                                assert payload["name"] == "userinfo"
+                                option, = payload["options"]
+                                assert option["name"] == "usuario" and option["type"] == 6
+                            else:
+                                assert payload["name"] == "fixture"
                             state["commands"] += 1
                             response(tls, 200, {"id": "75"})
                     elif path == "/api/v10/webhooks/95/web-token?wait=true&with_components=true":
@@ -230,11 +243,22 @@ def serve(tls_config, state):
                         response(tls, 200, {"id": "96"})
                     elif path == "/api/v10/interactions/71/token/callback":
                         payload = json.loads(exact(data, int(headers["content-length"])))
-                        assert method == "POST" and "authorization" not in headers and payload == {"type": 5}
+                        assert method == "POST" and "authorization" not in headers
+                        if state.get("syntax_r4"):
+                            assert payload["type"] == 4 and payload["data"]["flags"] == 32768
+                            root, = payload["data"]["components"]
+                            assert root["type"] == 17 and root["accent_color"] == 0x5865F2
+                            assert any(item.get("content") == "**Usuario:** Ana" for item in root["components"])
+                            section, = [item for item in root["components"] if item["type"] == 9]
+                            assert section["accessory"]["type"] == 11
+                        else:
+                            assert payload == {"type": 5}
                         if state.get("chained"):
                             state["chain_steps"].append("ack")
                         state["callback_received"].set()
                         response(tls, 204, None)
+                        if state.get("syntax_r4"):
+                            state["edit_received"].set()
                     elif path == "/api/v10/fixture":
                         assert "authorization" not in headers and state["callback_received"].is_set()
                         if state.get("configured_request"):
@@ -564,6 +588,20 @@ def validate_automatic(source_compiler, launcher, tls, cert, directory, library=
         assert invalid.returncode == 15 and "a readable regular executable" in invalid.stderr, invalid
 
 
+def validate_syntax_r4(compiler, launcher, tls, cert, directory, library):
+    source = library.parent / "examples" / "discord_userinfo_r4.tri"
+    binary = directory / ("userinfo.exe" if os.name == "nt" else "userinfo")
+    built = subprocess.run([compiler, "build", source, "-o", binary, "--stdlib", library],
+                           cwd=directory, capture_output=True, text=True, timeout=30,
+                           env=dict(os.environ, PATH="", TRIPOL_NO_UPDATE="1"))
+    assert built.returncode == 0, built
+    state = dict(syntax_r4=True, connections=0, discoveries=0, heartbeats=0, commands=0, resume=False,
+                 errors=[], callback_received=Event(), edit_received=Event())
+    result = run_program(launcher, binary, tls, cert, directory, state)
+    assert result.returncode == 0 and not state["errors"], (result, state)
+    assert state["commands"] == 1 and state["callback_received"].is_set() and state["resume"], state
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("compiler", type=Path)
@@ -606,10 +644,11 @@ def main():
         rejected = subprocess.run([compiler, "check", captured, "--stdlib", library], capture_output=True,
                                   text=True, timeout=30, env=dict(os.environ, PATH=""))
         assert rejected.returncode != 0 and "Unknown variable held" in rejected.stdout + rejected.stderr, rejected
+        validate_syntax_r4(compiler, launcher, tls, cert, directory, library)
         if reference:
             validate_automatic(reference, launcher, tls, cert, directory)
     print(json.dumps(dict(path_empty=True, wss=True, zlib_stream=True, fragmentation=True,
-                          callback=True, http_continuation=True, cooldown_persistence=True,
+                          callback=True, syntax_r4_userinfo=True, http_continuation=True, cooldown_persistence=True,
                           reference_cooldown_format=bool(args.reference), protected_moderation=True,
                           channel_restore=True, automatic_callbacks_from_self=4, configured_request_preserved=True,
                           chained_http_stages=3, continuation_scalar_state=True, continuation_capture_rejected=True,

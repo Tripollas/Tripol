@@ -80,7 +80,7 @@ func self_callback_matches(fn:SelfFunction,signature:SelfSignature)->bool {
     for i in range(len(params)) {
         if params[i]!=0 and params[i]!=wanted[i] {return false}
     }
-    return fn.result==0 or fn.result==signature.result
+    return signature.result==0 or fn.result==0 or fn.result==signature.result
 }
 
 func self_bind_function_reference(context:SelfAnalysis,id:int,name:string,token:int,expected:int)->int {
@@ -110,6 +110,7 @@ func self_bind_function_reference(context:SelfAnalysis,id:int,name:string,token:
     }
     if target==0 {return self_error(p,token,"No compatible function reference "+name)}
     fn=self_fn(unit,target)
+    if fn.generic.has() {return self_error(p,token,"Wrap a generic function in a typed lambda to use it as a callback")}
     if wanted {
         params=fn.types
         signature=self_signature(p.types,expected)
@@ -124,7 +125,7 @@ func self_bind_function_reference(context:SelfAnalysis,id:int,name:string,token:
         self_analyze_function(self_module(unit,fn.module),fn,context.depth+1,discord_callback:discord_callback)
     }
     typ=self_callback_type(p.types,fn.types,fn.result)
-    if wanted {self_require(p,token,typ,expected)}
+    if wanted and self_signature(p.types,expected).result!=0 {self_require(p,token,typ,expected)}
     ast_set(unit.expressions,id,0,77)
     ast_set(unit.expressions,id,1,target)
     return typ
@@ -145,10 +146,12 @@ func self_bind_anonymous(context:SelfAnalysis,id:int,expected:int,token:int)->in
             if params[i]==0 {params[i]=wanted[i]}
             else {self_require(p,token,params[i],wanted[i])}
         }
-        if fn.result==0 {
-            if signature.result!=4 {self_tail_returns(unit,fn.body)}
-            fn.result=signature.result
-        } else {self_require(p,token,fn.result,signature.result)}
+        if signature.result!=0 {
+            if fn.result==0 {
+                if signature.result!=4 {self_tail_returns(unit,fn.body)}
+                fn.result=signature.result
+            } else {self_require(p,token,fn.result,signature.result)}
+        }
     }
     for kind in params {
         if kind==0 {self_error(p,token,"Callback parameter needs a type or contextual signature")}

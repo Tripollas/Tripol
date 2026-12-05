@@ -1,0 +1,21 @@
+func double(n) => n * 2
+
+numbers = [10, 20, 30, 40]
+result = numbers
+    .filter(n => n > 20)
+    .map(n => double(n))
+show result
+
+func first[T](items:list[T])->T => items[0]
+let names:list[string] = ["Ana", "Luz"]
+let [primary, backup] = names
+show first(names), primary, backup
+
+struct Profile {nickname:string; email:string?=null}
+let profile:Profile?=some(Profile(primary))
+show profile?.nickname ?? "Unknown"
+show f"Email: {profile?.email ?? "Not set"}"
+
+let grades:dict[int] = {"Ana": 96}
+grades.set(backup, 88)
+show grades[primary] ?? 0, grades[backup] ?? 0

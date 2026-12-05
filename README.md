@@ -14,6 +14,10 @@ A programming language for building native applications, automation tools and mo
 
 </div>
 
+## v0.33 development
+
+SYNTAX R4 adds statically specialized generic functions, lambdas, typed dictionaries, destructuring, and optional access to the self-hosted compiler. The independent Playground supports the portable examples. [SYNTAX R4 guide](docs/syntax-r4.md) · [Discord example](examples/discord_userinfo_r4.tri)
+
 ## TRIPOL 0.32.1
 
 CLI Experience R1 adds animated build, check and test progress, source diagnostics and terminal customization. [CLI reference](docs/build.md#customization--personalización).

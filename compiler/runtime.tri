@@ -324,6 +324,16 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
     if kind==1 or kind==11 or kind==26 {return gen_value(code,left)}
     if kind==2 {return gen_load_binding(image,left)}
     if kind==21 {return gen_text(code,self_text_literal(unit.parser,ast_field(tree,id,3)))}
+    if kind==98 {
+        handler=gen_handler(code)
+        gen_expression(image,unit,left)
+        gen_remove_handler(code)
+        done=gen_jump(code,"e9")
+        gen_patch(code,handler,len(code))
+        gen_store(code,ast_field(tree,right,2))
+        gen_expression(image,unit,ast_field(tree,right,1))
+        return gen_patch(code,done,len(code))
+    }
     if kind==93 {
         gen_expression(image,unit,left)
         typ=ast_field(tree,left,4)
@@ -354,7 +364,7 @@ func gen_expression(image:SelfImage,unit:SelfProgram,id:int)->int {
         gen_imm(code,-self_slot_index(left)*8,4)
         return self_native_call(image,"array_copy")
     }
-    if kind>=70 and kind<=74 {return gen_optional(image,unit,id,kind)}
+    if (kind>=70 and kind<=74) or (kind>=95 and kind<=97) {return gen_optional(image,unit,id,kind)}
     if kind==75 {return gen_dictionary(image,unit,id)}
     if kind==77 {return gen_callback(image,unit,left)}
     if kind==78 {return gen_invocation(image,unit,left,right)}
@@ -547,6 +557,7 @@ func gen_statements(image:SelfImage,unit:SelfProgram,head:int,stop:int,next:int)
         row=self_stmt(unit,id)
         kind=row.kind
         if kind<=3 {gen_assignment(image,unit,row)}
+        else if kind==18 {gen_statements(image,unit,row.body,stop,next)}
         else if kind==4 {
             tree=unit.expressions
             link=row.value

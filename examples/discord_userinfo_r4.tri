@@ -1,0 +1,25 @@
+import tripol.discord
+
+bot = discord.bot()
+
+func userinfo(ctx) {
+    user = ctx.user("usuario") ?? ctx.author
+
+    panel = discord.container("#5865F2")
+    panel.text("# Información del usuario")
+    panel.separator()
+    panel.text(f"**Usuario:** {user.name}")
+    panel.text(f"**ID:** {user.id}")
+    panel.text(f"**Cuenta creada:** {user.created_at}")
+    panel.text(f"**Se unió:** {user.joined_at ?? "Desconocido"}")
+    panel.thumbnail(user.avatar)
+    panel.separator()
+    panel.text("-# Powered by TRIPOL")
+
+    ctx.reply(panel)
+}
+
+bot.command("userinfo", "Información de un usuario", userinfo)
+    .option("usuario", "Selecciona un usuario", "user")
+
+bot.start()

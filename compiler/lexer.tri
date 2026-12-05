@@ -7,7 +7,7 @@ func boot_op(b:int)->bool {
  return b==43 or b==45 or b==42 or b==47 or b==37 or b==60 or b==62 or b==61 or b==33 or b==40 or b==41 or b==123 or b==125 or b==91 or b==93 or b==44 or b==46 or b==58 or b==59 or b==63 or b==38 or b==124
 }
 func boot_pair(a:int,b:int)->bool {
- return (b==61 and (a==43 or a==45 or a==42 or a==47 or a==37 or a==60 or a==62 or a==61 or a==33)) or (a==45 and b==62) or (a==61 and b==62) or (a==38 and b==38) or (a==124 and b==124)
+ return (b==61 and (a==43 or a==45 or a==42 or a==47 or a==37 or a==60 or a==62 or a==61 or a==33)) or (a==45 and b==62) or (a==61 and b==62) or (a==38 and b==38) or (a==124 and b==124) or (a==63 and (b==63 or b==46))
 }
 // Bounded windows avoid rescanning the complete NUL-terminated source for
 // every checked byte access. A token crossing a window uses the original text.
@@ -98,17 +98,27 @@ func boot_tokens(source:string,chunks:string_list,path:string,capture:SelfDiagno
    kind=3
    if interpolated {kind=6;i+=1}
    i+=1;closed=false
+   field=false;quoted=false
    while i<n and not closed {
     c=self_char(chunks,i)
     if c==92 {i+=2;if i>n {self_error_at(source,path,start,"Unterminated escape",capture)}}
-    else if c==34 {i+=1;closed=true}
-    else {if c==10 or c==13 {self_error_at(source,path,i,"Newline in string",capture)};i+=1}
+    else if c==10 or c==13 {self_error_at(source,path,i,"Newline in string",capture)}
+    else if interpolated and field {
+     if c==34 {quoted=not quoted}
+     else if c==125 and not quoted {field=false}
+     i+=1
+    } else if c==34 {i+=1;closed=true}
+    else if interpolated and c==123 {
+     i+=1
+     if i<n and self_char(chunks,i)==123 {i+=1} else {field=true}
+    } else {i+=1}
    }
    if not closed {self_error_at(source,path,start,"Unterminated string",capture)}
   } else {
    if not boot_op(b) {self_error_at(source,path,start,"Unexpected source character",capture)}
    kind=4;i+=1
-   if i<n and boot_pair(b,self_char(chunks,i)) {i+=1}
+   if b==46 and i+1<n and self_char(chunks,i)==46 and self_char(chunks,i+1)==46 {i+=2}
+   else if i<n and boot_pair(b,self_char(chunks,i)) {i+=1}
   }
   if kind!=0 {
    if i-start>65535 {self_error_at(source,path,start,"Token exceeds 65,535 bytes",capture)}

@@ -139,6 +139,18 @@ def main():
             assert browser_compilation["output"] == "Raíz 2: 144\n207\nfinally\n"
             assert browser_compilation["rejected"] and "Unknown variable missing" in browser_compilation["diagnostic"]
             assert browser_compilation["aborted"]
+            syntax_example = files.parent / "examples" / "syntax_r4.tri"
+            browser_syntax = page.evaluate(
+                """async ({ driver, source }) => {
+                    const { compile, run } = TripolNativeWasmWorker;
+                    const url = new URL('wasm-worker.js', location.href);
+                    const compiled = await compile(url, Uint8Array.from(driver), source);
+                    if (!compiled.ok) throw Error(compiled.output);
+                    return run(url, compiled.bytes);
+                }""",
+                {"driver": list(compiler_wasm.read_bytes()), "source": syntax_example.read_text(encoding="utf-8")},
+            )
+            assert browser_syntax == "[60, 80]\nAna Ana Luz\nAna\nEmail: Not set\n96 88\n"
             browser_bootstrap = page.evaluate(
                 """async ({ driver, source, modules, libraries }) => {
                     const { compile } = TripolNativeWasmWorker;
@@ -158,7 +170,7 @@ def main():
             print(json.dumps({"chromium": browser.version, "native_target": host,
                               "exact_output_bytes": len(native.stdout), "worker_cancellation": True,
                               "worker_timeout": True, "browser_compilation": True,
-                              "browser_bootstrap_identical": browser_bootstrap,
+                              "browser_bootstrap_identical": browser_bootstrap, "syntax_r4": True,
                               "compiler_bytes": compiler_wasm.stat().st_size}))
             browser.close()
 

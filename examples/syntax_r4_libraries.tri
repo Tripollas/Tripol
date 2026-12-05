@@ -1,0 +1,24 @@
+import tripol.arrays
+import tripol.collections
+import tripol.files
+import tripol.json
+import tripol.text
+import tripol.web
+
+let words:list[string] = [" Ada ", " ", " Luz "]
+clean = words.map(word => text.trim(word)).filter(word => word != "")
+let [first, second] = clean
+show first, second
+
+scores = collections.append(arrays.range(1, 4), 8)
+show scores.filter(score => score > 2).map(score => score * 10)
+
+document = json.object().with("names", len(clean)).with("first", first)
+assert files.write("syntax-r4.json", document.encode()) > 0
+response = web.parse_response(json.object()
+    .with("status", 200)
+    .with("text", files.read("syntax-r4.json"))
+    .encode())
+let {status,text:body} = response
+show status, json.get_raw_large(body, "names")
+assert files.delete("syntax-r4.json")

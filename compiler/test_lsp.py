@@ -69,11 +69,13 @@ def verify_lsp(compiler, directory, library):
     did_open(other, 'func helper(value:int, step:int=1) => value+step\n')
     source = ('import "support.tri"\nimport tripol.math\nfunc sample()->int {\n'
               ' show "🚀", helper(1)\n return math.square(2)\n}\n'
-              'show helper(math.square(1), 2)\n')
+              'show helper(math.square(1), 2)\n'
+              'func select[T](value:T, fallback:T)->T => value\nshow select(1, 2)\n')
     did_open(uri, source)
     request("completion", "members", 4, 17)
     request("hover", 2, 4, 17)
     request("signatureHelp", "imported-signature", 6, len("show helper(math.square(1), "))
+    request("signatureHelp", "generic-signature", 8, len("show select(1, "))
     request("signatureHelp", "library-signature", 4, len(" return math.square("))
     request("definition", 3, 3, 15)
     request("documentSymbol", 4)
@@ -104,6 +106,9 @@ def verify_lsp(compiler, directory, library):
     assert signature["activeParameter"] == 1
     assert signature["signatures"][0]["parameters"] == [{"label": "value:int"}, {"label": "step:int=1"}]
     assert replies["library-signature"]["result"]["signatures"][0]["parameters"] == [{"label": "n:int"}]
+    generic = replies["generic-signature"]["result"]
+    assert generic["activeParameter"] == 1
+    assert generic["signatures"][0]["parameters"] == [{"label": "value:T"}, {"label": "fallback:T"}]
     definitions = replies[3]["result"]
     assert len(definitions) == 1 and definitions[0]["uri"] == other, replies[3]
     assert replies[4]["result"][0]["name"] == "sample"

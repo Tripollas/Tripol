@@ -1,5 +1,11 @@
 # TRIPOL v0.32.1
 
+## v0.33 development
+
+- Add contextual lambdas, static generic specialization, collection pipelines, typed dictionary literals, destructuring, variadic arguments, optional access and coalescing, typed catch expressions, and native expression tasks.
+- Add typed Discord interaction projections, chained slash command options, thumbnail accessories, and the native user information example.
+- Verify the portable SYNTAX R4 example with the independent browser compiler and retain the published v0.32.1 catalog.
+
 ## 0.32.1 — CLI Experience R1
 
 - Add a bundled native terminal renderer with a Braille spinner, stage bar, animated checks and test cases, and highlighted source diagnostics. Preserve the static fallback, exit codes and machine output. Add `--no-animation`.

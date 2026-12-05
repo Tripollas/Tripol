@@ -15,6 +15,7 @@ struct SelfParser {
     units:list[SelfProgram]
     cursor:int=0
     diagnostic:SelfDiagnostic?=null
+    type_arguments:SelfSymbols?=null
 }
 
 func self_format_token(tokens:list,words:string_list,kind:int,start:int,end:int,word:string)->int {
@@ -46,10 +47,37 @@ func self_format_field_end(value:string,start:int)->int {
     return -1
 }
 
+// Preserve the expression's own escape sequences while building the outer
+// JSON string consumed by the existing interpolation decoder.
+func self_format_raw(raw:string)->string {
+    first=0
+    cursor=1
+    result=""
+    quoted=false
+    while cursor<len(raw)-1 {
+        ch=byte_at(raw,cursor)
+        if ch==34 {
+            result+=slice(raw,first,cursor)+"\\"
+            first=cursor
+            quoted=not quoted
+        } else if ch==92 {
+            if quoted {
+                result+=slice(raw,first,cursor)+"\\\\"
+                first=cursor+1
+                next=byte_at(raw,first)
+                if next==34 or next==92 {result+="\\"}
+            }
+            cursor+=1
+        }
+        cursor+=1
+    }
+    return result+slice(raw,first,len(raw))
+}
+
 // Lower interpolation to ordinary concatenation and a scalar conversion. The
 // field is tokenized by the same lexer and analyzed in the enclosing scope.
 func self_format_tokens(tokens:list,words:string_list,raw:string,source:string,path:string,start:int,end:int,capture:SelfDiagnostic?)->int {
-    value=json.unquote(raw)
+    value=json.unquote(self_format_raw(raw))
     if value=="" and raw!="\"\"" {self_error_at(source,path,start,"Invalid interpolated string",capture)}
     self_format_token(tokens,words,4,start,end,"(")
     self_format_token(tokens,words,3,start,end,"\"\"")
@@ -225,6 +253,12 @@ func self_type_atom(p:SelfParser,depth:int)->int {
         self_expect(p,"]")
         return self_task_type(types,result)
     }
+    if word=="dict" and self_take(p,"[") {
+        element=self_type(p,depth+1)
+        self_expect(p,"]")
+        if self_optional_type(types,element)==0 {self_error(p,token,"Dictionary values need a non-optional, storable type")}
+        return self_dynamic_dict_type(types,element)
+    }
     if word=="list" and self_take(p,"[") {
         element=self_type(p,depth+1)
         if element==4 {self_error(p,token,"A list cannot contain void")}
@@ -241,6 +275,10 @@ func self_type_atom(p:SelfParser,depth:int)->int {
     if word=="bool_list" {return 9}
     if word=="string_list" {return 10}
     if word=="float_list" {return 11}
+    if p.type_arguments.has() and self_word(p)!="." {
+        substitution=self_value(p.type_arguments.unwrap(),word)
+        if substitution!=0 {return substitution}
+    }
     if self_take(p,".") {
         if word=="http" {word="web"}
         word+="."+self_word_at(p,self_identifier(p))

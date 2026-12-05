@@ -60,6 +60,8 @@ func self_type_exists(types:SelfTypes,id:int)->bool {
     if element!=0 {return self_type_exists(types,element)}
     element=self_optional_element(types,id)
     if element!=0 {return self_type_exists(types,element)}
+    element=self_dynamic_dict_element(types,id)
+    if element!=0 {return self_type_exists(types,element)}
     return false
 }
 
@@ -87,6 +89,53 @@ func self_check_field(context:SelfAnalysis,id:int,token:int,depth:int)->int {
     tree=unit.expressions
     receiver=ast_field(tree,id,1)
     parent=self_check_expr(context,receiver,depth+1)
+    if ast_field(tree,id,0)==95 {
+        parent=self_optional_element(p.types,parent)
+        if parent==0 {return self_error(p,token,"?. needs an optional record on its left")}
+        kind=self_bind_record_field(context,id,token,parent)
+        if kind==0 {return self_error(p,token,"Unknown field "+self_type_label(p.types,parent)+"."+self_word_at(p,token))}
+        if self_optional_element(p.types,kind)!=0 {
+            ast_set(tree,id,0,96)
+            return kind
+        }
+        result=self_optional_type(p.types,kind)
+        if result==0 {return self_error(p,token,"Field type cannot be optional")}
+        return result
+    }
+    if self_optional_element(p.types,parent)!=0 {
+        return self_error(p,token,"Use ?. to read a field of an optional record")
+    }
+    field=self_bind_record_field(context,id,token,parent)
+    if field!=0 {return field}
+    member=self_word_at(p,token)
+    name=self_type_label(p.types,parent)+"."+member
+    candidate=self_value(unit.project.names,name)
+    while candidate!=0 {
+        fn=self_fn(unit,candidate)
+        if len(fn.params)==1 and fn.result!=4 {
+            owner=self_module(unit,fn.module)
+            if owner.parser.namespace!="" and owner.parser.namespace!=p.namespace and has_prefix(member,"__") {
+                return self_error(p,token,"Private property "+member)
+            }
+            link=ast_node(tree,10,receiver,0,token)
+            ast_set(tree,link,4,1)
+            ast_set(tree,id,0,9)
+            ast_set(tree,id,2,link)
+            result=self_finish_call(context,id,candidate,token)
+            if result==4 {return self_error(p,token,"A property getter must return a value")}
+            return result
+        }
+        candidate=fn.overload
+    }
+    record=self_record_id(p.types,parent)
+    fields=self_fn(unit,record).params
+    return self_error(p,token,"Unknown field "+name+self_spelling_hint(member,fields))
+}
+
+func self_bind_record_field(context:SelfAnalysis,id:int,token:int,parent:int)->int {
+    unit=context.unit
+    p=unit.parser
+    tree=unit.expressions
     record=self_record_id(p.types,parent)
     if record==0 {return self_error(p,token,"Field access requires a record")}
     name=self_word_at(p,token)
@@ -103,7 +152,7 @@ func self_check_field(context:SelfAnalysis,id:int,token:int,depth:int)->int {
             return kinds[i]
         }
     }
-    return self_error(p,token,"Unknown field "+struct_type.name+"."+name)
+    return 0
 }
 
 func self_require_vault_import(unit:SelfProgram,token:int,name:string)->int {
@@ -130,12 +179,23 @@ func self_check_method(context:SelfAnalysis,id:int,token:int,depth:int)->int {
             return self_bind_call(context,tree,id,name,token,depth)
         }
     }
-    parent=self_check_expr(context,receiver,depth+1)
+    member=self_word_at(p,token)
+    transform=member=="map" or member=="filter"
+    expected=0
+    if transform {expected=7}
+    parent=self_check_expr(context,receiver,depth+1,expected)
     task_result=self_task_result(p.types,parent)
     if task_result!=0 {return self_task_method(context,id,token,depth,task_result)}
     optional=self_optional_element(p.types,parent)
     if optional!=0 {return self_optional_method(context,id,token,depth,optional)}
+    if self_dynamic_dict_element(p.types,parent)!=0 {
+        return self_map_method(context,id,parent,member,token,depth)
+    }
     element=self_element(p.types,parent)
+    if transform {
+        if parent==7 {element=1}
+        if element!=0 {return self_collection_transform(context,id,parent,element,member,token,depth)}
+    }
     if element!=0 {
         if self_word_at(p,token)=="join" {
             result=self_task_result(p.types,element)

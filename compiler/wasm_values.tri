@@ -14,7 +14,40 @@ func wasm_save_temp(frame:SelfWasmFrame)->int {
 func wasm_optional(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgram,id:int,kind:int)->int {
     tree=unit.expressions
     if kind==70 {return wasm_i64(out,0)}
-    wasm_expression(image,frame,out,unit,ast_field(tree,id,1))
+    first=ast_field(tree,id,1)
+    if kind>=95 {
+        receiver=first
+        offset=ast_field(tree,id,2)
+        if kind==97 {
+            receiver=ast_field(tree,first,1)
+            offset=ast_field(tree,first,2)
+        }
+        wasm_expression(image,frame,out,unit,receiver)
+        temp=wasm_save_temp(frame)
+        wasm_tee(out,temp)
+        wasm_bytes(out,"50047e")
+        if kind==97 {wasm_expression(image,frame,out,unit,ast_field(tree,id,2))}
+        else {wasm_i64(out,0)}
+        out.add(5)
+        wasm_get(out,temp)
+        wasm_i64_load(out)
+        wasm_i64_load(out,offset*8)
+        if kind==95 {
+            wasm_set(out,temp)
+            wasm_i64(out,8)
+            wasm_private_call(out,5)
+            address=wasm_save_temp(frame)
+            wasm_tee(out,address)
+            out.add(167)
+            wasm_get(out,temp)
+            wasm_i64_store(out)
+            wasm_get(out,address)
+        }
+        out.add(11)
+        frame.used=temp
+        return 0
+    }
+    wasm_expression(image,frame,out,unit,first)
     if kind==72 {return wasm_bytes(out,"5045ad")}
     temp=wasm_save_temp(frame)
     if kind==71 {

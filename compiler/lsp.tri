@@ -480,9 +480,12 @@ func lsp_signature_parameters(signature:string)->string_list {
         at=i*3
         if tokens[at]!=4 or tokens[at+2]-tokens[at+1]!=1 {continue}
         symbol=self_char(chunks,tokens[at+1])
+        if start<0 {
+            if symbol!=40 {continue}
+            start=tokens[at+2]
+        }
         if symbol==40 or symbol==91 or symbol==123 {
             depth+=1
-            if start<0 {start=tokens[at+2]}
         } else if symbol==41 or symbol==93 or symbol==125 {
             depth-=1
             if depth==0 {
@@ -591,7 +594,7 @@ func lsp_lookup(session:LspSession,method:string,uri:string,path:string,source:s
         return lsp_qualified(session,method,slice(word,0,split),slice(word,split+1,len(word)))
     }
     if method=="textDocument/completion" {
-        keywords=string_list(["import","func","struct","let","const","int","bool","float","string","ints","list","task","if","else","while","for","in","range","repeat","return","show","assert","try","catch","finally","scratch","throw","break","continue","true","false","and","or","not","async","await"])
+        keywords=string_list(["import","func","struct","let","const","int","bool","float","string","ints","list","dict","task","if","else","while","for","in","range","repeat","return","show","assert","try","catch","finally","scratch","throw","break","continue","true","false","and","or","not","async","await"])
         for keyword in keywords {lsp_append_item(parts,lsp_completion(keyword,14,""))}
     }
     seen=self_symbols()

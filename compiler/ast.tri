@@ -35,6 +35,7 @@ func ast_operator(word:string)->int {
         if symbol==62 {return 16}
         return 0
     }
+    if word=="??" {return 94}
     if word=="==" {return 12}
     if word=="!=" {return 13}
     if word=="<=" {return 15}
@@ -46,12 +47,13 @@ func ast_operator(word:string)->int {
 
 func ast_precedence(kind:int)->int {
     if kind==0 {return 0}
-    if kind==20 {return 1}
-    if kind==19 {return 2}
-    if kind<=5 {return 5}
-    if kind<=8 {return 6}
-    if kind<=13 {return 3}
-    return 4
+    if kind==94 {return 1}
+    if kind==20 {return 2}
+    if kind==19 {return 3}
+    if kind<=5 {return 6}
+    if kind<=8 {return 7}
+    if kind<=13 {return 4}
+    return 5
 }
 
 func ast_arguments(p:SelfParser,tree:list,depth:int,closing=")")->int {
@@ -115,19 +117,27 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
         if not self_take(p,"@end_interpolation") {self_error(p,p.cursor,"Expected one expression inside interpolation braces")}
         return ast_node(tree,93,value,0,token)
     }
+    if word=="try" {
+        attempt=ast_expr(p,tree,1,depth+1)
+        self_expect(p,"catch")
+        binding=self_identifier(p)
+        self_expect(p,"=>")
+        fallback=ast_expr(p,tree,1,depth+1)
+        return ast_node(tree,98,attempt,ast_node(tree,10,fallback,binding,token),token)
+    }
     if word=="(" {
         value=ast_expr(p,tree,1,depth+1)
         self_expect(p,")")
         return value
     }
     if word=="-" {
-        value=ast_expr(p,tree,7,depth+1)
+        value=ast_expr(p,tree,8,depth+1)
         return ast_node(tree,3,value,0,token)
     }
-    if word=="+" {return ast_expr(p,tree,7,depth+1)}
+    if word=="+" {return ast_expr(p,tree,8,depth+1)}
     if word=="not" or word=="!" {
-        precedence=7
-        if word=="not" {precedence=3}
+        precedence=8
+        if word=="not" {precedence=4}
         value=ast_expr(p,tree,precedence,depth+1)
         return ast_node(tree,18,value,0,token)
     }
@@ -137,12 +147,16 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
         target=self_function(units[0],true)
         return ast_node(tree,79,target,0,token)
     }
+    if word=="async" and self_take(p,"=>") {
+        units=p.units
+        return ast_node(tree,84,self_task_expression(units[0],token,depth),1,token)
+    }
     if word=="async" and self_word(p)=="{" {
         units=p.units
         return ast_node(tree,84,self_task_block(units[0],token,depth),0,token)
     }
     if word=="await" and (self_kind(p)==1 or self_word(p)=="(") {
-        return ast_node(tree,85,ast_expr(p,tree,7,depth+1),0,token)
+        return ast_node(tree,85,ast_expr(p,tree,8,depth+1),0,token)
     }
     if word=="&" {
         name=self_word_at(p,self_identifier(p))
@@ -160,6 +174,10 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
     if word=="{" {return ast_node(tree,75,ast_dictionary(p,tree,depth),0,token)}
     if word=="[" {return ast_node(tree,23,ast_arguments(p,tree,depth+1,"]"),0,token)}
     if kind!=1 {return self_error(p,token,"Expected an expression")}
+    if self_take(p,"=>") {
+        units=p.units
+        return ast_node(tree,79,self_short_lambda(units[0],token,depth),0,token)
+    }
     if self_take(p,"(") {return ast_node(tree,9,token,ast_arguments(p,tree,depth+1),token)}
     return ast_node(tree,2,token,0,token)
 }
@@ -167,16 +185,28 @@ func ast_factor(p:SelfParser,tree:list,depth:int)->int {
 func ast_postfix(p:SelfParser,tree:list,value:int,depth:int)->int {
     left=value
     while true {
+        current=self_word(p)
+        if current=="\n" {
+            after=p.cursor+1
+            next=self_word_at(p,after)
+            while next=="\n" {after+=1;next=self_word_at(p,after)}
+            if next=="." or next=="?." {p.cursor=after;current=next}
+        }
         token=p.cursor
-        if self_take(p,"[") {
+        if current=="[" {
+            p.cursor+=1
             index=ast_expr(p,tree,1,depth+1)
             self_expect(p,"]")
             left=ast_node(tree,22,left,index,token)
-        } else if self_take(p,".") {
+        } else if current=="." or current=="?." {
+            p.cursor+=1
             member=p.cursor
             if self_kind(p)!=1 {self_error(p,member,"Expected a field or method name")}
             p.cursor+=1
-            if self_take(p,"(") {left=ast_node(tree,29,left,ast_arguments(p,tree,depth+1),member)}
+            if current=="?." {
+                if self_word(p)=="(" {self_error(p,member,"?. expects a field. Use ?? or has() before calling a method")}
+                left=ast_node(tree,95,left,0,member)
+            } else if self_take(p,"(") {left=ast_node(tree,29,left,ast_arguments(p,tree,depth+1),member)}
             else {left=ast_node(tree,28,left,0,member)}
         } else {return left}
     }
@@ -191,7 +221,9 @@ func ast_expr(p:SelfParser,tree:list,minimum:int,depth:int)->int {
     while precedence>=minimum {
         token=p.cursor
         p.cursor+=1
-        right=ast_expr(p,tree,precedence+1,depth+1)
+        right_min=precedence+1
+        if kind==94 {right_min=precedence}
+        right=ast_expr(p,tree,right_min,depth+1)
         left=ast_node(tree,kind,left,right,token)
         kind=ast_operator(self_word(p))
         precedence=ast_precedence(kind)

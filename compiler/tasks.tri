@@ -21,6 +21,17 @@ func self_task_block(unit:SelfProgram,token:int,depth:int)->int {
     return len(functions)
 }
 
+func self_task_expression(unit:SelfProgram,token:int,depth:int)->int {
+    expression=ast_expr(unit.parser,unit.expressions,1,depth+1)
+    rows=unit.statements
+    rows.add(SelfStatement(5,token,value:expression))
+    name="@task"+text(unit.module)+"."+text(token)
+    worker=SelfFunction(token,name,string_list(0),list(0),list(0),0,len(rows),unit.module,anonymous:true)
+    functions=unit.project.functions
+    functions.add(worker)
+    return len(functions)
+}
+
 // Async functions keep the original call signature. The worker copies the
 // captured arguments into its own locals so it can rebind them normally.
 func self_task_function(unit:SelfProgram,body:int,params:string_list,result:int,token:int)->int {

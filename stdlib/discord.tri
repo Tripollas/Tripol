@@ -298,6 +298,7 @@ struct Message {
  content_json:string
  channel_id:string
  author_id:string
+ id:string=""
 }
 
 func Message.matches(self:Message,content:string)->bool {
@@ -332,7 +333,7 @@ func dispatch_message(event:string,handler:func(Message)->string)->string {
  if len(author_id)==0 or json.get_raw_large(author,"bot")=="true" or len(json.get_raw_large(data,"webhook_id"))>0 {return ""}
  content=json.get_raw_large(data,"content")
  if len(content)<2 or byte_at(content,0)!=34 {return ""}
- result=handler(Message(event,content,channel_id,author_id))
+ result=handler(Message(event,content,channel_id,author_id,event_id(json.get_raw_large(data,"id"))))
  assert len(result)<=512 and utf8.valid(result),"Discord response must be UTF-8, up to 512 bytes"
  return result
 }
@@ -1081,6 +1082,27 @@ func Components.section(self:Components,content:string,thumbnail_url:string,desc
  return self.append_text(body,3,utf8.count(content))
 }
 
+// Thumbnails are legal only as accessories of a Section.
+func Components.thumbnail(self:Components,url:string,description="")->bool {
+ assert attachment_media_url(url),"Invalid Discord thumbnail URL"
+ assert utf8.valid(description) and utf8.count(description)<=1024,"Discord thumbnail descriptions allow up to 1024 characters"
+ entries=self.entries
+ assert entries.size()>0,"Add a text display before its thumbnail"
+ at=entries.size()-1
+ last=entries[at]
+ assert json.get_raw_large(last,"type")=="10","A thumbnail attaches to the preceding text display"
+ limit=40
+ if self.__root_accent>=0 {limit=39}
+ assert self.total+2<=limit,"Maximum 40 Discord message components including the container"
+ thumb="{\"type\":11,\"media\":{\"url\":"+json.quote(url)+"}"
+ if description!="" {thumb+=",\"description\":"+json.quote(description)}
+ section="{\"type\":9,\"components\":["+last+"],\"accessory\":"+thumb+"}}"
+ assert len(section)<=65535,"Discord section exceeds the TRIPOL string capacity"
+ entries.set(at,section)
+ self.total+=2
+ return true
+}
+
 func Components.gallery(self:Components,urls:string_list)->bool {
  assert urls.size()>=1 and urls.size()<=10,"Discord gallery requires 1 to 10 items"
  body="{\"type\":12,\"items\":["
@@ -1149,6 +1171,11 @@ struct Interaction {
  __member_roles:string=""
  __app_permissions:string=""
  __cooldown_request:string=""
+ __author_json:string=""
+ __member_json:string=""
+ __channel_json:string=""
+ __message_json:string=""
+ __guild_json:string=""
 }
 
 func interaction_message(content:string,ephemeral=false)->string {
@@ -1451,7 +1478,7 @@ func __interaction_payload(event:string)->string {
 }
 
 func __interaction_fields(payload:string)->json.Fields {
- return json.__fields_quoted(payload,list(["\"type\"","\"data\"","\"member\"","\"user\"","\"id\"","\"application_id\"","\"guild_id\"","\"channel_id\"","\"channel\"","\"message\"","\"app_permissions\"","\"token\""]))
+ return json.__fields_quoted(payload,list(["\"type\"","\"data\"","\"member\"","\"user\"","\"id\"","\"application_id\"","\"guild_id\"","\"channel_id\"","\"channel\"","\"message\"","\"app_permissions\"","\"token\"","\"guild\""]))
 }
 
 func __interaction_selector(payload:json.Fields)->string {
@@ -1533,6 +1560,11 @@ func __interaction_context(payload:json.Fields,key:string)->Interaction {
  ctx.__member_permissions=json.unquote(json.get_raw_large(member,"permissions"))
  ctx.__member_roles=json.get_raw_large(member,"roles")
  ctx.__app_permissions=json.unquote(payload.raw(10))
+ ctx.__author_json=author
+ ctx.__member_json=member
+ ctx.__channel_json=payload.raw(8)
+ ctx.__message_json=payload.raw(9)
+ ctx.__guild_json=payload.raw(12)
  return ctx
 }
 
@@ -2964,11 +2996,14 @@ func Interaction.delete_followup(self:Interaction,message_id:string)->bool {
 
 struct Guild {
  id:string
+ name:string=""
 }
 
 struct Member {
  __guild:string
  __user:string
+ nickname:string=""
+ joined_at:string?=null
 }
 
 func guild(id:string)->Guild {
@@ -3145,6 +3180,8 @@ func Member.dm(self:Member,content:string)->string {
 
 struct Channel {
  __id:string
+ name:string=""
+ kind:int=-1
 }
 
 func channel_ref(id:string)->Channel {
@@ -3500,4 +3537,168 @@ func Channel.react(self:Channel,message_id:string,emoji:string,enabled=true)->bo
  method=3
  if not enabled {method=5}
  return len(discord_rest(method,path+"/@me",token(),""))>0
+}
+
+
+// Typed projections of Discord payloads. IDs stay decimal strings.
+struct User {
+ id:string=""
+ name:string=""
+ avatar:string=""
+ created_at:string=""
+ joined_at:string?=null
+ display_name:string=""
+ bot:bool=false
+}
+
+func __snowflake_time(id:string)->int {
+ if len(id)==0 or len(id)>20 {return -1}
+ high=0
+ low=0
+ for i in range(len(id)) {
+  digit=byte_at(id,i)-48
+  if digit<0 or digit>9 {return -1}
+  low=low*10+digit
+  high=high*10+low/4194304
+  low=low%4194304
+ }
+ if high>4398046511103 {return -1}
+ return high
+}
+
+func __avatar_extension(hash:string)->string {
+ size=len(hash)
+ start=0
+ extension=".png"
+ if has_prefix(hash,"a_") {start=2;extension=".gif"}
+ if size-start!=32 {return ""}
+ for i in range(start,size) {
+  ch=byte_at(hash,i)
+  if not ((ch>=48 and ch<=57) or (ch>=97 and ch<=102)) {return ""}
+ }
+ return extension
+}
+
+func __optional_text(value:string)->string? {
+ if value=="" {return null}
+ return some(value)
+}
+
+func __typed_user(raw:string,member:string,guild_id:string,fallback="")->User {
+ fields=json.fields(raw,list(["id","username","global_name","avatar","discriminator","bot"]))
+ id=event_id(fields.raw(0))
+ if id=="" {id=fallback}
+ name=json.unquote(fields.raw(1))
+ display=json.unquote(fields.raw(2))
+ if display=="" {display=name}
+ since=__snowflake_time(id)
+ created=""
+ if since>=0 {
+  date=datetime.from_unix(1420070400+since/1000)
+  created=date.iso()
+ }
+ avatar=""
+ hash=json.unquote(json.get_raw_large(member,"avatar"))
+ suffix=__avatar_extension(hash)
+ if guild_id!="" and since>=0 and suffix!="" {
+  avatar="https://cdn.discordapp.com/guilds/"+guild_id+"/users/"+id+"/avatars/"+hash+suffix
+ } else {
+  hash=json.unquote(fields.raw(3))
+  suffix=__avatar_extension(hash)
+  if since>=0 and suffix!="" {avatar="https://cdn.discordapp.com/avatars/"+id+"/"+hash+suffix}
+  else {
+   index=0
+   discr=errors.int_or(json.unquote(fields.raw(4)),0)
+   if discr>0 and discr<=9999 {index=discr%5}
+   else if since>=0 {index=since%6}
+   avatar="https://cdn.discordapp.com/embed/avatars/"+text(index)+".png"
+  }
+ }
+ joined=__optional_text(json.unquote(json.get_raw_large(member,"joined_at")))
+ return User(id,name,avatar,created,joined,display,fields.raw(5)=="true")
+}
+
+func Interaction.author(self:Interaction)->User {
+ return __typed_user(self.__author_json,self.__member_json,self.guild_id,self.user_id)
+}
+
+func Interaction.user(self:Interaction,name:string)->User? {
+ entry=interaction_option(self.data_json,name)
+ if json.get_raw_large(entry,"type")!="6" {return null}
+ id=event_id(json.get_raw_large(entry,"value"))
+ if id=="" {return null}
+ resolved=json.get_raw_large(self.data_json,"resolved")
+ raw=json.get_raw_large(json.get_raw_large(resolved,"users"),id)
+ if event_id(json.get_raw_large(raw,"id"))!=id {return null}
+ member=json.get_raw_large(json.get_raw_large(resolved,"members"),id)
+ return some(__typed_user(raw,member,self.guild_id))
+}
+
+func Interaction.guild(self:Interaction)->Guild? {
+ if self.guild_id=="" {return null}
+ return some(Guild(self.guild_id,json.unquote(json.get_raw_large(self.__guild_json,"name"))))
+}
+
+func Interaction.channel(self:Interaction)->Channel? {
+ if self.channel_id=="" {return null}
+ return some(Channel(self.channel_id,json.unquote(json.get_raw_large(self.__channel_json,"name")),errors.int_or(json.get_raw_large(self.__channel_json,"type"),-1)))
+}
+
+func Interaction.member(self:Interaction)->Member? {
+ if self.guild_id=="" or self.user_id=="" or self.__member_json=="" or self.__member_json=="null" {return null}
+ nickname=json.unquote(json.get_raw_large(self.__member_json,"nick"))
+ joined=__optional_text(json.unquote(json.get_raw_large(self.__member_json,"joined_at")))
+ return some(Member(self.guild_id,self.user_id,nickname,joined))
+}
+
+func Interaction.message(self:Interaction)->Message? {
+ raw=self.__message_json
+ if raw=="" {raw=self.target()}
+ id=event_id(json.get_raw_large(raw,"id"))
+ if id=="" {return null}
+ author=event_id(json.get_raw_large(json.get_raw_large(raw,"author"),"id"))
+ channel=event_id(json.get_raw_large(raw,"channel_id"))
+ if channel=="" {channel=self.channel_id}
+ return some(Message(raw,json.get_raw_large(raw,"content"),channel,author,id))
+}
+
+func Message.content(self:Message)->string {return json.unquote(self.content_json)}
+
+func Interaction.text_option(self:Interaction,name:string)->string? {
+ entry=interaction_option(self.data_json,name)
+ if json.get_raw_large(entry,"type")!="3" {return null}
+ value=json.get_raw_large(entry,"value")
+ if len(value)<2 or byte_at(value,0)!=34 {return null}
+ return some(json.unquote(value))
+}
+
+func Interaction.bool_option(self:Interaction,name:string)->bool? {
+ entry=interaction_option(self.data_json,name)
+ if json.get_raw_large(entry,"type")!="5" {return null}
+ value=json.get_raw_large(entry,"value")
+ if value=="true" {return some(true)}
+ if value=="false" {return some(false)}
+ return null
+}
+
+struct Command {
+ __bot:Bot
+ __name:string
+ __description:string
+ __callback:func(Interaction)->string
+ __options:SlashOptions
+ __guild:string
+ __permissions:string
+}
+
+func Bot.command(self:Bot,name:string,description:string,handler:func(Interaction)->string,guild_id="",default_permissions="")->Command {
+ options=slash_options()
+ self.slash_with_options(name,description,handler,options,guild_id,default_permissions)
+ return Command(self,name,description,handler,options,guild_id,default_permissions)
+}
+
+func Command.option(self:Command,name:string,description:string,kind="string",required=false,autocomplete=false)->Command {
+ self.__options.add(name,description,kind,required,autocomplete)
+ self.__bot.slash_with_options(self.__name,self.__description,self.__callback,self.__options,self.__guild,self.__permissions)
+ return self
 }

@@ -27,15 +27,15 @@
     },
     {
       "name": "keyword.control.tripol",
-      "match": "\\b(import|if|else|while|repeat|for|in|break|continue|return|show|assert|try|catch|finally|throw|scratch)\\b"
+      "match": "\\b(import|if|else|while|repeat|for|in|break|continue|return|show|assert|try|catch|finally|throw|scratch|async|await)\\b"
     },
     {
       "name": "storage.type.tripol",
-      "match": "\\b(func|struct|let|const|int|bool|string|float|ints|list)\\b"
+      "match": "\\b(func|struct|let|const|int|bool|string|float|ints|list|dict|task)\\b"
     },
     {
       "name": "constant.language.tripol",
-      "match": "\\b(true|false)\\b"
+      "match": "\\b(true|false|null)\\b"
     },
     {
       "name": "support.function.tripol",
@@ -47,7 +47,7 @@
     },
     {
       "name": "keyword.operator.tripol",
-      "match": "[+*/%=<>!&|\\-]+"
+      "match": "\\?\\?|\\?\\.|\\.\\.\\.|[+*/%=<>!&|\\-]+"
     },
     {
       "name": "keyword.operator.word.tripol",

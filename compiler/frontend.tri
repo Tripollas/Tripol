@@ -20,6 +20,11 @@ struct SelfStatement {
     operation:int=0
 }
 
+struct SelfGeneric {
+    names:string_list
+    parameters:list
+}
+
 struct SelfFunction {
     token:int
     name:string
@@ -37,6 +42,8 @@ struct SelfFunction {
     anonymous:bool=false
     captures:SelfCaptures?=null
     inferred_result:int=0
+    generic:SelfGeneric?=null
+    variadic:bool=false
 }
 
 struct SelfImport {
@@ -119,6 +126,46 @@ func self_assignment(word:string)->int {
     if word=="/=" {return 7}
     if word=="%=" {return 8}
     return 0
+}
+
+func self_unpack(unit:SelfProgram,token:int,kind:int,record:bool)->int {
+    p=unit.parser
+    tree=unit.expressions
+    members=list()
+    names=string_list()
+    closing="]"
+    if record {closing="}"}
+    while true {
+        member=self_identifier(p)
+        binding=member
+        if record and self_take(p,":") {binding=self_identifier(p)}
+        name=self_word_at(p,binding)
+        if names.contains(name) {self_error(p,binding,"Duplicate destructuring binding "+name)}
+        names.add(name)
+        members.add(member)
+        if self_take(p,closing) {break}
+        self_expect(p,",")
+    }
+    self_expect(p,"=")
+    expression=ast_expr(p,tree,1,0)
+    self_end(p)
+    capture="@unpack"+text(token)
+    source=self_synthetic(p,capture)
+    rows=unit.statements
+    rows.add(SelfStatement(2,token,capture,expression))
+    first=len(rows)
+    tail=first
+    for i in range(len(members)) {
+        receiver=ast_node(tree,2,source,0,token)
+        value=0
+        if record {value=ast_node(tree,28,receiver,0,members[i])}
+        else {value=ast_node(tree,22,receiver,ast_node(tree,1,i,0,members[i]),members[i])}
+        last=self_stmt(unit,tail)
+        last.next=len(rows)+1
+        rows.add(SelfStatement(kind,members[i],names[i],value))
+        tail=len(rows)
+    }
+    return first
 }
 
 func self_statement(unit:SelfProgram,depth:int)->int {
@@ -232,11 +279,18 @@ func self_statement(unit:SelfProgram,depth:int)->int {
         row.kind=2
         if word=="const" {row.kind=3}
         p.cursor+=1
-        row.name=self_word_at(p,self_identifier(p))
-        if self_take(p,":") {row.declared=self_type(p)}
-        self_expect(p,"=")
-        row.value=ast_expr(p,tree,1,0)
-        self_end(p)
+        if self_word(p)=="[" or self_word(p)=="{" {
+            object=self_take(p,"{")
+            if not object {self_expect(p,"[")}
+            row.body=self_unpack(unit,token,row.kind,object)
+            row.kind=18
+        } else {
+            row.name=self_word_at(p,self_identifier(p))
+            if self_take(p,":") {row.declared=self_type(p)}
+            self_expect(p,"=")
+            row.value=ast_expr(p,tree,1,0)
+            self_end(p)
+        }
     } else if self_kind(p)==1 and self_assignment(self_word_at(p,token+1))!=0 {
         row.kind=1
         row.name=self_word_at(p,self_identifier(p))
@@ -297,7 +351,19 @@ func self_statements(unit:SelfProgram,depth:int)->int {
     return head
 }
 
-func self_function(unit:SelfProgram,anonymous=false,deferred=false)->int {
+func self_short_lambda(unit:SelfProgram,token:int,depth:int)->int {
+    p=unit.parser
+    name=self_word_at(p,token)
+    synthetic="@callback"+text(unit.module)+"."+text(token)
+    value=ast_expr(p,unit.expressions,1,depth+1)
+    rows=unit.statements
+    rows.add(SelfStatement(5,token,value:value))
+    functions=unit.project.functions
+    functions.add(SelfFunction(token,synthetic,string_list([name]),list([0]),list([0]),0,len(rows),unit.module,anonymous:true))
+    return len(functions)
+}
+
+func self_function(unit:SelfProgram,anonymous=false,deferred=false,instance="",arguments:SelfSymbols?=null)->int {
     p=unit.parser
     token=p.cursor
     self_expect(p,"func")
@@ -312,22 +378,58 @@ func self_function(unit:SelfProgram,anonymous=false,deferred=false)->int {
             name+="."+self_word_at(p,self_member_identifier(p))
         }
     }
+    let generic:SelfGeneric?=null
+    type_scope=p.type_arguments
+    if self_take(p,"[") {
+        if anonymous or receiver!=0 or deferred {self_error(p,token,"Declare generic parameters on an ordinary named function")}
+        names=string_list()
+        placeholders=list()
+        scope=self_symbols()
+        while true {
+            typ=self_word_at(p,self_identifier(p))
+            if names.contains(typ) {self_error(p,p.cursor-1,"Repeated type parameter "+typ)}
+            names.add(typ)
+            id=0
+            if arguments.has() {id=self_value(arguments.unwrap(),typ)}
+            else {id=self_intern(p.types,"@type."+text(unit.module)+"."+text(token)+"."+typ)}
+            placeholders.add(id)
+            self_set(scope,typ,id)
+            if self_take(p,"]") {break}
+            self_expect(p,",")
+        }
+        p.type_arguments=some(scope)
+        if instance=="" {generic=some(SelfGeneric(names,placeholders))}
+        else {name=instance}
+    }
     params=string_list()
     kinds=list()
     defaults=list()
     optional=false
+    variadic=false
     self_expect(p,"(")
     if not self_take(p,")") {
         while true {
             at=p.cursor
+            variadic=self_take(p,"...")
             param=self_word_at(p,self_identifier(p))
             if params.contains(param) {self_error(p,at,"Duplicate parameter "+param)}
             if len(params)>=256 {self_error(p,at,"Function exceeds 256 parameters")}
             typ=0
             if self_take(p,":") {typ=self_type(p)}
             if typ==4 {self_error(p,at,"A parameter cannot have type void")}
+            if variadic {
+                if generic.has() or instance!="" or anonymous or deferred or receiver!=0 or optional or typ==0 {
+                    self_error(p,at,"Use a typed ...parameter on an ordinary function with required parameters")
+                }
+                typ=self_list_type(p.types,typ)
+                params.add(param);kinds.add(typ);defaults.add(0)
+                self_expect(p,")")
+                break
+            }
+            if generic.has() and typ==0 {self_error(p,at,"Give each generic function parameter a type")}
             default=0
             if self_take(p,"=") {
+                if generic.has() {self_error(p,at,"Generic function parameters currently require an argument")}
                 default=ast_expr(p,unit.expressions,1,0)
                 optional=true
             } else {
@@ -343,6 +445,8 @@ func self_function(unit:SelfProgram,anonymous=false,deferred=false)->int {
     result=0
     if self_take(p,"->") {result=self_type(p)}
     body=0
+    functions=unit.project.functions
+    before=len(functions)
     if self_take(p,"=>") {
         position=p.cursor
         value=ast_expr(p,unit.expressions,1,0)
@@ -357,12 +461,26 @@ func self_function(unit:SelfProgram,anonymous=false,deferred=false)->int {
         body=self_task_function(unit,body,params,result,token)
         if result!=0 {result=self_task_type(p.types,result)}
     }
-    functions=unit.project.functions
+    p.type_arguments=type_scope
+    if generic.has() {
+        // The declaration was parsed for syntax checking. Specializations
+        // reparse it so no typed AST slots are shared between instantiations.
+        while len(functions)>before {functions.remove_at(len(functions)-1)}
+        body=0
+    }
     prior=self_value(unit.project.names,name)
+    if prior!=0 and (generic.has() or self_fn(unit,prior).generic.has()) {
+        self_error(p,token,"A generic function name cannot be overloaded")
+    }
+    if prior!=0 and (variadic or self_fn(unit,prior).variadic) {
+        self_error(p,token,"A variadic function name cannot be overloaded")
+    }
     if prior!=0 and self_fn(unit,prior).record {self_error(p,token,"Function conflicts with struct "+name)}
     fn=SelfFunction(token,name,params,kinds,defaults,result,body,unit.module,prior)
     fn.receiver=receiver
     fn.anonymous=anonymous
+    fn.generic=generic
+    fn.variadic=variadic
     functions.add(fn)
     if not anonymous {self_set(unit.project.names,name,len(functions))}
     return len(functions)
@@ -372,8 +490,9 @@ func self_parse(source:string,path:string)->SelfProgram {
     return self_parse_unit(source,path,self_project())
 }
 
-func self_parse_unit(source:string,path:string,project:SelfProject,namespace="")->SelfProgram {
+func self_parse_unit(source:string,path:string,project:SelfProject,namespace="",arguments:SelfSymbols?=null)->SelfProgram {
     p=self_parser(source,path,project.types,namespace,project.diagnostic)
+    p.type_arguments=arguments
     let statements:list[SelfStatement]=list(max(4,len(p.words)/10))
     let imports:list[SelfImport]=list()
     modules=project.modules

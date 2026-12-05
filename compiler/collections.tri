@@ -54,29 +54,96 @@ func self_check_list(context:SelfAnalysis,id:int,kind:int,expected:int,depth:int
     if kind==8 and self_element(types,expected)!=0 {chosen=expected}
     if item!=0 and ast_field(tree,item,0)==23 {
         head=ast_field(tree,item,1)
-        link=head
-        position=0
-        while link!=0 {
-            elem=ast_field(tree,link,1)
-            wanted=self_element(types,chosen)
-            if kind==8 and expected==0 and position==0 {wanted=0}
-            typ=self_check_expr(context,elem,depth+1,wanted)
-            if typ==4 or typ==6 {self_error(p,ast_field(tree,elem,3),"A list requires a storable element type")}
-            if wanted==0 {chosen=self_list_type(types,typ)}
-            else {self_require(p,ast_field(tree,elem,3),typ,wanted)}
-            position+=1
-            link=ast_field(tree,link,2)
-        }
-        ast_set(tree,id,0,30)
-        ast_set(tree,id,1,head)
-        ast_set(tree,id,2,2)
-        return chosen
+        return self_list_initializer(context,id,head,chosen,kind==8 and expected==0,depth)
     }
     if item!=0 {self_require(p,token,self_check_expr(context,item,depth+1),1)}
     ast_set(tree,id,0,30)
     ast_set(tree,id,1,item)
     ast_set(tree,id,2,1)
     return chosen
+}
+
+func self_list_initializer(context:SelfAnalysis,id:int,head:int,chosen:int,infer:bool,depth:int)->int {
+    tree=context.unit.expressions
+    p=context.unit.parser
+    types=p.types
+    result=chosen
+    link=head
+    position=0
+    while link!=0 {
+        elem=ast_field(tree,link,1)
+        wanted=self_element(types,result)
+        if infer and position==0 {wanted=0}
+        typ=self_check_expr(context,elem,depth+1,wanted)
+        if typ==4 or typ==6 {self_error(p,ast_field(tree,elem,3),"A list requires a storable element type")}
+        if wanted==0 {result=self_list_type(types,typ)}
+        else {self_require(p,ast_field(tree,elem,3),typ,wanted)}
+        position+=1
+        link=ast_field(tree,link,2)
+    }
+    ast_set(tree,id,0,30)
+    ast_set(tree,id,1,head)
+    ast_set(tree,id,2,2)
+    return result
+}
+
+func self_transform_function(unit:SelfProgram,method:string,input:int,callback:int,result:int,depth:int)->int {
+    name="apply_"+method+"_"+text(input)+"_"+text(callback)
+    project=unit.project
+    qualified="@syntax_r4."+name
+    target=self_value(project.names,qualified)
+    if target!=0 {return target}
+    source="func "+name+"(items,action) {\n"
+    source+="let output=list(len(items))\nfor value in items {\n"
+    if method=="filter" {source+="if action(value) {output.add(value)}\n"}
+    else {source+="output.add(action(value))\n"}
+    source+="}\nreturn output\n}\n"
+    helper=self_parse_unit(source,unit.parser.path,project,"@syntax_r4")
+    target=self_value(project.names,qualified)
+    fn=self_fn(unit,target)
+    kinds=fn.types
+    kinds[0]=input
+    kinds[1]=callback
+    fn.result=result
+    first=self_stmt(helper,fn.body)
+    first.declared=result
+    self_analyze_function(helper,fn,depth+1)
+    return target
+}
+
+func self_collection_transform(context:SelfAnalysis,id:int,parent:int,element:int,member:string,token:int,depth:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    link=ast_field(tree,id,2)
+    if link==0 or ast_field(tree,link,2)!=0 or ast_field(tree,link,4)!=0 {
+        return self_error(p,token,member+" needs one positional callback")
+    }
+    result=0
+    if member=="filter" {result=2}
+    argument=ast_field(tree,link,1)
+    hint=self_callback_type(p.types,list([element]),result)
+    callback=self_check_expr(context,argument,depth+1,hint)
+    if self_signature_id(p.types,callback)==0 {
+        return self_error(p,token,member+" needs a callback accepting "+self_type_label(p.types,element))
+    }
+    signature=self_signature(p.types,callback)
+    params=signature.params
+    if len(params)!=1 or params[0]!=element {
+        return self_error(p,token,member+" callback parameter must be "+self_type_label(p.types,element))
+    }
+    output=element
+    if member=="filter" {self_require(p,token,signature.result,2)}
+    else {output=signature.result}
+    if output==4 or output==6 {return self_error(p,token,"map callback must return a storable value")}
+    collection=self_list_type(p.types,output)
+    target=self_transform_function(unit,member,parent,callback,collection,context.depth)
+    args=ast_node(tree,10,ast_field(tree,id,1),link,token)
+    ast_set(tree,args,4,1)
+    ast_set(tree,link,4,2)
+    ast_set(tree,id,0,9)
+    ast_set(tree,id,2,args)
+    return self_finish_call(context,id,target,token)
 }
 
 func self_mutable_collection(context:SelfAnalysis,receiver:int,token:int)->int {

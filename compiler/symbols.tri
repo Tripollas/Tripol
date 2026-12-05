@@ -136,3 +136,30 @@ func self_exit_scope(table:SelfSymbols)->int {
     table.first=changes.remove_at(len(changes)-1)
     return 0
 }
+
+func self_near_spelling(wanted:string,name:string)->bool {
+    a=len(wanted)
+    b=len(name)
+    if a<3 or a>64 or abs(a-b)>1 {return false}
+    i=0
+    while i<min(a,b) and byte_at(wanted,i)==byte_at(name,i) {i+=1}
+    if a==b {
+        if i==a {return false}
+        skip=1
+        if i+1<a and byte_at(wanted,i)==byte_at(name,i+1) and byte_at(wanted,i+1)==byte_at(name,i) {skip=2}
+        return slice(wanted,i+skip,a)==slice(name,i+skip,b)
+    }
+    if a>b {return slice(wanted,i+1,a)==slice(name,i,b)}
+    return slice(wanted,i,a)==slice(name,i+1,b)
+}
+
+func self_spelling_hint(wanted:string,names:string_list)->string {
+    match=""
+    for name in names {
+        if has_prefix(name,"@") or not self_near_spelling(wanted,name) {continue}
+        if match!="" and match!=name {return ""}
+        match=name
+    }
+    if match=="" {return ""}
+    return ". Did you mean "+match+"?"
+}

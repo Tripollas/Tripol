@@ -33,7 +33,8 @@ def main():
         shutil.copyfile(source_dir / name, destination / name)
     files = {file.name: hashlib.sha256(file.read_bytes()).hexdigest() for file in sorted(destination.iterdir())}
     (destination / "manifest.json").write_text(json.dumps({"abi": 1, "engine": "tripol-development",
-                                                           "commit": args.revision, "library_count": len(libraries), "files": files}) + "\n",
+                                                           "commit": args.revision, "library_count": len(libraries),
+                                                           "features": {"syntaxR4": True}, "files": files}) + "\n",
                                                 encoding="ascii", newline="\n")
 
 

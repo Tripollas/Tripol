@@ -44,7 +44,8 @@ function prose(markdown) {
 }
 
 function preview(name, candidate, markdown, groups, count) {
-  const title = name.toUpperCase() + (name === 'web' ? ' R3' : ' R2');
+  const title = name === 'discord' ? 'DISCORD · SYNTAX R4' : name.toUpperCase() + (name === 'web' ? ' R3' : ' R2');
+  const version = name === 'discord' ? '0.33' : '0.32';
   const nav = Object.keys(modules).map(module => (
     '<a href="' + path.basename(modules[module].preview) + '">' + escape(module) + '</a>'
   )).join('');
@@ -68,8 +69,8 @@ function preview(name, candidate, markdown, groups, count) {
     '<div class="docs-top-right">' + workshop + '<button type="button" class="doc-action" id="development-language">ES</button></div>' +
     '</nav></header><main class="development-reference docs-article"><div class="crumb">' +
     '<a href="../docs/index.html"><span data-es="Documentación">Documentation</span></a> / <span data-es="Desarrollo">Development</span></div>' +
-    '<h1>' + title + '</h1><p class="development-intro"><span data-es="API de desarrollo de TRIPOL v0.32.">' +
-    'TRIPOL v0.32 development API.</span></p><nav class="development-links">' + nav + '</nav>' + prose(markdown) +
+    '<h1>' + title + '</h1><p class="development-intro"><span data-es="API de desarrollo de TRIPOL v' + version + '.">' +
+    'TRIPOL v' + version + ' development API.</span></p><nav class="development-links">' + nav + '</nav>' + prose(markdown) +
     '<p><a href="https://github.com/tripollang/Tripol/blob/main/' + candidate.reference +
     '"><span data-es="Referencia y código en GitHub">Reference and code on GitHub</span></a></p>' +
     '<h2><span data-es="Referencia de firmas">Signature reference</span> <small>' + count + '</small></h2>' +

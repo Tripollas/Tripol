@@ -28,6 +28,7 @@ func self_format_to(source:string,path:string,sink:func(string)->int,capture:Sel
             if tokens[at]==4 and tokens[at+2]==tokens[at+1]+1 {
                 symbol=self_char(chunks,tokens[at+1])
             }
+            if first and (symbol==46 or (tokens[at+2]-tokens[at+1]==2 and self_source_slice(body,chunks,tokens[at+1],tokens[at+2])=="?.")) {head+=1}
             if first and symbol==125 {head=max(0,head-1)}
             else {first=false}
             if symbol==123 {depth+=1}

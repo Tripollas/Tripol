@@ -66,6 +66,11 @@
         "crypto",
         "json"
       ]
+    },
+    "discord": {
+      "reference": "docs/discord-r4.md",
+      "preview": "preview/discord-r4.html",
+      "source": "stdlib/discord.tri"
     }
   }
 }

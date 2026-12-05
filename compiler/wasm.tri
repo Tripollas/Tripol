@@ -414,9 +414,23 @@ func wasm_expression(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
         return 0
     }
     if kind==21 {return wasm_literal(image,out,self_text_literal(unit.parser,token))}
+    if kind==98 {
+        image.uses_exceptions=true
+        temp=wasm_save_temp(frame)
+        wasm_catch_begin(out)
+        wasm_expression(image,frame,out,unit,left)
+        wasm_set(out,temp)
+        wasm_catch_enter(out,wasm_slot(unit,ast_field(tree,right,2),token))
+        wasm_expression(image,frame,out,unit,ast_field(tree,right,1))
+        wasm_set(out,temp)
+        out.add(11)
+        wasm_get(out,temp)
+        frame.used=temp
+        return 0
+    }
     if kind==93 {return wasm_interpolation(image,frame,out,unit,left)}
     if kind==9 {return wasm_user_call(image,frame,out,unit,id)}
-    if kind>=70 and kind<=74 {return wasm_optional(image,frame,out,unit,id,kind)}
+    if (kind>=70 and kind<=74) or (kind>=95 and kind<=97) {return wasm_optional(image,frame,out,unit,id,kind)}
     if kind==77 {return wasm_callback(image,frame,out,unit,left,token)}
     if kind==78 {return wasm_indirect(image,frame,out,unit,left,right)}
     if kind==59 {return wasm_input(image,frame,out,unit,right)}
@@ -645,6 +659,7 @@ func wasm_statements(image:SelfWasm,frame:SelfWasmFrame,out:list,unit:SelfProgra
         row=self_stmt(unit,current)
         kind=row.kind
         if kind<=3 {wasm_assignment(image,frame,out,unit,row)}
+        else if kind==18 {wasm_statements(image,frame,out,unit,row.body,stop,next)}
         else if kind==4 {
             link=row.value
             while link!=0 {

@@ -1,3 +1,26 @@
+func self_check_coalesce(context:SelfAnalysis,id:int,token:int,depth:int,expected:int)->int {
+    unit=context.unit
+    tree=unit.expressions
+    p=unit.parser
+    left=ast_field(tree,id,1)
+    right=ast_field(tree,id,2)
+    inferred=expected
+    if ast_field(tree,left,0)==70 {
+        inferred=self_check_expr(context,right,depth+1,expected)
+        if self_optional_type(p.types,inferred)==0 {
+            return self_error(p,token,"?? fallback must have a non-optional value type")
+        }
+    }
+    parent=self_check_expr(context,left,depth+1,self_optional_type(p.types,inferred))
+    element=self_optional_element(p.types,parent)
+    if element==0 {return self_error(p,token,"?? needs an optional value on its left")}
+    self_require(p,token,self_check_expr(context,right,depth+1,element),element)
+    kind=74
+    if ast_field(tree,left,0)==95 {kind=97}
+    ast_set(tree,id,0,kind)
+    return element
+}
+
 func self_check_some(context:SelfAnalysis,id:int,token:int,depth:int,expected:int)->int {
     unit=context.unit
     tree=unit.expressions
@@ -41,7 +64,32 @@ func gen_optional(image:SelfImage,unit:SelfProgram,id:int,kind:int)->int {
     code=image.code
     tree=unit.expressions
     if kind==70 {return gen_value(code,0)}
-    gen_expression(image,unit,ast_field(tree,id,1))
+    first=ast_field(tree,id,1)
+    if kind>=95 {
+        receiver=first
+        offset=ast_field(tree,id,2)
+        if kind==97 {
+            receiver=ast_field(tree,first,1)
+            offset=ast_field(tree,first,2)
+        }
+        gen_expression(image,unit,receiver)
+        gen_bytes(code,"4885c0")
+        absent=gen_jump(code,"0f84")
+        gen_bytes(code,"488b00488b80")
+        gen_imm(code,offset*8,4)
+        if kind==95 {
+            gen_bytes(code,"50")
+            gen_value(code,8)
+            self_native_call(image,"alloc")
+            gen_bytes(code,"59488908")
+        }
+        if kind!=97 {return gen_patch(code,absent,len(code))}
+        done=gen_jump(code,"e9")
+        gen_patch(code,absent,len(code))
+        gen_expression(image,unit,ast_field(tree,id,2))
+        return gen_patch(code,done,len(code))
+    }
+    gen_expression(image,unit,first)
     if kind==71 {
         gen_bytes(code,"50")
         gen_value(code,8)

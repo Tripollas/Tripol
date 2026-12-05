@@ -113,7 +113,7 @@ function activate(context) {
   vscode.workspace.textDocuments.forEach(refresh);
  }));
  vscode.workspace.textDocuments.forEach(refresh);
- const keyword = "import if else while repeat for in break continue return show assert try catch finally throw scratch func struct let const int bool string float ints list task true false null some async await task_step task_limit and or not".split(" ");
+ const keyword = "import if else while repeat for in break continue return show assert try catch finally throw scratch func struct let const int bool string float ints list dict task true false null some async await task_step task_limit and or not".split(" ");
  const catalogFor=doc=>developmentRoot(doc)||packagedDevelopment(doc)?developmentCatalog:catalog;
  const recordType=(catalog,source,name)=>{
   const annotated=[...source.matchAll(/\b([A-Za-z_]\w*)\s*:\s*(\w+\.\w+)\b/g)].reverse().find(m=>m[1]===name);
@@ -126,9 +126,27 @@ function activate(context) {
    if(result)return result.includes(".")?result:owner.split(".")[0]+"."+result;
   }
  };
+ const listMembers = {
+  map: "map(transform: func(T)->U) -> list[U]",
+  filter: "filter(predicate: func(T)->bool) -> list[T]"
+ };
+ const dictMembers = {
+  get: "get(key: string) -> T?",
+  set: "set(key: string, value: T) -> bool",
+  has: "has(key: string) -> bool",
+  remove: "remove(key: string) -> bool",
+  size: "size() -> int",
+  keys: "keys() -> string_list"
+ };
  const members=(doc,pos,name)=>{
   const entries=catalogFor(doc);
-  return entries[name]||entries[recordType(entries,doc.getText(new vscode.Range(0,0,pos.line,pos.character)),name)];
+  const source=doc.getText(new vscode.Range(0,0,pos.line,pos.character));
+  const catalogType=entries[name]||entries[recordType(entries,source,name)];
+  if(catalogType)return catalogType;
+  const binding=[...source.matchAll(/^\s*(?:let\s+|const\s+)?(\w+)\s*(?::\s*(\w+)[^=\n]*)?=\s*(\[|\w+\s*\()/gm)]
+   .reverse().find(match=>match[1]===name);
+  if(binding?.[2]==="dict" || binding?.[3]?.startsWith("dict("))return dictMembers;
+  if(binding?.[2]==="list" || binding?.[3]==="[" || /^(list|ints|string_list|bool_list|float_list)\s*\($/.test(binding?.[3]||""))return listMembers;
  };
  const localNames = doc => [...new Set([...doc.getText().matchAll(/\b(?:func\s+)?([A-Za-z_]\w*)\s*(?:\(|=(?!=))/g)].map(x=>x[1]))];
  context.subscriptions.push(output,diagnostics,vscode.languages.registerCompletionItemProvider(selector,{
@@ -153,7 +171,7 @@ function activate(context) {
     return completion;
    });
    const moduleMatch=line.match(/\bimport\s+tripol\.[\w]*$/);
-   const member=line.match(/\b(\w+)\.\w*$/);
+   const member=line.match(/\b(\w+)\??\.\w*$/);
    if(moduleMatch)return Object.keys(catalogFor(doc)).filter(n=>!n.includes(".")).map(n=>new vscode.CompletionItem(n,vscode.CompletionItemKind.Module));
    const entries=member&&members(doc,pos,member[1]);
    if(entries)return Object.entries(entries).map(([name,detail])=>{const item=new vscode.CompletionItem(name,vscode.CompletionItemKind.Function);item.detail=detail;return item;});
