@@ -89,12 +89,24 @@ async function main() {
       const documentedMethods = Array.from(lib.methods || [], f => f.receiver + '.' + f.name).sort();
       if (!candidate) assert.deepEqual(documentedMethods, methodNames, lib.name);
       else for (const name of documentedMethods) assert.ok(methodNames.includes(name), `Removed published method ${lib.name}.${name}`);
-      const publicAPI = signatures.publicSignatures(module.stdout, lib.name);
+      const currentAPI = signatures.publicSignatures(module.stdout, lib.name);
+      // The published reference is checked against its tagged source when
+      // the active module already contains new development overloads.
+      const publicAPI = candidate?.published_ref
+        ? signatures.publicSignatures(cp.execFileSync(
+          'git', ['show', candidate.published_ref + ':stdlib/' + lib.name + '.tri'], { encoding: 'utf8' }), lib.name)
+        : currentAPI;
       if (candidate) {
         assert.equal(names.length,expectedCounts.get(lib.name),lib.name+' CLI function count');
         const referenceSource = candidate.source ? fs.readFileSync(candidate.source, 'utf8') : module.stdout;
         const developmentSource = candidate.extends_published ? module.stdout + '\n' + referenceSource : referenceSource;
         const developmentAPI = signatures.publicSignatures(developmentSource, lib.name);
+        if (candidate.published_ref) {
+          assert.deepEqual([...currentAPI.keys()].sort(), [...developmentAPI.keys()].sort(), lib.name + ' compiler inventory');
+          for (const [name, variants] of currentAPI) {
+            signatures.verifySignature(variants, developmentAPI.get(name).join('\n'), name, 'development compiler');
+          }
+        }
         for (const [name, variants] of publicAPI) {
           const available = developmentAPI.get(name);
           assert.ok(available, 'Removed published signature ' + name);

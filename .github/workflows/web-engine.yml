@@ -45,7 +45,7 @@ jobs:
           test -s web-dist/tripol-compiler.wasm
       - name: Pin documentation revision for all audits
         run: |
-          git fetch origin "refs/heads/$DOCS_BRANCH:refs/remotes/origin/$DOCS_BRANCH"
+          git fetch origin "refs/heads/$DOCS_BRANCH:refs/remotes/origin/$DOCS_BRANCH" tag v0.32.1
           echo "DOCS_REVISION=$(git rev-parse origin/$DOCS_BRANCH)" >> "$GITHUB_ENV"
       - name: Audit public library documentation
         id: docs_audit
