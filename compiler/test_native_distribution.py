@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 import tempfile
 import zipfile
@@ -15,16 +16,27 @@ from test_lsp import verify_lsp
 
 
 def verify_terminal_presentation(compiler, helper, sandbox, env, platform):
-    import ctypes
-    loaded = ctypes.CDLL(str(helper))
-    stage = loaded.tripol_cli_stage
-    stage.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
-    stage.restype = ctypes.c_int
-    stop = loaded.tripol_cli_stop
-    stop.argtypes = []
-    stop.restype = ctypes.c_int
-    assert stop() == 1
-    assert stage(b"invalid", 0, 4, 1) == 0
+    # On Windows a DLL remains mapped (including dependent DLLs) for the
+    # lifetime of the Python process. Verify exports in a short-lived child so
+    # the extracted package can always be removed after the child exits.
+    probe = r"""
+import ctypes
+import sys
+loaded = ctypes.CDLL(sys.argv[1])
+stage = loaded.tripol_cli_stage
+stage.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
+stage.restype = ctypes.c_int
+stop = loaded.tripol_cli_stop
+stop.argtypes = []
+stop.restype = ctypes.c_int
+assert stop() == 1
+assert stage(b"invalid", 0, 4, 1) == 0
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", probe, str(helper)],
+        cwd=sandbox, env=env, capture_output=True, timeout=30,
+    )
+    assert result.returncode == 0, result
 
     if platform != "linux":
         return {"helper_loaded": True, "interactive": "not exercised on Windows CI"}
