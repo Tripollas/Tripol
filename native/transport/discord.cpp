@@ -34,7 +34,7 @@ using namespace std::chrono_literals;
 
 constexpr size_t frame_limit = 65535;
 constexpr size_t continuation_state_limit = 65000;
-constexpr auto user_agent = "DiscordBot (https://github.com/tripollang/Tripol, 0.32.1)";
+constexpr auto user_agent = "DiscordBot (https://github.com/tripollang/Tripol, 0.33.0)";
 constexpr std::string_view api_prefix = "/api/v10/";
 
 struct Failure : std::runtime_error {

@@ -41,14 +41,14 @@ actual=$(sha256sum -- "$stage/package")
 mkdir -- "$stage/tree" "$stage/smoke"
 tar -xzf "$stage/package" -C "$stage/tree" --no-same-owner --no-same-permissions
 version=$(cd "$stage/smoke" && env PATH= TRIPOL_NO_UPDATE=1 "$stage/tree/tripol-net-run" --tripc --version)
-[ "$version" = "TRIPOL 0.32.1" ] || die "The candidate compiler version is incorrect"
+[ "$version" = "TRIPOL 0.33.0" ] || die "The candidate compiler version is incorrect"
 printf '%s\n' 'import tripol.math' 'show math.square(7)' > "$stage/smoke/main.tri"
 (
     cd "$stage/smoke"
     env PATH= TRIPOL_STDLIB="$stage/tree/stdlib" "$stage/tree/tripc" build main.tri -o smoke
     [ "$(./smoke)" = 49 ] || die "The installed compiler failed its smoke test"
 )
-destination=$root/0.32.1
+destination=$root/0.33.0
 for exe in tripc tripol-net-run; do
     target=$bin/$exe
     expected=../lib/tripol/current/$exe
@@ -66,7 +66,7 @@ fi
 if [ -e "$destination" ] || [ -L "$destination" ]; then
     [ ! -L "$destination" ] && [ -d "$destination" ] &&
         diff -qr -- "$stage/tree" "$destination" >/dev/null ||
-        die "Version 0.32.1 differs from the managed package. Choose a fresh prefix."
+        die "Version 0.33.0 differs from the managed package. Choose a fresh prefix."
 else
     mv -T -- "$stage/tree" "$destination"
     created=$destination
@@ -77,7 +77,7 @@ for exe in tripc tripol-net-run; do
         links="$links $exe"
     fi
 done
-ln -s -- 0.32.1 "$stage/current"
+ln -s -- 0.33.0 "$stage/current"
 mv -Tf -- "$stage/current" "$root/current"
 installed=true
-printf '%s\n' "Installed TRIPOL 0.32.1 at $destination" "Add $bin to PATH if your shell does not already search it."
+printf '%s\n' "Installed TRIPOL 0.33.0 at $destination" "Add $bin to PATH if your shell does not already search it."

@@ -1,0 +1,195 @@
+name: Publish TRIPOL v0.33.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v0.33.0.yml'
+permissions:
+  contents: write
+  actions: read
+  pages: write
+concurrency:
+  group: release-v0.33.0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require validated source and no existing release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          # Require the four successful push workflows for this exact revision.
+          for attempt in $(seq 1 120); do
+            gh api "repos/$GH_REPO/actions/runs?head_sha=$SOURCE_SHA&event=push&per_page=100" > checks.json
+            python3 - <<'PY' > gate.txt
+          import json
+          runs = json.load(open('checks.json'))['workflow_runs']
+          wanted = ('Compiler CI', 'Public ecosystem', 'TRIPOL Web Engine', 'QUANTUM X benchmarks')
+          chosen = {name: max((r for r in runs if r['name'] == name), key=lambda r: r['id'], default=None) for name in wanted}
+          if all(r and r['status'] == 'completed' and r['conclusion'] == 'success' for r in chosen.values()):
+              print(str(chosen['Compiler CI']['id']) + ' ' + str(chosen['TRIPOL Web Engine']['id']))
+          elif any(r and r['status'] == 'completed' and r['conclusion'] != 'success' for r in chosen.values()):
+              print('FAILED')
+          else:
+              print('PENDING')
+          PY
+            result=$(cat gate.txt)
+            if [ "$result" = FAILED ]; then echo 'A required validation failed; release blocked.'; exit 1; fi
+            if [ "$result" != PENDING ]; then read -r ci web <<< "$result"; echo "CI_RUN=$ci" >> "$GITHUB_ENV"; echo "WEB_RUN=$web" >> "$GITHUB_ENV"; break; fi
+            if [ "$attempt" = 120 ]; then echo 'Required validation did not finish; release blocked.'; exit 1; fi
+            sleep 30
+          done
+          if gh release view v0.33.0 >/dev/null 2>&1; then
+            echo 'Release exists; refusing to overwrite.'; exit 1
+          fi
+          if git ls-remote --exit-code --tags origin refs/tags/v0.33.0 >/dev/null 2>&1; then
+            echo 'Tag already exists; refusing to overwrite.'; exit 1
+          fi
+      - name: Retrieve and verify exact-commit artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verified/{setup,windows,linux} dist
+          gh run download "$CI_RUN" -n release-candidate-setup-Windows -D verified/setup
+          gh run download "$CI_RUN" -n native-development-Windows -D verified/windows
+          gh run download "$CI_RUN" -n native-development-Linux -D verified/linux
+          python3 - <<'PY'
+          import hashlib, json, pathlib, shutil, tarfile, zipfile
+          root = pathlib.Path('verified')
+          dist = pathlib.Path('dist')
+          def unique(directory, name):
+              paths = list((root / directory).rglob(name))
+              if len(paths) != 1 or not paths[0].is_file():
+                  raise ValueError(f'Expected one {name} in {directory}: {paths}')
+              return paths[0]
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          sums = {}
+          for line in unique('setup', 'SHA256SUMS.txt').read_text(encoding='utf-8-sig').splitlines():
+              digest, name = line.split()
+              sums[name] = digest
+          setup = unique('setup', 'TRIPOL-v0.32-Setup-x64.exe')
+          editor = unique('setup', 'tripol-v0.32.vsix')
+          report = json.loads(unique('setup', 'setup-results.json').read_text(encoding='utf-8-sig'))
+          if not report.get('wpf_worker_results'):
+              raise ValueError('Corrected interactive wizard tests missing')
+          for path in (setup, editor):
+              if sha(path) != sums[path.name]:
+                  raise ValueError(f'CI checksum mismatch: {path}')
+          for target, osname, ext in [('windows', 'Windows', 'zip'), ('linux', 'Linux', 'tar.gz')]:
+              archive = unique(target, f'tripol-v0.32-rc-{target}-x64.{ext}')
+              manifest = json.loads(unique(target, f'distribution-{osname}.json').read_text(encoding='utf-8-sig'))
+              if sha(archive) != manifest['archive_sha256'] or archive.stat().st_size != manifest['archive_bytes']:
+                  raise ValueError(f'Distribution mismatch: {archive}')
+              if target == 'windows' and sha(archive) != sums[archive.name]:
+                  raise ValueError('Windows archive differs from Setup CI checksum')
+              if target == 'windows':
+                  with zipfile.ZipFile(archive) as z:
+                      package = json.loads(z.read('manifest.json'))
+              else:
+                  with tarfile.open(archive) as z:
+                      package = json.load(z.extractfile('manifest.json'))
+              if package['version'] != '0.33.0' or package['platform'] != target:
+                  raise ValueError('Incorrect native package version or platform')
+              helper = 'tripol-cli.dll' if target == 'windows' else 'libtripol-cli.so'
+              if helper not in package['files']:
+                  raise ValueError('Missing terminal renderer')
+              shutil.copyfile(archive, dist / f'TRIPOL-v0.33.0-{osname}-x64.{ext}')
+          shutil.copyfile(setup, dist / 'TRIPOL-v0.33.0-Setup-x64.exe')
+          shutil.copyfile(editor, dist / 'tripol-language-0.33.0.vsix')
+          linux_install = unique('linux', 'install.sh')
+          if linux_install.read_bytes() != pathlib.Path('installer/install.sh').read_bytes():
+              raise ValueError('Linux installer differs from verified source')
+          shutil.copyfile(linux_install, dist / 'install.sh')
+          shutil.copyfile(unique('setup', 'GO-LICENSE.txt'), dist / 'GO-LICENSE.txt')
+          PY
+          (cd dist && sha256sum * > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - name: Prepare and audit public documentation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin refs/heads/main:refs/remotes/origin/main refs/heads/gh-pages:refs/remotes/origin/gh-pages
+          test "$(git rev-parse origin/main)" = "$SOURCE_SHA"
+          git worktree add --detach /tmp/tripol-release-main refs/remotes/origin/main
+          git worktree add --detach /tmp/tripol-release-pages refs/remotes/origin/gh-pages
+          gh run download "$WEB_RUN" -n tripol-web-independent -D /tmp/tripol-release-pages/playground/engine-native-dev
+          gh run download "$WEB_RUN" -n tripol-web-engine -D /tmp/tripol-release-pages/playground/engine-r3
+          python3 compiler/publish_033_site.py /tmp/tripol-release-main /tmp/tripol-release-pages "$PWD/dist"
+          cd /tmp/tripol-release-pages
+          python3 tools/docs_version.py
+          python3 tools/docs_version.py --check
+          python3 -m unittest discover -s tools -p 'test_docs_version.py'
+      - name: Publish verified release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<'EOF'
+          TRIPOL 0.33.0 — SYNTAX R4 (Windows and Linux x86-64).
+          
+          - Statically specialized generics, contextual lambdas, typed lists and dictionaries, destructuring, optional access and coalescing, variadic arguments and catch expressions.
+          - Eligible scalar filter().map() chains are fused without an intermediate list; observable effects and errors retain their order. Improved type inference uses later arguments and expected result types.
+          - Native cooperative expression tasks and typed Discord interactions with chained slash options and Components V2.
+          - The independent WebAssembly Playground supports portable SYNTAX R4 examples. Discord and cooperative tasks require native execution.
+          - Compatible with the previous fixed-array syntax and the native CLI and expanded library catalog.
+          
+          ES: Genéricos, lambdas, diccionarios, inferencia mejorada, fusión de filter().map(), tareas nativas y Discord R4. Los ejemplos portables funcionan en el Playground independiente.
+          
+          Download Windows Setup or the portable ZIP; Linux users can use the archive and install.sh. Verify SHA256SUMS.txt and run tripc --version. Windows Setup is unsigned, the production signed update feed is not active, and live Discord validation remains pending (local TLS REST/Gateway tests are included).
+          
+          [SYNTAX R4](https://github.com/tripollang/Tripol/blob/main/docs/syntax-r4.md) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
+          EOF
+          gh release create v0.33.0 --target "$SOURCE_SHA" --draft --title '0.33.0 — SYNTAX R4' --notes-file release-notes.md dist/*
+          # Compare all uploaded asset bytes via GitHub's recorded digests before publication.
+          gh release view v0.33.0 --json assets > uploaded.json
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          assets = json.loads(pathlib.Path('uploaded.json').read_text())['assets']
+          local = {p.name: p for p in pathlib.Path('dist').iterdir()}
+          if set(local) != {a['name'] for a in assets}:
+              raise ValueError('Uploaded asset inventory mismatch')
+          for a in assets:
+              p = local[a['name']]
+              if a['size'] != p.stat().st_size:
+                  raise ValueError(f'Uploaded asset size mismatch: {p}')
+          PY
+          # Download the draft assets again to verify byte-for-byte equality.
+          mkdir uploaded
+          gh release download v0.33.0 -p '*' -D uploaded
+          (cd uploaded && sha256sum -c SHA256SUMS.txt)
+          cmp uploaded/SHA256SUMS.txt dist/SHA256SUMS.txt
+          gh release edit v0.33.0 --draft=false --latest
+          gh release view v0.33.0 --json url,isDraft,isPrerelease,tagName
+      - name: Synchronize public documentation after verified publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          for pair in main:main pages:gh-pages; do
+            folder=${pair%:*}
+            branch=${pair#*:}
+            (
+              cd "/tmp/tripol-release-$folder"
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add -A
+              if ! git diff --cached --quiet; then
+                git commit -m "Publish TRIPOL 0.33.0 documentation and downloads"
+                git push origin "HEAD:refs/heads/$branch"
+              fi
+            )
+          done
+          gh api --method POST "repos/$GH_REPO/pages/builds" || echo "Pages rebuild may require manual invocation"

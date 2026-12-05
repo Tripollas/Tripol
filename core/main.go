@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-const version = "0.32.1"
+const version = "0.33.0"
 const releaseName = ""
 
 type token struct {

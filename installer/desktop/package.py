@@ -9,8 +9,8 @@ def package(native, out, root, go_license, vsix=None):
     distribution = json.loads((native / "manifest.json").read_bytes())
     if (distribution.get("format"), distribution.get("platform"), distribution.get("arch")) != (1, "windows", "x86_64"):
         raise ValueError("Expected a Windows x86-64 native package")
-    if distribution["version"] != "0.32.1":
-        raise ValueError("Expected the TRIPOL 0.32.1 candidate")
+    if distribution["version"] != "0.33.0":
+        raise ValueError("Expected the TRIPOL 0.33.0 candidate")
     required = {"tripc.exe", "tripol-net-run.exe", "LICENSE", "THIRD_PARTY_NOTICES.md"}
     if not required.issubset(distribution["files"]):
         raise ValueError("Incomplete compiler or launcher")
