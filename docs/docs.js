@@ -16,11 +16,11 @@ const sidebarVersion=side.querySelector('.side-kicker')?.textContent||'';
 if(!Array.isArray(globalThis.TripolCandidateLibraries)&&sidebarVersion.includes('/')){
  const note=document.createElement('p');note.className='doc-note';
  const label=document.createElement('span');label.textContent='Historical reference. For new projects, use the current compiler and standard library. ';label.dataset.es='Referencia histórica. Para proyectos nuevos, utiliza el compilador y la biblioteca estándar actuales. ';
- const link=document.createElement('a');link.href=root+'libraries-v031.html';link.textContent='Open current catalog';link.dataset.es='Abrir catálogo actual';
+ const link=document.createElement('a');link.href=root+'libraries-v032.html';link.textContent='Open current catalog';link.dataset.es='Abrir catálogo actual';
  note.append(label,link);document.querySelector('#article')?.prepend(note);
 }
 // One guide manifest for every documentation page. Historical content remains linked from its catalog, not duplicated in the sidebar.
-const GUIDE_NAV=[["index.html","Overview","Introducción"],["inicio.html","Quick start","Inicio rápido"],["language.html","Language","Lenguaje"],["libraries-v031.html","Standard library","Biblioteca estándar"],["build.html","Build & architecture","Compilación y arquitectura"],["discord.html","Discord guide","Guía de Discord"],["errors.html","Errors","Errores"],["website.html","Web publishing","Publicación web"],["open-core.html","Open source","Código abierto"],["public-release.html","Public releases","Versiones públicas"],["genesis.html","Compiler","Compilador"],["update.html","Updates","Actualizaciones"]];
+const GUIDE_NAV=[["index.html","Overview","Introducción"],["inicio.html","Quick start","Inicio rápido"],["language.html","Language","Lenguaje"],["libraries-v032.html","Standard library","Biblioteca estándar"],["build.html","Build & architecture","Compilación y arquitectura"],["discord.html","Discord guide","Guía de Discord"],["errors.html","Errors","Errores"],["website.html","Web publishing","Publicación web"],["open-core.html","Open source","Código abierto"],["public-release.html","Public releases","Versiones públicas"],["genesis.html","Compiler","Compilador"],["update.html","Updates","Actualizaciones"]];
 function installGuideNavigation(){
  const fragment=document.createDocumentFragment();
  for(const [file,en,es] of GUIDE_NAV){const a=document.createElement('a'),label=document.createElement('span');a.href=/^https?:/.test(file)?file:root+file;label.textContent=en;label.dataset.es=es;a.append(label);fragment.append(a)}
@@ -34,6 +34,8 @@ const currentDocumentation=Array.isArray(candidateLibraries);
 // Snapshot of the published v0.31 catalog. Navigation must not depend on which page-local example catalog is loaded.
 const LIBRARY_LEVELS=[{"en":"Beginner","es":"Principiante","names":["arrays","cli","collections","console","convert","csv","datetime","errors","files","math","path","random","search","sort","text","validate"]},{"en":"Intermediate","es":"Intermedio","names":["buffer","colors","dictionary","geometry","heap","image","io","json","matrix","queue","regex","sequences","stack","stats","stream","testing","time","utf8","vector"]},{"en":"Advanced","es":"Avanzado","names":["atomic","audio","binary","bits","bitset","checksum","compression","crypto","discord","encoding","env","events","memory","network","process","profiler","simd","system","thread","ui","web"]}];
 const LIBRARY_COUNTS={"arrays":50,"atomic":4,"audio":6,"binary":8,"bits":6,"bitset":6,"buffer":8,"checksum":3,"cli":5,"collections":6,"colors":8,"compression":3,"console":3,"convert":60,"crypto":3,"csv":3,"datetime":38,"dictionary":8,"discord":305,"encoding":4,"env":1,"errors":7,"events":14,"files":5,"geometry":6,"heap":6,"image":6,"io":2,"json":23,"math":70,"matrix":6,"memory":4,"network":11,"path":6,"process":3,"profiler":2,"queue":7,"random":47,"regex":2,"search":4,"sequences":4,"simd":1,"sort":4,"stack":7,"stats":72,"stream":6,"system":5,"testing":4,"text":50,"thread":3,"time":27,"ui":7,"utf8":5,"validate":6,"vector":7,"web":63};
+const NATIVE_032_REFERENCES={"files":"files-r2.html","process":"process-r2.html","system":"system-r2.html","crypto":"crypto-r2.html","regex":"regex-r2.html","json":"json-r2.html","network":"network-r2.html","web":"web-r3.html"};
+Object.assign(LIBRARY_COUNTS,{"files":80,"process":47,"system":27,"crypto":32,"regex":23,"json":57,"network":50,"web":99});
 const CURRENT_API_REFERENCES={discord:'discord-v031',web:'web'};
 function libraryCount(name){return LIBRARY_COUNTS[name]}
 function libraryReference(name){return CURRENT_API_REFERENCES[name]||name}
@@ -41,7 +43,7 @@ function libraryLearningOrder(){
  const fragment=document.createDocumentFragment();
  for(const [level,group] of LIBRARY_LEVELS.entries()){
   const header=document.createElement('div');header.className='side-lib-level';header.dataset.es=group.es;header.textContent=group.en;header.dataset.level=String(level);fragment.append(header);
-  for(const name of group.names){const a=document.createElement('a'),label=document.createElement('span'),count=document.createElement('small');a.href=root+'libraries/'+libraryReference(name)+'.html';a.dataset.level=String(level);label.textContent=name;count.textContent=String(libraryCount(name));a.append(label,count);fragment.append(a)}
+  for(const name of group.names){const a=document.createElement('a'),label=document.createElement('span'),count=document.createElement('small');a.href=root+(NATIVE_032_REFERENCES[name]||'libraries/'+libraryReference(name)+'.html');a.dataset.level=String(level);label.textContent=name;count.textContent=String(libraryCount(name));a.append(label,count);fragment.append(a)}
  }
  libs.replaceChildren(fragment);
  // The archived catalog retains its own cards, labels and counts. Keep filtering its existing groups functional.
@@ -373,7 +375,7 @@ function normalizeLibraryCLI(){
   if(!match)continue;
   const command=currentLibraryCLI(match[1]);
   if(command){code.textContent=command;code.className='language-sh';continue;}
-  const note=document.createElement('p');note.className='doc-note';const label=document.createElement('span');label.textContent='This module belongs to the historical catalog and is not part of the current v0.31 distribution.';label.dataset.es='Este módulo pertenece al catálogo histórico y no forma parte de la distribución actual v0.31.';note.append(label);code.closest('pre').replaceWith(note);
+  const note=document.createElement('p');note.className='doc-note';const label=document.createElement('span');label.textContent='This module belongs to the historical catalog and is not part of the current native distribution.';label.dataset.es='Este módulo pertenece al catálogo histórico y no forma parte de la distribución nativa actual.';note.append(label);code.closest('pre').replaceWith(note);
  }
 }
 if(currentDocumentation)normalizeLibraryCLI();

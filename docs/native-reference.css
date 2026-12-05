@@ -1,0 +1,11 @@
+.development-reference{width:min(100% - 2rem,58rem);min-width:0;margin:0 auto;padding:2.5rem 0 6rem}
+.development-intro{padding:.85rem 1rem;border:1px solid #555;border-radius:12px}
+.development-links{display:flex;gap:.65rem 1.2rem;flex-wrap:wrap;margin-bottom:2rem}
+.development-links a{text-shadow:none;text-decoration:underline;text-underline-offset:.2em}
+#development-search{width:min(100%,30rem);display:block;margin:1rem 0 2rem;background:#141414;border:1px solid #555;color:#eee;border-radius:8px;padding:.6rem}
+.development-group{border-top:1px solid #444;padding:1rem 0}
+.development-group summary{cursor:pointer;font-weight:650}
+.development-card{margin:1.5rem 0}
+.development-card[hidden]{display:none}
+.development-card button{margin-bottom:.35rem}
+.development-card .signature{white-space:pre-wrap;overflow-wrap:anywhere}
