@@ -122,3 +122,26 @@ En la terminal interactiva, `tripc build main.tri` muestra cuatro etapas reales 
 `tripc check` uses the same spinner with a green success indicator. `tripc test` animates the active case and displays success and failure counts. Interactive build/check errors display their source position and a bounded source line with a caret when possible. `--no-animation` selects separate stage lines; `--no-color` disables colors. The helper is compiled and packaged with the native transport, with no callbacks into TRIPOL. A source-built CLI without it keeps the static fallback. CI, redirected output and machine-readable reports remain plain by default.
 
 La presentación animada requiere el módulo nativo incluido en la distribución. `--no-animation` conserva las etapas estáticas y `--no-color` desactiva los colores. Las operaciones de actualización y paquetes todavía conservan su salida tradicional.
+
+### Customization / Personalización
+
+| Option / Opción | Behavior / Comportamiento | Commands / Comandos |
+| --- | --- | --- |
+| Default / Predeterminado | Animations and colors in supported interactive terminals / Animaciones y colores en terminales interactivas compatibles | `build`, `check`, `test` |
+| `--no-animation` | Static progress / Progreso estático | `build`, `check`, `test` |
+| `--no-color` | No colors / Sin colores | `build`, `check`, `test` |
+| `--quiet` | Minimal output, errors retained / Salida mínima, conserva los errores | `build`, `check` |
+| `--verbose` | Detailed progress, including redirected output / Progreso detallado, incluso con salida redirigida | `build`, `check` |
+
+```sh
+tripc build main.tri --no-animation
+tripc build main.tri --no-color
+tripc build main.tri --quiet
+tripc build main.tri --verbose
+tripc check main.tri --no-color
+tripc test --no-animation
+```
+
+These are 0.32.1 development options; the published 0.32.0 package does not include the new renderer. `--quiet` and `--verbose` cannot be combined. Animation is automatically disabled for redirected streams or CI, and `NO_COLOR` disables color without disabling animation.
+
+Estas opciones pertenecen a la versión 0.32.1 en desarrollo; el paquete publicado 0.32.0 no incluye el nuevo motor visual. `--quiet` y `--verbose` son mutuamente excluyentes. La animación se desactiva automáticamente en CI o al redirigir la salida, y `NO_COLOR` desactiva los colores sin desactivar la animación.

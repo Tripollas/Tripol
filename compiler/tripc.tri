@@ -428,7 +428,20 @@ func cli_compile(command:string,total:int)->int {
     if progress.interactive {capture=some(SelfDiagnostic())}
     stages=4
     if command=="check" {stages=2;if target=="wasm" {stages=3}}
+    result=0
     try {
+        result=cli_compile_work(command,source,output,target,profile,library,runs,as_json,quiet,progress,capture,stages)
+    } catch code {
+        cli_progress_stop(progress)
+        if capture.has() {cli_diagnostic(progress,capture.unwrap())}
+        cli_progress_close(progress)
+        throw code
+    }
+    cli_progress_close(progress)
+    return result
+}
+
+func cli_compile_work(command:string,source:string,output:string,target:string,profile:string,library:string,runs:int,as_json:bool,quiet:bool,progress:CliProgress,capture:SelfDiagnostic?,stages:int)->int {
     cli_stage(progress,"Loading and parsing source",1,stages)
     started=monotonic_ns()
     unit=self_load(source,library,capture)
@@ -442,7 +455,6 @@ func cli_compile(command:string,total:int)->int {
             if progress.interactive {cli_tone(progress,"✓ No errors found",92)}
             else {show "OK"}
         }
-        cli_progress_close(progress)
         return 0
     }
     cli_stage(progress,"Generating code and linking ("+target+", "+profile+")",3,stages)
@@ -455,7 +467,6 @@ func cli_compile(command:string,total:int)->int {
             if progress.interactive {cli_tone(progress,"✓ No errors found",92)}
             else {show "OK"}
         }
-        cli_progress_close(progress)
         return 0
     }
     if command=="compile-report" {
@@ -488,14 +499,6 @@ func cli_compile(command:string,total:int)->int {
         }
     }
     cli_progress_line(progress,"Finished in "+text(elapsed/1000000)+" ms ("+text(elapsed)+" ns)")
-    cli_progress_close(progress)
-    return 0
-    } catch code {
-        cli_progress_stop(progress)
-        if capture.has() {cli_diagnostic(progress,capture.unwrap())}
-        cli_progress_close(progress)
-        throw code
-    }
     return 0
 }
 
