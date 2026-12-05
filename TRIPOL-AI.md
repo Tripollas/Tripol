@@ -4,11 +4,11 @@
 
 A programming language for building native applications, automation tools and modern software with clear syntax.
 
-TRIPOL is a free and open-source, statically checked programming language under Apache 2.0. The current public release is **v0.32.0**. The detailed signatures and examples below retain the v0.31 compatibility catalog; for the expanded native v0.32 libraries, use the [official v0.32 reference](https://github.com/tripollang/Tripol/blob/v0.32.0/docs/standard-library-v032.md). The separately labeled v0.32.1 CLI section describes a development candidate, not the public release.
+TRIPOL is a free and open-source, statically checked programming language under Apache 2.0. The current public release is **v0.32.1**. The detailed signatures and examples below retain the v0.31 compatibility catalog; for the expanded native v0.32 libraries, use the [official v0.32 reference](https://github.com/tripollang/Tripol/blob/v0.32.1/docs/standard-library-v032.md). The v0.32.1 CLI section describes the published terminal customization options.
 
-TRIPOL es un lenguaje gratuito y de código abierto con comprobación estática de tipos. La versión pública es v0.32.0. El catálogo detallado de firmas y ejemplos conserva la base de compatibilidad v0.31; consulta la referencia oficial v0.32 para las bibliotecas nativas ampliadas. La sección de CLI v0.32.1 identifica funciones de desarrollo, no publicadas.
+TRIPOL es un lenguaje gratuito y de código abierto con comprobación estática de tipos. La versión pública es v0.32.1. El catálogo detallado de firmas y ejemplos conserva la base de compatibilidad v0.31; consulta la referencia oficial v0.32 para las bibliotecas nativas ampliadas. La sección de CLI v0.32.1 documenta las opciones publicadas de personalización.
 
-[Release and downloads](https://github.com/tripollang/Tripol/releases/tag/v0.32.0) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Library catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
+[Release and downloads](https://github.com/tripollang/Tripol/releases/tag/v0.32.1) · [Documentation](https://tripollang.github.io/Tripol/docs/) · [Library catalog](https://tripollang.github.io/Tripol/docs/libraries-v031.html) · [Playground](https://tripollang.github.io/Tripol/playground/?engine=independent)
 
 ## 1. Instructions for AI assistants / Instrucciones para asistentes de IA
 
@@ -78,11 +78,11 @@ Use a new output path for each build. The native distribution searches for the s
 | `tripc docs math` | Inspect library documentation / Consultar biblioteca |
 | `tripc lsp` | Native JSON-RPC language server / Servidor de lenguaje |
 
-### Terminal customization / Personalización de la terminal (v0.32.1 development)
+### Terminal customization / Personalización de la terminal (v0.32.1)
 
-The native CLI candidate adds a gray animated spinner, real build-stage progress, success indicators and source diagnostics. These options are **not available in the published v0.32.0 package**. Use them only with a verified v0.32.1 development build or release that explicitly supports them. Keep the bundled presentation module beside the compiler; if it is absent, the CLI uses static progress.
+The native CLI adds a gray animated spinner, real build-stage progress, success indicators and source diagnostics. These options are available in v0.32.1 and not in the older v0.32.0 package. Keep the bundled presentation module beside the compiler; if it is absent, the CLI uses static progress.
 
-La CLI nativa candidata incorpora un indicador animado gris, etapas reales de compilación, indicadores de éxito y diagnósticos de código. Las siguientes opciones requieren una compilación verificada de v0.32.1; no están disponibles en la versión pública v0.32.0.
+La CLI nativa incorpora un indicador animado gris, etapas reales de compilación, indicadores de éxito y diagnósticos de código. Las siguientes opciones están disponibles en v0.32.1, no en el paquete anterior v0.32.0.
 
 | Option / Opción | Behavior / Comportamiento | Commands / Comandos |
 | --- | --- | --- |
@@ -27084,8 +27084,8 @@ Release source: [v0.31.0](https://github.com/tripollang/Tripol/blob/v0.31.0/READ
 
 End of TRIPOL v0.31.0 AI reference.
 
-## API de desarrollo v0.32 / v0.32 development API
+## API nativa v0.32 / v0.32 native API
 
-Usa las referencias de v0.31 de este archivo para generar programas destinados a la versión publicada. Las APIs nativas de desarrollo se habilitan con <code>tripol-net-run --tripc-dev build archivo.tri</code>. Para compilar desde el repositorio, genera un árbol aparte con <code>python compiler/development_stdlib.py DIR</code> y usa <code>--stdlib DIR</code>. / Enable the native development APIs with <code>tripol-net-run --tripc-dev build file.tri</code>. Source builds can stage this catalog separately. The browser Playground uses the published catalog.
+Las ocho bibliotecas nativas ampliadas se incluyen por defecto en la distribución desde v0.32.0. Usa <code>tripc build archivo.tri</code>; ejecuta programas con servicios nativos mediante <code>tripol-net-run</code>. Para compilar desde el repositorio, genera un árbol aparte con <code>python compiler/development_stdlib.py DIR</code> y usa <code>--stdlib DIR</code>. / The eight expanded native libraries are included by default since v0.32.0. Use the native launcher for programs requiring native services. Source builds can stage this catalog separately. The browser retains the v0.31 compatibility catalog.
 
-Las guías bilingües documentan las firmas, ejemplos y límites de cada módulo candidato. / The bilingual guides document signatures, examples, and limits for each development module. [Guía v0.32 / v0.32 guide](https://github.com/tripollang/Tripol/blob/main/docs/standard-library-v032.md)
+Las guías bilingües documentan las firmas, ejemplos y límites de cada módulo ampliado. / The bilingual guides document signatures, examples, and limits for each expanded module. [Guía v0.32 / v0.32 guide](https://github.com/tripollang/Tripol/blob/main/docs/standard-library-v032.md)
